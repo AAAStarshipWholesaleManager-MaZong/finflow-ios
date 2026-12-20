@@ -102,32 +102,45 @@ jobs:
           echo "VNC_PASSWORD=$VNC_PASSWORD" >> "$GITHUB_ENV"
           echo "::add-mask::$VNC_PASSWORD"
 
-          # The remote viewer asks for macOS account credentials. The runner's
-          # Aqua session belongs to the console user, so give that account a
-          # temporary known password for this ephemeral VM.
-          LOGIN_USER="$(stat -f '%Su' /dev/console || true)"
-          if [ -z "$LOGIN_USER" ] || [ "$LOGIN_USER" = "root" ] || [ "$LOGIN_USER" = "loginwindow" ]; then
-            LOGIN_USER="$(whoami)"
+          # The remote viewer asks for macOS account credentials on recent
+          # macOS. Create a temporary admin for Screen Sharing, and also reset
+          # the console user's password with that admin so the viewer can
+          # authenticate into the existing Aqua session that owns Simulator.app.
+          CONSOLE_USER="$(stat -f '%Su' /dev/console || true)"
+          if [ -z "$CONSOLE_USER" ] || [ "$CONSOLE_USER" = "root" ] || [ "$CONSOLE_USER" = "loginwindow" ]; then
+            CONSOLE_USER="$(whoami)"
           fi
+          VNC_USER="finflowvnc"
           LOGIN_PASSWORD="$(openssl rand -base64 40 | tr -dc 'A-Za-z0-9' | cut -c1-14)"
+          CONSOLE_PASSWORD="$(openssl rand -base64 40 | tr -dc 'A-Za-z0-9' | cut -c1-14)"
           test "${#LOGIN_PASSWORD}" -ge 12
-          echo "LIVE_USER=$LOGIN_USER" >> "$GITHUB_ENV"
+          test "${#CONSOLE_PASSWORD}" -ge 12
+          echo "LIVE_USER=$VNC_USER" >> "$GITHUB_ENV"
           echo "LIVE_PASSWORD=$LOGIN_PASSWORD" >> "$GITHUB_ENV"
+          echo "CONSOLE_USER=$CONSOLE_USER" >> "$GITHUB_ENV"
+          echo "CONSOLE_PASSWORD=$CONSOLE_PASSWORD" >> "$GITHUB_ENV"
           echo "::add-mask::$LOGIN_PASSWORD"
-          echo "VNC auth account: $LOGIN_USER"
-          sudo dscl . -append /Groups/admin GroupMembership "$LOGIN_USER" || true
-          sudo dscl . -passwd "/Users/$LOGIN_USER" "$LOGIN_PASSWORD"
-          if sudo dscl . -authonly "$LOGIN_USER" "$LOGIN_PASSWORD" >/dev/null 2>&1; then
-            echo "Console account credentials verified"
-          else
-            echo "Console account credential check was inconclusive; VNC will be tested from the client"
-          fi
+          echo "::add-mask::$CONSOLE_PASSWORD"
 
-          # Enable Remote Management / legacy VNC with a random password.
+          if ! id "$VNC_USER" >/dev/null 2>&1; then
+            sudo sysadminctl -addUser "$VNC_USER" -fullName "FinFlow VNC" -password "$LOGIN_PASSWORD" -admin
+            sudo dscl . -append /Groups/admin GroupMembership "$VNC_USER" || true
+          fi
+          echo "VNC account: $VNC_USER; console account: $CONSOLE_USER"
+
+          # Give the console user the same temporary credential via the new admin.
+          sudo sysadminctl -resetPasswordFor "$CONSOLE_USER" -newPassword "$CONSOLE_PASSWORD" \
+            -adminUser "$VNC_USER" -adminPassword "$LOGIN_PASSWORD" || true
+
+          # Enable Remote Management / legacy VNC.
           sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
-            -activate -configure -access -on -restart -agent -menu
+            -activate -configure -access -on -users "$VNC_USER" -privs -all -restart -agent -menu
           sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
             -configure -clientopts -setvnclegacy -vnclegacy yes
+
+          VNC_PASS_OBFUSCATED="$(perl -e 'print crypt($ARGV[0], "k")' "$VNC_PASSWORD")"
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
+            -configure -clientopts -setvncpw -vncpw "$VNC_PASS_OBFUSCATED"
 
           printf '%s' "$VNC_PASSWORD" | perl -we 'BEGIN { @k = unpack "C*", pack "H*", "1734516E8BA8C5E2FF1C39567390ADCA"}; $_ = <>; chomp; s/^(.{8}).*/$1/; @p = unpack "C*", $_; foreach (@k) { printf "%02X", $_ ^ (shift @p || 0) }; print "\n"' | sudo tee /Library/Preferences/com.apple.VNCSettings.txt > /dev/null
 
@@ -206,11 +219,13 @@ jobs:
           - url: ${LINK}
           - username: ${LIVE_USER}
           - password: ${LIVE_PASSWORD}
+          - console_username: ${CONSOLE_USER}
+          - console_password: ${CONSOLE_PASSWORD}
           - vnc_password: ${VNC_PASSWORD}
           - expires: ${ENDS_AT}
           - run: ${GITHUB_RUN_ID}
           - commit: ${GITHUB_SHA}
-          - how_to: Open the link and wait for the credentials dialog. Enter the macOS username and password above. Then click the Simulator window on the remote desktop.
+          - how_to: Open the link and wait for the credentials dialog. Try console_username/console_password first, then the VNC account if needed. Click the Simulator window on the remote desktop.
           EOF
 
           git config user.name "github-actions[bot]"
