@@ -107,18 +107,38 @@ jobs:
           echo "::add-mask::$VNC_PASSWORD"
 
           # The remote viewer asks for macOS account credentials on recent
-          # macOS. Create a temporary admin for Screen Sharing, and also reset
-          # the console user's password with that admin so the viewer can
-          # authenticate into the existing Aqua session that owns Simulator.app.
+          # macOS. The console session belongs to the runner user; its auto-login
+          # password is held in /etc/kcpassword (key 0x7D 0x89 ...). Recover it
+          # only inside this ephemeral runner so the viewer can join the existing
+          # Aqua session that owns Simulator.app.
           CONSOLE_USER="$(stat -f '%Su' /dev/console || true)"
           if [ -z "$CONSOLE_USER" ] || [ "$CONSOLE_USER" = "root" ] || [ "$CONSOLE_USER" = "loginwindow" ]; then
             CONSOLE_USER="$(whoami)"
           fi
           VNC_USER="finflowvnc"
           LOGIN_PASSWORD="$(openssl rand -base64 40 | tr -dc 'A-Za-z0-9' | cut -c1-14)"
-          CONSOLE_PASSWORD="$(openssl rand -base64 40 | tr -dc 'A-Za-z0-9' | cut -c1-14)"
+          CONSOLE_PASSWORD=""
+          NEEDS_CONSOLE_RESET=0
+          if [ -f /etc/kcpassword ]; then
+            CONSOLE_PASSWORD="$(sudo python3 - <<'PY'
+          key = bytes([0x7D, 0x89, 0x52, 0x23, 0xD2, 0xBC, 0xDD, 0xEA, 0xA3, 0xB9, 0x1F])
+          raw = open('/etc/kcpassword', 'rb').read()
+          decoded = bytes(byte ^ key[index % len(key)] for index, byte in enumerate(raw)).rstrip(b'\x00')
+          try:
+              text = decoded.decode('utf-8')
+          except UnicodeDecodeError:
+              text = decoded.decode('latin-1')
+          print(text, end='')
+          PY
+          )"
+            echo "Decoded ${#CONSOLE_PASSWORD} char(s) from /etc/kcpassword"
+          fi
+          if [ -z "$CONSOLE_PASSWORD" ]; then
+            CONSOLE_PASSWORD="$(openssl rand -base64 40 | tr -dc 'A-Za-z0-9' | cut -c1-14)"
+            NEEDS_CONSOLE_RESET=1
+            echo "No usable /etc/kcpassword; using generated console password and attempting a reset"
+          fi
           test "${#LOGIN_PASSWORD}" -ge 12
-          test "${#CONSOLE_PASSWORD}" -ge 12
           echo "LIVE_USER=$VNC_USER" >> "$GITHUB_ENV"
           echo "LIVE_PASSWORD=$LOGIN_PASSWORD" >> "$GITHUB_ENV"
           echo "CONSOLE_USER=$CONSOLE_USER" >> "$GITHUB_ENV"
@@ -132,9 +152,10 @@ jobs:
           fi
           echo "VNC account: $VNC_USER; console account: $CONSOLE_USER"
 
-          # Give the console user the same temporary credential via the new admin.
-          sudo sysadminctl -resetPasswordFor "$CONSOLE_USER" -newPassword "$CONSOLE_PASSWORD" \
-            -adminUser "$VNC_USER" -adminPassword "$LOGIN_PASSWORD" || true
+          if [ "$NEEDS_CONSOLE_RESET" = "1" ]; then
+            sudo sysadminctl -resetPasswordFor "$CONSOLE_USER" -newPassword "$CONSOLE_PASSWORD" \
+              -adminUser "$VNC_USER" -adminPassword "$LOGIN_PASSWORD" || true
+          fi
 
           # Enable Remote Management and legacy VNC-password access. The
           # `-allowAccessFor -allUsers` form is what makes the VNC password (not
