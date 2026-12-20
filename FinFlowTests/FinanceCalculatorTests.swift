@@ -57,7 +57,7 @@ final class FinanceCalculatorTests: XCTestCase {
         let accounts = try context.fetch(FetchDescriptor<Account>())
         let transactions = try context.fetch(FetchDescriptor<Transaction>())
         let transfers = try context.fetch(FetchDescriptor<Transfer>())
-        let categories = try context.fetch(FetchDescriptor<Category>())
+        let categories = try context.fetch(FetchDescriptor<FinFlow.Category>())
         let profiles = try context.fetch(FetchDescriptor<UserProfile>())
 
         XCTAssertEqual(accounts.count, 4)
