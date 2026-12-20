@@ -1,0 +1,222 @@
+name: FinFlow Live Simulator (temporary)
+
+# Manual, time-boxed remote session. It exposes an ephemeral macOS desktop via
+# noVNC through a Cloudflare quick tunnel and publishes the random one-time link
+# in the private `live-session` branch so the agent can hand it to the user.
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "How long to keep the remote simulator alive after it is ready"
+        required: true
+        default: "30"
+        type: choice
+        options:
+          - "15"
+          - "30"
+          - "45"
+          - "60"
+
+permissions:
+  contents: write
+
+jobs:
+  live-simulator:
+    name: Remote macOS 26 + Xcode 26.6 simulator session
+    runs-on: macos-26
+    timeout-minutes: 75
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        shell: bash
+        run: |
+          set -euo pipefail
+          XCODE_APP="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -z "$XCODE_APP" ]; then XCODE_APP="/Applications/Xcode.app"; fi
+          echo "Selected: $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+
+      - name: Build FinFlow for the simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project FinFlow.xcodeproj \
+            -scheme FinFlow \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Boot simulator, open Simulator.app and install FinFlow
+        id: sim
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "whoami: $(whoami)"
+          echo "console user: $(stat -f '%Su' /dev/console || true)"
+          echo "launchctl manager: $(launchctl managername || true)"
+          echo "gui domain: $(launchctl print gui/$(id -u) 2>&1 | head -2 || true)"
+
+          UDID="$(python3 - <<'PY'
+          import json, subprocess, sys
+          data = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))
+          for runtime, devices in data.get("devices", {}).items():
+              if "iOS-26" not in runtime:
+                  continue
+              for device in devices:
+                  if device.get("isAvailable", True) and device.get("name", "").startswith("iPhone"):
+                      print(device["udid"])
+                      sys.exit(0)
+          sys.exit(1)
+          PY
+          )"
+          echo "simulator_udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "Selected simulator: $UDID"
+
+          xcrun simctl boot "$UDID" || true
+          open -a Simulator --args -CurrentDeviceUDID "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+
+          APP="$(find build/Build/Products -type d -name 'FinFlow.app' | head -1)"
+          test -n "$APP"
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl ui "$UDID" appearance light
+          xcrun simctl launch "$UDID" com.finflow.app
+          sleep 4
+          open -a Simulator || true
+
+      - name: Enable macOS Screen Sharing and start noVNC
+        id: vnc
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          VNC_PASSWORD="$(openssl rand -base64 32 | tr -dc 'A-Za-z0-9' | cut -c1-8)"
+          test "${#VNC_PASSWORD}" -eq 8
+          echo "VNC_PASSWORD=$VNC_PASSWORD" >> "$GITHUB_ENV"
+          echo "::add-mask::$VNC_PASSWORD"
+
+          # Enable Remote Management / legacy VNC with a random password.
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
+            -activate -configure -access -on -restart -agent -menu
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
+            -configure -clientopts -setvnclegacy -vnclegacy yes
+
+          printf '%s' "$VNC_PASSWORD" | perl -we 'BEGIN { @k = unpack "C*", pack "H*", "1734516E8BA8C5E2FF1C39567390ADCA"}; $_ = <>; chomp; s/^(.{8}).*/$1/; @p = unpack "C*", $_; foreach (@k) { printf "%02X", $_ ^ (shift @p || 0) }; print "\n"' | sudo tee /Library/Preferences/com.apple.VNCSettings.txt > /dev/null
+
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
+            -restart -agent -console
+          sleep 3
+          echo "--- VNC listener ---"
+          sudo lsof -iTCP:5900 -sTCP:LISTEN -n -P || true
+          nc -z 127.0.0.1 5900 && echo "VNC port 5900 is open" || { echo "VNC port 5900 is closed"; exit 1; }
+
+          # noVNC static client + websockify bridge to local port 5900.
+          python3 -m venv /tmp/novnc-venv
+          /tmp/novnc-venv/bin/pip install --quiet websockify
+          git clone --depth 1 https://github.com/novnc/noVNC.git /tmp/noVNC
+          nohup /tmp/novnc-venv/bin/websockify --web /tmp/noVNC 6080 127.0.0.1:5900 \
+            > /tmp/websockify.log 2>&1 &
+          echo $! > /tmp/websockify.pid
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:6080/vnc.html -o /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:6080/vnc.html -o /dev/null
+          echo "noVNC local endpoint is ready"
+
+      - name: Open a temporary public tunnel
+        id: tunnel
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -L --fail --silent --show-error \
+            -o /tmp/cloudflared.tgz \
+            https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-darwin-arm64.tgz
+          tar -xzf /tmp/cloudflared.tgz -C /tmp
+          chmod +x /tmp/cloudflared
+
+          nohup /tmp/cloudflared tunnel --url http://127.0.0.1:6080 --no-autoupdate --protocol http2 \
+            > /tmp/cloudflared.log 2>&1 &
+          echo $! > /tmp/cloudflared.pid
+
+          PUBLIC_URL=""
+          for i in {1..60}; do
+            PUBLIC_URL="$(grep -Eo 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/cloudflared.log | head -1 || true)"
+            if [ -n "$PUBLIC_URL" ]; then break; fi
+            sleep 2
+          done
+          if [ -z "$PUBLIC_URL" ]; then
+            echo "No tunnel URL was issued"
+            tail -40 /tmp/cloudflared.log || true
+            exit 1
+          fi
+          echo "public_url=$PUBLIC_URL" >> "$GITHUB_OUTPUT"
+          echo "Tunnel issued: $PUBLIC_URL"
+
+          for i in {1..30}; do
+            STATUS="$(curl -s -o /dev/null -w '%{http_code}' "${PUBLIC_URL}/vnc.html" || true)"
+            if [ "$STATUS" = "200" ]; then break; fi
+            sleep 2
+          done
+          echo "Tunnel noVNC page status: ${STATUS:-unknown}"
+          if [ "${STATUS:-}" != "200" ]; then
+            tail -30 /tmp/cloudflared.log || true
+            exit 1
+          fi
+
+      - name: Publish one-time access details in the private live-session branch
+        id: publish
+        shell: bash
+        env:
+          LIVE_URL: ${{ steps.tunnel.outputs.public_url }}
+          SESSION_MINUTES: ${{ github.event.inputs.minutes }}
+        run: |
+          set -euo pipefail
+          ENDS_AT="$(date -u -v+${SESSION_MINUTES}M '+%Y-%m-%d %H:%M UTC')"
+          LINK="${LIVE_URL}/vnc.html?autoconnect=true&resize=scale&reconnect=true&password=${VNC_PASSWORD}"
+
+          mkdir -p live-session
+          cat > live-session/index.md <<EOF
+          # FinFlow live simulator
+
+          - url: ${LINK}
+          - password: ${VNC_PASSWORD}
+          - expires: ${ENDS_AT}
+          - run: ${GITHUB_RUN_ID}
+          - commit: ${GITHUB_SHA}
+          - how_to: Click the link, wait for the macOS desktop, then click the Simulator window. If the browser prompts for a password, enter the password above.
+          EOF
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B live-session
+          git add live-session/index.md
+          git commit -m "Live simulator session ${GITHUB_RUN_ID}"
+          git push -f origin live-session
+          echo "Access details published to live-session branch; expires at ${ENDS_AT}"
+
+      - name: Keep the simulator session alive
+        shell: bash
+        env:
+          SESSION_MINUTES: ${{ github.event.inputs.minutes }}
+        run: |
+          set -euo pipefail
+          echo "Session ready. Keeping the Mac, Simulator and VNC tunnel alive for ${SESSION_MINUTES} minutes."
+          echo "Download noVNC/Cloudflare diagnostics is available in the job log if the link does not load."
+          caffeinate -dimsu &
+          sleep $((SESSION_MINUTES * 60))
+
+      - name: Cleanup
+        if: always()
+        shell: bash
+        run: |
+          kill "$(cat /tmp/cloudflared.pid 2>/dev/null)" 2>/dev/null || true
+          kill "$(cat /tmp/websockify.pid 2>/dev/null)" 2>/dev/null || true
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -deactivate -stop 2>/dev/null || true
