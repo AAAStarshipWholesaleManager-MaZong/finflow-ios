@@ -33,6 +33,16 @@ struct RootView: View {
         .sheet(item: $addRequest) { request in
             AddTransactionSheet(initialKind: request.kind)
         }
+        .task {
+            // Debug-only hook used by the macOS CI simulator screenshot pass.
+            // It never runs in Release and is not reachable from normal UI.
+            #if DEBUG
+            guard let kindValue = ProcessInfo.processInfo.environment["FINFLOW_DEBUG_OPEN_ADD"],
+                  let kind = TransactionKind(rawValue: kindValue) else { return }
+            try? await Task.sleep(nanoseconds: 250_000_000)
+            addRequest = AddRequest(kind: kind)
+            #endif
+        }
     }
 
     @ViewBuilder

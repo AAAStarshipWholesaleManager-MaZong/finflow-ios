@@ -13,3 +13,6 @@ preview/.tools/
 preview/.edge-*/
 preview/.edge-profile*/
 node_modules/
+
+# CI downloads (TestResults.xcresult can be large)
+ci-artifacts/
