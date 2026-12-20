@@ -25,6 +25,7 @@ struct AddTransactionSheet: View {
     @State private var photoItem: PhotosPickerItem?
     @State private var errorMessage: String?
     @State private var isSaving = false
+    @State private var didApplyDebugPrefill = false
 
     @FocusState private var focusedField: Field?
     @Namespace private var typeNamespace
@@ -96,6 +97,16 @@ struct AddTransactionSheet: View {
         }
         .onChange(of: photoItem) { _, newItem in
             loadAttachment(newItem)
+        }
+        .task {
+            // Debug-only prefill for the CI simulator screenshot pass. No effect in Release.
+            #if DEBUG
+            guard !didApplyDebugPrefill else { return }
+            didApplyDebugPrefill = true
+            if let amount = ProcessInfo.processInfo.environment["FINFLOW_DEBUG_AMOUNT"] {
+                amountText = FinFlowFormat.sanitizeAmountInput(amount)
+            }
+            #endif
         }
     }
 
@@ -420,7 +431,7 @@ struct AddTransactionSheet: View {
                 .padding(.top, 12)
                 .padding(.bottom, 6)
         }
-        .background(.bar)
+        .background(FinFlowColor.background)
     }
 
     @ViewBuilder
@@ -435,7 +446,6 @@ struct AddTransactionSheet: View {
             .tint(FinFlowColor.brand)
             .disabled(!canSave)
             .frame(maxWidth: .infinity)
-            .opacity(canSave ? 1 : 0.55)
         } else {
             Button(action: save) {
                 saveLabel
@@ -443,7 +453,7 @@ struct AddTransactionSheet: View {
             .buttonStyle(FFPrimaryButtonStyle(tint: FinFlowColor.brand))
             .disabled(!canSave)
             .frame(maxWidth: .infinity)
-            .opacity(canSave ? 1 : 0.45)
+            .opacity(canSave ? 1 : 0.62)
         }
     }
 

@@ -96,6 +96,11 @@ jobs:
           xcrun simctl io "$UDID" screenshot native-add-expense-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
+          SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=expense SIMCTL_CHILD_FINFLOW_DEBUG_AMOUNT=35 xcrun simctl launch "$UDID" com.finflow.app
+          sleep 3
+          xcrun simctl io "$UDID" screenshot native-add-filled-light.png
+          xcrun simctl terminate "$UDID" com.finflow.app || true
+
           SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=transfer xcrun simctl launch "$UDID" com.finflow.app
           sleep 3
           xcrun simctl io "$UDID" screenshot native-add-transfer-light.png
@@ -107,13 +112,13 @@ jobs:
           xcrun simctl io "$UDID" screenshot native-home-dark.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
-          SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=expense xcrun simctl launch "$UDID" com.finflow.app
+          SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=expense SIMCTL_CHILD_FINFLOW_DEBUG_AMOUNT=35 xcrun simctl launch "$UDID" com.finflow.app
           sleep 3
           xcrun simctl io "$UDID" screenshot native-add-expense-dark.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
           mkdir -p artifacts
-          cp native-home-light.png native-home-dark.png native-add-expense-light.png native-add-transfer-light.png native-add-expense-dark.png artifacts/
+          cp native-home-light.png native-home-dark.png native-add-expense-light.png native-add-filled-light.png native-add-transfer-light.png native-add-expense-dark.png artifacts/
           ls -la artifacts
 
       - name: Upload XCTest bundle, logs and simulator screenshots
@@ -128,6 +133,7 @@ jobs:
             native-home-light.png
             native-home-dark.png
             native-add-expense-light.png
+            native-add-filled-light.png
             native-add-transfer-light.png
             native-add-expense-dark.png
             ~/Library/Logs/DiagnosticReports/**
