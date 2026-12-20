@@ -90,6 +90,10 @@ jobs:
           xcrun simctl launch "$UDID" com.finflow.app
           sleep 4
           open -a Simulator || true
+          sleep 3
+          mkdir -p live-session
+          /usr/sbin/screencapture -x live-session/desktop-check.png 2>/tmp/screencapture.err || true
+          ls -l live-session/desktop-check.png 2>/dev/null || cat /tmp/screencapture.err || true
 
       - name: Enable macOS Screen Sharing and start noVNC
         id: vnc
@@ -132,20 +136,21 @@ jobs:
           sudo sysadminctl -resetPasswordFor "$CONSOLE_USER" -newPassword "$CONSOLE_PASSWORD" \
             -adminUser "$VNC_USER" -adminPassword "$LOGIN_PASSWORD" || true
 
-          # Enable Remote Management / legacy VNC.
+          # Enable Remote Management and legacy VNC-password access. The
+          # `-allowAccessFor -allUsers` form is what makes the VNC password (not
+          # a macOS account credential) sufficient for the console session.
           sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
-            -activate -configure -access -on -users "$VNC_USER" -privs -all -restart -agent -menu
+            -activate -configure -access -on -allowAccessFor -allUsers -privs -all -restart -agent -menu
           sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
             -configure -clientopts -setvnclegacy -vnclegacy yes
-
-          VNC_PASS_OBFUSCATED="$(perl -e 'print crypt($ARGV[0], "k")' "$VNC_PASSWORD")"
-          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
-            -configure -clientopts -setvncpw -vncpw "$VNC_PASS_OBFUSCATED"
 
           printf '%s' "$VNC_PASSWORD" | perl -we 'BEGIN { @k = unpack "C*", pack "H*", "1734516E8BA8C5E2FF1C39567390ADCA"}; $_ = <>; chomp; s/^(.{8}).*/$1/; @p = unpack "C*", $_; foreach (@k) { printf "%02X", $_ ^ (shift @p || 0) }; print "\n"' | sudo tee /Library/Preferences/com.apple.VNCSettings.txt > /dev/null
 
           sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
             -restart -agent -console
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate
+          sudo pmset -a displaysleep 0 sleep 0 || true
+          caffeinate -u -t 3 || true
           sleep 3
           echo "--- VNC listener ---"
           sudo lsof -iTCP:5900 -sTCP:LISTEN -n -P || true
@@ -210,7 +215,7 @@ jobs:
         run: |
           set -euo pipefail
           ENDS_AT="$(date -u -v+${SESSION_MINUTES}M '+%Y-%m-%d %H:%M UTC')"
-          LINK="${LIVE_URL}/vnc.html?autoconnect=true&resize=scale&reconnect=true"
+          LINK="${LIVE_URL}/vnc.html?autoconnect=true&resize=scale&reconnect=true&password=${VNC_PASSWORD}"
 
           mkdir -p live-session
           cat > live-session/index.md <<EOF
@@ -232,6 +237,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B live-session
           git add live-session/index.md
+          [ -f live-session/desktop-check.png ] && git add live-session/desktop-check.png
           git commit -m "Live simulator session ${GITHUB_RUN_ID}"
           git push -f origin live-session
           echo "Access details published to live-session branch; expires at ${ENDS_AT}"
