@@ -124,6 +124,39 @@ jobs:
           cp native-home-light.png native-home-dark.png native-add-expense-light.png native-add-filled-light.png native-add-transfer-light.png native-add-expense-dark.png artifacts/
           ls -la artifacts
 
+      - name: Record native add-expense demo on iOS Simulator
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          UDID="${{ steps.test.outputs.simulator_udid }}"
+          xcrun simctl ui "$UDID" appearance light
+          xcrun simctl terminate "$UDID" com.finflow.app || true
+          rm -f native-add-flow.mp4 record.log
+          xcrun simctl io "$UDID" recordVideo --codec=h264 --force native-add-flow.mp4 > record.log 2>&1 &
+          RECORD_PID=$!
+          sleep 2
+          set +e
+          xcodebuild \
+            -project FinFlow.xcodeproj \
+            -scheme FinFlow \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath build \
+            -only-testing:FinFlowUITests/FinFlowUITests/testAddExpenseFromCentreButtonUpdatesHomeBalance \
+            test-without-building
+          TEST_EXIT=$?
+          sleep 2
+          kill -INT "$RECORD_PID" || true
+          wait "$RECORD_PID" || true
+          set -e
+          cat record.log || true
+          if [ "$TEST_EXIT" -ne 0 ]; then
+            echo "Demo UI test failed with exit code $TEST_EXIT"
+            exit "$TEST_EXIT"
+          fi
+          test -s native-add-flow.mp4
+          ls -lh native-add-flow.mp4
+
       - name: Upload XCTest bundle, logs and simulator screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -139,4 +172,5 @@ jobs:
             native-add-filled-light.png
             native-add-transfer-light.png
             native-add-expense-dark.png
+            native-add-flow.mp4
             ~/Library/Logs/DiagnosticReports/**
