@@ -2,7 +2,7 @@
 
 **Phase 1 objective:** establish the FinFlow design system and a high-fidelity, interactive Home prototype, without pre-building half-finished feature modules.
 
-**Status:** source complete; native build and simulator verification pending. See “Verification” below.
+**Status:** source complete; native build, XCTest and iOS 26.5 Simulator rendering verified on macOS CI. Physical-device and accessibility-matrix verification remain open. See “Verification” below.
 
 ## 1. Delivered against the requested priorities
 
@@ -102,30 +102,45 @@ Expected balances after seed: 招行储蓄卡 ¥25,500.00 · 微信钱包 ¥1,18
 4. **Delete recovery** — account 100 − 40 = 60; deleting the transaction restores 100.
 5. **7-day trend boundaries** — 7 buckets, Dec 8 expense excluded from a Dec 9–15 window, income ignored, total 50.
 
-**Not executed here.** No Swift compiler or macOS runtime is available in this environment.
+**Executed in macOS CI:** all 5 tests passed on Xcode 26.6 / iOS 26.5 Simulator — `Executed 5 tests, with 0 failures (0 unexpected)` (`TEST SUCCEEDED`), run `50640346469`.
 
 ## 6. Verification actually performed
 
-Environment: Windows; Node 26; Edge headless available for browser QA; no Xcode, no Swift toolchain.
+Local environment: Windows 11, Node 26, no Xcode/Swift. Native verification runs through the private GitHub repository's macOS 26 runner (`.github/workflows/ios-ci.yml`).
 
 | Check | Result |
 | --- | --- |
-| Tree-sitter Swift parse of all 35 `.swift` files | **0 syntax-error nodes** |
-| `project.pbxproj` parse via `xcode` npm parser | OK — 2 targets (FinFlow, FinFlowTests), 35 Swift refs, 6 build configurations |
+| Runner / toolchain | GitHub-hosted `macos-26-arm64`, macOS 26.7.3, **Xcode 26.6 (17F113)**, iOS 26.5 Simulator |
+| Device used | iPhone 17 Pro simulator (402×874 pt; 1206×2622 px captures) |
+| Native app build | **Passed** — SwiftUI + SwiftData + Chart + native iOS 26 Liquid Glass APIs compile with the iOS 26 SDK |
+| Native XCTest | **Passed** — 5 tests, 0 failures, 0 unexpected; `TEST SUCCEEDED` |
+| XCTest fixes found by CI | XCTest also defines a `Category` type; the test schema/fetch now use `FinFlow.Category`. The app target compiled before this test-only fix. |
+| Native simulator captures | Home light + dark; add-entry empty, filled (¥35, enabled save), transfer; add-entry dark. All via `xcrun simctl io screenshot`. |
+| CI runs | First run failed on the test `Category` ambiguity; runs after the fix (including the screenshot pass) are **green**. Latest: run `50640346469` (commit `5960d82`). |
+| Tree-sitter Swift parse of all 35 `.swift` files | 0 syntax-error nodes |
+| `project.pbxproj` parse via `xcode` npm parser | OK — 2 targets (FinFlow, FinFlowTests), 35 Swift refs, 6 build configurations, 1 scheme |
 | Project generator file coverage | 34 app Swift files + 1 test Swift file + asset catalog |
-| HTML design-QA mirror | Rendered and visually inspected: Home light 393×852, Home dark 393×852, Home current-month panel, Add light 393×852/1460, Add dark 1460, Home 375×812, Home 430×932 |
-| Seed arithmetic | Cross-checked in tests and previews (totals above) |
-| Native Xcode build | **Not run** — requires macOS + Xcode 26 |
-| Native XCTest run | **Not run** |
-| Simulator/device visual check | **Not run** — browser mirror is not a substitute |
+| Seed arithmetic | Exact totals above pass in CI unit tests |
+| Browser design-QA mirror | Home light/dark, add light/dark, transfer, 375×812 and 430×932 rendered and inspected on Windows — supplementary only |
 
-Additional points that can only be confirmed in Xcode/simulator:
+Native captures are stored in `preview/screenshots/native-*.png`:
 
-- Actual iOS 26 glass rendering and merging behaviour of the Dock, plus interaction under Reduce Transparency / Reduce Motion.
-- SwiftData runtime behaviour of the `Account` ↔ `Transfer` two-inverse relationships and `[String]` tags.
-- Sheet keyboard avoidance, `PhotosPicker` behaviour and compact DatePicker layout on device.
-- Any type-checker issues not detectable by a grammar parser.
-- Final Dynamic Type and VoiceOver pass at accessibility sizes.
+- `native-home-light.png`, `native-home-dark.png`
+- `native-add-expense-light.png` (empty, disabled save state)
+- `native-add-filled-light.png` (¥35 prefilled, enabled glass save state)
+- `native-add-transfer-light.png`
+- `native-add-expense-dark.png`
+
+Still not verified:
+
+- Physical iPhone hardware.
+- iOS 17–25 native fallback rendering (CI runs on iOS 26.5 only).
+- Reduce Transparency, Reduce Motion, VoiceOver and large accessibility Dynamic Type.
+- Keyboard interaction, `PhotosPicker`, tag editing, date/time pickers and actually saving an entry through the native UI (unit tests cover SwiftData save/delete, not UI automation).
+- App relaunch persistence in the simulator (first-launch seed and in-memory unit-test persistence are covered; the screenshot pass reinstalls the app).
+- Release/archive signing and App Store validation.
+
+The UI-only gaps above are candidates for an XCUITest target in Phase 2. Two `FINFLOW_DEBUG_*` environment hooks used for deterministic simulator captures are compiled only under `#if DEBUG`; Release builds have no such route.
 
 ## 7. QA preview
 
@@ -140,12 +155,12 @@ Additional points that can only be confirmed in Xcode/simulator:
 - Embedded screenshot mode (`?embed=1`)
 - Real interactions: Dock tabs, add buttons, type switch, category selection, trend range, hide amounts, sheets and close buttons
 
-The native project's sample ledger values and the preview's rendered numbers match for the reference date 2026-12-10. Browser fonts are fallbacks; the app uses SF Pro / system Chinese fonts. After changes to tokens or layout, update both the SwiftUI view and the mirror.
+The native project's sample ledger values and the preview's rendered numbers match for the reference date 2026-12-10. Browser fonts are fallbacks; the app uses SF Pro / system Chinese fonts. Native captures in `preview/screenshots/native-*` supersede the browser images as the Phase 1 visual evidence; the browser mirror stays useful for quick iteration on Windows.
 
 ## 8. Recommended next actions (in order)
 
-1. On a Mac with Xcode 26: open `FinFlow.xcodeproj`, run `⌘B`, then `⌘U`; fix compiler/runtime issues if any.
-2. Run on iOS 26 simulator, inspect Home light/dark, add each entry type, delete an entry, and confirm balances.
-3. Take native screenshots and replace the browser QA images in the final Phase 1 handoff after visual comparison.
-4. Test Reduce Motion, Reduce Transparency, large Dynamic Type, small screens (iPhone SE class) and keyboard/PhotosPicker.
+1. Install on a physical iPhone and check the native glass, haptics, keyboard and PhotosPicker in the hand.
+2. Add an XCUITest target for: add expense (amount → save), add transfer, edit/delete an entry, then verify the Home totals and recent feed.
+3. Run the existing suite on iOS 17/18 simulator runtimes to exercise the non-glass fallback and a second device size.
+4. Accessibility pass: Reduce Motion, Reduce Transparency, VoiceOver, large Dynamic Type, contrast.
 5. Start Phase 2 (Transactions list, calendar ledger, filters, category management) on top of the same store and design primitives.

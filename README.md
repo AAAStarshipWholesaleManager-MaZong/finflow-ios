@@ -9,9 +9,9 @@ FinFlow is a native iOS personal-finance app built with **SwiftUI, SwiftData and
 
 | Home · Light | Add entry · Light | Home · Dark |
 | --- | --- | --- |
-| ![Home light](preview/screenshots/home-light.png) | ![Add entry light](preview/screenshots/add-top-light.png) | ![Home dark](preview/screenshots/home-dark.png) |
+| ![Home light](preview/screenshots/native-home-light.png) | ![Add entry light](preview/screenshots/native-add-filled-light.png) | ![Home dark](preview/screenshots/native-home-dark.png) |
 
-The images above are from `preview/`, a browser mirror used for design QA on this machine. They are **not simulator captures**. The app itself is pure SwiftUI; see [Verification](#verification-in-this-environment) for what has and has not been run.
+The images above are **real iOS Simulator captures** produced by the GitHub Actions macOS runner (macOS 26, Xcode 26.6, iOS 26.5 Simulator, iPhone 17 Pro). The Liquid Glass toolbar/Dock and `glassProminent` buttons are rendered by Apple's iOS 26 APIs. `preview/` still contains the earlier browser design-QA mirror and the full native screenshot set; see [Verification](#verification).
 
 ## What is in Phase 1
 
@@ -28,7 +28,7 @@ The images above are from `preview/`, a browser mirror used for design QA on thi
 - **Add-entry sheet** — type switcher, decimal amount input, horizontal category picker, account menu, date/time pickers, note, removable tags, single photo attachment via `PhotosPicker`, sticky native glass save button.
 - **Real persistence** — expense, income and transfer records insert into SwiftData. Transfers update both accounts and never enter income/expense summaries. Deleting an entry restores derived balances.
 - **Supporting sheets** — entry detail + confirmed delete, account/asset detail, and a “财务动态” sheet whose copy is computed from the actual ledger (no canned “AI” claims).
-- **Tests** — `FinFlowTests/FinanceCalculatorTests.swift` (seed totals, transfer rules, Decimal precision, delete rollback, 7-day trend boundaries).
+- **Tests** — `FinFlowTests/FinanceCalculatorTests.swift` (seed totals, transfer rules, Decimal precision, delete rollback, 7-day trend boundaries); **5 / 5 passed on the iOS 26.5 Simulator** in CI.
 
 ## Native Liquid Glass usage
 
@@ -60,7 +60,8 @@ FinFlow/
 │  │  └─ Placeholder/                 honest next-phase tabs
 │  └─ Resources/                      Assets.xcassets, AppIcon
 ├─ FinFlowTests/                      XCTest / SwiftData tests
-├─ preview/                           HTML design-QA mirror + screenshots (not the app)
+├─ .github/workflows/ios-ci.yml       macOS 26 + Xcode 26 CI, XCTest and simulator captures
+├─ preview/                           Native simulator captures + browser design-QA mirror
 ├─ design/app-icon.html               App icon source
 ├─ scripts/generate_xcodeproj.mjs     Reproducible project file generator
 ├─ DESIGN.md                          Design contract / tokens / glass rules
@@ -115,26 +116,48 @@ node scripts/generate_xcodeproj.mjs
 
 The project file is checked in; XcodeGen is not required.
 
-## Verification in this environment
+## Verification
 
-This work was produced in a **Windows** environment with **no Xcode, no macOS simulator and no Swift compiler**, so the native target has **not** been compiled or run here. That limitation is deliberate to state plainly.
+There is no macOS host in the local Windows workspace, so native iOS Simulator verification runs through GitHub Actions on a genuine Apple toolchain:
 
-What was actually checked here:
+| Item | Verified result |
+| --- | --- |
+| Runner | GitHub-hosted `macos-26-arm64`, macOS 26.7.3 |
+| Xcode | **Xcode 26.6** (17F113) |
+| Simulator | iOS 26.5 runtime, iPhone 17 Pro (plus other iPhone 17-family devices available) |
+| App target | Builds and launches successfully with the iOS 26 SDK |
+| XCTest | `Executed 5 tests, with 0 failures` — **TEST SUCCEEDED** |
+| Native screenshots | Home light/dark, add-entry empty/filled/transfer light, add-entry filled dark — all captured with `simctl io screenshot` |
+| Workflow | [`.github/workflows/ios-ci.yml`](.github/workflows/ios-ci.yml), run on every push to `main` |
+| Latest verified run | [Actions run 50640346469](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50640346469) (commit `5960d82`) |
 
-- All **35 Swift files** parse cleanly with a tree-sitter Swift grammar (0 syntax-error nodes).
-- `FinFlow.xcodeproj/project.pbxproj` parses with the `xcode` npm parser: 2 native targets, 35 Swift file references, 6 build configurations.
-- The Xcode project generator collected every Swift file in `FinFlow/` and `FinFlowTests/`.
-- Design-QA screenshots were rendered and inspected at 393 × 852, 375 × 812 and 430 × 932, in light and dark, plus the add-entry sheet.
-- Seed arithmetic and invariants were cross-checked in the test expectations and in the dashboard preview.
+The full native capture set is in `preview/screenshots/native-*.png`:
 
-Still required on a Mac before calling Phase 1 shipped:
+- `native-home-light.png`, `native-home-dark.png`
+- `native-add-expense-light.png` (empty, disabled save state)
+- `native-add-filled-light.png` (¥35 prefilled, enabled glass save state)
+- `native-add-transfer-light.png`
+- `native-add-expense-dark.png`
 
-- Build in Xcode 26 with the iOS 26 SDK; fix anything the Swift compiler reports.
-- Run `⌘U` and record XCTest results.
-- Run on iOS 26 Simulator and at least one physical device; check actual `.glassEffect` appearance, scrolling under the Dock, keyboard and PhotosPicker behaviour, Reduce Motion / Reduce Transparency, and Dynamic Type at large sizes.
-- Confirm first-launch seeding, relaunch persistence and transfer/delete balance consistency in the simulator.
+The first CI pass caught a test-only type ambiguity: XCTest also defines a `Category` type, so the test schema/fetch use `FinFlow.Category`. The app target itself compiled before that fix. `CI` then ran green twice, including the screenshot pass.
 
-The test suite is written and checked in but its results are **not** claimed here.
+Local checks still performed on Windows:
+
+- All 35 Swift files parse with a tree-sitter Swift grammar (0 syntax errors).
+- `project.pbxproj` parses with the `xcode` npm parser: 2 native targets, 35 Swift references, 6 build configurations.
+- Browser QA mirror screenshots were inspected at 393×852, 375×812 and 430×932, light and dark.
+- JavaScript syntax checks for the preview and project generator pass.
+
+Still **not** verified:
+
+- A physical iPhone (only the iPhone 17 Pro / iOS 26.5 simulator has been exercised).
+- iOS 17–25 fallback rendering; the CI run uses only iOS 26.5.
+- Reduce Motion / Reduce Transparency, VoiceOver and large Dynamic Type at accessibility sizes.
+- Keyboard, `PhotosPicker`, tags, date/time pickers and the full save flow by UI automation.
+- First-launch vs relaunch persistence in the simulator (unit tests cover SwiftData but not app relaunch).
+- Release/archive signing and App Store validation.
+
+The two `FINFLOW_DEBUG_*` environment hooks used for deterministic simulator captures are compiled only under `#if DEBUG` and never run in Release.
 
 ## Next phases
 

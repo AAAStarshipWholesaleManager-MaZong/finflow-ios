@@ -21,7 +21,15 @@ Interactions: Dock tabs, avatar, bell, eye, balance card (static in this mirror)
 
 ## Screenshots
 
-`screenshots/` holds the images inspected during Phase 1:
+`screenshots/native-*` are **real iOS Simulator captures** from GitHub Actions (macOS 26, Xcode 26.6, iOS 26.5 Simulator, iPhone 17 Pro):
+
+- `native-home-light.png`, `native-home-dark.png`
+- `native-add-expense-light.png` — empty form, disabled save
+- `native-add-filled-light.png` — ¥35 prefilled, enabled glass save button
+- `native-add-transfer-light.png`
+- `native-add-expense-dark.png`
+
+The remaining `screenshots/*.png` files are browser QA renders (the mirror in this folder) and supplementary only:
 
 - `home-light.png`, `home-dark.png` — 393 × 852
 - `home-full-light.png`, `home-dark-full.png` — full page at height 2080
