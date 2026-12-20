@@ -17,7 +17,13 @@ Open `index.html` directly in a browser. Prefer a viewport of at least 1200 px w
 | `hide=1` | `index.html?hide=1` | Starts with amounts masked |
 | `w`, `h` | `…&w=375&h=812` | Phone CSS dimensions |
 
-Interactions: Dock tabs, avatar, bell, eye, balance card (static in this mirror), quick actions, add sheet type switch, category tiles, trend range, sheet close buttons and scrim.
+Interactions: Dock tabs, avatar, bell, eye, quick actions, add sheet type switch, category tiles, trend range, sheet close buttons and scrim. The add sheet now accepts a typed amount; saving an expense/income updates the mirror's in-memory Home totals and recent row (running total: ¥28,560 − 35 = ¥28,525). `?amount=35` prefills the amount for the add view. This state is not persisted and is only a browser mirror of the native app.
+
+Serve it locally with:
+
+```bash
+node serve.mjs   # http://127.0.0.1:4173/
+```
 
 ## Screenshots
 

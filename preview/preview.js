@@ -52,6 +52,40 @@
   const expenseAccountBlock = $('#expenseAccountBlock');
   const transferAccountBlock = $('#transferAccountBlock');
   const typeOptions = $all('.type-option');
+  const amountInput = $('#amountInput');
+  const saveButton = $('#saveButton');
+  const categoryRow = $('.category-row', categoryBlock);
+
+  const expenseTilesHTML = categoryRow.innerHTML;
+  const incomeTilesHTML = `
+    <button class="cat-tile active" style="--tint:#10B981;">
+      <span class="cat-icon"><svg class="icon"><use href="#i-banknote"></use></svg></span>
+      <span class="cat-name">工资收入</span>
+    </button>
+    <button class="cat-tile" style="--tint:#F59E0B;">
+      <span class="cat-icon"><svg class="icon"><use href="#i-gift"></use></svg></span>
+      <span class="cat-name">奖金补贴</span>
+    </button>
+    <button class="cat-tile" style="--tint:#6366F1;">
+      <span class="cat-icon"><svg class="icon"><use href="#i-briefcase"></use></svg></span>
+      <span class="cat-name">兼职收入</span>
+    </button>
+    <button class="cat-tile" style="--tint:#16A34A;">
+      <span class="cat-icon"><svg class="icon"><use href="#i-chart-column"></use></svg></span>
+      <span class="cat-name">投资收益</span>
+    </button>
+    <button class="cat-tile" style="--tint:#14B8A6;">
+      <span class="cat-icon"><svg class="icon"><use href="#i-wallet"></use></svg></span>
+      <span class="cat-name">生活费</span>
+    </button>`;
+
+  // The browser mirror keeps a tiny in-memory ledger so the add flow can be
+  // exercised. These values are intentionally not persisted; this is not the app.
+  let previewTotal = 28560;
+  let previewIncome = 8500;
+  let previewExpense = 3240;
+  let currentKind = 'expense';
+  let currentRange = 'sevenDays';
 
   const placeholderData = {
     transactions: {
@@ -135,7 +169,155 @@
     applyAmountVisibility();
   }
 
+  function sanitizeAmountInput(value) {
+    let result = '';
+    let hasSeparator = false;
+    let fractionalDigits = 0;
+    let integerDigits = 0;
+
+    for (const character of String(value)) {
+      if (character >= '0' && character <= '9') {
+        if (hasSeparator) {
+          if (fractionalDigits >= 2) continue;
+          fractionalDigits += 1;
+        } else {
+          if (integerDigits >= 9) continue;
+          integerDigits += 1;
+        }
+        result += character;
+      } else if ((character === '.' || character === ',' || character === '。') && !hasSeparator) {
+        if (!result) result = '0';
+        hasSeparator = true;
+        result += '.';
+      }
+    }
+    return result;
+  }
+
+  function amountValue() {
+    const amount = Number(amountInput.value);
+    return Number.isFinite(amount) && amount > 0 ? Math.round(amount * 100) / 100 : 0;
+  }
+
+  function updateSaveState() {
+    const enabled = amountValue() > 0;
+    saveButton.disabled = !enabled;
+    saveButton.setAttribute('aria-disabled', enabled ? 'false' : 'true');
+  }
+
+  function setMoney(element, raw) {
+    if (!element) return;
+    element.dataset.raw = raw;
+    element.textContent = amountsHidden ? '••••••' : raw;
+  }
+
+  function formatSigned(value) {
+    if (value > 0) return '+' + formatMoney(value);
+    if (value < 0) return '−' + formatMoney(Math.abs(value));
+    return formatMoney(0);
+  }
+
+  function formatNet(value) {
+    return value < 0 ? '−' + formatMoney(Math.abs(value)) : formatMoney(value);
+  }
+
+  function refreshHomeAmounts() {
+    const net = previewIncome - previewExpense;
+    const rate = previewIncome > 0 ? (net / previewIncome) * 100 : 0;
+
+    setMoney($('.balance-amount', phone), formatNet(previewTotal));
+    setMoney($('.delta-pill strong', phone), formatSigned(net));
+    setMoney($('.balance-stats .stat-value.income', phone), formatMoney(previewIncome));
+    setMoney($('.balance-stats .stat-value.expense', phone), formatMoney(previewExpense));
+    setMoney($all('.balance-stats .stat-value', phone)[2], formatNet(net));
+    setMoney($('.metric-value.income', phone), formatMoney(previewIncome));
+    setMoney($('.metric-value.expense', phone), formatMoney(previewExpense));
+    setMoney($('.metric-value.net', phone), formatNet(net));
+    setMoney($('.savings-value', phone), (rate >= 0 ? '' : '−') + Math.abs(rate).toFixed(1) + '%');
+    const progress = $('.progress > span', phone);
+    if (progress) progress.style.width = Math.min(100, Math.max(0, rate)).toFixed(1) + '%';
+  }
+
+  function prependLedgerRow(kind, amount) {
+    const card = $('section[aria-label="最近交易"] .recent-card', phone);
+    if (!card) return;
+
+    const activeCategory = $('.cat-tile.active .cat-name', categoryRow);
+    let title = activeCategory ? activeCategory.textContent.trim() : '其他支出';
+    let meta = '今天 · 招行储蓄卡';
+    let icon = 'utensils';
+    let tint = '#F97316';
+    let amountClass = 'expense';
+    let amountText = '−' + formatMoney(amount);
+
+    if (kind === 'income') {
+      title = activeCategory ? activeCategory.textContent.trim() : '其他收入';
+      icon = 'banknote';
+      tint = '#10B981';
+      amountClass = 'income';
+      amountText = '+' + formatMoney(amount);
+    } else if (kind === 'transfer') {
+      title = '账户转账';
+      meta = '今天 · 招行储蓄卡 → 微信钱包';
+      icon = 'arrow-left-right';
+      tint = '#6366F1';
+      amountClass = 'transfer';
+      amountText = formatMoney(amount);
+    }
+
+    const row = document.createElement('div');
+    row.innerHTML = `
+      <button class="txn">
+        <span class="txn-icon" style="--tint:${tint};"><svg class="icon"><use href="#i-${icon}"></use></svg></span>
+        <span class="txn-main">
+          <span class="txn-title"></span>
+          <span class="txn-meta"></span>
+        </span>
+        <span class="txn-amount ${amountClass} money"></span>
+      </button>
+      <div class="row-rule"></div>`;
+    $('.txn-title', row).textContent = title;
+    $('.txn-meta', row).textContent = meta;
+    setMoney($('.txn-amount', row), amountText);
+    card.prepend(row);
+
+    const rows = $all('.txn', card);
+    if (rows.length > 6) {
+      const last = rows[rows.length - 1];
+      const previous = last.previousElementSibling;
+      if (previous && previous.classList.contains('row-rule')) previous.remove();
+      last.remove();
+    }
+  }
+
+  function savePreviewEntry() {
+    const amount = amountValue();
+    if (!amount) return;
+
+    if (currentKind === 'expense') {
+      previewTotal -= amount;
+      previewExpense += amount;
+      trendData.sevenDays.values[trendData.sevenDays.values.length - 1] += amount;
+      trendData.sevenDays.total += amount;
+      trendData.thirtyDays.values[trendData.thirtyDays.values.length - 1] += amount;
+      trendData.thirtyDays.total += amount;
+      trendData.month.values[trendData.month.values.length - 1] += amount;
+      trendData.month.total += amount;
+    } else if (currentKind === 'income') {
+      previewTotal += amount;
+      previewIncome += amount;
+    }
+
+    prependLedgerRow(currentKind, amount);
+    refreshHomeAmounts();
+    renderTrend(currentRange);
+    closeSheets();
+    amountInput.value = '';
+    updateSaveState();
+  }
+
   function renderTrend(range) {
+    currentRange = range;
     const data = trendData[range] || trendData.sevenDays;
     const max = Math.max(...data.values, 1);
     const dense = data.values.length > 14;
@@ -168,6 +350,7 @@
   }
 
   function setSheetKind(kind) {
+    currentKind = kind;
     typeOptions.forEach((button) => {
       const active = button.dataset.kind === kind;
       button.classList.toggle('active', active);
@@ -179,6 +362,14 @@
     expenseAccountBlock.classList.toggle('hidden', isTransfer);
     transferAccountBlock.classList.toggle('hidden', !isTransfer);
 
+    if (!isTransfer) {
+      const target = kind === 'income' ? 'income' : 'expense';
+      if (categoryRow.dataset.kind !== target) {
+        categoryRow.innerHTML = target === 'income' ? incomeTilesHTML : expenseTilesHTML;
+        categoryRow.dataset.kind = target;
+      }
+    }
+
     amountCaption.textContent = isTransfer ? '转账金额' : '金额';
     accountCaption.textContent = kind === 'income' ? '收入账户' : '支出账户';
     saveLabel.textContent = isTransfer
@@ -186,13 +377,15 @@
       : kind === 'income'
         ? '保存收入'
         : '保存支出';
-    const saveButton = $('.save-button');
-    if (saveButton) saveButton.setAttribute('aria-label', saveLabel.textContent);
+    saveButton.setAttribute('aria-label', saveLabel.textContent);
+    updateSaveState();
   }
 
   function openAdd(kind) {
     const targetKind = ['expense', 'income', 'transfer'].includes(kind) ? kind : 'expense';
     closeSheets();
+    const presetAmount = params.get('amount');
+    amountInput.value = presetAmount ? sanitizeAmountInput(presetAmount) : '';
     setSheetKind(targetKind);
     addSheet.classList.add('open');
     addSheet.setAttribute('aria-hidden', 'false');
@@ -238,6 +431,10 @@
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
 
+    if (target.closest('#saveButton')) {
+      savePreviewEntry();
+      return;
+    }
     if (target.closest('#scrim')) {
       closeSheets();
       return;
@@ -290,10 +487,17 @@
     }
   });
 
+  amountInput.addEventListener('input', () => {
+    const sanitised = sanitizeAmountInput(amountInput.value);
+    if (sanitised !== amountInput.value) amountInput.value = sanitised;
+    updateSaveState();
+  });
+
   // Initial state.
   renderTrend('sevenDays');
   applyAmountVisibility();
   setSheetKind('expense');
+  updateSaveState();
 
   if (params.get('hide') === '1') {
     amountsHidden = true;

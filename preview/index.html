@@ -16,7 +16,7 @@
         <li>Native glass: <code>.glassEffect(.regular...)</code>, <code>GlassEffectContainer</code></li>
         <li>Native buttons: <code>.buttonStyle(.glass)</code> / <code>.glassProminent</code></li>
         <li>Data: one SwiftData store, <code>Decimal</code> money, derived balances</li>
-        <li>Try the <strong>+</strong>, eye, bell and tab controls</li>
+        <li>Try <strong>+</strong> → type an amount → save: the balance updates in this mirror</li>
       </ul>
       <div class="rule"></div>
       <p class="muted">Query parameters used for automated screenshots: <code>?embed=1&amp;theme=dark&amp;view=add&amp;h=852</code>. Browser fonts here are system fallbacks; iOS uses SF Pro and PingFang.</p>
@@ -350,7 +350,7 @@
               <span class="field-caption" id="amountCaption">金额</span>
               <div class="amount-line">
                 <span class="amount-currency">¥</span>
-                <span class="amount-value">35.00</span>
+                <input class="amount-value amount-input" id="amountInput" type="text" inputmode="decimal" autocomplete="off" aria-label="金额" placeholder="0.00" value="">
               </div>
               <div class="amount-rule"></div>
             </div>
@@ -467,7 +467,7 @@
             </div>
           </div>
           <div class="savebar">
-            <button class="save-button" data-close-sheet aria-label="保存支出">
+            <button class="save-button" id="saveButton" aria-label="保存支出" disabled>
               <svg class="icon"><use href="#i-check"></use></svg>
               <span id="saveLabel">保存支出</span>
             </button>
