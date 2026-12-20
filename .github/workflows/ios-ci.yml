@@ -1,0 +1,112 @@
+name: FinFlow iOS CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Xcode build, XCTest and simulator capture
+    runs-on: macos-26
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show available Apple toolchains
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Xcode applications:"
+          ls -d /Applications/Xcode*.app || true
+          XCODE_APP="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -z "$XCODE_APP" ]; then
+            XCODE_APP="/Applications/Xcode.app"
+          fi
+          echo "Selected: $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+          echo "--- runtimes ---"
+          xcrun simctl list runtimes
+          echo "--- available iPhone simulators ---"
+          xcrun simctl list devices available | grep -E "iPhone|iOS 26|iOS 18|iOS 17" || true
+
+      - name: Build and run XCTest on iOS Simulator
+        id: test
+        shell: bash
+        run: |
+          set -euo pipefail
+          UDID="$(python3 - <<'PY'
+          import json, subprocess, sys
+          data = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))
+          for runtime, devices in data.get("devices", {}).items():
+              if "iOS-26" not in runtime:
+                  continue
+              for device in devices:
+                  if device.get("isAvailable", True) and device.get("name", "").startswith("iPhone"):
+                      print(device["udid"])
+                      sys.exit(0)
+          # Fall back to the newest available iPhone runtime if an iOS 26 runtime is not installed.
+          for runtime, devices in data.get("devices", {}).items():
+              for device in devices:
+                  if device.get("isAvailable", True) and device.get("name", "").startswith("iPhone"):
+                      print(device["udid"])
+                      sys.exit(0)
+          sys.exit(1)
+          PY
+          )"
+          echo "simulator_udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "Selected simulator: $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          set -o pipefail
+          xcodebuild \
+            -project FinFlow.xcodeproj \
+            -scheme FinFlow \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath build \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            test
+
+      - name: Install and launch app for simulator screenshots
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          UDID="${{ steps.test.outputs.simulator_udid }}"
+          APP="$(find build/Build/Products -type d -name 'FinFlow.app' | head -1)"
+          echo "App: $APP"
+          test -n "$APP"
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl ui "$UDID" appearance light
+          xcrun simctl launch "$UDID" com.finflow.app
+          sleep 3
+          xcrun simctl io "$UDID" screenshot native-home-light.png
+          xcrun simctl terminate "$UDID" com.finflow.app || true
+          xcrun simctl ui "$UDID" appearance dark
+          xcrun simctl launch "$UDID" com.finflow.app
+          sleep 3
+          xcrun simctl io "$UDID" screenshot native-home-dark.png
+          xcrun simctl terminate "$UDID" com.finflow.app || true
+          mkdir -p artifacts
+          cp native-home-light.png native-home-dark.png artifacts/
+          ls -la artifacts
+
+      - name: Upload XCTest bundle, logs and simulator screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: finflow-ios-ci-artifacts
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            TestResults.xcresult
+            native-home-light.png
+            native-home-dark.png
+            ~/Library/Logs/DiagnosticReports/**

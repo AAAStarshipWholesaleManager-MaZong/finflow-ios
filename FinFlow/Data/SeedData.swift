@@ -1,0 +1,424 @@
+import Foundation
+import SwiftData
+
+/// Creates the local sample ledger on first launch. It uses the same entities and
+/// calculation rules as user-entered data; nothing here is hard-coded into the UI.
+///
+/// Sample totals: total balance ¥28,560.00, this month income ¥8,500.00,
+/// expense ¥3,240.00, net ¥5,260.00, previous month net ¥200.00.
+enum SeedData {
+    private struct CategorySeed {
+        let name: String
+        let icon: String
+        let colorHex: String
+        let isDefault: Bool
+    }
+
+    static func seedIfNeeded(
+        in context: ModelContext,
+        now: Date = .now,
+        calendar: Calendar = .current
+    ) {
+        do {
+            let existingAccounts = try context.fetchCount(FetchDescriptor<Account>())
+            let existingProfiles = try context.fetchCount(FetchDescriptor<UserProfile>())
+            // A profile acts as a "store initialised" marker so clearing accounts later
+            // never resurrects the sample ledger.
+            if existingAccounts > 0 || existingProfiles > 0 {
+                return
+            }
+        } catch {
+            return
+        }
+
+        // Accounts: opening balances total ¥23,100.00.
+        let bank = Account(
+            name: "招行储蓄卡",
+            type: .debitCard,
+            initialBalance: Decimal(20_000),
+            icon: "creditcard.fill",
+            colorHex: "#172554",
+            note: "工资卡",
+            createdAt: now.addingTimeInterval(-40)
+        )
+        let wechat = Account(
+            name: "微信钱包",
+            type: .wechat,
+            initialBalance: Decimal(1_100),
+            icon: "message.fill",
+            colorHex: "#10B981",
+            note: "日常小额支付",
+            createdAt: now.addingTimeInterval(-30)
+        )
+        let alipay = Account(
+            name: "支付宝",
+            type: .alipay,
+            initialBalance: Decimal(1_500),
+            icon: "yensign.circle.fill",
+            colorHex: "#2563EB",
+            note: "线上消费与兼职收入",
+            createdAt: now.addingTimeInterval(-20)
+        )
+        let cash = Account(
+            name: "现金",
+            type: .cash,
+            initialBalance: Decimal(500),
+            icon: "banknote.fill",
+            colorHex: "#F59E0B",
+            note: "备用现金",
+            createdAt: now.addingTimeInterval(-10)
+        )
+        let accounts = [bank, wechat, alipay, cash]
+        for account in accounts {
+            context.insert(account)
+        }
+
+        // Expense categories.
+        let expenseSeeds: [CategorySeed] = [
+            .init(name: "餐饮美食", icon: "fork.knife", colorHex: "#F97316", isDefault: true),
+            .init(name: "交通出行", icon: "tram.fill", colorHex: "#3B82F6", isDefault: false),
+            .init(name: "购物消费", icon: "bag.fill", colorHex: "#EC4899", isDefault: false),
+            .init(name: "日常生活", icon: "basket.fill", colorHex: "#14B8A6", isDefault: false),
+            .init(name: "娱乐休闲", icon: "gamecontroller.fill", colorHex: "#8B5CF6", isDefault: false),
+            .init(name: "住房缴费", icon: "house.fill", colorHex: "#64748B", isDefault: false),
+            .init(name: "医疗健康", icon: "cross.case.fill", colorHex: "#EF4444", isDefault: false),
+            .init(name: "教育学习", icon: "book.fill", colorHex: "#6366F1", isDefault: false),
+            .init(name: "数码电子", icon: "laptopcomputer", colorHex: "#0EA5E9", isDefault: false),
+            .init(name: "旅游旅行", icon: "airplane", colorHex: "#22C55E", isDefault: false),
+            .init(name: "人情往来", icon: "gift.fill", colorHex: "#F59E0B", isDefault: false),
+            .init(name: "其他支出", icon: "ellipsis.circle.fill", colorHex: "#94A3B8", isDefault: false)
+        ]
+
+        // Income categories.
+        let incomeSeeds: [CategorySeed] = [
+            .init(name: "工资收入", icon: "banknote.fill", colorHex: "#10B981", isDefault: true),
+            .init(name: "奖金补贴", icon: "rosette", colorHex: "#F59E0B", isDefault: false),
+            .init(name: "兼职收入", icon: "briefcase.fill", colorHex: "#6366F1", isDefault: false),
+            .init(name: "投资收益", icon: "chart.line.uptrend.xyaxis", colorHex: "#16A34A", isDefault: false),
+            .init(name: "生活费", icon: "wallet.pass.fill", colorHex: "#14B8A6", isDefault: false),
+            .init(name: "转账收入", icon: "arrow.left.arrow.right.circle.fill", colorHex: "#6366F1", isDefault: false),
+            .init(name: "其他收入", icon: "plus.circle.fill", colorHex: "#94A3B8", isDefault: false)
+        ]
+
+        var categoryByName: [String: Category] = [:]
+        for (index, seed) in expenseSeeds.enumerated() {
+            let category = Category(
+                name: seed.name,
+                kind: .expense,
+                icon: seed.icon,
+                colorHex: seed.colorHex,
+                isDefault: seed.isDefault,
+                sortOrder: index,
+                createdAt: now.addingTimeInterval(Double(index) * 0.001)
+            )
+            context.insert(category)
+            categoryByName[seed.name] = category
+        }
+        for (index, seed) in incomeSeeds.enumerated() {
+            let category = Category(
+                name: seed.name,
+                kind: .income,
+                icon: seed.icon,
+                colorHex: seed.colorHex,
+                isDefault: seed.isDefault,
+                sortOrder: index,
+                createdAt: now.addingTimeInterval(Double(index) * 0.001)
+            )
+            context.insert(category)
+            categoryByName[seed.name] = category
+        }
+
+        let profile = UserProfile(displayName: "林溪", currencyCode: "CNY", createdAt: now)
+        context.insert(profile)
+
+        var insertionIndex = 0
+        func createdAt() -> Date {
+            insertionIndex += 1
+            return now.addingTimeInterval(-1 + Double(insertionIndex) * 0.001)
+        }
+
+        func addTransaction(
+            _ amount: Decimal,
+            _ kind: TransactionKind,
+            note: String,
+            category name: String,
+            account: Account,
+            date: Date,
+            tags: [String] = []
+        ) {
+            let transaction = Transaction(
+                amount: amount,
+                kind: kind,
+                date: date,
+                note: note,
+                tags: tags,
+                account: account,
+                category: categoryByName[name],
+                createdAt: createdAt()
+            )
+            context.insert(transaction)
+        }
+
+        // MARK: Previous month — net +¥200.00 (income ¥7,800.00, expense ¥7,600.00)
+
+        addTransaction(
+            Decimal(7_800), .income,
+            note: "工资到账",
+            category: "工资收入",
+            account: bank,
+            date: previousMonthDate(day: 5, hour: 9, minute: 0, now: now, calendar: calendar),
+            tags: ["工资"]
+        )
+        addTransaction(
+            Decimal(2_200), .expense,
+            note: "房租",
+            category: "住房缴费",
+            account: bank,
+            date: previousMonthDate(day: 2, hour: 10, minute: 0, now: now, calendar: calendar)
+        )
+        addTransaction(
+            Decimal(320), .expense,
+            note: "工作日午餐",
+            category: "餐饮美食",
+            account: bank,
+            date: previousMonthDate(day: 4, hour: 12, minute: 10, now: now, calendar: calendar)
+        )
+        addTransaction(
+            Decimal(380), .expense,
+            note: "周末聚餐",
+            category: "餐饮美食",
+            account: bank,
+            date: previousMonthDate(day: 8, hour: 19, minute: 5, now: now, calendar: calendar)
+        )
+        addTransaction(
+            Decimal(280), .expense,
+            note: "外卖",
+            category: "餐饮美食",
+            account: bank,
+            date: previousMonthDate(day: 15, hour: 12, minute: 40, now: now, calendar: calendar)
+        )
+        addTransaction(
+            Decimal(320), .expense,
+            note: "朋友聚餐",
+            category: "餐饮美食",
+            account: bank,
+            date: previousMonthDate(day: 22, hour: 19, minute: 30, now: now, calendar: calendar)
+        )
+        addTransaction(
+            Decimal(1_500), .expense,
+            note: "家电",
+            category: "购物消费",
+            account: bank,
+            date: previousMonthDate(day: 10, hour: 20, minute: 15, now: now, calendar: calendar)
+        )
+        addTransaction(
+            Decimal(500), .expense,
+            note: "通勤交通",
+            category: "交通出行",
+            account: bank,
+            date: previousMonthDate(day: 12, hour: 8, minute: 20, now: now, calendar: calendar)
+        )
+        addTransaction(
+            Decimal(700), .expense,
+            note: "电影与聚会",
+            category: "娱乐休闲",
+            account: bank,
+            date: previousMonthDate(day: 14, hour: 21, minute: 0, now: now, calendar: calendar)
+        )
+        addTransaction(
+            Decimal(400), .expense,
+            note: "日用品",
+            category: "日常生活",
+            account: bank,
+            date: previousMonthDate(day: 16, hour: 18, minute: 25, now: now, calendar: calendar)
+        )
+        addTransaction(
+            Decimal(300), .expense,
+            note: "门诊",
+            category: "医疗健康",
+            account: bank,
+            date: previousMonthDate(day: 18, hour: 10, minute: 30, now: now, calendar: calendar)
+        )
+        addTransaction(
+            Decimal(400), .expense,
+            note: "线上课程",
+            category: "教育学习",
+            account: bank,
+            date: previousMonthDate(day: 20, hour: 15, minute: 0, now: now, calendar: calendar)
+        )
+        addTransaction(
+            Decimal(300), .expense,
+            note: "杂项支出",
+            category: "其他支出",
+            account: bank,
+            date: previousMonthDate(day: 25, hour: 11, minute: 10, now: now, calendar: calendar)
+        )
+
+        // MARK: Current month — income ¥8,500.00, expense ¥3,240.00, net ¥5,260.00
+
+        addTransaction(
+            Decimal(8_000), .income,
+            note: "工资到账",
+            category: "工资收入",
+            account: bank,
+            date: currentMonthDate(day: 5, hour: 9, minute: 15, now: now, calendar: calendar),
+            tags: ["工资"]
+        )
+        addTransaction(
+            Decimal(500), .income,
+            note: "设计兼职",
+            category: "兼职收入",
+            account: alipay,
+            date: currentMonthDate(day: 10, hour: 14, minute: 30, now: now, calendar: calendar),
+            tags: ["兼职"]
+        )
+        addTransaction(
+            Decimal(2_200), .expense,
+            note: "房租",
+            category: "住房缴费",
+            account: bank,
+            date: currentMonthDate(day: 2, hour: 9, minute: 0, now: now, calendar: calendar),
+            tags: ["住房"]
+        )
+        addTransaction(
+            Decimal(83), .expense,
+            note: "超市食材",
+            category: "餐饮美食",
+            account: wechat,
+            date: currentMonthDate(day: 3, hour: 18, minute: 40, now: now, calendar: calendar),
+            tags: ["餐饮"]
+        )
+        addTransaction(
+            Decimal(62), .expense,
+            note: "周末聚餐",
+            category: "餐饮美食",
+            account: alipay,
+            date: currentMonthDate(day: 4, hour: 19, minute: 20, now: now, calendar: calendar),
+            tags: ["餐饮"]
+        )
+        addTransaction(
+            Decimal(48), .expense,
+            note: "晚餐",
+            category: "餐饮美食",
+            account: wechat,
+            date: currentMonthDate(day: 6, hour: 12, minute: 35, now: now, calendar: calendar),
+            tags: ["餐饮"]
+        )
+        addTransaction(
+            Decimal(180), .expense,
+            note: "地铁与打车",
+            category: "交通出行",
+            account: alipay,
+            date: currentMonthDate(day: 7, hour: 8, minute: 15, now: now, calendar: calendar)
+        )
+        addTransaction(
+            Decimal(386), .expense,
+            note: "冬季外套",
+            category: "购物消费",
+            account: alipay,
+            date: currentMonthDate(day: 8, hour: 20, minute: 10, now: now, calendar: calendar)
+        )
+        addTransaction(
+            Decimal(126), .expense,
+            note: "电影票",
+            category: "娱乐休闲",
+            account: wechat,
+            date: currentMonthDate(day: 9, hour: 21, minute: 0, now: now, calendar: calendar)
+        )
+        addTransaction(
+            Decimal(35), .expense,
+            note: "午餐",
+            category: "餐饮美食",
+            account: wechat,
+            date: currentMonthDate(day: 10, hour: 12, minute: 20, now: now, calendar: calendar),
+            tags: ["餐饮"]
+        )
+        addTransaction(
+            Decimal(120), .expense,
+            note: "日用品",
+            category: "日常生活",
+            account: wechat,
+            date: currentMonthDate(day: 10, hour: 18, minute: 5, now: now, calendar: calendar)
+        )
+
+        // A transfer changes two balances and never changes income or expense totals.
+        let transfer = Transfer(
+            amount: Decimal(500),
+            date: currentMonthDate(day: 9, hour: 10, minute: 0, now: now, calendar: calendar),
+            note: "本月生活费",
+            fromAccount: bank,
+            toAccount: wechat,
+            createdAt: createdAt()
+        )
+        context.insert(transfer)
+
+        do {
+            try context.save()
+        } catch {
+            assertionFailure("FinFlow seed data could not be saved.")
+        }
+    }
+
+    // MARK: Date helpers
+
+    private static func currentMonthDate(
+        day: Int,
+        hour: Int,
+        minute: Int,
+        now: Date,
+        calendar: Calendar
+    ) -> Date {
+        let today = calendar.component(.day, from: now)
+        let clampedDay = min(max(day, 1), max(today, 1))
+        let candidate = date(
+            inMonthOffset: 0,
+            day: clampedDay,
+            hour: hour,
+            minute: minute,
+            now: now,
+            calendar: calendar
+        )
+        return min(candidate, now)
+    }
+
+    private static func previousMonthDate(
+        day: Int,
+        hour: Int,
+        minute: Int,
+        now: Date,
+        calendar: Calendar
+    ) -> Date {
+        date(
+            inMonthOffset: -1,
+            day: day,
+            hour: hour,
+            minute: minute,
+            now: now,
+            calendar: calendar
+        )
+    }
+
+    private static func date(
+        inMonthOffset offset: Int,
+        day: Int,
+        hour: Int,
+        minute: Int,
+        now: Date,
+        calendar: Calendar
+    ) -> Date {
+        var monthComponents = calendar.dateComponents([.year, .month], from: now)
+        monthComponents.day = 1
+        let monthStart = calendar.date(from: monthComponents) ?? now
+        let shiftedMonth = calendar.date(byAdding: .month, value: offset, to: monthStart) ?? monthStart
+        let shiftedComponents = calendar.dateComponents([.year, .month], from: shiftedMonth)
+        let daysInMonth = calendar.range(of: .day, in: .month, for: shiftedMonth)?.count ?? 28
+
+        var target = shiftedComponents
+        target.day = min(max(day, 1), daysInMonth)
+        target.hour = hour
+        target.minute = minute
+        target.second = 0
+        target.nanosecond = 0
+        return calendar.date(from: target) ?? now
+    }
+}

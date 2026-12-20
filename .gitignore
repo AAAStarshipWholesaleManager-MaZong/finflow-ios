@@ -1,0 +1,15 @@
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcresult
+
+# macOS
+.DS_Store
+
+# Local QA tooling (not part of the iOS target)
+preview/.tools/
+preview/.edge-*/
+preview/.edge-profile*/
+node_modules/

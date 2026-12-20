@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FinFlow — Phase 1 Design QA</title>
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body>
+  <div class="stage">
+    <aside class="notes">
+      <div class="eyebrow">Phase 1 · Design QA</div>
+      <h1>FinFlow<br>Home prototype</h1>
+      <p>This HTML sheet mirrors the SwiftUI layout and tokens for visual review on this machine. The shipping app is native SwiftUI; its glass surfaces are rendered by Apple's iOS 26 Liquid Glass API.</p>
+      <ul>
+        <li>Native glass: <code>.glassEffect(.regular...)</code>, <code>GlassEffectContainer</code></li>
+        <li>Native buttons: <code>.buttonStyle(.glass)</code> / <code>.glassProminent</code></li>
+        <li>Data: one SwiftData store, <code>Decimal</code> money, derived balances</li>
+        <li>Try the <strong>+</strong>, eye, bell and tab controls</li>
+      </ul>
+      <div class="rule"></div>
+      <p class="muted">Query parameters used for automated screenshots: <code>?embed=1&amp;theme=dark&amp;view=add&amp;h=852</code>. Browser fonts here are system fallbacks; iOS uses SF Pro and PingFang.</p>
+      <p class="muted">Sample ledger at 2026-12-10: total ¥28,560.00 · income ¥8,500.00 · expense ¥3,240.00 · net ¥5,260.00.</p>
+    </aside>
+
+    <div class="phone-wrap">
+      <div class="phone" id="phone" data-theme="light">
+        <div class="ambient" aria-hidden="true"></div>
+
+        <svg id="iconSprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"></svg>
+
+        <div class="statusbar" aria-hidden="true">
+          <span>9:41</span>
+          <span class="status-icons">
+            <svg class="icon"><use href="#i-signal"></use></svg>
+            <svg class="icon"><use href="#i-wifi"></use></svg>
+            <svg class="icon"><use href="#i-battery-full"></use></svg>
+          </span>
+        </div>
+        <div class="dynamic-island" aria-hidden="true"></div>
+
+        <header class="topbar glass" aria-label="顶部工具栏">
+          <button class="avatar" data-tab="profile" aria-label="个人中心">
+            <span class="avatar-face">林</span>
+          </button>
+          <div class="greeting">
+            <p class="greeting-title">晚上好，林溪</p>
+            <span class="greeting-date">12月10日 周四</span>
+          </div>
+          <div class="top-actions">
+            <button class="icon-button" id="pulseButton" aria-label="财务动态">
+              <svg class="icon"><use href="#i-bell"></use></svg>
+              <span class="bell-dot"></span>
+            </button>
+            <button class="icon-button" id="hideButton" aria-label="隐藏金额">
+              <svg class="icon eye-open"><use href="#i-eye"></use></svg>
+              <svg class="icon eye-closed hidden"><use href="#i-eye-off"></use></svg>
+            </button>
+          </div>
+        </header>
+
+        <main class="home-scroll" id="homeScroll">
+          <div class="content">
+            <div class="greeting-block">
+              <h2>欢迎回来</h2>
+              <p>这是你本月的财务概览。</p>
+            </div>
+
+            <div class="balance-card" role="group" aria-label="总资产">
+              <svg class="flow-field" viewBox="0 0 353 219" preserveAspectRatio="none" aria-hidden="true">
+                <g fill="none" stroke="rgba(255,255,255,.085)" stroke-width="1" stroke-linecap="round">
+                  <path d="M-30 132 C 70 116, 170 154, 383 100"></path>
+                  <path d="M-30 156 C 80 140, 185 176, 383 124"></path>
+                  <path d="M-30 180 C 90 164, 200 198, 383 148"></path>
+                  <path d="M-30 204 C 100 188, 215 220, 383 172"></path>
+                  <path d="M-30 228 C 110 212, 230 242, 383 196"></path>
+                </g>
+                <circle cx="318" cy="-18" r="118" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1"></circle>
+              </svg>
+              <div class="balance-inner">
+                <div class="balance-head">
+                  <span class="balance-eyebrow">TOTAL BALANCE</span>
+                  <span class="balance-accounts">4 个账户 <svg class="icon"><use href="#i-chevron-right"></use></svg></span>
+                </div>
+                <div class="balance-amount money">¥28,560.00</div>
+                <div class="delta-pill">
+                  <svg class="icon"><use href="#i-arrow-up-right"></use></svg>
+                  <span>较上月</span>
+                  <strong class="money">+¥5,260.00</strong>
+                </div>
+                <div class="balance-rule"></div>
+                <div class="balance-stats">
+                  <div class="balance-stat">
+                    <span class="stat-label">INCOME</span>
+                    <span class="stat-value income money">¥8,500.00</span>
+                  </div>
+                  <div class="balance-stat">
+                    <span class="stat-label">EXPENSE</span>
+                    <span class="stat-value expense money">¥3,240.00</span>
+                  </div>
+                  <div class="balance-stat">
+                    <span class="stat-label">NET SAVINGS</span>
+                    <span class="stat-value money">¥5,260.00</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="quick-card" aria-label="快捷操作">
+              <button class="quick" data-add-kind="expense" style="--tint: var(--expense);">
+                <span class="quick-icon"><svg class="icon"><use href="#i-arrow-up-right"></use></svg></span>
+                <span class="quick-label">记支出</span>
+              </button>
+              <button class="quick" data-add-kind="income" style="--tint: var(--income);">
+                <span class="quick-icon"><svg class="icon"><use href="#i-arrow-down-left"></use></svg></span>
+                <span class="quick-label">记收入</span>
+              </button>
+              <button class="quick" data-add-kind="transfer" style="--tint: var(--transfer);">
+                <span class="quick-icon"><svg class="icon"><use href="#i-arrow-left-right"></use></svg></span>
+                <span class="quick-label">转账</span>
+              </button>
+              <button class="quick" data-tab="transactions" style="--tint: var(--neutral);">
+                <span class="quick-icon"><svg class="icon"><use href="#i-receipt"></use></svg></span>
+                <span class="quick-label">全部账单</span>
+              </button>
+            </div>
+
+            <section class="card" aria-label="本月概览">
+              <div class="card-head">
+                <h3 class="card-title">本月概览</h3>
+                <span class="month-chip">12月</span>
+              </div>
+              <div class="metrics">
+                <div class="metric">
+                  <div class="metric-label"><span class="metric-dot" style="--dot: var(--income);"></span>收入</div>
+                  <span class="metric-value income money">¥8,500.00</span>
+                </div>
+                <div class="metric">
+                  <div class="metric-label"><span class="metric-dot" style="--dot: var(--expense);"></span>支出</div>
+                  <span class="metric-value expense money">¥3,240.00</span>
+                </div>
+                <div class="metric">
+                  <div class="metric-label"><span class="metric-dot" style="--dot: var(--neutral);"></span>净结余</div>
+                  <span class="metric-value net money">¥5,260.00</span>
+                </div>
+              </div>
+              <div class="overview-rule"></div>
+              <div class="savings">
+                <div class="savings-head">
+                  <span class="savings-label">储蓄率</span>
+                  <span class="savings-value money">61.9%</span>
+                </div>
+                <div class="progress"><span></span></div>
+              </div>
+            </section>
+
+            <section class="section-block" aria-label="最近交易">
+              <div class="section-head">
+                <h3 class="section-title">最近交易</h3>
+                <button class="all-link" data-tab="transactions">全部 <svg class="icon"><use href="#i-chevron-right"></use></svg></button>
+              </div>
+              <div class="recent-card">
+                <button class="txn">
+                  <span class="txn-icon" style="--tint:#14B8A6;"><svg class="icon"><use href="#i-basket"></use></svg></span>
+                  <span class="txn-main">
+                    <span class="txn-title">日用品</span>
+                    <span class="txn-meta">今天 · 微信钱包</span>
+                  </span>
+                  <span class="txn-amount expense money">−¥120.00</span>
+                </button>
+                <div class="row-rule"></div>
+                <button class="txn">
+                  <span class="txn-icon" style="--tint:#6366F1;"><svg class="icon"><use href="#i-briefcase"></use></svg></span>
+                  <span class="txn-main">
+                    <span class="txn-title">设计兼职</span>
+                    <span class="txn-meta">今天 · 支付宝</span>
+                  </span>
+                  <span class="txn-amount income money">+¥500.00</span>
+                </button>
+                <div class="row-rule"></div>
+                <button class="txn">
+                  <span class="txn-icon" style="--tint:#F97316;"><svg class="icon"><use href="#i-utensils"></use></svg></span>
+                  <span class="txn-main">
+                    <span class="txn-title">午餐</span>
+                    <span class="txn-meta">今天 · 微信钱包</span>
+                  </span>
+                  <span class="txn-amount expense money">−¥35.00</span>
+                </button>
+                <div class="row-rule"></div>
+                <button class="txn">
+                  <span class="txn-icon" style="--tint:#8B5CF6;"><svg class="icon"><use href="#i-gamepad"></use></svg></span>
+                  <span class="txn-main">
+                    <span class="txn-title">电影票</span>
+                    <span class="txn-meta">昨天 · 微信钱包</span>
+                  </span>
+                  <span class="txn-amount expense money">−¥126.00</span>
+                </button>
+                <div class="row-rule"></div>
+                <button class="txn">
+                  <span class="txn-icon" style="--tint:#6366F1;"><svg class="icon"><use href="#i-arrow-left-right"></use></svg></span>
+                  <span class="txn-main">
+                    <span class="txn-title">账户转账</span>
+                    <span class="txn-meta">昨天 · 招行储蓄卡 → 微信钱包</span>
+                  </span>
+                  <span class="txn-amount transfer money">¥500.00</span>
+                </button>
+                <div class="row-rule"></div>
+                <button class="txn">
+                  <span class="txn-icon" style="--tint:#EC4899;"><svg class="icon"><use href="#i-bag"></use></svg></span>
+                  <span class="txn-main">
+                    <span class="txn-title">冬季外套</span>
+                    <span class="txn-meta">12月8日 · 支付宝</span>
+                  </span>
+                  <span class="txn-amount expense money">−¥386.00</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="card" aria-label="消费趋势">
+              <div class="trend-head">
+                <div>
+                  <h3 class="card-title">消费趋势</h3>
+                  <p class="trend-sub" id="trendSub">近 7 天支出</p>
+                </div>
+                <span class="trend-total money" id="trendTotal">¥957.00</span>
+              </div>
+              <div class="range-picker" role="tablist" aria-label="消费趋势时间范围">
+                <button class="range-option active" data-range="sevenDays" role="tab" aria-selected="true">7天</button>
+                <button class="range-option" data-range="thirtyDays" role="tab" aria-selected="false">30天</button>
+                <button class="range-option" data-range="month" role="tab" aria-selected="false">本月</button>
+              </div>
+              <div class="chart" aria-label="消费趋势柱状图">
+                <div class="chart-bars" id="chartBars"></div>
+                <div class="chart-labels" id="chartLabels"></div>
+              </div>
+            </section>
+
+            <div class="privacy-note">
+              <svg class="icon"><use href="#i-lock"></use></svg>
+              <span>数据仅保存在本机 · 统计由真实账单实时计算</span>
+            </div>
+          </div>
+        </main>
+
+        <nav class="dock glass" aria-label="FinFlow 主导航">
+          <button class="dock-tab active" data-tab="home" aria-label="首页">
+            <svg class="icon"><use href="#i-house"></use></svg>
+            <span class="dock-label">首页</span>
+          </button>
+          <button class="dock-tab" data-tab="transactions" aria-label="账单">
+            <svg class="icon"><use href="#i-receipt"></use></svg>
+            <span class="dock-label">账单</span>
+          </button>
+          <div class="dock-add-wrap">
+            <button class="dock-add" id="addButton" aria-label="记一笔">
+              <svg class="icon"><use href="#i-plus"></use></svg>
+            </button>
+          </div>
+          <button class="dock-tab" data-tab="statistics" aria-label="统计">
+            <svg class="icon"><use href="#i-chart-pie"></use></svg>
+            <span class="dock-label">统计</span>
+          </button>
+          <button class="dock-tab" data-tab="profile" aria-label="我的">
+            <svg class="icon"><use href="#i-user"></use></svg>
+            <span class="dock-label">我的</span>
+          </button>
+        </nav>
+
+        <section class="placeholder" id="placeholder" aria-hidden="true">
+          <div class="placeholder-nav" id="placeholderNav">账单</div>
+          <div class="placeholder-body">
+            <div class="ph-icon" id="placeholderIcon"><svg class="icon"><use href="#i-receipt"></use></svg></div>
+            <h3 id="placeholderTitle">账单</h3>
+            <p id="placeholderText"></p>
+            <span class="phase-chip">下一阶段</span>
+          </div>
+        </section>
+
+        <div class="scrim" id="scrim"></div>
+
+        <!-- Financial pulse (native: FinancePulseSheet) -->
+        <section class="pulse-sheet" id="pulseSheet" aria-hidden="true" aria-label="财务动态">
+          <div class="sheet-handle"></div>
+          <div class="pulse-scroll">
+            <div class="sheet-header">
+              <div>
+                <h2 class="sheet-title">财务动态</h2>
+                <p class="sheet-sub">基于本机账单实时计算，不读取银行或支付平台数据。</p>
+              </div>
+              <button class="glass-circle" data-close-sheet aria-label="关闭财务动态" style="margin-left:auto;">
+                <svg class="icon"><use href="#i-x"></use></svg>
+              </button>
+            </div>
+            <div class="recent-card" style="margin-top:18px;">
+              <div class="pulse-row">
+                <span class="ph-icon pulse-icon" style="color:var(--brand-ink); background:color-mix(in srgb, var(--brand) 12%, transparent);"><svg class="icon"><use href="#i-arrow-down-right"></use></svg></span>
+                <div class="pulse-copy">
+                  <strong>支出较上月下降</strong>
+                  <p>本月支出 <span class="money">¥3,240.00</span>，较上月减少 57.4%。</p>
+                </div>
+              </div>
+              <div class="row-rule" style="margin-left:64px;"></div>
+              <div class="pulse-row">
+                <span class="ph-icon pulse-icon" style="color:var(--brand-ink); background:color-mix(in srgb, var(--brand) 12%, transparent);"><svg class="icon"><use href="#i-leaf"></use></svg></span>
+                <div class="pulse-copy">
+                  <strong>储蓄率 61.9%</strong>
+                  <p>本月收入 <span class="money">¥8,500.00</span>，净结余 <span class="money">¥5,260.00</span>。</p>
+                </div>
+              </div>
+              <div class="row-rule" style="margin-left:64px;"></div>
+              <div class="pulse-row">
+                <span class="ph-icon pulse-icon" style="color:var(--neutral); background:color-mix(in srgb, var(--neutral) 12%, transparent);"><svg class="icon"><use href="#i-chart-pie"></use></svg></span>
+                <div class="pulse-copy">
+                  <strong>住房缴费是本月最大支出类别</strong>
+                  <p>共 <span class="money">¥2,200.00</span>，占本月支出的 67.9%。</p>
+                </div>
+              </div>
+            </div>
+            <div class="privacy-note" style="margin-top:18px;"><svg class="icon"><use href="#i-lock"></use></svg><span>FinFlow 不会上传你的账单数据。</span></div>
+          </div>
+        </section>
+
+        <!-- Add-entry sheet (native: AddTransactionSheet) -->
+        <section class="add-sheet" id="addSheet" aria-hidden="true" aria-label="记一笔">
+          <div class="sheet-handle"></div>
+          <div class="sheet-scroll">
+            <div class="sheet-header">
+              <div>
+                <h2 class="sheet-title">记一笔</h2>
+                <p class="sheet-sub">几秒钟，记下这一笔。</p>
+              </div>
+              <button class="glass-circle" data-close-sheet aria-label="关闭记账面板">
+                <svg class="icon"><use href="#i-x"></use></svg>
+              </button>
+            </div>
+
+            <div class="type-switch glass" role="tablist" aria-label="记账类型">
+              <button class="type-option active" data-kind="expense" role="tab" aria-selected="true">
+                <svg class="icon"><use href="#i-arrow-up-right"></use></svg>支出
+              </button>
+              <button class="type-option" data-kind="income" role="tab" aria-selected="false">
+                <svg class="icon"><use href="#i-arrow-down-left"></use></svg>收入
+              </button>
+              <button class="type-option" data-kind="transfer" role="tab" aria-selected="false">
+                <svg class="icon"><use href="#i-arrow-left-right"></use></svg>转账
+              </button>
+            </div>
+
+            <div class="amount-block">
+              <span class="field-caption" id="amountCaption">金额</span>
+              <div class="amount-line">
+                <span class="amount-currency">¥</span>
+                <span class="amount-value">35.00</span>
+              </div>
+              <div class="amount-rule"></div>
+            </div>
+
+            <div class="field-block" id="categoryBlock">
+              <span class="field-label">分类</span>
+              <div class="category-row">
+                <button class="cat-tile active" style="--tint:#F97316;">
+                  <span class="cat-icon"><svg class="icon"><use href="#i-utensils"></use></svg></span>
+                  <span class="cat-name">餐饮美食</span>
+                </button>
+                <button class="cat-tile" style="--tint:#3B82F6;">
+                  <span class="cat-icon"><svg class="icon"><use href="#i-tram"></use></svg></span>
+                  <span class="cat-name">交通出行</span>
+                </button>
+                <button class="cat-tile" style="--tint:#EC4899;">
+                  <span class="cat-icon"><svg class="icon"><use href="#i-bag"></use></svg></span>
+                  <span class="cat-name">购物消费</span>
+                </button>
+                <button class="cat-tile" style="--tint:#14B8A6;">
+                  <span class="cat-icon"><svg class="icon"><use href="#i-basket"></use></svg></span>
+                  <span class="cat-name">日常生活</span>
+                </button>
+                <button class="cat-tile" style="--tint:#8B5CF6;">
+                  <span class="cat-icon"><svg class="icon"><use href="#i-gamepad"></use></svg></span>
+                  <span class="cat-name">娱乐休闲</span>
+                </button>
+                <button class="cat-tile" style="--tint:#64748B;">
+                  <span class="cat-icon"><svg class="icon"><use href="#i-house"></use></svg></span>
+                  <span class="cat-name">住房缴费</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="field-block">
+              <span class="field-label">账户</span>
+              <div class="input-card expense-account" id="expenseAccountBlock">
+                <button class="account-row" aria-label="支出账户，微信钱包">
+                  <span class="account-icon" style="--tint:#10B981;"><svg class="icon"><use href="#i-message"></use></svg></span>
+                  <span class="account-main">
+                    <span class="account-caption" id="accountCaption">支出账户</span>
+                    <span class="account-name">微信钱包</span>
+                  </span>
+                  <span class="account-type">微信钱包</span>
+                  <svg class="icon chevrons"><use href="#i-chevrons-up-down"></use></svg>
+                </button>
+              </div>
+              <div class="input-card transfer-accounts hidden" id="transferAccountBlock">
+                <button class="account-row" aria-label="转出账户，招行储蓄卡">
+                  <span class="account-icon" style="--tint:#172554;"><svg class="icon"><use href="#i-card"></use></svg></span>
+                  <span class="account-main">
+                    <span class="account-caption">转出账户</span>
+                    <span class="account-name">招行储蓄卡</span>
+                  </span>
+                  <span class="account-type">储蓄卡</span>
+                  <svg class="icon chevrons"><use href="#i-chevrons-up-down"></use></svg>
+                </button>
+                <div class="row-rule" style="margin-left:64px;"></div>
+                <button class="account-row" aria-label="转入账户，微信钱包">
+                  <span class="account-icon" style="--tint:#10B981;"><svg class="icon"><use href="#i-message"></use></svg></span>
+                  <span class="account-main">
+                    <span class="account-caption">转入账户</span>
+                    <span class="account-name">微信钱包</span>
+                  </span>
+                  <span class="account-type">微信钱包</span>
+                  <svg class="icon chevrons"><use href="#i-chevrons-up-down"></use></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="field-block">
+              <span class="field-label">日期与时间</span>
+              <div class="input-card timing-row">
+                <div class="timing-col">
+                  <span class="mini-label"><svg class="icon"><use href="#i-calendar"></use></svg>日期</span>
+                  <span class="picker-pill">12月10日 <svg class="icon"><use href="#i-chevrons-up-down"></use></svg></span>
+                </div>
+                <div class="timing-vrule"></div>
+                <div class="timing-col">
+                  <span class="mini-label"><svg class="icon"><use href="#i-clock"></use></svg>时间</span>
+                  <span class="picker-pill">22:00 <svg class="icon"><use href="#i-chevrons-up-down"></use></svg></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-block">
+              <span class="field-label">备注</span>
+              <div class="input-card note-row">
+                <svg class="icon"><use href="#i-pencil-line"></use></svg>
+                <span class="note-text">公司楼下的简餐</span>
+              </div>
+            </div>
+
+            <div class="field-block">
+              <span class="field-label">标签</span>
+              <div class="input-card tag-card">
+                <div class="tag-row">
+                  <span class="tag-chip">#餐饮 <button class="x" aria-label="移除标签 餐饮"><svg class="icon"><use href="#i-x"></use></svg></button></span>
+                </div>
+                <div class="tag-row">
+                  <span class="tag-placeholder">添加标签，如：午餐</span>
+                  <button class="tag-add" aria-label="添加标签"><svg class="icon"><use href="#i-plus"></use></svg></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-block">
+              <span class="field-label">附件</span>
+              <div class="input-card attachment-row">
+                <span class="photo-add"><svg class="icon"><use href="#i-image-plus"></use></svg></span>
+                <p class="attachment-hint">最多添加 1 张图片
+仅保存在本机</p>
+              </div>
+            </div>
+          </div>
+          <div class="savebar">
+            <button class="save-button" data-close-sheet aria-label="保存支出">
+              <svg class="icon"><use href="#i-check"></use></svg>
+              <span id="saveLabel">保存支出</span>
+            </button>
+          </div>
+        </section>
+
+        <div class="home-indicator" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="icons.js"></script>
+  <script src="preview.js"></script>
+</body>
+</html>

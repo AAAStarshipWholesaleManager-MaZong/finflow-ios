@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FinFlow App Icon</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 1024px; height: 1024px; overflow: hidden; background: #172554; }
+  svg { display: block; width: 1024px; height: 1024px; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FinFlow">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1E3E7A"/>
+      <stop offset="0.52" stop-color="#172554"/>
+      <stop offset="1" stop-color="#0A1531"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(820 120) rotate(130) scale(610 610)">
+      <stop offset="0" stop-color="#34D399" stop-opacity=".60"/>
+      <stop offset=".42" stop-color="#10B981" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="white" x1="300" y1="230" x2="730" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#D9E4F8"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="300" y1="370" x2="660" y2="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6EE7B7"/>
+      <stop offset="1" stop-color="#10B981"/>
+    </linearGradient>
+    <linearGradient id="flow" x1="388" y1="640" x2="760" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#34D399" stop-opacity=".15"/>
+      <stop offset=".4" stop-color="#6EE7B7" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#34D399" stop-opacity=".35"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+
+  <!-- Flow Lines brand motif -->
+  <g fill="none" stroke="#FFFFFF" stroke-opacity=".075" stroke-width="3">
+    <path d="M-60 678 C 220 604, 420 780, 1080 548"/>
+    <path d="M-60 726 C 250 652, 470 826, 1080 598"/>
+    <path d="M-60 774 C 280 700, 520 874, 1080 648"/>
+    <path d="M-60 822 C 310 748, 570 922, 1080 698"/>
+  </g>
+  <circle cx="910" cy="96" r="180" fill="none" stroke="#FFFFFF" stroke-opacity=".06" stroke-width="3"/>
+
+  <!-- Abstract F built from rounded ledger bars -->
+  <g>
+    <rect x="300" y="230" width="88" height="562" rx="44" fill="url(#white)"/>
+    <rect x="300" y="230" width="436" height="88" rx="44" fill="url(#white)"/>
+    <rect x="300" y="372" width="310" height="88" rx="44" fill="url(#mint)"/>
+  </g>
+
+  <!-- One rising flow stroke: money in motion -->
+  <path d="M388 660 C 486 660, 544 612, 612 588 C 676 565, 720 566, 774 528"
+        fill="none" stroke="url(#flow)" stroke-width="34" stroke-linecap="round"/>
+  <circle cx="794" cy="514" r="17" fill="#6EE7B7"/>
+
+  <!-- Quiet glass highlight -->
+  <path d="M0 0 H1024 V3 H0 Z" fill="#FFFFFF" opacity=".28"/>
+  <path d="M0 0 H3 V1024 H0 Z" fill="#FFFFFF" opacity=".12"/>
+</svg>
+</body>
+</html>
