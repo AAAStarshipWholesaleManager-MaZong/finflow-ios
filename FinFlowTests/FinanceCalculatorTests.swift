@@ -13,7 +13,7 @@ final class FinanceCalculatorTests: XCTestCase {
     private func makeContainer() throws -> ModelContainer {
         let schema = Schema([
             Account.self,
-            Category.self,
+            FinFlow.Category.self,
             Transaction.self,
             Transfer.self,
             UserProfile.self
