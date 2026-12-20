@@ -102,7 +102,11 @@ Expected balances after seed: 招行储蓄卡 ¥25,500.00 · 微信钱包 ¥1,18
 4. **Delete recovery** — account 100 − 40 = 60; deleting the transaction restores 100.
 5. **7-day trend boundaries** — 7 buckets, Dec 8 expense excluded from a Dec 9–15 window, income ignored, total 50.
 
-**Executed in macOS CI:** all 5 tests passed on Xcode 26.6 / iOS 26.5 Simulator — `Executed 5 tests, with 0 failures (0 unexpected)` (`TEST SUCCEEDED`), run `50640346469`.
+`FinFlowUITests/FinFlowUITests.swift` (XCUITest against the real app container):
+
+6. **Add expense from the centre `+`** — taps the floating add button, types `35` into the amount field with the decimal keyboard, taps save, then waits for the live Home balance card label to contain `28,525.00`. It proves the sheet opens, defaults (category/account) make the form valid, SwiftData save succeeds, the sheet dismisses and the dashboard recomputes in the same session.
+
+**Executed in macOS CI:** all 6 tests passed on Xcode 26.6 / iOS 26.5 Simulator — 5 unit tests in 0.1 s and 1 XCUITest in 16.1 s — ending with `** TEST SUCCEEDED **` in run `50641451344` (commit `197681b`).
 
 ## 6. Verification actually performed
 
@@ -113,14 +117,15 @@ Local environment: Windows 11, Node 26, no Xcode/Swift. Native verification runs
 | Runner / toolchain | GitHub-hosted `macos-26-arm64`, macOS 26.7.3, **Xcode 26.6 (17F113)**, iOS 26.5 Simulator |
 | Device used | iPhone 17 Pro simulator (402×874 pt; 1206×2622 px captures) |
 | Native app build | **Passed** — SwiftUI + SwiftData + Chart + native iOS 26 Liquid Glass APIs compile with the iOS 26 SDK |
-| Native XCTest | **Passed** — 5 tests, 0 failures, 0 unexpected; `TEST SUCCEEDED` |
-| XCTest fixes found by CI | XCTest also defines a `Category` type; the test schema/fetch now use `FinFlow.Category`. The app target compiled before this test-only fix. |
-| Native simulator captures | Home light + dark; add-entry empty, filled (¥35, enabled save), transfer; add-entry dark. All via `xcrun simctl io screenshot`. |
-| CI runs | First run failed on the test `Category` ambiguity; runs after the fix (including the screenshot pass) are **green**. Latest: run `50640346469` (commit `5960d82`). |
-| Tree-sitter Swift parse of all 35 `.swift` files | 0 syntax-error nodes |
-| `project.pbxproj` parse via `xcode` npm parser | OK — 2 targets (FinFlow, FinFlowTests), 35 Swift refs, 6 build configurations, 1 scheme |
-| Project generator file coverage | 34 app Swift files + 1 test Swift file + asset catalog |
-| Seed arithmetic | Exact totals above pass in CI unit tests |
+| Native XCTest | **Passed** — 5 unit tests, 0 failures, 0 unexpected; `TEST SUCCEEDED` |
+| Native XCUITest | **Passed** — 1 test: centre `+` → add sheet → type ¥35 → save → Home balance shows ¥28,525.00 (16.1 s) |
+| Fixes found by CI | (1) XCTest also defines a `Category` type; tests now use `FinFlow.Category`. (2) My first UI-test assertion mistakenly expected an expense to increase the balance; the app correctly showed ¥28,525.00. Both were test-side fixes; the app target compiled on the first CI run. |
+| Native simulator captures | Home light + dark; add-entry empty, filled (¥35, enabled save), transfer; add-entry dark. All via `xcrun simctl io screenshot`, taken after uninstall/reinstall so the documented seed amounts are restored. |
+| CI runs | After the `Category` fix, unit tests passed. After adding XCUITest, the first UI assertion failed only on the wrong expected total; the corrected assertion passed and the run went green. Latest: run `50641451344` (commit `197681b`), all steps **success**. |
+| Tree-sitter Swift parse | 0 syntax-error nodes across the pre-CI source set (35 Swift files at that checkpoint; later additions are `FinFlowUITests` and the debug hooks) |
+| `project.pbxproj` parse via `xcode` npm parser | OK after adding the UI test target — 3 targets (FinFlow, FinFlowTests, FinFlowUITests), 3 source phases, 2 target dependencies, 2 container proxies |
+| Project generator file coverage | 34 app Swift files + 1 unit test + 1 UI test + asset catalog |
+| Seed arithmetic | Exact totals above pass in CI unit tests and the XCUITest balance assertion |
 | Browser design-QA mirror | Home light/dark, add light/dark, transfer, 375×812 and 430×932 rendered and inspected on Windows — supplementary only |
 
 Native captures are stored in `preview/screenshots/native-*.png`:
@@ -136,11 +141,11 @@ Still not verified:
 - Physical iPhone hardware.
 - iOS 17–25 native fallback rendering (CI runs on iOS 26.5 only).
 - Reduce Transparency, Reduce Motion, VoiceOver and large accessibility Dynamic Type.
-- Keyboard interaction, `PhotosPicker`, tag editing, date/time pickers and actually saving an entry through the native UI (unit tests cover SwiftData save/delete, not UI automation).
-- App relaunch persistence in the simulator (first-launch seed and in-memory unit-test persistence are covered; the screenshot pass reinstalls the app).
+- Remaining UI automation: income and transfer entry, tags, `PhotosPicker`, date/time pickers, edit/delete, and transfer balance checks. The expense add flow and decimal-keyboard entry are covered.
+- App relaunch persistence in the simulator (XCUITest verifies the in-session save and balance update; relaunch recovery and first-launch seeding are not yet asserted by UI automation).
 - Release/archive signing and App Store validation.
 
-The UI-only gaps above are candidates for an XCUITest target in Phase 2. Two `FINFLOW_DEBUG_*` environment hooks used for deterministic simulator captures are compiled only under `#if DEBUG`; Release builds have no such route.
+Two `FINFLOW_DEBUG_*` environment hooks used for deterministic simulator captures are compiled only under `#if DEBUG`; Release builds have no such route.
 
 ## 7. QA preview
 
@@ -160,7 +165,7 @@ The native project's sample ledger values and the preview's rendered numbers mat
 ## 8. Recommended next actions (in order)
 
 1. Install on a physical iPhone and check the native glass, haptics, keyboard and PhotosPicker in the hand.
-2. Add an XCUITest target for: add expense (amount → save), add transfer, edit/delete an entry, then verify the Home totals and recent feed.
+2. Extend the XCUITest target: income, transfer, tags, `PhotosPicker`, date/time, edit/delete, then relaunch and verify persistence.
 3. Run the existing suite on iOS 17/18 simulator runtimes to exercise the non-glass fallback and a second device size.
 4. Accessibility pass: Reduce Motion, Reduce Transparency, VoiceOver, large Dynamic Type, contrast.
 5. Start Phase 2 (Transactions list, calendar ledger, filters, category management) on top of the same store and design primitives.

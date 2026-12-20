@@ -28,7 +28,7 @@ The images above are **real iOS Simulator captures** produced by the GitHub Acti
 - **Add-entry sheet** — type switcher, decimal amount input, horizontal category picker, account menu, date/time pickers, note, removable tags, single photo attachment via `PhotosPicker`, sticky native glass save button.
 - **Real persistence** — expense, income and transfer records insert into SwiftData. Transfers update both accounts and never enter income/expense summaries. Deleting an entry restores derived balances.
 - **Supporting sheets** — entry detail + confirmed delete, account/asset detail, and a “财务动态” sheet whose copy is computed from the actual ledger (no canned “AI” claims).
-- **Tests** — `FinFlowTests/FinanceCalculatorTests.swift` (seed totals, transfer rules, Decimal precision, delete rollback, 7-day trend boundaries); **5 / 5 passed on the iOS 26.5 Simulator** in CI.
+- **Tests** — `FinFlowTests/FinanceCalculatorTests.swift` (5 unit tests: seed totals, transfer rules, Decimal precision, delete rollback, 7-day trend boundaries) and `FinFlowUITests/FinFlowUITests.swift` (XCUITest: opens the centre `+`, enters ¥35, saves, and asserts the live Home balance drops to ¥28,525.00); **all 6 passed on the iOS 26.5 Simulator** in CI.
 
 ## Native Liquid Glass usage
 
@@ -59,8 +59,9 @@ FinFlow/
 │  │  ├─ Navigation/                  AppTab, FloatingTabBar
 │  │  └─ Placeholder/                 honest next-phase tabs
 │  └─ Resources/                      Assets.xcassets, AppIcon
-├─ FinFlowTests/                      XCTest / SwiftData tests
-├─ .github/workflows/ios-ci.yml       macOS 26 + Xcode 26 CI, XCTest and simulator captures
+├─ FinFlowTests/                      XCTest / SwiftData tests (5)
+├─ FinFlowUITests/                    XCUITest add-expense flow (1)
+├─ .github/workflows/ios-ci.yml       macOS 26 + Xcode 26 CI, tests and simulator captures
 ├─ preview/                           Native simulator captures + browser design-QA mirror
 ├─ design/app-icon.html               App icon source
 ├─ scripts/generate_xcodeproj.mjs     Reproducible project file generator
@@ -126,10 +127,11 @@ There is no macOS host in the local Windows workspace, so native iOS Simulator v
 | Xcode | **Xcode 26.6** (17F113) |
 | Simulator | iOS 26.5 runtime, iPhone 17 Pro (plus other iPhone 17-family devices available) |
 | App target | Builds and launches successfully with the iOS 26 SDK |
-| XCTest | `Executed 5 tests, with 0 failures` — **TEST SUCCEEDED** |
-| Native screenshots | Home light/dark, add-entry empty/filled/transfer light, add-entry filled dark — all captured with `simctl io screenshot` |
+| XCTest | 5 unit tests, 0 failures — `TEST SUCCEEDED` |
+| XCUITest | 1 test passed — taps the centre `+`, enters ¥35, saves, and verifies the real Home balance falls from ¥28,560.00 to ¥28,525.00 |
+| Native screenshots | Home light/dark, add-entry empty/filled/transfer light, add-entry filled dark — all captured with `simctl io screenshot` after a clean reinstall |
 | Workflow | [`.github/workflows/ios-ci.yml`](.github/workflows/ios-ci.yml), run on every push to `main` |
-| Latest verified run | [Actions run 50640346469](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50640346469) (commit `5960d82`) |
+| Latest verified run | [Actions run 50641451344](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50641451344) (commit `197681b`) |
 
 The full native capture set is in `preview/screenshots/native-*.png`:
 
@@ -139,7 +141,12 @@ The full native capture set is in `preview/screenshots/native-*.png`:
 - `native-add-transfer-light.png`
 - `native-add-expense-dark.png`
 
-The first CI pass caught a test-only type ambiguity: XCTest also defines a `Category` type, so the test schema/fetch use `FinFlow.Category`. The app target itself compiled before that fix. `CI` then ran green twice, including the screenshot pass.
+The CI history is useful to state precisely:
+
+- First run: compiled the app but failed compiling the test file because XCTest also defines a `Category` type; tests now use `FinFlow.Category`.
+- Second run: green unit tests, native Home captures.
+- XCUITest run: the UI flow itself worked, but my assertion expected an expense to raise the balance; the app correctly showed ¥28,525.00. The assertion was fixed.
+- Latest run (`197681b`): 5 unit tests + 1 XCUITest pass, and all six native simulator captures are produced from a clean install.
 
 Local checks still performed on Windows:
 
@@ -153,8 +160,8 @@ Still **not** verified:
 - A physical iPhone (only the iPhone 17 Pro / iOS 26.5 simulator has been exercised).
 - iOS 17–25 fallback rendering; the CI run uses only iOS 26.5.
 - Reduce Motion / Reduce Transparency, VoiceOver and large Dynamic Type at accessibility sizes.
-- Keyboard, `PhotosPicker`, tags, date/time pickers and the full save flow by UI automation.
-- First-launch vs relaunch persistence in the simulator (unit tests cover SwiftData but not app relaunch).
+- Remaining UI automation: income and transfer entry, tags, `PhotosPicker`, date/time pickers, edit/delete, and transfer balance checks. The expense add flow and decimal-keyboard entry are now covered by XCUITest.
+- First-launch vs relaunch persistence in the simulator (XCUITest verifies the live in-session save and balance update; relaunch recovery is not yet asserted).
 - Release/archive signing and App Store validation.
 
 The two `FINFLOW_DEBUG_*` environment hooks used for deterministic simulator captures are compiled only under `#if DEBUG` and never run in Release.
