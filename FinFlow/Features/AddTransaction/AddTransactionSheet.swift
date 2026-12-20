@@ -155,6 +155,7 @@ struct AddTransactionSheet: View {
                     .frame(maxWidth: 220)
                     .focused($focusedField, equals: .amount)
                     .accessibilityLabel("金额")
+                    .accessibilityIdentifier("amountField")
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 4)
@@ -446,6 +447,8 @@ struct AddTransactionSheet: View {
             .tint(FinFlowColor.brand)
             .disabled(!canSave)
             .frame(maxWidth: .infinity)
+            .accessibilityLabel(saveTitle)
+            .accessibilityIdentifier("saveButton")
         } else {
             Button(action: save) {
                 saveLabel
@@ -454,6 +457,8 @@ struct AddTransactionSheet: View {
             .disabled(!canSave)
             .frame(maxWidth: .infinity)
             .opacity(canSave ? 1 : 0.62)
+            .accessibilityLabel(saveTitle)
+            .accessibilityIdentifier("saveButton")
         }
     }
 

@@ -96,6 +96,7 @@ struct FloatingTabBar: View {
             .tint(FinFlowColor.brand)
             .accessibilityLabel("记一笔")
             .accessibilityHint("打开新增账单面板")
+            .accessibilityIdentifier("addButton")
         } else {
             Button {
                 FinFlowHaptics.medium()
@@ -129,6 +130,7 @@ struct FloatingTabBar: View {
             .buttonStyle(FFPressableStyle(pressedScale: 0.93))
             .accessibilityLabel("记一笔")
             .accessibilityHint("打开新增账单面板")
+            .accessibilityIdentifier("addButton")
         }
     }
 }

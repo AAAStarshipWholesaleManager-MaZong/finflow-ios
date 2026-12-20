@@ -16,6 +16,7 @@ const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, '..');
 const appRoot = path.join(projectRoot, 'FinFlow');
 const testsRoot = path.join(projectRoot, 'FinFlowTests');
+const uiTestsRoot = path.join(projectRoot, 'FinFlowUITests');
 const outputDir = path.join(projectRoot, 'FinFlow.xcodeproj');
 const schemeDir = path.join(outputDir, 'xcshareddata', 'xcschemes');
 
@@ -32,6 +33,7 @@ const buildFiles = [];
 const appSourceBuildFiles = [];
 const appResourceBuildFiles = [];
 const testSourceBuildFiles = [];
+const uiTestSourceBuildFiles = [];
 const groups = [];
 const sourceFilesSeen = new Set();
 
@@ -41,6 +43,9 @@ const resourcesAppID = makeID('phase:resources:app');
 const sourcesTestsID = makeID('phase:sources:tests');
 const frameworksTestsID = makeID('phase:frameworks:tests');
 const resourcesTestsID = makeID('phase:resources:tests');
+const sourcesUITestsID = makeID('phase:sources:uitests');
+const frameworksUITestsID = makeID('phase:frameworks:uitests');
+const resourcesUITestsID = makeID('phase:resources:uitests');
 
 function relativeToProjectRoot(absPath) {
   return path.relative(projectRoot, absPath).split(path.sep).join('/');
@@ -107,6 +112,10 @@ function collectDirectory(absDir, groupKeyPrefix, kind) {
       appSourceBuildFiles.push(
         addBuildFile(refID, relEntry, `${entry.name} in Sources`)
       );
+    } else if (kind === 'uiTest') {
+      uiTestSourceBuildFiles.push(
+        addBuildFile(refID, relEntry, `${entry.name} in Sources`)
+      );
     } else {
       testSourceBuildFiles.push(
         addBuildFile(refID, relEntry, `${entry.name} in Sources`)
@@ -129,18 +138,23 @@ function collectDirectory(absDir, groupKeyPrefix, kind) {
 
 const appFiles = collectDirectory(appRoot, 'app', 'app');
 const testFiles = collectDirectory(testsRoot, 'tests', 'test');
+const uiTestFiles = collectDirectory(uiTestsRoot, 'uitests', 'uiTest');
 
 // Top-level source groups. collectDirectory names them after their folder, which is
 // already the correct path relative to the project root.
 const appGroup = groups.find((group) => group.id === appFiles.groupID);
 const testGroup = groups.find((group) => group.id === testFiles.groupID);
+const uiTestGroup = groups.find((group) => group.id === uiTestFiles.groupID);
 if (appGroup) appGroup.path = 'FinFlow';
 if (testGroup) testGroup.path = 'FinFlowTests';
+if (uiTestGroup) uiTestGroup.path = 'FinFlowUITests';
 
 const appTargetID = makeID('target:app');
 const testTargetID = makeID('target:tests');
+const uiTestTargetID = makeID('target:uitests');
 const appProductID = makeID('product:app');
 const testProductID = makeID('product:tests');
+const uiTestProductID = makeID('product:uitests');
 const productGroupID = makeID('group:products');
 const mainGroupID = makeID('group:main');
 const projectID = makeID('project');
@@ -161,12 +175,20 @@ fileRefs.push({
   sourceTree: 'BUILT_PRODUCTS_DIR',
   explicit: true
 });
+fileRefs.push({
+  id: uiTestProductID,
+  name: 'FinFlowUITests.xctest',
+  path: 'FinFlowUITests.xctest',
+  fileType: 'wrapper.cfbundle',
+  sourceTree: 'BUILT_PRODUCTS_DIR',
+  explicit: true
+});
 
 groups.push({
   id: productGroupID,
   name: 'Products',
   path: null,
-  children: [appProductID, testProductID],
+  children: [appProductID, testProductID, uiTestProductID],
   sourceTree: '<group>',
   isRootGroup: false
 });
@@ -174,7 +196,7 @@ groups.push({
   id: mainGroupID,
   name: null,
   path: null,
-  children: [appFiles.groupID, testFiles.groupID, productGroupID],
+  children: [appFiles.groupID, testFiles.groupID, uiTestFiles.groupID, productGroupID],
   sourceTree: '<group>',
   isRootGroup: true
 });
@@ -191,7 +213,7 @@ function walkSwift(dir, result = []) {
   }
   return result;
 }
-for (const rel of [...walkSwift(appRoot), ...walkSwift(testsRoot)]) {
+for (const rel of [...walkSwift(appRoot), ...walkSwift(testsRoot), ...walkSwift(uiTestsRoot)]) {
   if (!sourceFilesSeen.has(rel)) {
     throw new Error(`Source file was not collected: ${rel}`);
   }
@@ -304,6 +326,23 @@ const testTargetSettings = [
   'TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FinFlow.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FinFlow";'
 ];
 
+const uiTestTargetSettings = [
+  'CODE_SIGN_STYLE = Automatic;',
+  'CURRENT_PROJECT_VERSION = 1;',
+  'DEVELOPMENT_TEAM = "";',
+  'GENERATE_INFOPLIST_FILE = YES;',
+  'IPHONEOS_DEPLOYMENT_TARGET = 17.0;',
+  'MARKETING_VERSION = 1.0;',
+  'PRODUCT_BUNDLE_IDENTIFIER = com.finflow.app.uitests;',
+  'PRODUCT_NAME = "$(TARGET_NAME)";',
+  'SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";',
+  'SWIFT_EMIT_LOC_STRINGS = NO;',
+  'SWIFT_STRICT_CONCURRENCY = minimal;',
+  'SWIFT_VERSION = 5.0;',
+  'TARGETED_DEVICE_FAMILY = 1;',
+  'TEST_TARGET_NAME = FinFlow;'
+];
+
 const projectDebugConfigID = makeID('config:project:Debug');
 const projectReleaseConfigID = makeID('config:project:Release');
 const projectConfigListID = makeID('configlist:project');
@@ -315,6 +354,11 @@ const testReleaseConfigID = makeID('config:tests:Release');
 const testConfigListID = makeID('configlist:tests');
 const targetDependencyID = makeID('dependency:tests');
 const targetProxyID = makeID('proxy:tests');
+const uiTestDebugConfigID = makeID('config:uitests:Debug');
+const uiTestReleaseConfigID = makeID('config:uitests:Release');
+const uiTestConfigListID = makeID('configlist:uitests');
+const uiTestTargetDependencyID = makeID('dependency:uitests');
+const uiTestTargetProxyID = makeID('proxy:uitests');
 
 const lines = [];
 lines.push('// !$*UTF8*$!');
@@ -343,6 +387,13 @@ lines.push('\t\t\tproxyType = 1;');
 lines.push(`\t\t\tremoteGlobalIDString = ${appTargetID};`);
 lines.push('\t\t\tremoteInfo = FinFlow;');
 lines.push('\t\t};');
+lines.push(`\t\t${uiTestTargetProxyID} /* PBXContainerItemProxy */ = {`);
+lines.push('\t\t\tisa = PBXContainerItemProxy;');
+lines.push(`\t\t\tcontainerPortal = ${projectID} /* Project object */;`);
+lines.push('\t\t\tproxyType = 1;');
+lines.push(`\t\t\tremoteGlobalIDString = ${appTargetID};`);
+lines.push('\t\t\tremoteInfo = FinFlow;');
+lines.push('\t\t};');
 lines.push('/* End PBXContainerItemProxy section */');
 lines.push('');
 
@@ -361,7 +412,7 @@ lines.push('');
 
 // PBXFrameworksBuildPhase
 lines.push('/* Begin PBXFrameworksBuildPhase section */');
-for (const [id, label] of [[frameworksAppID, 'FinFlow'], [frameworksTestsID, 'FinFlowTests']]) {
+for (const [id, label] of [[frameworksAppID, 'FinFlow'], [frameworksTestsID, 'FinFlowTests'], [frameworksUITestsID, 'FinFlowUITests']]) {
   lines.push(`\t\t${id} /* ${label} */ = {`);
   lines.push('\t\t\tisa = PBXFrameworksBuildPhase;');
   lines.push('\t\t\tbuildActionMask = 2147483647;');
@@ -431,6 +482,25 @@ lines.push('\t\t\tproductName = FinFlowTests;');
 lines.push(`\t\t\tproductReference = ${testProductID} /* FinFlowTests.xctest */;`);
 lines.push('\t\t\tproductType = "com.apple.product-type.bundle.unit-test";');
 lines.push('\t\t};');
+lines.push('');
+lines.push(`\t\t${uiTestTargetID} /* FinFlowUITests */ = {`);
+lines.push('\t\t\tisa = PBXNativeTarget;');
+lines.push(`\t\t\tbuildConfigurationList = ${uiTestConfigListID} /* Build configuration list for PBXNativeTarget "FinFlowUITests" */;`);
+lines.push('\t\t\tbuildPhases = (');
+lines.push(`\t\t\t\t${sourcesUITestsID} /* Sources */,`);
+lines.push(`\t\t\t\t${frameworksUITestsID} /* Frameworks */,`);
+lines.push(`\t\t\t\t${resourcesUITestsID} /* Resources */,`);
+lines.push('\t\t\t);');
+lines.push('\t\t\tbuildRules = (');
+lines.push('\t\t\t);');
+lines.push('\t\t\tdependencies = (');
+lines.push(`\t\t\t\t${uiTestTargetDependencyID} /* PBXTargetDependency */,`);
+lines.push('\t\t\t);');
+lines.push('\t\t\tname = FinFlowUITests;');
+lines.push('\t\t\tproductName = FinFlowUITests;');
+lines.push(`\t\t\tproductReference = ${uiTestProductID} /* FinFlowUITests.xctest */;`);
+lines.push('\t\t\tproductType = "com.apple.product-type.bundle.ui-testing";');
+lines.push('\t\t};');
 lines.push('/* End PBXNativeTarget section */');
 lines.push('');
 
@@ -447,6 +517,10 @@ lines.push(`\t\t\t\t\t${appTargetID} = {`);
 lines.push('\t\t\t\t\t\tCreatedOnToolsVersion = 26.0;');
 lines.push('\t\t\t\t\t};');
 lines.push(`\t\t\t\t\t${testTargetID} = {`);
+lines.push('\t\t\t\t\t\tCreatedOnToolsVersion = 26.0;');
+lines.push(`\t\t\t\t\t\tTestTargetID = ${appTargetID};`);
+lines.push('\t\t\t\t\t};');
+lines.push(`\t\t\t\t\t${uiTestTargetID} = {`);
 lines.push('\t\t\t\t\t\tCreatedOnToolsVersion = 26.0;');
 lines.push(`\t\t\t\t\t\tTestTargetID = ${appTargetID};`);
 lines.push('\t\t\t\t\t};');
@@ -468,6 +542,7 @@ lines.push('\t\t\tprojectRoot = "";');
 lines.push('\t\t\ttargets = (');
 lines.push(`\t\t\t\t${appTargetID} /* FinFlow */,`);
 lines.push(`\t\t\t\t${testTargetID} /* FinFlowTests */,`);
+lines.push(`\t\t\t\t${uiTestTargetID} /* FinFlowUITests */,`);
 lines.push('\t\t\t);');
 lines.push('\t\t};');
 lines.push('/* End PBXProject section */');
@@ -492,6 +567,13 @@ lines.push('\t\t\tfiles = (');
 lines.push('\t\t\t);');
 lines.push('\t\t\trunOnlyForDeploymentPostprocessing = 0;');
 lines.push('\t\t};');
+lines.push(`\t\t${resourcesUITestsID} /* Resources */ = {`);
+lines.push('\t\t\tisa = PBXResourcesBuildPhase;');
+lines.push('\t\t\tbuildActionMask = 2147483647;');
+lines.push('\t\t\tfiles = (');
+lines.push('\t\t\t);');
+lines.push('\t\t\trunOnlyForDeploymentPostprocessing = 0;');
+lines.push('\t\t};');
 lines.push('/* End PBXResourcesBuildPhase section */');
 lines.push('');
 
@@ -499,7 +581,8 @@ lines.push('');
 lines.push('/* Begin PBXSourcesBuildPhase section */');
 for (const [id, label, files] of [
   [sourcesRootID, 'Sources', appSourceBuildFiles],
-  [sourcesTestsID, 'Sources', testSourceBuildFiles]
+  [sourcesTestsID, 'Sources', testSourceBuildFiles],
+  [sourcesUITestsID, 'Sources', uiTestSourceBuildFiles]
 ]) {
   lines.push(`\t\t${id} /* ${label} */ = {`);
   lines.push('\t\t\tisa = PBXSourcesBuildPhase;');
@@ -522,6 +605,11 @@ lines.push(`\t\t${targetDependencyID} /* PBXTargetDependency */ = {`);
 lines.push('\t\t\tisa = PBXTargetDependency;');
 lines.push(`\t\t\ttarget = ${appTargetID} /* FinFlow */;`);
 lines.push(`\t\t\ttargetProxy = ${targetProxyID} /* PBXContainerItemProxy */;`);
+lines.push('\t\t};');
+lines.push(`\t\t${uiTestTargetDependencyID} /* PBXTargetDependency */ = {`);
+lines.push('\t\t\tisa = PBXTargetDependency;');
+lines.push(`\t\t\ttarget = ${appTargetID} /* FinFlow */;`);
+lines.push(`\t\t\ttargetProxy = ${uiTestTargetProxyID} /* PBXContainerItemProxy */;`);
 lines.push('\t\t};');
 lines.push('/* End PBXTargetDependency section */');
 lines.push('');
@@ -547,6 +635,8 @@ emitConfig(appDebugConfigID, 'Debug', appTargetSettings);
 emitConfig(appReleaseConfigID, 'Release', appTargetSettings);
 emitConfig(testDebugConfigID, 'Debug', testTargetSettings);
 emitConfig(testReleaseConfigID, 'Release', testTargetSettings);
+emitConfig(uiTestDebugConfigID, 'Debug', uiTestTargetSettings);
+emitConfig(uiTestReleaseConfigID, 'Release', uiTestTargetSettings);
 lines.pop();
 lines.push('/* End XCBuildConfiguration section */');
 lines.push('');
@@ -567,6 +657,7 @@ function emitConfigList(id, label, debugID, releaseID) {
 emitConfigList(projectConfigListID, 'PBXProject "FinFlow"', projectDebugConfigID, projectReleaseConfigID);
 emitConfigList(appConfigListID, 'PBXNativeTarget "FinFlow"', appDebugConfigID, appReleaseConfigID);
 emitConfigList(testConfigListID, 'PBXNativeTarget "FinFlowTests"', testDebugConfigID, testReleaseConfigID);
+emitConfigList(uiTestConfigListID, 'PBXNativeTarget "FinFlowUITests"', uiTestDebugConfigID, uiTestReleaseConfigID);
 lines.push('/* End XCConfigurationList section */');
 lines.push('\t};');
 lines.push(`\trootObject = ${projectID} /* Project object */;`);
@@ -612,6 +703,20 @@ const scheme = `<?xml version="1.0" encoding="UTF-8"?>
                ReferencedContainer = "container:FinFlow.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "${uiTestTargetID}"
+               BuildableName = "FinFlowUITests.xctest"
+               BlueprintName = "FinFlowUITests"
+               ReferencedContainer = "container:FinFlow.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -627,6 +732,16 @@ const scheme = `<?xml version="1.0" encoding="UTF-8"?>
                BlueprintIdentifier = "${testTargetID}"
                BuildableName = "FinFlowTests.xctest"
                BlueprintName = "FinFlowTests"
+               ReferencedContainer = "container:FinFlow.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "${uiTestTargetID}"
+               BuildableName = "FinFlowUITests.xctest"
+               BlueprintName = "FinFlowUITests"
                ReferencedContainer = "container:FinFlow.xcodeproj">
             </BuildableReference>
          </TestableReference>
@@ -682,4 +797,4 @@ const scheme = `<?xml version="1.0" encoding="UTF-8"?>
 fs.writeFileSync(path.join(schemeDir, 'FinFlow.xcscheme'), scheme);
 
 console.log(`Generated ${path.relative(projectRoot, path.join(outputDir, 'project.pbxproj'))}`);
-console.log(`App sources: ${appSourceBuildFiles.length}, test sources: ${testSourceBuildFiles.length}, resources: ${appResourceBuildFiles.length}`);
+console.log(`App sources: ${appSourceBuildFiles.length}, unit test sources: ${testSourceBuildFiles.length}, UI test sources: ${uiTestSourceBuildFiles.length}, resources: ${appResourceBuildFiles.length}`);

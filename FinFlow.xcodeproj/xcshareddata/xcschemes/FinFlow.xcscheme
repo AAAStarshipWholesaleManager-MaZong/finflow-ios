@@ -34,6 +34,20 @@
                ReferencedContainer = "container:FinFlow.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "CEFEF1F5CE13C5A04BC4C468"
+               BuildableName = "FinFlowUITests.xctest"
+               BlueprintName = "FinFlowUITests"
+               ReferencedContainer = "container:FinFlow.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -49,6 +63,16 @@
                BlueprintIdentifier = "7EC8F98B7A265120217712DE"
                BuildableName = "FinFlowTests.xctest"
                BlueprintName = "FinFlowTests"
+               ReferencedContainer = "container:FinFlow.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "CEFEF1F5CE13C5A04BC4C468"
+               BuildableName = "FinFlowUITests.xctest"
+               BlueprintName = "FinFlowUITests"
                ReferencedContainer = "container:FinFlow.xcodeproj">
             </BuildableReference>
          </TestableReference>

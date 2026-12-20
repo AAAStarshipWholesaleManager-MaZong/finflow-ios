@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build-test:
-    name: Xcode build, XCTest and simulator capture
+    name: Xcode build, XCTest/XCUITest and simulator capture
     runs-on: macos-26
     timeout-minutes: 30
 
@@ -83,6 +83,9 @@ jobs:
           APP="$(find build/Build/Products -type d -name 'FinFlow.app' | head -1)"
           echo "App: $APP"
           test -n "$APP"
+          # UI tests add a transaction, so start the screenshot pass from a clean install
+          # to keep the documented seed totals deterministic.
+          xcrun simctl uninstall "$UDID" com.finflow.app || true
           xcrun simctl install "$UDID" "$APP"
           xcrun simctl ui "$UDID" appearance light
 
