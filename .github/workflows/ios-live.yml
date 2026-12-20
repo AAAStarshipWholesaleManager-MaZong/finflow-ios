@@ -165,11 +165,7 @@ jobs:
             if [ "$STATUS" = "200" ]; then break; fi
             sleep 2
           done
-          echo "Tunnel noVNC page status: ${STATUS:-unknown}"
-          if [ "${STATUS:-}" != "200" ]; then
-            tail -30 /tmp/cloudflared.log || true
-            exit 1
-          fi
+          echo "Tunnel noVNC page status from runner: ${STATUS:-unknown} (informational; public clients may resolve the quick-tunnel hostname separately)"
 
       - name: Publish one-time access details in the private live-session branch
         id: publish
