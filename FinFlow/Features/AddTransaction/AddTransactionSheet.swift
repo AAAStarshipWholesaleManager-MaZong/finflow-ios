@@ -42,14 +42,18 @@ struct AddTransactionSheet: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
                 header
                 EntryTypePicker(kind: $kind, namespace: typeNamespace, onSelect: selectKind)
                 amountBlock
                 if kind != .transfer {
                     categoryBlock
                 }
-                accountBlock
+                if kind == .transfer || !accounts.isEmpty {
+                    accountBlock
+                } else {
+                    accountlessBlock
+                }
                 timingBlock
                 noteBlock
                 tagBlock
@@ -58,9 +62,9 @@ struct AddTransactionSheet: View {
                     inlineError(errorMessage)
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 28)
+            .padding(.horizontal, FinFlowLayout.pageHorizontal)
+            .padding(.top, FinFlowSpacing.xs)
+            .padding(.bottom, FinFlowLayout.moduleSpacing)
         }
         .scrollDismissesKeyboard(.interactively)
         .background(FinFlowColor.background.ignoresSafeArea())
@@ -113,13 +117,13 @@ struct AddTransactionSheet: View {
     // MARK: Header
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
+        HStack(alignment: .center, spacing: FinFlowLayout.groupSpacing) {
+            VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
                 Text("记一笔")
-                    .font(.system(size: 24, weight: .bold))
+                    .font(FinFlowFont.title)
                     .foregroundStyle(FinFlowColor.ink)
                 Text("几秒钟，记下这一笔。")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
             }
 
@@ -185,7 +189,7 @@ struct AddTransactionSheet: View {
                     .foregroundStyle(FinFlowColor.textSecondary)
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .ffInputCard(radius: 20)
+                    .ffInputCard()
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -232,7 +236,7 @@ struct AddTransactionSheet: View {
                         selection: $toAccountID
                     )
                 }
-                .ffInputCard(radius: 20)
+                .ffInputCard()
 
                 if hasSameTransferAccounts {
                     Label("转出和转入账户不能相同", systemImage: "exclamationmark.circle.fill")
@@ -247,7 +251,7 @@ struct AddTransactionSheet: View {
                     accounts: accounts,
                     selection: $selectedAccountID
                 )
-                .ffInputCard(radius: 20)
+                .ffInputCard()
             }
         }
     }
@@ -285,7 +289,7 @@ struct AddTransactionSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(14)
-            .ffInputCard(radius: 20)
+            .ffInputCard()
         }
     }
 
@@ -309,7 +313,7 @@ struct AddTransactionSheet: View {
                     .submitLabel(.done)
             }
             .padding(14)
-            .ffInputCard(radius: 20)
+            .ffInputCard()
         }
     }
 
@@ -361,7 +365,7 @@ struct AddTransactionSheet: View {
                 }
             }
             .padding(14)
-            .ffInputCard(radius: 20)
+            .ffInputCard()
         }
     }
 
@@ -374,7 +378,7 @@ struct AddTransactionSheet: View {
             HStack(spacing: 12) {
                 PhotosPicker(selection: $photoItem, matching: .images, photoLibrary: .shared()) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
                             .fill(FinFlowColor.surfaceMuted)
                         Image(systemName: "photo.badge.plus")
                             .font(.system(size: 20, weight: .medium))
@@ -390,7 +394,7 @@ struct AddTransactionSheet: View {
                             .resizable()
                             .scaledToFill()
                             .frame(width: 56, height: 56)
-                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous))
 
                         Button {
                             self.attachmentData = nil
@@ -415,7 +419,7 @@ struct AddTransactionSheet: View {
                 Spacer(minLength: 0)
             }
             .padding(14)
-            .ffInputCard(radius: 20)
+            .ffInputCard()
         }
     }
 
@@ -428,9 +432,9 @@ struct AddTransactionSheet: View {
                 .frame(height: 0.8)
 
             saveButton
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 6)
+                .padding(.horizontal, FinFlowLayout.pageHorizontal)
+                .padding(.top, FinFlowLayout.groupSpacing)
+                .padding(.bottom, FinFlowLayout.navigationBottomGap)
         }
         .background(FinFlowColor.background)
     }
@@ -442,7 +446,7 @@ struct AddTransactionSheet: View {
                 saveLabel
             }
             .buttonStyle(.glassProminent)
-            .buttonBorderShape(.roundedRectangle(radius: 16))
+            .buttonBorderShape(.roundedRectangle(radius: FinFlowRadius.control))
             .controlSize(.large)
             .tint(FinFlowColor.brand)
             .disabled(!canSave)
@@ -488,9 +492,40 @@ struct AddTransactionSheet: View {
 
     private func sectionTitle(_ title: String) -> some View {
         Text(title)
-            .font(.system(size: 12, weight: .semibold))
+            .font(FinFlowFont.caption)
             .foregroundStyle(FinFlowColor.textSecondary)
             .padding(.leading, 2)
+    }
+
+    /// Bookkeeping without personal assets: expenses/income still save with
+    /// `Transaction.account == nil`; no account picker is required.
+    private var accountlessBlock: some View {
+        VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
+            sectionTitle("记账方式")
+            HStack(spacing: FinFlowLayout.groupSpacing) {
+                Image(systemName: "wallet.pass")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(FinFlowColor.brandInk)
+                    .frame(width: 38, height: 38)
+                    .background(
+                        RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
+                            .fill(FinFlowColor.brand.opacity(0.10))
+                    )
+
+                VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
+                    Text("日常记账")
+                        .font(FinFlowFont.label)
+                        .foregroundStyle(FinFlowColor.ink)
+                    Text("未配置个人资产，本次仅记录收支。")
+                        .font(FinFlowFont.caption)
+                        .foregroundStyle(FinFlowColor.textSecondary)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(FinFlowLayout.groupSpacing)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .ffInputCard()
+        }
     }
 
     // MARK: Derived state
@@ -543,6 +578,7 @@ struct AddTransactionSheet: View {
             guard let fromAccount, let toAccount else { return false }
             return fromAccount.id != toAccount.id
         case .expense, .income:
+            if accounts.isEmpty { return selectedCategory != nil }
             return selectedAccount != nil && selectedCategory != nil
         }
     }
@@ -649,7 +685,7 @@ struct AddTransactionSheet: View {
             modelContext.insert(transfer)
 
         case .expense, .income:
-            guard let selectedAccount, let selectedCategory else { return }
+            guard let selectedCategory else { return }
             let transaction = Transaction(
                 amount: amount,
                 kind: kind,

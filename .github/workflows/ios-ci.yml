@@ -120,8 +120,20 @@ jobs:
           xcrun simctl io "$UDID" screenshot native-add-expense-dark.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
+          # Degraded everyday-spending mode (DEBUG-only presentation hook).
+          SIMCTL_CHILD_FINFLOW_DEBUG_NO_ASSETS=1 xcrun simctl launch "$UDID" com.finflow.app
+          sleep 3
+          xcrun simctl io "$UDID" screenshot native-home-spending-dark.png
+          xcrun simctl terminate "$UDID" com.finflow.app || true
+
+          xcrun simctl ui "$UDID" appearance light
+          SIMCTL_CHILD_FINFLOW_DEBUG_NO_ASSETS=1 xcrun simctl launch "$UDID" com.finflow.app
+          sleep 3
+          xcrun simctl io "$UDID" screenshot native-home-spending-light.png
+          xcrun simctl terminate "$UDID" com.finflow.app || true
+
           mkdir -p artifacts
-          cp native-home-light.png native-home-dark.png native-add-expense-light.png native-add-filled-light.png native-add-transfer-light.png native-add-expense-dark.png artifacts/
+          cp native-home-light.png native-home-dark.png native-add-expense-light.png native-add-filled-light.png native-add-transfer-light.png native-add-expense-dark.png native-home-spending-light.png native-home-spending-dark.png artifacts/
           ls -la artifacts
 
       - name: Record native add-expense demo on iOS Simulator
@@ -172,5 +184,7 @@ jobs:
             native-add-filled-light.png
             native-add-transfer-light.png
             native-add-expense-dark.png
+            native-home-spending-light.png
+            native-home-spending-dark.png
             native-add-flow.mp4
             ~/Library/Logs/DiagnosticReports/**

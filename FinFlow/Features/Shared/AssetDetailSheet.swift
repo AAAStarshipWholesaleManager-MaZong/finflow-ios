@@ -35,9 +35,9 @@ struct AssetDetailSheet: View {
                 }
                 .padding(.horizontal, 4)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 28)
+            .padding(.horizontal, FinFlowLayout.pageHorizontal)
+            .padding(.top, FinFlowSpacing.xs)
+            .padding(.bottom, FinFlowSpacing.xl)
         }
         .background(FinFlowColor.background.ignoresSafeArea())
         .presentationDetents([.large])

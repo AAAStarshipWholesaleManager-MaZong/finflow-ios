@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// Month summary section. It sits directly on the page background (no white
+/// card) and is separated from neighbouring sections by spacing and hairlines.
 struct MonthlyOverviewCard: View {
     let monthTitle: String
     let monthIncome: Decimal
@@ -11,19 +13,19 @@ struct MonthlyOverviewCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
             HStack(alignment: .firstTextBaseline) {
                 Text("本月概览")
-                    .font(FinFlowFont.sectionTitle)
+                    .font(FinFlowFont.title)
                     .foregroundStyle(FinFlowColor.ink)
 
                 Spacer()
 
                 Text(monthTitle)
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.brandInk)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
+                    .padding(.horizontal, FinFlowLayout.groupSpacing)
+                    .padding(.vertical, FinFlowLayout.microSpacing)
                     .background(Capsule().fill(FinFlowColor.brand.opacity(0.10)))
             }
 
@@ -44,14 +46,14 @@ struct MonthlyOverviewCard: View {
                 .fill(FinFlowColor.hairline)
                 .frame(height: 0.8)
 
-            VStack(alignment: .leading, spacing: 9) {
+            VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("储蓄率")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(FinFlowFont.caption)
                         .foregroundStyle(FinFlowColor.textSecondary)
                     Spacer()
                     Text(savingsRateLabel)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(FinFlowFont.label)
                         .monospacedDigit()
                         .foregroundStyle(FinFlowColor.ink)
                 }
@@ -76,7 +78,6 @@ struct MonthlyOverviewCard: View {
                 .accessibilityHidden(true)
             }
         }
-        .ffCard(radius: FinFlowRadius.card, padding: 18)
     }
 
     private var savingsRateLabel: String {
@@ -96,20 +97,20 @@ struct MonthlyOverviewCard: View {
         tint: Color,
         dotTint: Color
     ) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 5) {
+        VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
+            HStack(spacing: FinFlowLayout.microSpacing) {
                 Circle()
                     .fill(dotTint)
                     .frame(width: 6, height: 6)
                 Text(title)
-                    .font(.system(size: 11, weight: .medium))
+                    .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
             }
 
             MoneyText(
                 amount: amount,
                 sign: .none,
-                font: .system(size: 15.5, weight: .semibold),
+                font: FinFlowFont.label,
                 color: tint
             )
         }
@@ -119,7 +120,7 @@ struct MonthlyOverviewCard: View {
     private var metricDivider: some View {
         Rectangle()
             .fill(FinFlowColor.hairline)
-            .frame(width: 0.8, height: 30)
-            .padding(.horizontal, 10)
+            .frame(width: 0.8, height: 34)
+            .padding(.horizontal, FinFlowLayout.groupSpacing)
     }
 }

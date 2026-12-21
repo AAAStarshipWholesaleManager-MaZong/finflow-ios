@@ -19,15 +19,15 @@ struct FinFlowSheetHeader: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
+        HStack(alignment: .top, spacing: FinFlowLayout.groupSpacing) {
+            VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
                 Text(title)
-                    .font(.system(size: 23, weight: .bold))
+                    .font(FinFlowFont.title)
                     .foregroundStyle(FinFlowColor.ink)
 
                 if let subtitle {
                     Text(subtitle)
-                        .font(.system(size: 12, weight: .medium))
+                        .font(FinFlowFont.caption)
                         .foregroundStyle(FinFlowColor.textSecondary)
                         .lineSpacing(2)
                         .fixedSize(horizontal: false, vertical: true)

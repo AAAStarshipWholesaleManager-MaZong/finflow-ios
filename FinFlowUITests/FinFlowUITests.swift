@@ -73,4 +73,25 @@ final class FinFlowUITests: XCTestCase {
         app.buttons["addButton"].tap()
         XCTAssertTrue(app.textFields["amountField"].waitForExistence(timeout: 8), "The independent plus button should open the add-entry sheet")
     }
+
+    func testDegradedEverydaySpendingModeHidesAssetsAndTransfer() throws {
+        let app = XCUIApplication()
+        // Debug-only presentation hook: no Account records are presented to Home.
+        app.launchEnvironment["FINFLOW_DEBUG_NO_ASSETS"] = "1"
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["本月花销"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["本月日常花销概览"].exists)
+        XCTAssertFalse(app.staticTexts["TOTAL BALANCE"].exists)
+        XCTAssertFalse(app.staticTexts["本月概览"].exists, "The separate monthly card is replaced by the degraded hero")
+        XCTAssertFalse(app.buttons["转账"].exists, "Transfers require accounts and are hidden in everyday-spending mode")
+
+        XCTAssertTrue(app.buttons["记支出"].exists)
+        XCTAssertTrue(app.buttons["记收入"].exists)
+        XCTAssertTrue(app.buttons["全部账单"].exists)
+        XCTAssertTrue(app.staticTexts["收入"].firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["支出"].firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["净结余"].firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["储蓄率"].firstMatch.exists)
+    }
 }

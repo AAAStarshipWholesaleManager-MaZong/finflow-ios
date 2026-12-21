@@ -50,9 +50,9 @@ struct FinancePulseSheet: View {
                 .foregroundStyle(FinFlowColor.textTertiary)
                 .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 26)
+            .padding(.horizontal, FinFlowLayout.pageHorizontal)
+            .padding(.top, FinFlowSpacing.xs)
+            .padding(.bottom, FinFlowSpacing.xl)
         }
         .background(FinFlowColor.background.ignoresSafeArea())
         .presentationDetents([.medium, .large])
@@ -77,7 +77,7 @@ struct FinancePulseSheet: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 30)
         .padding(.horizontal, 16)
-        .ffInputCard(radius: FinFlowRadius.card)
+        .ffInputCard(radius: FinFlowRadius.container)
     }
 
     private func row(_ item: PulseItem) -> some View {

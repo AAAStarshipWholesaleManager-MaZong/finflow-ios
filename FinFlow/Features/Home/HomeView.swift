@@ -30,51 +30,82 @@ struct HomeView: View {
     @State private var now = Date()
     @State private var activeSheet: HomeSheet?
 
+    /// Personal-assets mode is data-driven: an account in SwiftData means the
+    /// user has configured assets. The DEBUG hook lets CI exercise the degraded
+    /// UI without touching the store; it is compiled out of Release.
+    private var effectiveAccounts: [Account] {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["FINFLOW_DEBUG_NO_ASSETS"] == "1" {
+            return []
+        }
+        #endif
+        return accounts
+    }
+
     var body: some View {
         let viewModel = HomeViewModel(
-            accounts: accounts,
+            accounts: effectiveAccounts,
             transactions: transactions,
             transfers: transfers,
             profile: profiles.first
         )
         let snapshot = viewModel.snapshot(now: now, masked: hideAmounts)
+        let hasPersonalAssets = snapshot.assetMode == .personalAssets
 
         NavigationStack {
             ZStack {
                 FinFlowBackground()
 
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 22) {
-                        greeting
-                            .padding(.top, 4)
+                    VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
+                        greeting(for: snapshot.assetMode)
+                            .padding(.top, FinFlowLayout.microSpacing)
 
-                        BalanceCard(
-                            totalBalance: snapshot.totalBalance,
-                            monthIncome: snapshot.monthIncome,
-                            monthExpense: snapshot.monthExpense,
-                            monthNet: snapshot.monthNet,
-                            assetChange: snapshot.assetChange,
-                            accountCount: snapshot.accountCount,
-                            onTap: {
-                                FinFlowHaptics.selection()
-                                activeSheet = .assets
-                            }
-                        )
+                        if hasPersonalAssets {
+                            BalanceCard(
+                                totalBalance: snapshot.totalBalance,
+                                monthIncome: snapshot.monthIncome,
+                                monthExpense: snapshot.monthExpense,
+                                monthNet: snapshot.monthNet,
+                                assetChange: snapshot.assetChange,
+                                accountCount: snapshot.accountCount,
+                                onTap: {
+                                    FinFlowHaptics.selection()
+                                    activeSheet = .assets
+                                }
+                            )
+                        } else {
+                            SpendingOverviewCard(
+                                monthTitle: snapshot.monthTitle,
+                                monthIncome: snapshot.monthIncome,
+                                monthExpense: snapshot.monthExpense,
+                                monthNet: snapshot.monthNet,
+                                savingsRate: snapshot.savingsRate,
+                                previousMonthExpense: snapshot.previousMonthExpense
+                            )
+                        }
 
                         QuickActionsCard(
                             onAddExpense: { onAdd(.expense) },
                             onAddIncome: { onAdd(.income) },
                             onTransfer: { onAdd(.transfer) },
-                            onShowAll: onShowAllTransactions
+                            onShowAll: onShowAllTransactions,
+                            showsTransfer: hasPersonalAssets
                         )
 
-                        MonthlyOverviewCard(
-                            monthTitle: snapshot.monthTitle,
-                            monthIncome: snapshot.monthIncome,
-                            monthExpense: snapshot.monthExpense,
-                            monthNet: snapshot.monthNet,
-                            savingsRate: snapshot.savingsRate
-                        )
+                        FinFlowDivider()
+
+                        if hasPersonalAssets {
+                            MonthlyOverviewCard(
+                                monthTitle: snapshot.monthTitle,
+                                monthIncome: snapshot.monthIncome,
+                                monthExpense: snapshot.monthExpense,
+                                monthNet: snapshot.monthNet,
+                                savingsRate: snapshot.savingsRate
+                            )
+
+                            FinFlowDivider()
+                        }
 
                         RecentTransactionsSection(
                             entries: snapshot.recentEntries,
@@ -85,13 +116,15 @@ struct HomeView: View {
                             onShowAll: onShowAllTransactions
                         )
 
+                        FinFlowDivider()
+
                         SpendingTrendCard(viewModel: viewModel, now: now)
 
                         privacyFootnote
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 8)
-                    .padding(.bottom, 124)
+                    .padding(.horizontal, FinFlowLayout.pageHorizontal)
+                    .padding(.top, FinFlowSpacing.xs)
+                    .padding(.bottom, FinFlowLayout.moduleSpacing)
                 }
                 .scrollIndicators(.hidden)
                 .scrollDismissesKeyboard(.interactively)
@@ -114,9 +147,10 @@ struct HomeView: View {
                             }
                         }
                     )
-                    .padding(.horizontal, 16)
-                    .padding(.top, 4)
-                    .padding(.bottom, 8)
+                    .padding(.horizontal, FinFlowLayout.pageHorizontal)
+                    .padding(.top, FinFlowLayout.microSpacing)
+                    .padding(.bottom, FinFlowLayout.tightSpacing)
+                    .background(FinFlowColor.background.ignoresSafeArea(edges: .top))
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -137,30 +171,33 @@ struct HomeView: View {
         }
     }
 
-    private var greeting: some View {
-        VStack(alignment: .leading, spacing: 5) {
+    private func greeting(for mode: HomeAssetMode) -> some View {
+        VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
             Text("欢迎回来")
-                .font(.system(size: 28, weight: .bold))
+                .font(FinFlowFont.title)
                 .foregroundStyle(FinFlowColor.ink)
-                .tracking(-0.2)
 
-            Text("这是你本月的财务概览。")
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(FinFlowColor.textSecondary)
+            Text(
+                mode == .personalAssets
+                    ? "这是你本月的财务概览。"
+                    : "这是你本月的日常花销概览。"
+            )
+            .font(FinFlowFont.caption)
+            .foregroundStyle(FinFlowColor.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var privacyFootnote: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: FinFlowLayout.tightSpacing) {
             Image(systemName: "lock.fill")
                 .font(.system(size: 9, weight: .semibold))
             Text("数据仅保存在本机 · 统计由真实账单实时计算")
-                .font(.system(size: 10.5, weight: .medium))
+                .font(FinFlowFont.caption)
         }
         .foregroundStyle(FinFlowColor.textTertiary)
         .frame(maxWidth: .infinity)
-        .padding(.top, 2)
+        .padding(.top, FinFlowSpacing.xs)
         .accessibilityElement(children: .combine)
     }
 }

@@ -164,6 +164,19 @@ struct FlowField: View {
     }
 }
 
+// MARK: - Section divider
+
+/// One hairline used to separate borderless sections instead of wrapping each
+/// section in a white card.
+struct FinFlowDivider: View {
+    var body: some View {
+        Rectangle()
+            .fill(FinFlowColor.hairline)
+            .frame(height: 0.8)
+            .accessibilityHidden(true)
+    }
+}
+
 // MARK: - Ambient background
 
 struct FinFlowBackground: View {
@@ -234,7 +247,7 @@ extension EnvironmentValues {
 struct MoneyText: View {
     let amount: Decimal
     var sign: MoneySign = .none
-    var font: Font = .system(size: 16, weight: .semibold)
+    var font: Font = FinFlowFont.label
     var color: Color = FinFlowColor.ink
 
     @Environment(\.finFlowHideAmounts) private var hideAmounts

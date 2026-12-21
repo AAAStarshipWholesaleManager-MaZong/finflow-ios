@@ -11,7 +11,7 @@ struct HomeTopBar: View {
     let onToggleAmounts: () -> Void
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: FinFlowLayout.groupSpacing) {
             Button(action: onProfile) {
                 Text(avatarInitial)
                     .font(.system(size: 15, weight: .semibold))
@@ -35,19 +35,19 @@ struct HomeTopBar: View {
             .buttonStyle(FFPressableStyle(pressedScale: 0.92))
             .accessibilityLabel("个人中心")
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
                 Text("\(FinFlowFormat.greeting(for: now))，\(name)")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(FinFlowFont.label)
                     .foregroundStyle(FinFlowColor.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.82)
                 Text(FinFlowFormat.topBarDate(now))
-                    .font(.system(size: 11, weight: .medium))
+                    .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
                     .lineLimit(1)
             }
 
-            Spacer(minLength: 4)
+            Spacer(minLength: FinFlowLayout.microSpacing)
 
             HStack(spacing: 0) {
                 Button(action: onPulse) {
@@ -80,9 +80,6 @@ struct HomeTopBar: View {
                 .accessibilityLabel(hideAmounts ? "显示金额" : "隐藏金额")
             }
         }
-        .padding(.leading, 7)
-        .padding(.trailing, 4)
-        .frame(height: 58)
-        .ffGlass(in: Capsule(style: .continuous), interactive: true)
+        .frame(height: FinFlowLayout.topBarHeight)
     }
 }

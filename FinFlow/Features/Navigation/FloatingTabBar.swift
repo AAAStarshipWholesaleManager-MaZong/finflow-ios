@@ -9,94 +9,50 @@ import UIKit
 /// spring/inertia behavior. The app deliberately does not fake that lens with a
 /// SwiftUI `TabView` + `.glassEffect()`.
 ///
-/// The primary add action is not a fifth tab: it is an independent SwiftUI
-/// glass button placed to the right of the four-item tab bar.
+/// Layout: one HStack with a 12 pt gap and 16 pt page margins. The 64 pt tab bar
+/// capsule and the independent 60 pt glass add button share the same vertical
+/// centre line. The row is placed by `RootView` through `safeAreaInset`, so
+/// scrolled content always clears the navigation.
 struct FloatingTabBar: View {
     @Binding var selectedTab: AppTab
     let onAdd: () -> Void
 
-    private let horizontalInset: CGFloat = 18
-    private let plusDiameter: CGFloat = 58
-    private let itemSpacing: CGFloat = 10
-    private let containerHeight: CGFloat = 68
-    private let tabBarHeight: CGFloat = 64
-
     var body: some View {
-        GeometryReader { proxy in
-            // Leave room on the right for the independent add button and its gap.
-            let tabBarWidth = max(
-                0,
-                proxy.size.width - (horizontalInset * 2) - plusDiameter - itemSpacing
-            )
+        HStack(spacing: FinFlowLayout.navigationSpacing) {
+            NativeTabBar(selectedTab: $selectedTab)
+                .frame(maxWidth: .infinity)
+                .frame(height: FinFlowLayout.navigationHeight)
 
-            HStack(spacing: itemSpacing) {
-                NativeTabBar(selectedTab: $selectedTab)
-                    .frame(width: tabBarWidth, height: tabBarHeight)
-
-                addButton
-                    .frame(width: plusDiameter, height: plusDiameter)
-            }
-            .padding(.horizontal, horizontalInset)
-            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .center)
+            addButton
+                .frame(
+                    width: FinFlowLayout.addButtonDiameter,
+                    height: FinFlowLayout.addButtonDiameter
+                )
         }
-        .frame(height: containerHeight)
-        .padding(.bottom, 6)
+        .padding(.horizontal, FinFlowLayout.pageHorizontal)
+        .padding(.bottom, FinFlowLayout.navigationBottomGap)
+        .frame(maxWidth: .infinity)
     }
 
-    @ViewBuilder
     private var addButton: some View {
-        if #available(iOS 26.0, *) {
-            Button {
-                FinFlowHaptics.medium()
-                onAdd()
-            } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 21, weight: .semibold))
-                    .foregroundStyle(FinFlowColor.brandInk)
-                    .frame(width: 28, height: 28)
-            }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
-            .controlSize(.large)
-            .tint(FinFlowColor.brand)
-            .accessibilityLabel("记一笔")
-            .accessibilityHint("打开新增账单面板")
-            .accessibilityIdentifier("addButton")
-        } else {
-            Button {
-                FinFlowHaptics.medium()
-                onAdd()
-            } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(Color.white)
-                    .frame(width: 56, height: 56)
-                    .background(
-                        Circle().fill(
-                            LinearGradient(
-                                colors: [FinFlowColor.brandSecondary, FinFlowColor.brand],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                    )
-                    .overlay(
-                        Circle().strokeBorder(
-                            LinearGradient(
-                                colors: [Color.white.opacity(0.70), Color.white.opacity(0.08)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            lineWidth: 1
-                        )
-                    )
-                    .shadow(color: FinFlowColor.brand.opacity(0.38), radius: 14, x: 0, y: 7)
-            }
-            .buttonStyle(FFPressableStyle(pressedScale: 0.93))
-            .accessibilityLabel("记一笔")
-            .accessibilityHint("打开新增账单面板")
-            .accessibilityIdentifier("addButton")
+        Button {
+            FinFlowHaptics.medium()
+            onAdd()
+        } label: {
+            Image(systemName: "plus")
+                .font(.system(size: 21, weight: .semibold))
+                .foregroundStyle(FinFlowColor.brandInk)
+                .frame(
+                    width: FinFlowLayout.addButtonDiameter,
+                    height: FinFlowLayout.addButtonDiameter
+                )
+                .contentShape(Circle())
         }
+        .buttonStyle(FFPressableStyle(pressedScale: 0.94))
+        .ffGlassCircle(interactive: true)
+        .accessibilityLabel("记一笔")
+        .accessibilityHint("打开新增账单面板")
+        .accessibilityIdentifier("addButton")
     }
 }
 
@@ -109,7 +65,8 @@ private struct NativeTabBar: UIViewRepresentable {
     @Binding var selectedTab: AppTab
 
     /// Temporary demo badge requested for the 账单 item. Keep it on the native
-    /// tab bar item so UIKit renders the system badge beside the glass lens.
+    /// tab bar item so UIKit renders the system badge beside the glass lens
+    /// without taking any width from the title.
     private static let transactionsBadge = "35"
 
     func makeCoordinator() -> Coordinator {
@@ -127,8 +84,8 @@ private struct NativeTabBar: UIViewRepresentable {
         // iOS 26's native Liquid Glass rendering intact.
         tabBar.tintColor = UIColor { traits in
             traits.userInterfaceStyle == .dark
-                ? UIColor(hex: 0x34D399)
-                : UIColor(hex: 0x047857)
+                ? UIColor(hex: 0x7CC6A4)
+                : UIColor(hex: 0x2F836B)
         }
         tabBar.unselectedItemTintColor = UIColor { traits in
             traits.userInterfaceStyle == .dark

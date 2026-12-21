@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// Continuous list section: rows sit directly on the page background and are
+/// divided by hairlines, not wrapped in a separate white card.
 struct RecentTransactionsSection: View {
     let entries: [LedgerEntry]
     let now: Date
@@ -7,7 +9,7 @@ struct RecentTransactionsSection: View {
     let onShowAll: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
             header
 
             if entries.isEmpty {
@@ -20,8 +22,7 @@ struct RecentTransactionsSection: View {
                             onSelect(entry)
                         } label: {
                             LedgerRow(entry: entry, now: now)
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 12)
+                                .padding(.vertical, FinFlowLayout.groupSpacing)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(FFPressableStyle(pressedScale: 0.995, pressedOpacity: 0.72))
@@ -31,19 +32,10 @@ struct RecentTransactionsSection: View {
                             Rectangle()
                                 .fill(FinFlowColor.hairline)
                                 .frame(height: 0.8)
-                                .padding(.leading, 68)
+                                .padding(.leading, FinFlowLayout.rowIconSize + FinFlowLayout.groupSpacing)
                         }
                     }
                 }
-                .background(
-                    FinFlowColor.surface,
-                    in: RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
-                        .strokeBorder(FinFlowColor.hairline.opacity(0.78), lineWidth: 0.8)
-                )
-                .shadow(color: FinFlowColor.cardShadow, radius: 18, x: 0, y: 8)
             }
         }
     }
@@ -51,18 +43,18 @@ struct RecentTransactionsSection: View {
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
             Text("最近交易")
-                .font(FinFlowFont.sectionTitle)
+                .font(FinFlowFont.title)
                 .foregroundStyle(FinFlowColor.ink)
 
             Spacer()
 
             Button(action: onShowAll) {
-                HStack(spacing: 2) {
+                HStack(spacing: FinFlowLayout.microSpacing) {
                     Text("全部")
                     Image(systemName: "chevron.right")
                         .font(.system(size: 9, weight: .bold))
                 }
-                .font(.system(size: 12.5, weight: .semibold))
+                .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.brandInk)
                 .frame(minHeight: 36)
                 .contentShape(Rectangle())
@@ -73,27 +65,19 @@ struct RecentTransactionsSection: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: FinFlowLayout.groupSpacing) {
             Image(systemName: "tray")
                 .font(.system(size: 24, weight: .medium))
                 .foregroundStyle(FinFlowColor.textTertiary)
             Text("还没有账单")
-                .font(.system(size: 15, weight: .semibold))
+                .font(FinFlowFont.label)
                 .foregroundStyle(FinFlowColor.ink)
             Text("点击下方 + 记录第一笔收支。")
-                .font(.system(size: 12, weight: .medium))
+                .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 28)
-        .background(
-            FinFlowColor.surface,
-            in: RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
-                .strokeBorder(FinFlowColor.hairline.opacity(0.78), lineWidth: 0.8)
-        )
+        .padding(.vertical, FinFlowLayout.moduleSpacing)
     }
 }

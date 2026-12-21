@@ -12,7 +12,7 @@ struct RootView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ZStack(alignment: .bottom) {
+        ZStack {
             tabContent
                 .id(selectedTab)
                 .transition(.opacity)
@@ -21,7 +21,9 @@ struct RootView: View {
                     reduceMotion ? nil : .easeInOut(duration: 0.2),
                     value: selectedTab
                 )
-
+        }
+        .background(FinFlowColor.background.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             FloatingTabBar(
                 selectedTab: $selectedTab,
                 onAdd: {
@@ -29,7 +31,6 @@ struct RootView: View {
                 }
             )
         }
-        .background(FinFlowColor.background.ignoresSafeArea())
         .sheet(item: $addRequest) { request in
             AddTransactionSheet(initialKind: request.kind)
         }

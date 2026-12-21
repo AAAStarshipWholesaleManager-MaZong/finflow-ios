@@ -12,7 +12,7 @@ struct PhasePlaceholderView: View {
             ZStack {
                 FinFlowBackground()
 
-                VStack(spacing: 18) {
+                VStack(spacing: FinFlowLayout.moduleSpacing) {
                     Spacer()
 
                     ZStack {
@@ -28,28 +28,28 @@ struct PhasePlaceholderView: View {
                     .frame(width: 76, height: 76)
 
                     Text(title)
-                        .font(.system(size: 24, weight: .bold))
+                        .font(FinFlowFont.title)
                         .foregroundStyle(FinFlowColor.ink)
 
                     Text(message)
-                        .font(.system(size: 14, weight: .medium))
+                        .font(FinFlowFont.body)
                         .foregroundStyle(FinFlowColor.textSecondary)
                         .multilineTextAlignment(.center)
                         .lineSpacing(3)
                         .fixedSize(horizontal: false, vertical: true)
 
                     Text("下一阶段")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(FinFlowFont.caption)
                         .tracking(1.2)
                         .foregroundStyle(FinFlowColor.brandInk)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
+                        .padding(.horizontal, FinFlowLayout.groupSpacing)
+                        .padding(.vertical, FinFlowLayout.tightSpacing)
                         .background(Capsule().fill(FinFlowColor.brand.opacity(0.10)))
 
                     Spacer()
                 }
-                .padding(.horizontal, 36)
-                .padding(.bottom, 108)
+                .padding(.horizontal, FinFlowLayout.pageHorizontal)
+                .padding(.bottom, FinFlowLayout.moduleSpacing)
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)

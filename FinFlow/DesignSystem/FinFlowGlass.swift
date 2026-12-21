@@ -23,7 +23,6 @@ struct FinFlowGlassModifier<S: InsettableShape>: ViewModifier {
         } else {
             content
                 .background(.ultraThinMaterial, in: shape)
-                .overlay(shape.fill(FinFlowColor.glassTintFallback))
                 .overlay(shape.strokeBorder(FinFlowColor.glassEdge, lineWidth: 0.8))
                 .shadow(color: Color.black.opacity(0.10), radius: 18, x: 0, y: 10)
         }
@@ -39,10 +38,26 @@ extension View {
         modifier(FinFlowGlassModifier(shape: shape, interactive: interactive))
     }
 
+    /// Canonical glass shapes. Use these instead of ad-hoc white opacity surfaces.
+    func ffGlassContainer(interactive: Bool = false) -> some View {
+        ffGlass(
+            in: RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous),
+            interactive: interactive
+        )
+    }
+
+    func ffGlassCapsule(interactive: Bool = false) -> some View {
+        ffGlass(in: Capsule(style: .continuous), interactive: interactive)
+    }
+
+    func ffGlassCircle(interactive: Bool = false) -> some View {
+        ffGlass(in: Circle(), interactive: interactive)
+    }
+
     /// Standard FinFlow content card. Content cards are deliberately not glass.
     func ffCard(
-        radius: CGFloat = FinFlowRadius.card,
-        padding: CGFloat = 18
+        radius: CGFloat = FinFlowRadius.container,
+        padding: CGFloat = FinFlowSpacing.md
     ) -> some View {
         self
             .padding(padding)

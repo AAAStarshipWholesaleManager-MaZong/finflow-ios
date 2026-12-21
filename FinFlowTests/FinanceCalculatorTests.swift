@@ -309,4 +309,41 @@ final class FinanceCalculatorTests: XCTestCase {
         XCTAssertEqual(data.points.first?.amount, Decimal(20))
         XCTAssertEqual(data.startDate, calendar.startOfDay(for: makeDate(2026, 12, 9, calendar: calendar)))
     }
+
+    // MARK: Degraded everyday-spending mode
+
+    func testHomeDegradesWithoutAccountsAndStillCountsEverydaySpending() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let calendar = utcCalendar
+        let now = makeDate(2026, 12, 15, 12, calendar: calendar)
+
+        // No Account records: personal assets have not been configured. The
+        // existing optional Transaction.account lets everyday bookkeeping work.
+        context.insert(
+            Transaction(amount: Decimal(500), kind: .income, date: now, note: "日常收入", account: nil)
+        )
+        context.insert(
+            Transaction(amount: Decimal(35), kind: .expense, date: now, note: "午餐", account: nil)
+        )
+        try context.save()
+
+        let transactions = try context.fetch(FetchDescriptor<Transaction>())
+        let viewModel = HomeViewModel(
+            accounts: [],
+            transactions: transactions,
+            transfers: [],
+            profile: nil,
+            calendar: calendar
+        )
+        let snapshot = viewModel.snapshot(now: now, masked: false)
+
+        XCTAssertEqual(snapshot.assetMode, .everydaySpending)
+        XCTAssertEqual(snapshot.accountCount, 0)
+        XCTAssertEqual(snapshot.totalBalance, .zero)
+        XCTAssertEqual(snapshot.monthIncome, Decimal(500))
+        XCTAssertEqual(snapshot.monthExpense, Decimal(35))
+        XCTAssertEqual(snapshot.monthNet, Decimal(465))
+        XCTAssertEqual(snapshot.savingsRate, 465.0 / 500.0, accuracy: 0.000_001)
+    }
 }

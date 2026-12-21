@@ -20,28 +20,24 @@ enum FinFlowColor {
     static let navy = Color(hex: 0x172554)
     static let neutralAccent = Color.dynamic(light: 0x172554, dark: 0x93C5FD)
 
-    static let income = Color.dynamic(light: 0x16A34A, dark: 0x4ADE80)
-    static let expense = Color.dynamic(light: 0xEF4444, dark: 0xF87171)
+    // Slightly desaturated semantic tints so income and expense read as data, not alerts.
+    static let income = Color.dynamic(light: 0x2F836B, dark: 0x7CC6A4)
+    static let expense = Color.dynamic(light: 0xB85C5C, dark: 0xE4A1A1)
     static let transfer = Color.dynamic(light: 0x6366F1, dark: 0x818CF8)
     static let warning = Color.dynamic(light: 0xF59E0B, dark: 0xFBBF24)
 
     static let segmentedTrack = Color.dynamic(light: 0xF1F4F8, dark: 0x1B2537)
     static let segmentedThumb = Color.dynamic(light: 0xFFFFFF, dark: 0x273244)
-    static let tabSelection = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor.white.withAlphaComponent(0.13)
-            : UIColor.white.withAlphaComponent(0.58)
-    })
-    static let tabSelectionEdge = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor.white.withAlphaComponent(0.10)
-            : UIColor.white.withAlphaComponent(0.85)
-    })
-    static let glassTintFallback = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor(hex: 0x111A2C).withAlphaComponent(0.56)
-            : UIColor.white.withAlphaComponent(0.24)
-    })
+
+    // Tokens for content placed on the navy hero surface.
+    static let heroPill = Color.white.opacity(0.10)
+    static let heroPillEdge = Color.white.opacity(0.12)
+    static let heroHairline = Color.white.opacity(0.12)
+    static let heroTextMuted = Color.white.opacity(0.68)
+    static let heroTextFaint = Color.white.opacity(0.56)
+    static let heroIncome = Color(hex: 0xA8DCC4)
+    static let heroExpense = Color(hex: 0xE6B3B3)
+
     static let cardShadow = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor.black.withAlphaComponent(0.28)
@@ -91,33 +87,57 @@ extension UIColor {
 
 // MARK: - Metrics
 
+/// The single spacing scale used by pages and shared components.
+/// Page-level code must use `FinFlowLayout` rather than hard-coded paddings.
 enum FinFlowSpacing {
     static let xxs: CGFloat = 4
     static let xs: CGFloat = 8
     static let sm: CGFloat = 12
     static let md: CGFloat = 16
-    static let lg: CGFloat = 20
-    static let xl: CGFloat = 24
-    static let xxl: CGFloat = 32
+    static let lg: CGFloat = 24
+    static let xl: CGFloat = 32
+    static let xxl: CGFloat = 40
+}
+
+enum FinFlowLayout {
+    static let pageHorizontal: CGFloat = 16
+    static let moduleSpacing: CGFloat = 16
+    static let groupSpacing: CGFloat = 12
+    static let tightSpacing: CGFloat = 8
+    static let microSpacing: CGFloat = 4
+
+    static let navigationHeight: CGFloat = 64
+    static let navigationSpacing: CGFloat = 12
+    static let navigationBottomGap: CGFloat = 6
+    static let addButtonDiameter: CGFloat = 60
+    static let topBarHeight: CGFloat = 56
+    static let rowIconSize: CGFloat = 42
 }
 
 enum FinFlowRadius {
-    static let largeCard: CGFloat = 28
-    static let card: CGFloat = 24
-    static let compactCard: CGFloat = 20
-    static let input: CGFloat = 18
-    static let tile: CGFloat = 16
-    static let control: CGFloat = 14
-    static let chip: CGFloat = 12
+    static let container: CGFloat = 24
+    static let control: CGFloat = 16
+    // Compatibility aliases for shared components and sheets.
+    static let largeCard: CGFloat = container
+    static let card: CGFloat = container
+    static let compactCard: CGFloat = control
+    static let input: CGFloat = control
+    static let tile: CGFloat = control
+    static let chip: CGFloat = control
 }
 
 enum FinFlowFont {
-    static let pageTitle = Font.system(size: 24, weight: .bold)
-    static let sectionTitle = Font.system(size: 17, weight: .semibold)
-    static let cardTitle = Font.system(size: 15, weight: .semibold)
+    static let amountLarge = Font.system(size: 34, weight: .bold, design: .rounded)
+    static let title = Font.system(size: 20, weight: .semibold)
     static let body = Font.system(size: 15, weight: .regular)
-    static let caption = Font.system(size: 11.5, weight: .medium)
-    static let eyebrow = Font.system(size: 11, weight: .semibold)
+    static let caption = Font.system(size: 12, weight: .medium)
+    static let label = Font.system(size: 15, weight: .semibold)
+
+    // Names kept for existing shared views.
+    static let pageTitle = title
+    static let sectionTitle = title
+    static let cardTitle = label
+    static let eyebrow = caption
 }
 
 enum FinFlowMotion {

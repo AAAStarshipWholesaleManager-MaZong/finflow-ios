@@ -38,8 +38,8 @@ struct EntryTypePicker: View {
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-        .padding(4)
-        .ffGlass(in: Capsule(style: .continuous), interactive: true)
+        .padding(FinFlowLayout.microSpacing)
+        .ffGlassCapsule(interactive: true)
     }
 }
 

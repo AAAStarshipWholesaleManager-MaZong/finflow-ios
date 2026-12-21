@@ -31,6 +31,15 @@ struct AccountBalance: Identifiable {
     let balance: Decimal
 }
 
+enum HomeAssetMode: Equatable {
+    /// The ledger has at least one account, so the hero shows total assets.
+    case personalAssets
+    /// No personal accounts are configured; Home degrades to an everyday
+    /// spending overview. Transactions still have an optional account, so
+    /// bookkeeping remains usable without assets.
+    case everydaySpending
+}
+
 struct HomeSnapshot {
     let totalBalance: Decimal
     let accountCount: Int
@@ -39,7 +48,9 @@ struct HomeSnapshot {
     let monthNet: Decimal
     let savingsRate: Double
     let previousMonthNet: Decimal
+    let previousMonthExpense: Decimal
     let assetChange: Decimal
+    let assetMode: HomeAssetMode
     let monthTitle: String
     let recentEntries: [LedgerEntry]
     let pulseItems: [PulseItem]
@@ -81,6 +92,13 @@ struct HomeViewModel {
         String(displayName.prefix(1))
     }
 
+    /// Personal assets are considered configured when the ledger has an account.
+    /// No schema change is required: `Transaction.account` is already optional,
+    /// so expenses and income can still be recorded in everyday-spending mode.
+    var assetMode: HomeAssetMode {
+        accounts.isEmpty ? .everydaySpending : .personalAssets
+    }
+
     func snapshot(now: Date, masked: Bool) -> HomeSnapshot {
         let total = FinanceCalculator.totalBalance(
             accounts: accounts,
@@ -106,8 +124,10 @@ struct HomeViewModel {
             monthNet: current.net,
             savingsRate: current.savingsRate,
             previousMonthNet: previous.net,
+            previousMonthExpense: previous.expense,
             // Change in assets since the end of last month is this month's net movement.
             assetChange: current.net,
+            assetMode: assetMode,
             monthTitle: FinFlowFormat.monthTitle(now, calendar: calendar),
             recentEntries: FinanceCalculator.recentEntries(
                 transactions: transactions,

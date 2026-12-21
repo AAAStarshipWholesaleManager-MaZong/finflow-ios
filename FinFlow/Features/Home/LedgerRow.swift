@@ -50,7 +50,7 @@ extension LedgerEntry {
         switch self {
         case .transaction(let transaction):
             let day = FinFlowFormat.relativeDay(transaction.date, now: now)
-            let account = transaction.account?.name ?? "未关联账户"
+            let account = transaction.account?.name ?? "日常记账"
             return "\(day) · \(account)"
         case .transfer(let transfer):
             let day = FinFlowFormat.relativeDay(transfer.date, now: now)
@@ -66,34 +66,34 @@ struct LedgerRow: View {
     let now: Date
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: FinFlowLayout.groupSpacing) {
             ZStack {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
                     .fill(entry.tint.opacity(0.12))
                 Image(systemName: entry.symbolName)
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(entry.tint)
             }
-            .frame(width: 42, height: 42)
+            .frame(width: FinFlowLayout.rowIconSize, height: FinFlowLayout.rowIconSize)
 
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
                 Text(entry.title)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(FinFlowFont.label)
                     .foregroundStyle(FinFlowColor.ink)
                     .lineLimit(1)
 
                 Text(entry.subtitle(now: now))
-                    .font(.system(size: 11.5, weight: .medium))
+                    .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
                     .lineLimit(1)
             }
 
-            Spacer(minLength: 8)
+            Spacer(minLength: FinFlowLayout.tightSpacing)
 
             MoneyText(
                 amount: entry.amount,
                 sign: entry.amountSign,
-                font: .system(size: 15, weight: .semibold),
+                font: FinFlowFont.label,
                 color: entry.amountTint
             )
         }

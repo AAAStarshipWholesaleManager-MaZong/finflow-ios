@@ -5,6 +5,8 @@ struct QuickActionsCard: View {
     let onAddIncome: () -> Void
     let onTransfer: () -> Void
     let onShowAll: () -> Void
+    /// Transfers need two accounts, so degraded (no-assets) mode hides this action.
+    var showsTransfer: Bool = true
 
     var body: some View {
         HStack(spacing: 0) {
@@ -20,12 +22,14 @@ struct QuickActionsCard: View {
                 tint: FinFlowColor.income,
                 perform: onAddIncome
             )
-            action(
-                title: "转账",
-                symbol: "arrow.left.arrow.right",
-                tint: FinFlowColor.transfer,
-                perform: onTransfer
-            )
+            if showsTransfer {
+                action(
+                    title: "转账",
+                    symbol: "arrow.left.arrow.right",
+                    tint: FinFlowColor.transfer,
+                    perform: onTransfer
+                )
+            }
             action(
                 title: "全部账单",
                 symbol: "list.bullet.rectangle",
@@ -33,17 +37,7 @@ struct QuickActionsCard: View {
                 perform: onShowAll
             )
         }
-        .padding(.vertical, 14)
-        .padding(.horizontal, 6)
-        .background(
-            FinFlowColor.surface,
-            in: RoundedRectangle(cornerRadius: 22, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .strokeBorder(FinFlowColor.hairline.opacity(0.70), lineWidth: 0.8)
-        )
-        .shadow(color: FinFlowColor.cardShadow, radius: 16, x: 0, y: 8)
+        .padding(.vertical, FinFlowLayout.tightSpacing)
     }
 
     private func action(
@@ -56,7 +50,7 @@ struct QuickActionsCard: View {
             FinFlowHaptics.selection()
             perform()
         } label: {
-            VStack(spacing: 8) {
+            VStack(spacing: FinFlowLayout.tightSpacing) {
                 ZStack {
                     Circle().fill(tint.opacity(0.12))
                     Image(systemName: symbol)
@@ -66,7 +60,7 @@ struct QuickActionsCard: View {
                 .frame(width: 44, height: 44)
 
                 Text(title)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.80)

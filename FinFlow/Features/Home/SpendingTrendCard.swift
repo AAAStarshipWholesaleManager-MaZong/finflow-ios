@@ -13,26 +13,25 @@ struct SpendingTrendCard: View {
     var body: some View {
         let data = viewModel.trend(for: range, now: now)
 
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
+            HStack(alignment: .top, spacing: FinFlowLayout.groupSpacing) {
+                VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
                     Text("消费趋势")
-                        .font(FinFlowFont.sectionTitle)
+                        .font(FinFlowFont.title)
                         .foregroundStyle(FinFlowColor.ink)
                     Text(data.range.subtitle)
-                        .font(.system(size: 11.5, weight: .medium))
+                        .font(FinFlowFont.caption)
                         .foregroundStyle(FinFlowColor.textSecondary)
                 }
 
-                Spacer(minLength: 8)
+                Spacer(minLength: FinFlowLayout.tightSpacing)
 
                 MoneyText(
                     amount: data.total,
                     sign: .none,
-                    font: .system(size: 18, weight: .semibold),
+                    font: FinFlowFont.label,
                     color: FinFlowColor.ink
                 )
-                .padding(.top, 1)
             }
 
             rangePicker
@@ -43,7 +42,6 @@ struct SpendingTrendCard: View {
                 chart(for: data)
             }
         }
-        .ffCard(radius: FinFlowRadius.card, padding: 18)
     }
 
     private var rangePicker: some View {
@@ -59,7 +57,8 @@ struct SpendingTrendCard: View {
                     }
                 } label: {
                     Text(option.title)
-                        .font(.system(size: 11.5, weight: isSelected ? .semibold : .medium))
+                        .font(FinFlowFont.caption)
+                        .fontWeight(isSelected ? .semibold : .medium)
                         .foregroundStyle(isSelected ? FinFlowColor.ink : FinFlowColor.textSecondary)
                         .frame(maxWidth: .infinity)
                         .frame(height: 32)
@@ -82,7 +81,7 @@ struct SpendingTrendCard: View {
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-        .padding(3)
+        .padding(FinFlowLayout.microSpacing)
         .background(Capsule(style: .continuous).fill(FinFlowColor.segmentedTrack))
         .accessibilityElement(children: .contain)
     }
@@ -111,7 +110,7 @@ struct SpendingTrendCard: View {
                 AxisValueLabel {
                     if let date = value.as(Date.self) {
                         Text(FinFlowFormat.axisLabel(for: date, range: data.range))
-                            .font(.system(size: 10, weight: .medium))
+                            .font(FinFlowFont.caption)
                             .foregroundStyle(FinFlowColor.textTertiary)
                     }
                 }
@@ -131,12 +130,12 @@ struct SpendingTrendCard: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: FinFlowLayout.tightSpacing) {
             Image(systemName: "chart.bar")
                 .font(.system(size: 22, weight: .medium))
                 .foregroundStyle(FinFlowColor.textTertiary)
             Text("这段时间还没有支出")
-                .font(.system(size: 12.5, weight: .medium))
+                .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
         }
         .frame(maxWidth: .infinity)

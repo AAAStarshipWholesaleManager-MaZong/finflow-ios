@@ -64,9 +64,9 @@ struct EntryDetailSheet: View {
                     .foregroundStyle(FinFlowColor.textTertiary)
                     .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 28)
+            .padding(.horizontal, FinFlowLayout.pageHorizontal)
+            .padding(.top, FinFlowSpacing.xs)
+            .padding(.bottom, FinFlowSpacing.xl)
         }
         .background(FinFlowColor.background.ignoresSafeArea())
         .presentationDetents([.large])
@@ -158,12 +158,12 @@ struct EntryDetailSheet: View {
                         .scaledToFill()
                         .frame(maxWidth: .infinity)
                         .frame(height: 168)
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous))
                 }
             }
         }
         .padding(16)
-        .ffInputCard(radius: 22)
+        .ffInputCard()
     }
 
     private func detailRow(
