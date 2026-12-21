@@ -1,0 +1,119 @@
+name: FinFlow Native Capture (targeted)
+
+# Builds the existing native app without rerunning the test suite and captures
+# one tab in light + dark mode. Used only when a specific native screen capture
+# is missing; it is not a remote-desktop/VNC workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      tab:
+        description: "Tab to capture"
+        required: true
+        default: "statistics"
+        type: choice
+        options:
+          - statistics
+          - transactions
+          - profile
+          - home
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    name: Build and capture ${{ inputs.tab }} (${{ runner.os }})
+    runs-on: macos-26
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        shell: bash
+        run: |
+          set -euo pipefail
+          XCODE_APP="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -z "$XCODE_APP" ]; then XCODE_APP="/Applications/Xcode.app"; fi
+          echo "Selected: $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+
+      - name: Record SDK and deployment settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "=== xcodebuild -showsdks ==="
+          xcodebuild -showsdks
+          echo "iphonesimulator SDK version: $(xcrun --sdk iphonesimulator --show-sdk-version)"
+          echo "iphonesimulator SDK path: $(xcrun --sdk iphonesimulator --show-sdk-path)"
+          echo "Project deployment target: $(xcodebuild -project FinFlow.xcodeproj -scheme FinFlow -showBuildSettings 2>/dev/null | awk -F' = ' '/IPHONEOS_DEPLOYMENT_TARGET/ {print $2; exit}')"
+
+      - name: Build FinFlow for the simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project FinFlow.xcodeproj \
+            -scheme FinFlow \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Capture the selected native tab
+        shell: bash
+        env:
+          CAPTURE_TAB: ${{ inputs.tab }}
+        run: |
+          set -euo pipefail
+          UDID="$(python3 - <<'PY'
+          import json, subprocess, sys
+          data = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))
+          candidates = []
+          for runtime, devices in data.get("devices", {}).items():
+              if "iOS-26" not in runtime:
+                  continue
+              for device in devices:
+                  if device.get("isAvailable", True) and device.get("name", "").startswith("iPhone"):
+                      candidates.append((0 if device["name"] == "iPhone 17 Pro" else 1, runtime, device["udid"]))
+          candidates.sort(key=lambda item: (item[0], item[1]))
+          if not candidates:
+              sys.exit(1)
+          print(candidates[0][2])
+          PY
+          )"
+          echo "Simulator: $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+
+          APP="$(find build/Build/Products -type d -name 'FinFlow.app' | head -1)"
+          test -n "$APP"
+          xcrun simctl uninstall "$UDID" com.finflow.app || true
+          xcrun simctl install "$UDID" "$APP"
+
+          xcrun simctl ui "$UDID" appearance light
+          SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB="$CAPTURE_TAB" xcrun simctl launch "$UDID" com.finflow.app
+          sleep 3
+          xcrun simctl io "$UDID" screenshot "native-${CAPTURE_TAB}-light.png"
+          xcrun simctl terminate "$UDID" com.finflow.app || true
+
+          xcrun simctl ui "$UDID" appearance dark
+          SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB="$CAPTURE_TAB" xcrun simctl launch "$UDID" com.finflow.app
+          sleep 3
+          xcrun simctl io "$UDID" screenshot "native-${CAPTURE_TAB}-dark.png"
+          xcrun simctl terminate "$UDID" com.finflow.app || true
+
+          ls -lh native-${CAPTURE_TAB}-*.png
+
+      - name: Upload the native capture
+        uses: actions/upload-artifact@v4
+        with:
+          name: finflow-native-${{ inputs.tab }}-capture
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            native-${{ inputs.tab }}-light.png
+            native-${{ inputs.tab }}-dark.png

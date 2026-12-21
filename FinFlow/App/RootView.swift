@@ -34,9 +34,13 @@ struct RootView: View {
             AddTransactionSheet(initialKind: request.kind)
         }
         .task {
-            // Debug-only hook used by the macOS CI simulator screenshot pass.
-            // It never runs in Release and is not reachable from normal UI.
+            // Debug-only hooks used by the macOS CI simulator screenshot passes.
+            // They never run in Release and are not reachable from normal UI.
             #if DEBUG
+            if let tabValue = ProcessInfo.processInfo.environment["FINFLOW_DEBUG_SELECT_TAB"],
+               let tab = AppTab(rawValue: tabValue) {
+                selectedTab = tab
+            }
             guard let kindValue = ProcessInfo.processInfo.environment["FINFLOW_DEBUG_OPEN_ADD"],
                   let kind = TransactionKind(rawValue: kindValue) else { return }
             try? await Task.sleep(nanoseconds: 250_000_000)
