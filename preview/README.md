@@ -27,7 +27,9 @@ node serve.mjs   # http://127.0.0.1:4173/
 
 ## Screenshots
 
-`screenshots/native-*` are **real iOS Simulator captures** from GitHub Actions (macOS 26, Xcode 26.6, iOS 26.5 Simulator, iPhone 17 Pro):
+The organized native evidence set is in [`native/`](native/README.md): Home light/dark, add-entry empty/filled/transfer/dark, the current **Statistics placeholder** light/dark, bottom-navigation crops, and the operation GIF/MP4. `native/README.md` records provenance and the explicit note that Statistics is a Phase 1 placeholder.
+
+`screenshots/native-*` are the earlier **real iOS Simulator captures** from GitHub Actions (macOS 26, Xcode 26.6, iOS 26.5 Simulator, iPhone 17 Pro), kept as original copies:
 
 - `native-home-light.png`, `native-home-dark.png`
 - `native-add-expense-light.png` — empty form, disabled save

@@ -48,7 +48,7 @@ jobs:
           xcodebuild -showsdks
           echo "iphonesimulator SDK version: $(xcrun --sdk iphonesimulator --show-sdk-version)"
           echo "iphonesimulator SDK path: $(xcrun --sdk iphonesimulator --show-sdk-path)"
-          echo "Project deployment target: $(xcodebuild -project FinFlow.xcodeproj -scheme FinFlow -showBuildSettings 2>/dev/null | awk -F' = ' '/IPHONEOS_DEPLOYMENT_TARGET/ {print $2; exit}')"
+          echo "Project deployment target: $(xcodebuild -project FinFlow.xcodeproj -scheme FinFlow -showBuildSettings 2>/dev/null | grep -m1 'IPHONEOS_DEPLOYMENT_TARGET =' | awk -F' = ' '{print $2}' | xargs)"
 
       - name: Build FinFlow for the simulator
         shell: bash

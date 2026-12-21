@@ -29,7 +29,7 @@ Not implemented yet, and represented only by an honest “下一阶段” placeh
 - Savings goals, subscriptions, debt, AI assistant, import/export/backup, Face ID
 - CloudKit sync
 
-No fake charts, fake balances or fake AI analysis are shown in those slots.
+No fake charts, fake balances or fake AI analysis are shown in those slots. In particular, the current Statistics tab is this placeholder; `preview/native/statistics-light.png` and `statistics-dark.png` capture that honest placeholder and the real native Dock, not a finished Statistics dashboard. The Statistics hub and reports belong to Phase 3.
 
 ## 2. Native Liquid Glass policy
 
@@ -106,7 +106,7 @@ Expected balances after seed: 招行储蓄卡 ¥25,500.00 · 微信钱包 ¥1,18
 
 6. **Add expense from the centre `+`** — taps the floating add button, types `35` into the amount field with the decimal keyboard, taps save, then waits for the live Home balance card label to contain `28,525.00`. It proves the sheet opens, defaults (category/account) make the form valid, SwiftData save succeeds, the sheet dismisses and the dashboard recomputes in the same session.
 
-**Executed in macOS CI:** all 6 tests passed on Xcode 26.6 / iOS 26.5 Simulator — 5 unit tests in 0.1 s and 1 XCUITest in 16.1 s — ending with `** TEST SUCCEEDED **` in run `50641451344` (commit `197681b`).
+**Executed in macOS CI:** the latest full test run was run `50651813733` (commit `c5f3479`, push, success) on Xcode 26.6 / iOS 26.5 Simulator — 5 unit tests in 0.035 s and 1 XCUITest in 17.243 s — ending with `** TEST SUCCEEDED **`. The same UI test was run a second time while recording the simulator video and passed in 15.104 s. The later targeted build/capture run `50714218222` (commit `37ea067`) did not rerun the test suite.
 
 ## 6. Verification actually performed
 
@@ -114,27 +114,33 @@ Local environment: Windows 11, Node 26, no Xcode/Swift. Native verification runs
 
 | Check | Result |
 | --- | --- |
-| Runner / toolchain | GitHub-hosted `macos-26-arm64`, macOS 26.7.3, **Xcode 26.6 (17F113)**, iOS 26.5 Simulator |
-| Device used | iPhone 17 Pro simulator (402×874 pt; 1206×2622 px captures) |
-| Native app build | **Passed** — SwiftUI + SwiftData + Chart + native iOS 26 Liquid Glass APIs compile with the iOS 26 SDK |
-| Native XCTest | **Passed** — 5 unit tests, 0 failures, 0 unexpected; `TEST SUCCEEDED` |
-| Native XCUITest | **Passed** — 1 test: centre `+` → add sheet → type ¥35 → save → Home balance shows ¥28,525.00 (16.1 s) |
+| Runner / toolchain | GitHub-hosted `macos-26-arm64`, macOS 26.7.3, **Xcode 26.6 (17F113)**; project deployment target **iOS 17.0**, Swift language mode 5.0 |
+| SDK | **iphonesimulator 26.5** (`iPhoneSimulator26.5.sdk`, build `23F81a`), recorded by `xcrun --sdk iphonesimulator --show-sdk-version` / `--show-sdk-path` in run `50714218222`; compile commands use `-target arm64-apple-ios17.0-simulator` |
+| Device used | iPhone 17 Pro simulator, iOS 26.5 runtime (23F77), 402×874 pt; 1206×2622 px captures |
+| Native app build | **Passed** — SwiftUI + SwiftData + Charts + native iOS 26 Liquid Glass APIs compile with the iOS 26.5 SDK; targeted Debug build also succeeded in run `50714218222` |
+| Native XCTest | **Passed** — 5 unit tests, 0 failures, 0 unexpected, 0.035 s; `TEST SUCCEEDED` |
+| Native XCUITest | **Passed** — 1 test: centre `+` → add sheet → type ¥35 → save → Home balance shows ¥28,525.00 (17.243 s; 15.104 s when rerun for recording) |
 | Fixes found by CI | (1) XCTest also defines a `Category` type; tests now use `FinFlow.Category`. (2) My first UI-test assertion mistakenly expected an expense to increase the balance; the app correctly showed ¥28,525.00. Both were test-side fixes; the app target compiled on the first CI run. |
-| Native simulator captures | Home light + dark; add-entry empty, filled (¥35, enabled save), transfer; add-entry dark. All via `xcrun simctl io screenshot`, taken after uninstall/reinstall so the documented seed amounts are restored. |
-| CI runs | After the `Category` fix, unit tests passed. After adding XCUITest, the first UI assertion failed only on the wrong expected total; the corrected assertion passed and the run went green. Latest: run `50641451344` (commit `197681b`), all steps **success**. |
-| Tree-sitter Swift parse | 0 syntax-error nodes across the pre-CI source set (35 Swift files at that checkpoint; later additions are `FinFlowUITests` and the debug hooks) |
-| `project.pbxproj` parse via `xcode` npm parser | OK after adding the UI test target — 3 targets (FinFlow, FinFlowTests, FinFlowUITests), 3 source phases, 2 target dependencies, 2 container proxies |
+| Native simulator captures | Home light + dark; add-entry empty (disabled save), filled (¥35, enabled glass save), transfer, filled dark — captured with `xcrun simctl io screenshot` after a clean reinstall; Statistics placeholder light + dark captured in targeted run `50714218222` |
+| CI runs | Latest full suite: **run `50651813733`** (commit `c5f3479`, push) — all steps **success**; 5 unit + 1 XCUITest passed, recording step passed. Targeted statistics capture: **run `50714218222`** (commit `37ea067`, `workflow_dispatch`) — `** BUILD SUCCEEDED **`, screenshots captured; test suite not rerun |
+| Tree-sitter Swift parse | Current tree: **36 Swift files** (34 app + 1 unit + 1 UI), 0 syntax-error/missing nodes |
+| `project.pbxproj` parse via `xcode` npm parser | Current tree: 3 targets (FinFlow, FinFlowTests, FinFlowUITests), 36 Swift file references, **0** `preview/` references |
 | Project generator file coverage | 34 app Swift files + 1 unit test + 1 UI test + asset catalog |
 | Seed arithmetic | Exact totals above pass in CI unit tests and the XCUITest balance assertion |
-| Browser design-QA mirror | Home light/dark, add light/dark, transfer, 375×812 and 430×932 rendered and inspected on Windows — supplementary only |
+| Browser design-QA mirror | Home light/dark, add light/dark, transfer, 375×812 and 430×932 rendered and inspected on Windows; add flow verified with Playwright — supplementary only |
 
-Native captures are stored in `preview/screenshots/native-*.png`:
+The organized native capture set is in `preview/native/`; see [`../preview/native/README.md`](../preview/native/README.md):
 
-- `native-home-light.png`, `native-home-dark.png`
-- `native-add-expense-light.png` (empty, disabled save state)
-- `native-add-filled-light.png` (¥35 prefilled, enabled glass save state)
-- `native-add-transfer-light.png`
-- `native-add-expense-dark.png`
+- `home-light.png`, `home-dark.png`
+- `add-entry-empty-light.png` (empty, disabled save state)
+- `add-entry-filled-light.png` (¥35 prefilled, enabled glass save state)
+- `add-entry-transfer-light.png`
+- `add-entry-filled-dark.png`
+- `statistics-light.png`, `statistics-dark.png` — **current Statistics placeholder**, not a finished Statistics dashboard (Phase 3)
+- `bottom-navigation-light.png`, `bottom-navigation-dark.png` — crops of the real Home captures
+- `operation-add-expense.gif`, `operation-add-expense.mp4` — trimmed real simulator recording of the add-expense UI test
+
+Home, add-entry captures and the recording come from run `50643895606` (commit `56fc279`). Earlier copies remain in `preview/screenshots/native-*.png`.
 
 Still not verified:
 
@@ -145,7 +151,7 @@ Still not verified:
 - App relaunch persistence in the simulator (XCUITest verifies the in-session save and balance update; relaunch recovery and first-launch seeding are not yet asserted by UI automation).
 - Release/archive signing and App Store validation.
 
-Two `FINFLOW_DEBUG_*` environment hooks used for deterministic simulator captures are compiled only under `#if DEBUG`; Release builds have no such route.
+Three `FINFLOW_DEBUG_*` environment hooks used for deterministic simulator captures — `FINFLOW_DEBUG_SELECT_TAB`, `FINFLOW_DEBUG_OPEN_ADD` and `FINFLOW_DEBUG_AMOUNT` — are compiled only under `#if DEBUG`; Release builds have no such route. The tab hook was added after the latest full test run and was compiled by the targeted build in run `50714218222`.
 
 ## 7. QA preview
 
@@ -159,8 +165,9 @@ Two `FINFLOW_DEBUG_*` environment hooks used for deterministic simulator capture
 - Dimensions (`?w=375&h=812`)
 - Embedded screenshot mode (`?embed=1`)
 - Real interactions: Dock tabs, add buttons, type switch, category selection, trend range, hide amounts, sheets and close buttons
+- Functional add flow: typed amount + save updates the mirror's in-memory total, expense/net figures, trend display and recent row (`?amount=35` prefills the amount). Verified with Playwright; this state resets on reload and is not persisted.
 
-The native project's sample ledger values and the preview's rendered numbers match for the reference date 2026-12-10. Browser fonts are fallbacks; the app uses SF Pro / system Chinese fonts. Native captures in `preview/screenshots/native-*` supersede the browser images as the Phase 1 visual evidence; the browser mirror stays useful for quick iteration on Windows.
+The mirror's initial ledger values match the native seed (total ¥28,560.00, income ¥8,500.00, expense ¥3,240.00, net ¥5,260.00, savings rate 61.9%); after adding a ¥35 expense it shows ¥28,525.00 / ¥3,275.00 / ¥5,225.00. The native app derives these from SwiftData and `Decimal`; the mirror uses a separate in-memory JS ledger with no access to the app's SwiftData store, so the two cannot overwrite each other. Browser fonts are fallbacks; the app uses SF Pro / system Chinese fonts. Native captures in `preview/native/` supersede the browser images as the Phase 1 visual evidence; the browser mirror stays useful for quick iteration on Windows.
 
 ## 8. Recommended next actions (in order)
 

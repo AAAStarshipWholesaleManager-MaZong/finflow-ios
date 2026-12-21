@@ -9,9 +9,11 @@ FinFlow is a native iOS personal-finance app built with **SwiftUI, SwiftData and
 
 | Home · Light | Add entry · Light | Home · Dark |
 | --- | --- | --- |
-| ![Home light](preview/screenshots/native-home-light.png) | ![Add entry light](preview/screenshots/native-add-filled-light.png) | ![Home dark](preview/screenshots/native-home-dark.png) |
+| ![Home light](preview/native/home-light.png) | ![Add entry light](preview/native/add-entry-filled-light.png) | ![Home dark](preview/native/home-dark.png) |
 
-The images above are **real iOS Simulator captures** produced by the GitHub Actions macOS runner (macOS 26, Xcode 26.6, iOS 26.5 Simulator, iPhone 17 Pro). The Liquid Glass toolbar/Dock and `glassProminent` buttons are rendered by Apple's iOS 26 APIs. `preview/` still contains the earlier browser design-QA mirror and the full native screenshot set; see [Verification](#verification).
+The images above are **real iOS Simulator captures** produced by the GitHub Actions macOS runner (macOS 26, Xcode 26.6, iOS 26.5 Simulator, iPhone 17 Pro). The Liquid Glass toolbar/Dock and `glassProminent` buttons are rendered by Apple's iOS 26 APIs.
+
+The organized native evidence set is [`preview/native/`](preview/native/README.md): Home (light/dark), add-entry sheet (empty, filled, transfer, dark), the current **Statistics placeholder** (light/dark), bottom-navigation crops and the operation GIF/MP4. The Statistics tab is an intentional Phase 1 placeholder, not a finished statistics dashboard. `preview/` also contains the separate browser design-QA mirror, whose CSS glass is **not** native acceptance evidence. See [Verification](#verification) and [`docs/NATIVE_AUDIT.md`](docs/NATIVE_AUDIT.md).
 
 ## What is in Phase 1
 
@@ -62,11 +64,14 @@ FinFlow/
 ├─ FinFlowTests/                      XCTest / SwiftData tests (5)
 ├─ FinFlowUITests/                    XCUITest add-expense flow (1)
 ├─ .github/workflows/ios-ci.yml       macOS 26 + Xcode 26 CI, tests and simulator captures
-├─ preview/                           Native simulator captures + browser design-QA mirror
+├─ .github/workflows/native-capture.yml  Dispatch-only: build + capture one tab when a capture is missing
+├─ preview/native/                    Organized native simulator screenshots + operation GIF/MP4
+├─ preview/                           Browser design-QA mirror (separate from the app) + legacy native copies
 ├─ design/app-icon.html               App icon source
 ├─ scripts/generate_xcodeproj.mjs     Reproducible project file generator
 ├─ DESIGN.md                          Design contract / tokens / glass rules
-└─ docs/PHASE_1.md                    Detailed scope, verification and next steps
+├─ docs/PHASE_1.md                    Detailed scope, verification and next steps
+└─ docs/NATIVE_AUDIT.md               Liquid Glass API audit, source map and verification evidence
 ```
 
 - **Presentation** — SwiftUI views, small components, `HomeViewModel` deriving a `HomeSnapshot` from the query arrays.
@@ -125,33 +130,33 @@ There is no macOS host in the local Windows workspace, so native iOS Simulator v
 | --- | --- |
 | Runner | GitHub-hosted `macos-26-arm64`, macOS 26.7.3 |
 | Xcode | **Xcode 26.6** (17F113) |
-| Simulator | iOS 26.5 runtime, iPhone 17 Pro (plus other iPhone 17-family devices available) |
-| App target | Builds and launches successfully with the iOS 26 SDK |
+| Xcode build SDK | **iphonesimulator 26.5** (`iPhoneSimulator26.5.sdk`) |
+| Simulator | iPhone 17 Pro, iOS 26.5 runtime (23F77), 402 × 874 pt; captures are 1206 × 2622 px |
+| Deployment target | **iOS 17.0**; `SWIFT_VERSION = 5.0` |
+| App target | Builds and launches successfully with the iOS 26.5 SDK |
 | XCTest | 5 unit tests, 0 failures — `TEST SUCCEEDED` |
-| XCUITest | 1 test passed — taps the centre `+`, enters ¥35, saves, and verifies the real Home balance falls from ¥28,560.00 to ¥28,525.00 |
-| Native screenshots | Home light/dark, add-entry empty/filled/transfer light, add-entry filled dark — all captured with `simctl io screenshot` after a clean reinstall |
-| Workflow | [`.github/workflows/ios-ci.yml`](.github/workflows/ios-ci.yml), run on every push to `main` |
-| Latest verified run | [Actions run 50641451344](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50641451344) (commit `197681b`) |
+| XCUITest | 1 test passed (17.243 s; 15.104 s when rerun for the recording) — taps the centre `+`, enters ¥35, saves, and verifies the real Home balance falls from ¥28,560.00 to ¥28,525.00 |
+| Latest full CI run | [Actions run 50651813733](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50651813733) — commit `c5f3479`, push, **success**; tests + clean-install screenshots + recording |
+| Targeted build/capture run | [Actions run 50714218222](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50714218222) — commit `37ea067`, `workflow_dispatch`, **success**; built the Debug app and captured the Statistics tab in light/dark. The test suite was **not** rerun. |
 
-The full native capture set is in `preview/screenshots/native-*.png`:
+The organized native capture set is in `preview/native/` (see its [README](preview/native/README.md) for provenance):
 
-- `native-home-light.png`, `native-home-dark.png`
-- `native-add-expense-light.png` (empty, disabled save state)
-- `native-add-filled-light.png` (¥35 prefilled, enabled glass save state)
-- `native-add-transfer-light.png`
-- `native-add-expense-dark.png`
+- `home-light.png`, `home-dark.png`
+- `add-entry-empty-light.png` (empty, disabled save state)
+- `add-entry-filled-light.png` (¥35 prefilled, enabled glass save state)
+- `add-entry-transfer-light.png`
+- `add-entry-filled-dark.png`
+- `statistics-light.png`, `statistics-dark.png` — **the current Statistics placeholder**, not a finished statistics dashboard (Phase 3)
+- `bottom-navigation-light.png`, `bottom-navigation-dark.png` — bottom crops of the real Home captures
+- `operation-add-expense.gif`, `operation-add-expense.mp4` — trimmed real simulator recording of the XCUITest add-expense flow
 
-The CI history is useful to state precisely:
+Home, add-entry screenshots and the raw recording come from run `50643895606` (commit `56fc279`). The earlier native files remain available under `preview/screenshots/native-*.png`. Bottom-navigation images are crops, not separate simulator captures.
 
-- First run: compiled the app but failed compiling the test file because XCTest also defines a `Category` type; tests now use `FinFlow.Category`.
-- Second run: green unit tests, native Home captures.
-- XCUITest run: the UI flow itself worked, but my assertion expected an expense to raise the balance; the app correctly showed ¥28,525.00. The assertion was fixed.
-- Latest run (`197681b`): 5 unit tests + 1 XCUITest pass, and all six native simulator captures are produced from a clean install.
+Local checks on the current tree:
 
-Local checks still performed on Windows:
-
-- All 35 Swift files parse with a tree-sitter Swift grammar (0 syntax errors).
-- `project.pbxproj` parses with the `xcode` npm parser: 2 native targets, 35 Swift references, 6 build configurations.
+- All **36** Swift files (34 app + 1 unit test + 1 UI test) parse with a tree-sitter Swift grammar: 0 syntax errors.
+- `project.pbxproj` parses with the `xcode` npm parser: **3** native targets, **36** Swift references, and **0** references to `preview/`.
+- CI compile commands show `-target arm64-apple-ios17.0-simulator`; the project file sets `IPHONEOS_DEPLOYMENT_TARGET = 17.0`.
 - Browser QA mirror screenshots were inspected at 393×852, 375×812 and 430×932, light and dark.
 - JavaScript syntax checks for the preview and project generator pass.
 
@@ -164,7 +169,18 @@ Still **not** verified:
 - First-launch vs relaunch persistence in the simulator (XCUITest verifies the live in-session save and balance update; relaunch recovery is not yet asserted).
 - Release/archive signing and App Store validation.
 
-The two `FINFLOW_DEBUG_*` environment hooks used for deterministic simulator captures are compiled only under `#if DEBUG` and never run in Release.
+Three `FINFLOW_DEBUG_*` environment hooks used for deterministic simulator captures are compiled only under `#if DEBUG` and never run in Release: `FINFLOW_DEBUG_SELECT_TAB` (choose the initial tab), `FINFLOW_DEBUG_OPEN_ADD` (open the add sheet) and `FINFLOW_DEBUG_AMOUNT` (prefill an amount). The tab hook was compiled by the targeted build in run `50714218222`; the last full test run was before that DEBUG-only addition.
+
+## Browser design-QA mirror
+
+[`preview/index.html`](preview/index.html) is a **separate browser mirror** for layout review on Windows. It is excluded from the Xcode target (0 references in `project.pbxproj`) and its CSS `backdrop-filter` is not native Liquid Glass.
+
+```bash
+cd preview
+node serve.mjs        # http://127.0.0.1:4173/
+```
+
+The mirror keeps its own in-memory JS ledger that resets on reload. It matches the native seed values, and the add flow updates the visible total, expense and recent row (verified with Playwright: input `35` → save → total ¥28,525.00, expense ¥3,275.00, net ¥5,225.00). It cannot read or mutate the app's SwiftData store, so it cannot conflict with native data. Native simulator evidence lives only in `preview/native/` and the legacy native captures.
 
 ## Next phases
 
