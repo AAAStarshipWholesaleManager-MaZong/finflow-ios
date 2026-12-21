@@ -73,14 +73,16 @@ FinFlow uses Apple's official Liquid Glass API, not hand-painted blur imitations
 | Group related glass effects | `GlassEffectContainer(spacing:)` |
 | Secondary toolbar / close buttons | `.buttonStyle(.glass)` |
 | Primary action button | `.buttonStyle(.glassProminent)` + `.tint(...)` |
+| Independent add button | `.buttonStyle(.glass)` + `.buttonBorderShape(.circle)` |
+| Bottom navigation | Native UIKit `UITabBar` bridged with `UIViewRepresentable`; iOS 26 renders its own Liquid Glass capsule, selection lens and spring/inertia animation |
 | Shape | Capsules for bars and segmented tracks; circles for floating buttons |
 
 Rules:
 
-1. Glass is only on the top bar, bottom floating Dock, add-entry type switcher, close buttons, glass buttons and modal controls. Lists, amounts, charts and content cards remain opaque / white.
+1. Glass is only on the top bar, native bottom tab bar, independent add button, add-entry type switcher, close buttons, glass buttons and modal controls. Lists, amounts, charts and content cards remain opaque / white.
 2. Never place more than one glass surface behind the same piece of text. Top bar buttons sit inside the bar's glass without a second glass layer.
 3. `.glassEffect(.clear)` is intentionally reserved for future media-rich surfaces. Phase 1 controls sit over low-contrast, text-heavy backgrounds, so they use `.regular` to protect legibility.
-4. The Dock is a custom floating capsule because FinFlow's primary action is the raised centre `+`. It is still rendered by the native glass API; `GlassEffectContainer` groups it. A stock `TabView` cannot express the required centre action without losing that affordance, so it is not used in Phase 1.
+4. The bottom navigation is a **native UIKit `UITabBar`** with four items (首页、账单、统计、我的), embedded through `UIViewRepresentable`. UIKit owns the Liquid Glass capsule, selected lens, press lift and stretch/inertia behavior. The app does not draw its own lens, mask animation or SwiftUI `TabView` glass imitation. The primary `+` action is a separate SwiftUI glass button outside the `UITabBar`; selecting a tab is reported through `UITabBarDelegate` and drives the SwiftUI `@State` content switch.
 5. Reduce Transparency: `ffGlass` falls back to an opaque surface with a hairline border.
 6. Reduce Motion: shared animations are disabled in the views that use them.
 7. On iOS 17–25, the same modifier falls back to system `ultraThinMaterial`, an edge-light stroke and a restrained shadow. This is a compatibility fallback, not the primary design.
@@ -88,11 +90,12 @@ Rules:
 
 ## 4. Navigation
 
-- Five visual slots: Home, Transactions, `+`, Statistics, Profile. The four tabs are text + SF Symbol; the centre slot is a raised brand-tinted glass prominent button.
-- Dock: floating capsule, 68 pt tall, 18 pt side margins, 6 pt above the home indicator, content scrolls beneath it. Each tab gets a 44+ pt hit region and a selection trait for accessibility.
-- Selected state: a white inner capsule that slides with `matchedGeometryEffect`, ink icon/label, light haptic. The selected icon uses brand-ink colour.
+- Four native `UITabBarItem`s: 首页, 账单, 统计, 我的 (text + SF Symbol; selected/unselected symbol variants). The 账单 item carries the native `badgeValue = "35"` demo badge.
+- Layout: the native tab bar capsule occupies the left part of the bottom row; the independent 58 pt glass circular `+` button sits to its right with a 10 pt gap and 18 pt side margins. The `UITabBar` frame explicitly subtracts the add-button width and spacing from the screen width. The container is 68 pt tall, 6 pt above the bottom safe area; the tab bar itself is 64 pt tall.
+- Selected state: UIKit renders the Liquid Glass lens, press feedback and spring/inertia lens motion. The selected tint is brand ink (bright green in dark mode), unselected items use the secondary text colour. The app does not draw, mask-animate or fake the lens.
+- Content clearance: the Home scroll content keeps 124 pt of bottom padding and placeholders 108 pt, so scrolled content (last recent rows, trend card, footnote) clears the bar; content scrolls beneath the glass.
 - Top toolbar: a floating glass capsule pinned with `safeAreaInset(edge: .top)`, containing monogram avatar, greeting/date, notifications and hide-amounts control. It keeps 16 pt side margins and does not cover content.
-- Page transition: subtle cross-fade; no bounce. Tab selection uses a short spring.
+- Page transition: subtle cross-fade; tab content changes via a short ease-in-out transition while the native tab bar lens animation remains system-owned.
 
 ## 5. Home information hierarchy
 
@@ -138,6 +141,6 @@ Amounts can be hidden globally with the toolbar eye. Hidden state persists via `
 
 ## 9. Phase 1 boundaries
 
-Implemented: design tokens, shared UI primitives, native glass top bar and floating Dock, Home dashboard backed by SwiftData, add-entry sheet for expense/income/transfer, entry details + confirmed delete, asset details, derived finance pulse, minimal placeholders for the remaining tab slots.
+Implemented: design tokens, shared UI primitives, native glass top bar and native `UITabBar` bottom navigation, Home dashboard backed by SwiftData, add-entry sheet for expense/income/transfer, entry details + confirmed delete, asset details, derived finance pulse, minimal placeholders for the remaining tab slots.
 
 Deliberately not implemented yet: full Transactions/calendar module, account/category management, budgets, statistics hub, savings goals, subscriptions, debt, AI assistant, import/export, Face ID. The tab slots for these show an honest “next phase” state rather than fake controls or fake numbers.

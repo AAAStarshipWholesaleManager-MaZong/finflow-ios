@@ -1,5 +1,7 @@
 # FinFlow — Phase 1 Delivery Notes
 
+> **Later update (2026-12-21, commit `32c6f6c`):** the bottom navigation was replaced by a four-item native UIKit `UITabBar` (via `UIViewRepresentable`) plus an independent SwiftUI `.buttonStyle(.glass)` circular add button; `badgeValue = "35"` is set on 账单. The custom-dock details below are the original Phase 1 record. See `NATIVE_AUDIT.md` section 7 and `RELEASE_AND_DEVICE.md` section 8 for the new navigation and build-3 verification.
+
 **Phase 1 objective:** establish the FinFlow design system and a high-fidelity, interactive Home prototype, without pre-building half-finished feature modules.
 
 **Status:** source complete; native build, XCTest and iOS 26.5 Simulator rendering verified on macOS CI. Physical-device and accessibility-matrix verification remain open. See “Verification” below.

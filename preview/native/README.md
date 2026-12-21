@@ -15,8 +15,8 @@ The browser design-QA mirror lives separately at `../index.html`; its screenshot
 | Capture size | 1206 × 2622 px (402 × 874 pt) |
 | Deployment target | **iOS 17.0** |
 | Swift language mode | **5.0** |
-| Native UI stack | SwiftUI, SwiftData, Swift Charts, LocalAuthentication |
-| Liquid Glass | `.glassEffect`, `GlassEffectContainer`, `.buttonStyle(.glass)`, `.buttonStyle(.glassProminent)` on iOS 26+ |
+| Native UI stack | SwiftUI, SwiftData, Swift Charts, UIKit (`UITabBar` via `UIViewRepresentable`) |
+| Liquid Glass | Native `UITabBar` Liquid Glass capsule/lens on iOS 26+, plus `.glassEffect`, `GlassEffectContainer` helper, `.buttonStyle(.glass)`, `.buttonStyle(.glassProminent)` |
 
 ## Files
 
@@ -28,12 +28,12 @@ The browser design-QA mirror lives separately at `../index.html`; its screenshot
 | `add-entry-filled-light.png` | Add-entry sheet, expense mode, prefilled ¥35, enabled native glass save button |
 | `add-entry-transfer-light.png` | Add-entry sheet, transfer mode |
 | `add-entry-filled-dark.png` | Add-entry sheet, expense mode, ¥35 prefilled, dark mode |
-| `statistics-light.png` | **Current Statistics tab — a Phase 1 placeholder**, light mode. It shows the “统计” title, the next-phase copy and the real Dock; it is not a finished statistics dashboard. |
+| `statistics-light.png` | **Current Statistics tab — a Phase 1 placeholder**, light mode. It shows the “统计” title, the next-phase copy and the real native tab bar; it is not a finished statistics dashboard. |
 | `statistics-dark.png` | Same placeholder, dark mode |
-| `bottom-navigation-light.png` | Bottom 500 px crop of `home-light.png`, showing the native glass Dock and raised centre `+` |
+| `bottom-navigation-light.png` | Bottom 500 px crop of `home-light.png`, showing the native `UITabBar` capsule with its selection lens and the independent glass `+` button |
 | `bottom-navigation-dark.png` | Bottom 500 px crop of `home-dark.png` |
-| `operation-add-expense.mp4` | Trimmed segment of a real simulator recording of the XCUITest add-expense flow |
-| `operation-add-expense.gif` | 360 × 783, ~9.8 s GIF derived from the same recording |
+| `operation-add-expense.mp4` | Trimmed segment of a real simulator recording of the XCUITest add-expense flow (home → add sheet → save → updated home, 540 × 1174, ~11.1 s) |
+| `operation-add-expense.gif` | 360 × 783, ~11.1 s GIF derived from the same recording |
 
 The “bottom navigation” images are crops of the real Home captures, not separate simulator screenshots. The GIF and MP4 are real recorded UI interaction, not a synthesized animation.
 
@@ -41,15 +41,15 @@ The “bottom navigation” images are crops of the real Home captures, not sepa
 
 | Files | Source |
 | --- | --- |
-| `home-*`, `add-entry-*`, raw `operation-add-expense` recording | GitHub Actions run [50643895606](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50643895606) — **FinFlow iOS CI**, commit `56fc279`, success. Captured with `xcrun simctl io screenshot` / `recordVideo` after a clean install. |
-| `statistics-*` | GitHub Actions run [50714218222](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50714218222) — **FinFlow Native Capture (targeted)**, commit `37ea067`, success. The workflow built the app for the simulator and captured this tab in light and dark mode. It did **not** rerun the test suite. |
-| `bottom-navigation-*` | Local crops of `home-light.png` / `home-dark.png`. |
-| `operation-add-expense.mp4` / `.gif` | Trimmed/converted locally with ffmpeg from the raw 17 MB `native-add-flow.mp4` recording from run 50643895606. |
+| `home-*`, `add-entry-*` | GitHub Actions run [50749132919](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50749132919) — **FinFlow iOS CI**, commit `32c6f6c`, success (Xcode 26.6 / iOS 26.5 SDK, iPhone 17 Pro). Captured with `xcrun simctl io screenshot` after a clean install. |
+| `statistics-*` | GitHub Actions run [50751193566](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50751193566) — **FinFlow Native Capture (targeted)**, commit `32c6f6c`, success. The workflow built the app for the simulator and captured this tab in light and dark mode. It did **not** rerun the test suite. |
+| `bottom-navigation-*` | Local crops of the new `home-light.png` / `home-dark.png`. |
+| `operation-add-expense.mp4` / `.gif` | Trimmed/converted locally with ffmpeg from the raw `native-add-flow.mp4` recording in run 50749132919. |
 
-Earlier names are retained under `../screenshots/native-*.png`; `../native-demo.gif` and `../native-demo.mp4` are byte-identical to the operation files here.
+Earlier native simulator images are retained under `../screenshots/native-*.png`; these, along with `../native-demo.gif`/`.mp4` and the legacy copies in `../screenshots/`, show the previous custom-dock design and are kept as historical evidence only. The current real-device evidence set is in [`../device/`](../device/README.md).
 
 ## Phase 1 scope note
 
-Home, the add-entry sheet and the shared navigation are implemented. The Transactions, Statistics and Profile tabs are intentional placeholders for later phases. In particular, `statistics-*.png` documents the current tab shell and Liquid Glass Dock; it does not represent a finished statistics feature. The Statistics hub and monthly reports are scheduled for Phase 3.
+Home, the add-entry sheet and the shared navigation are implemented. The Transactions, Statistics and Profile tabs are intentional placeholders for later phases. In particular, `statistics-*.png` documents the current tab shell and native Liquid Glass tab bar; it does not represent a finished statistics feature. The Statistics hub and monthly reports are scheduled for Phase 3.
 
 For the toolchain, Liquid Glass API audit and test results, see [`../../docs/NATIVE_AUDIT.md`](../../docs/NATIVE_AUDIT.md).

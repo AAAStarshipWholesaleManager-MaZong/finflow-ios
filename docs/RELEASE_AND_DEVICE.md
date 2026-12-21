@@ -2,6 +2,8 @@
 
 Date: 2026-12-21. This is the status record for the next-stage request: native project audit, Release Archive/IPA via GitHub Actions, signing, installation on the physical iPhone, and the automated development loop.
 
+> **Update — native `UITabBar` redesign (commit `32c6f6c`):** the bottom navigation was replaced by a native UIKit `UITabBar` with 4 items plus an independent SwiftUI `.buttonStyle(.glass)` `+` button (badge `35` on 账单). Build 3 (Release run `50749132810`, artifact `finflow-ipa-3-1`) was installed on the iPhone 18 Pro Max / iOS 27.3 and verified. Details and new screenshot/video links are in section 8 and [`../preview/device/README.md`](../preview/device/README.md). Sections 1–7 otherwise describe the earlier build-1 run (`50739123927`) and remain as its record.
+
 ## 1. Project audit summary
 
 The existing Phase 1 project was inspected without changing its architecture, data models or business logic.
@@ -14,12 +16,12 @@ The existing Phase 1 project was inspected without changing its architecture, da
 | Signing in project | `CODE_SIGN_STYLE = Automatic`, empty `DEVELOPMENT_TEAM` — signing is injected by CI or local Sideloadly, never committed. |
 | Info.plist / entitlements | Generated Info.plist, no custom entitlements file, no special capabilities declared. No special entitlements are needed for the current Phase 1 feature set. |
 | App entry | `FinFlowApp` creates one SwiftData `ModelContainer` (on-disk), stores the schema once and seeds only when the store has no account/profile. No network or analytics dependencies. |
-| Navigation | `RootView` owns `selectedTab`, presents the add sheet, uses a custom 5-slot floating Dock via `FloatingTabBar`. 账单/统计/我的 are honest Phase 1 placeholders. |
-| Liquid Glass | `FinFlowGlass.swift` wraps `.glassEffect` and `GlassEffectContainer`; `.buttonStyle(.glass)` / `.glassProminent` are used for round icon buttons, the centre add button and the save button. iOS 17–25 and Reduce Transparency fallbacks are preserved. |
+| Navigation | `RootView` owns `selectedTab`, presents the add sheet, and hosts `FloatingTabBar`: a native UIKit `UITabBar` (via `UIViewRepresentable`) with four items (首页、账单、统计、我的; badge `35` on 账单) plus an independent SwiftUI `.buttonStyle(.glass)` circular add button. 账单/统计/我的 are honest Phase 1 placeholders. |
+| Liquid Glass | `FinFlowGlass.swift` wraps `.glassEffect` and `GlassEffectContainer`; `.buttonStyle(.glass)` / `.glassProminent` are used for round icon buttons, the independent add button and the save button. The bottom navigation's Liquid Glass capsule and selection lens are rendered by native `UITabBar` on iOS 26+. iOS 17–25 and Reduce Transparency fallbacks are preserved for the SwiftUI glass surfaces. |
 | SwiftData models | `Account`, `Category`, `Transaction`, `Transfer`, `UserProfile`. Transactions store positive magnitudes and `.expense`/`.income`; transfers are a separate entity. |
 | Balance logic | `FinanceCalculator`: account balance = initial + income − expense − outgoing transfers + incoming transfers. Income/expense summaries ignore transfers. All money math uses `Decimal`; charts convert only at the plot boundary. |
 | Seed data | 4 accounts, 19 categories, 24 transactions, 1 transfer, 1 profile. Seed totals: total ¥28,560.00; month income ¥8,500.00; expense ¥3,240.00; net ¥5,260.00; savings rate 61.9%. |
-| Tests | `FinFlowTests/FinanceCalculatorTests.swift`: 5 XCTests (seed, transfer rules, decimal precision, delete rollback, 7-day trend). `FinFlowUITests/FinFlowUITests.swift`: 1 XCUITest add-expense flow. |
+| Tests | `FinFlowTests/FinanceCalculatorTests.swift`: 5 XCTests (seed, transfer rules, decimal precision, delete rollback, 7-day trend). `FinFlowUITests/FinFlowUITests.swift`: 2 XCUITests — add-expense flow (original build-1 run) and the native tab bar / independent add button flow added in commit `32c6f6c`. |
 | GitHub workflows before this stage | `ios-ci.yml` (Xcode 26.6, macOS 26, simulator tests + captures) and dispatch-only `native-capture.yml`. No archive/IPA job. |
 | Audit doc | `docs/NATIVE_AUDIT.md` covered source organization, Liquid Glass API locations and the Phase 1 simulator verification. It predates the release pipeline and real-device run documented here. |
 
@@ -116,6 +118,8 @@ To use secure CI signing, configure the secrets/variable above and re-run the `F
 
 Device: **iPhone 18 Pro Max, iOS 27.3**, connected by USB to iCast on Windows. Installed build: local Sideloadly-signed variant of CI run 50739123927 (commit `7d023b8`), bundle ID `com.finflow.app.SM72878BYQ`.
 
+> The check table in this section records the **build 1** run. Files in `preview/device/` were later refreshed with build 3 evidence for the native tab bar redesign; see section 8 for the current build-3 results and evidence names.
+
 | Check | Result | Evidence |
 | --- | --- | --- |
 | App launches normally | **Passed** — launched via CoreDevice and brought to foreground; no crash | WDA source/screenshot; `preview/device/home-light.png` |
@@ -155,3 +159,39 @@ Remaining human/credential-dependent steps:
 - **iCast final check**: with iCast running and the iPhone mirrored to `ZJK`, inspection can be done live; after installing a new IPA, repeat the checks in section 5.
 
 No Apple ID, certificate, private key or password is present in the repository or in workflow files.
+
+## 8. Native `UITabBar` redesign — build 3 verification
+
+Commit **`32c6f6c`** ("Use native UITabBar for Liquid Glass bottom navigation") replaces the custom SwiftUI floating dock with:
+
+- a four-item native `UITabBar` embedded with `UIViewRepresentable`, with 首页 / 账单 / 统计 / 我的 items (`SF Symbols`) and `tabBarItem.badgeValue = "35"` on 账单;
+- `UITabBarDelegate.tabBar(_:didSelect:)` reporting the selected item back to the SwiftUI `@State selectedTab` content switch;
+- a tab bar frame of `screen width − 2 × 18 pt − 58 pt − 10 pt`, leaving room on the right for a separate SwiftUI `.buttonStyle(.glass)` circular `+` button (`.buttonBorderShape(.circle)`, `.controlSize(.large)`);
+- unchanged Home / placeholder bottom content padding (124 pt / 108 pt) so the last rows scroll clear of the 64 pt tab bar;
+- no custom Liquid Glass lens, no SwiftUI `TabView` glass imitation, and no change to SwiftData models or finance calculations.
+
+### CI runs
+
+| Pipeline | Run | Result |
+| --- | --- | --- |
+| Xcode 26.6 / iOS 26.5 Simulator CI | [50749132919](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50749132919) | **Success** — 5 unit tests + 2 XCUITests passed (add-expense 18.124 s; native tab bar 19.404 s); simulator screenshots and add-flow recording refreshed. |
+| Xcode 27.3 / iphoneos 27.3 Release pipeline | [50749132810](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50749132810) | **Success** — 5 unit + 2 XCUITests passed on iOS 27.2 Simulator; Release device archive succeeded; unsigned IPA + `.xcarchive` + metadata uploaded as artifact `finflow-ipa-3-1` (artifact id `17415776844`). |
+| Targeted Statistics simulator capture | [50751193566](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50751193566) | **Success** — refreshed Statistics light/dark screenshots with the native tab bar (no test rerun). |
+
+Build 3 IPA metadata: bundle `com.finflow.app`, version `1.0` (build `3`), minimum OS `17.0`, arch `arm64`, SDK `iphoneos27.3`, SHA-256 `0158aba5e2098df5f8cfb8e432f2d01c5e33ba2065ad9f8186c6e8be1247e4fe`. Artifact API download (authentication required): <https://api.github.com/repos/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/artifacts/17415776844/zip>. It remains **UNSIGNED** in CI because Apple Developer secrets are still not configured.
+
+`testNativeTabBarSwitchesTabsAndKeepsAddButtonAvailable` asserts the native tab bar (`app.tabBars.firstMatch`) exists, has the four item identifiers, switches content through all four tabs, and keeps the independent add button available and able to open the add-entry sheet.
+
+### Real-device verification (build 3)
+
+The unsigned build-3 IPA was signed locally with Sideloadly and installed as `com.finflow.app.SM72878BYQ` on the iPhone 18 Pro Max, iOS 27.3. Verification:
+
+- Native 4-tab Liquid Glass `UITabBar` + separate glass circular `+` button render in light and dark mode; selected icon/text tint and badge `35` are visible.
+- All four tabs switch the SwiftUI content correctly; 账单/统计/我的 remain Phase 1 placeholders.
+- Tapping the independent `+` opens the add-entry sheet.
+- Home scrolled to the bottom keeps the recent rows, trend card and privacy footnote above the tab bar.
+- Rapid/slow tab switching was recorded on the device; the native lens stretches/squeezes with system inertia. Evidence: `preview/device/native-tabbar-lens.mp4`, `native-tabbar-lens.gif`, and `tabs-lens-transition-contact.png`.
+- iCast live window shows the new build on the desktop (`preview/device/icast-live-window.png`).
+- Real-device interactions used CoreDevice HID, not a browser or simulator.
+
+Updated simulator evidence in `preview/native/` (`home-*`, `add-entry-*`, `statistics-*`, `bottom-navigation-*`, `operation-add-expense.*`) comes from the runs above. The CI-signed IPA remains blocked on the Apple Developer secrets listed in section 4; local Sideloadly signing is the current fallback.
