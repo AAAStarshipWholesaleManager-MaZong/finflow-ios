@@ -394,6 +394,7 @@ jobs:
           retention-days: 30
           path: |
             ${{ runner.temp }}/FinFlow-Release*.ipa
+            ${{ runner.temp }}/FinFlow.xcarchive
             ${{ runner.temp }}/release-metadata.txt
 
       - name: Write job summary

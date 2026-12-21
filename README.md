@@ -13,7 +13,7 @@ FinFlow is a native iOS personal-finance app built with **SwiftUI, SwiftData and
 
 The images above are **real iOS Simulator captures** produced by the GitHub Actions macOS runner (macOS 26, Xcode 26.6, iOS 26.5 Simulator, iPhone 17 Pro). The Liquid Glass toolbar/Dock and `glassProminent` buttons are rendered by Apple's iOS 26 APIs.
 
-The organized native evidence set is [`preview/native/`](preview/native/README.md): Home (light/dark), add-entry sheet (empty, filled, transfer, dark), the current **Statistics placeholder** (light/dark), bottom-navigation crops and the operation GIF/MP4. The Statistics tab is an intentional Phase 1 placeholder, not a finished statistics dashboard. `preview/` also contains the separate browser design-QA mirror, whose CSS glass is **not** native acceptance evidence. See [Verification](#verification) and [`docs/NATIVE_AUDIT.md`](docs/NATIVE_AUDIT.md).
+The organized simulator evidence set is [`preview/native/`](preview/native/README.md): Home (light/dark), add-entry sheet (empty, filled, transfer, dark), the current **Statistics placeholder** (light/dark), bottom-navigation crops and the operation GIF/MP4. The Statistics tab is an intentional Phase 1 placeholder, not a finished statistics dashboard. Real-device photos/screenshots are in [`preview/device/`](preview/device/README.md). The separate browser design-QA mirror in `preview/` uses CSS glass and is **not** native acceptance evidence. See [Verification](#verification), [`docs/NATIVE_AUDIT.md`](docs/NATIVE_AUDIT.md) and [`docs/RELEASE_AND_DEVICE.md`](docs/RELEASE_AND_DEVICE.md).
 
 ## What is in Phase 1
 
@@ -65,13 +65,16 @@ FinFlow/
 ├─ FinFlowUITests/                    XCUITest add-expense flow (1)
 ├─ .github/workflows/ios-ci.yml       macOS 26 + Xcode 26 CI, tests and simulator captures
 ├─ .github/workflows/native-capture.yml  Dispatch-only: build + capture one tab when a capture is missing
+├─ .github/workflows/ios-release.yml  Xcode 27 Release Archive + IPA (signed if secrets configured, otherwise unsigned)
 ├─ preview/native/                    Organized native simulator screenshots + operation GIF/MP4
+├─ preview/device/                    Real iPhone 18 Pro Max (iOS 27.3) verification screenshots + iCast live window
 ├─ preview/                           Browser design-QA mirror (separate from the app) + legacy native copies
 ├─ design/app-icon.html               App icon source
 ├─ scripts/generate_xcodeproj.mjs     Reproducible project file generator
 ├─ DESIGN.md                          Design contract / tokens / glass rules
 ├─ docs/PHASE_1.md                    Detailed scope, verification and next steps
-└─ docs/NATIVE_AUDIT.md               Liquid Glass API audit, source map and verification evidence
+├─ docs/NATIVE_AUDIT.md               Liquid Glass API audit, source map and simulator verification evidence
+└─ docs/RELEASE_AND_DEVICE.md         Release Archive/IPA pipeline, signing requirements, real-device results
 ```
 
 - **Presentation** — SwiftUI views, small components, `HomeViewModel` deriving a `HomeSnapshot` from the query arrays.
@@ -124,7 +127,7 @@ The project file is checked in; XcodeGen is not required.
 
 ## Verification
 
-There is no macOS host in the local Windows workspace, so native iOS Simulator verification runs through GitHub Actions on a genuine Apple toolchain:
+There is no macOS host in the local Windows workspace, so native iOS builds and simulator verification run through GitHub Actions on a genuine Apple toolchain. The baseline simulator table below uses Xcode 26.6; the Xcode 27.3 Release/real-device pipeline is documented after it.
 
 | Item | Verified result |
 | --- | --- |
@@ -135,9 +138,13 @@ There is no macOS host in the local Windows workspace, so native iOS Simulator v
 | Deployment target | **iOS 17.0**; `SWIFT_VERSION = 5.0` |
 | App target | Builds and launches successfully with the iOS 26.5 SDK |
 | XCTest | 5 unit tests, 0 failures — `TEST SUCCEEDED` |
-| XCUITest | 1 test passed (17.243 s; 15.104 s when rerun for the recording) — taps the centre `+`, enters ¥35, saves, and verifies the real Home balance falls from ¥28,560.00 to ¥28,525.00 |
-| Latest full CI run | [Actions run 50651813733](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50651813733) — commit `c5f3479`, push, **success**; tests + clean-install screenshots + recording |
+| XCUITest | 1 test passed (16.324 s; 15.280 s when rerun for the recording) — taps the centre `+`, enters ¥35, saves, and verifies the real Home balance falls from ¥28,560.00 to ¥28,525.00 |
+| Latest Xcode 26.6 CI run | [Actions run 50739123827](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50739123827) — commit `7d023b8`, push, **success**; 5 unit + 1 XCUITest pass, simulator captures and recording |
+| Xcode 27.3 Release pipeline | [Actions run 50739123927](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50739123927) — commit `7d023b8`, **success**. Xcode **27.3 (27C47)**, **iphoneos 27.3**; 5 unit + 1 XCUITest passed on iOS 27.2 simulator (iPhone 18 Pro Max); `ARCHIVE SUCCEEDED` for Release / generic iOS. Artifact `finflow-ipa-1-1` is **unsigned** (no Apple Developer signing secrets configured yet). |
+| Real-device verification | **Passed on iPhone 18 Pro Max, iOS 27.3** — local Sideloadly signing of the Release archive, installed as `com.finflow.app.SM72878BYQ`; launch, Home, add expense, balance update, persistence, bottom navigation, Liquid Glass, dark mode and layout checked. Evidence: [`preview/device/`](preview/device/README.md). |
 | Targeted build/capture run | [Actions run 50714218222](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50714218222) — commit `37ea067`, `workflow_dispatch`, **success**; built the Debug app and captured the Statistics tab in light/dark. The test suite was **not** rerun. |
+
+Release/signing details, required GitHub Actions secrets and the local fallback are in [`docs/RELEASE_AND_DEVICE.md`](docs/RELEASE_AND_DEVICE.md). The first CI artifact (commit `7d023b8`) is downloaded from [the artifact API](https://api.github.com/repos/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/artifacts/17411222993/zip) with GitHub authentication. The workflow now also uploads the `.xcarchive`; the next dispatched run produces the updated artifact.
 
 The organized native capture set is in `preview/native/` (see its [README](preview/native/README.md) for provenance):
 
@@ -162,14 +169,14 @@ Local checks on the current tree:
 
 Still **not** verified:
 
-- A physical iPhone (only the iPhone 17 Pro / iOS 26.5 simulator has been exercised).
-- iOS 17–25 fallback rendering; the CI run uses only iOS 26.5.
+- iOS 17–25 fallback rendering; CI runs on Xcode 26.6 / iOS 26.5 and Xcode 27.3 / iOS 27.2 simulators, and the real device is iOS 27.3.
 - Reduce Motion / Reduce Transparency, VoiceOver and large Dynamic Type at accessibility sizes.
-- Remaining UI automation: income and transfer entry, tags, `PhotosPicker`, date/time pickers, edit/delete, and transfer balance checks. The expense add flow and decimal-keyboard entry are now covered by XCUITest.
-- First-launch vs relaunch persistence in the simulator (XCUITest verifies the live in-session save and balance update; relaunch recovery is not yet asserted).
-- Release/archive signing and App Store validation.
+- Remaining UI automation: income and transfer entry, tags, `PhotosPicker`, date/time pickers, edit/delete, and transfer balance checks. The expense add flow and decimal-keyboard entry are covered by XCUITest.
+- In-simulator relaunch persistence automation (the real-device relaunch was verified via native tooling; the XCTest UI flow still asserts only the in-session save).
+- **CI-signed IPA** — the workflow currently exports an unsigned Release IPA because no Apple Developer signing secrets are configured. Local Sideloadly signing produced an installable build for the real-device checks.
+- App Store validation/upload and long-duration stability on device.
 
-Three `FINFLOW_DEBUG_*` environment hooks used for deterministic simulator captures are compiled only under `#if DEBUG` and never run in Release: `FINFLOW_DEBUG_SELECT_TAB` (choose the initial tab), `FINFLOW_DEBUG_OPEN_ADD` (open the add sheet) and `FINFLOW_DEBUG_AMOUNT` (prefill an amount). The tab hook was compiled by the targeted build in run `50714218222`; the last full test run was before that DEBUG-only addition.
+Three `FINFLOW_DEBUG_*` environment hooks used for deterministic simulator captures are compiled only under `#if DEBUG` and never run in Release: `FINFLOW_DEBUG_SELECT_TAB` (choose the initial tab), `FINFLOW_DEBUG_OPEN_ADD` (open the add sheet) and `FINFLOW_DEBUG_AMOUNT` (prefill an amount). Both the Xcode 26.6 CI run and the Xcode 27.3 Release run on commit `7d023b8` executed the tests with these hooks present; the simulator screenshots use the tab/open/amount hooks.
 
 ## Browser design-QA mirror
 
@@ -180,7 +187,7 @@ cd preview
 node serve.mjs        # http://127.0.0.1:4173/
 ```
 
-The mirror keeps its own in-memory JS ledger that resets on reload. It matches the native seed values, and the add flow updates the visible total, expense and recent row (verified with Playwright: input `35` → save → total ¥28,525.00, expense ¥3,275.00, net ¥5,225.00). It cannot read or mutate the app's SwiftData store, so it cannot conflict with native data. Native simulator evidence lives only in `preview/native/` and the legacy native captures.
+The mirror keeps its own in-memory JS ledger that resets on reload. It matches the native seed values, and the add flow updates the visible total, expense and recent row (verified with Playwright: input `35` → save → total ¥28,525.00, expense ¥3,275.00, net ¥5,225.00). It cannot read or mutate the app's SwiftData store, so it cannot conflict with native data. Native simulator evidence lives only in `preview/native/` and the legacy native captures; real-device evidence lives in `preview/device/`.
 
 ## Next phases
 

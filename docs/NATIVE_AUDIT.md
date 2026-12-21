@@ -2,6 +2,8 @@
 
 This document records what is actually in the native project, which Apple APIs the glass surfaces use, and what has been verified on the macOS CI runner. The local workspace is Windows and has no Xcode/Swift toolchain.
 
+> **Release / real-device update (2026-12-21):** sections 1–6 below describe the Phase 1 simulator baseline. The new Xcode 27.3 Release Archive + IPA workflow, signing requirements and successful iPhone 18 Pro Max (iOS 27.3) verification are recorded in [`RELEASE_AND_DEVICE.md`](RELEASE_AND_DEVICE.md).
+
 ## 1. Native source organization
 
 The Xcode project contains **36 Swift files**: 34 app sources, 1 XCTest file and 1 XCUITest file.
