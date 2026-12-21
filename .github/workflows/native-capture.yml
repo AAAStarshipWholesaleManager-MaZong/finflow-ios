@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   capture:
-    name: Build and capture ${{ inputs.tab }} (${{ runner.os }})
+    name: Build and capture native tab
     runs-on: macos-26
     timeout-minutes: 25
 
