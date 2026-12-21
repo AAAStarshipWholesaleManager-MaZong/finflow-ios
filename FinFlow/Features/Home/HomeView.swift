@@ -128,6 +128,12 @@ struct HomeView: View {
                 }
                 .scrollIndicators(.hidden)
                 .scrollDismissesKeyboard(.interactively)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    // Keeps the last transaction / footnote above the floating bar.
+                    Color.clear
+                        .frame(height: FinFlowLayout.contentBottomInset)
+                        .accessibilityHidden(true)
+                }
                 .safeAreaInset(edge: .top, spacing: 0) {
                     HomeTopBar(
                         name: viewModel.displayName,

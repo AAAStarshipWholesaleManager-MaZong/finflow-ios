@@ -109,6 +109,10 @@ enum FinFlowLayout {
     static let navigationHeight: CGFloat = 64
     static let navigationSpacing: CGFloat = 12
     static let navigationBottomGap: CGFloat = 6
+    /// Clear bottom inset for scrollable pages so their final row clears the
+    /// navigation capsule. `RootView` places the real bar via `safeAreaInset`;
+    /// NavigationStack children need this explicit scroll-content inset.
+    static let contentBottomInset: CGFloat = navigationHeight + navigationBottomGap
     static let addButtonDiameter: CGFloat = 60
     static let topBarHeight: CGFloat = 56
     static let rowIconSize: CGFloat = 42
