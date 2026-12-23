@@ -187,7 +187,7 @@ A follow-up polish commit **`21133d2`** ("Polish calendar selection and verify i
 
 > The job was not started because recent account payments have failed or your spending limit needs to be increased.
 
-So the verified source/evidence above is commit **`7335ef0`**. The polish commit is source-reviewed only and needs a CI rerun once the account billing/spending limit is resolved. Screenshots in `preview/native/` are from the verified run; they do not include the unverified drawer-expanded captures.
+So the verified source/evidence above is commit **`7335ef0`**. The polish commit is source-reviewed only and needs a CI rerun once the account billing/spending limit is resolved. All 47 Swift files in the current tree parse with `tree-sitter-swift` 0.7.4 (0 syntax errors), and the project generator reports 45 app sources + 1 unit test + 1 UI test file; this is a syntax check, not a substitute for the Xcode build/tests. Screenshots in `preview/native/` are from the verified run; they do not include the unverified drawer-expanded captures.
 
 ### Manual review notes on the verified simulator captures
 - Native tab bar: the glass capsule now occupies the full width left of the plus button, and the plus circle's center is visually aligned with the capsule center; four tab items have comfortable spacing in light and dark.

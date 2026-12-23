@@ -94,7 +94,7 @@ The GitHub Actions runs for `21133d2` (CI run `51252493157`, Release run `512524
 
 > The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
 
-The same billing block applies to the whole account, so no macOS runner could be used to re-verify that commit in this round. The code changes were manually reviewed for syntax and behavior, and `node scripts/generate_xcodeproj.mjs` was not needed (no new files). The verified source, screenshots and artifacts remain those of commit `7335ef0`.
+The same billing block applies to the whole account, so no macOS runner could be used to re-verify that commit in this round. The code changes were manually reviewed for syntax and behavior, and `node scripts/generate_xcodeproj.mjs` was not needed (no new files). After the polish and documentation edits, all **47** Swift files parse with `tree-sitter-swift` 0.7.4 with **0 syntax errors**, and the generator reports 45 app sources + 1 unit test file + 1 UI test file. This is syntax-only validation; type-checking, XCTest/XCUITest and simulator capture still require the macOS runner. The verified source, screenshots and artifacts remain those of commit `7335ef0`.
 
 To close this gap: resolve the GitHub billing/spending limit, then re-run `FinFlow iOS CI` and `FinFlow Release IPA` on `main` (or the latest polish commit). If the new test steps pass, update this document and copy `native-profile-drawer-light.png` / the scrolled `native-statistics-drawer-light.png` into `preview/native/`.
 
