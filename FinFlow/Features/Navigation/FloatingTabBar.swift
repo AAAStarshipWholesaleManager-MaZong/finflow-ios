@@ -107,14 +107,18 @@ private struct NativeTabBar: UIViewRepresentable {
         // iOS 26's native Liquid Glass rendering intact.
         tabBar.tintColor = UIColor { traits in
             traits.userInterfaceStyle == .dark
-                ? UIColor(hex: 0x7CC6A4)
-                : UIColor(hex: 0x2F836B)
+                ? UIColor(hex: 0x8AD3C2)
+                : UIColor(hex: 0x1A6154)
         }
         tabBar.unselectedItemTintColor = UIColor { traits in
             traits.userInterfaceStyle == .dark
                 ? UIColor(hex: 0x94A3B8)
                 : UIColor(hex: 0x6B7280)
         }
+        // Keep the system Liquid Glass bar but ask UIKit not to draw an extra
+        // opaque selection-indicator image; the selected icon/text colour is
+        // the only selection cue needed in the redesigned navigation.
+        tabBar.selectionIndicatorImage = UIImage()
 
         let items = AppTab.allCases.enumerated().map { index, tab -> UITabBarItem in
             let item = UITabBarItem(

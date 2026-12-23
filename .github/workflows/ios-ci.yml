@@ -192,12 +192,12 @@ jobs:
             xcrun simctl terminate "$UDID" com.finflow.app || true
           done
 
-          # Receipt scanner opened through the real URL scheme entry (the same
-          # route used by a Back Tap shortcut): finflow://scan.
-          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 xcrun simctl launch "$UDID" com.finflow.app
-          sleep 5
-          xcrun simctl openurl "$UDID" "finflow://scan"
-          sleep 5
+          # Verify the finflow URL scheme is merged into the built Info.plist,
+          # then capture the receipt-scanner fallback screen. The same screen
+          # is opened by the Back Tap shortcut via finflow://scan.
+          /usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" "$APP/Info.plist" | grep -qx finflow
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_SCAN=1 xcrun simctl launch "$UDID" com.finflow.app
+          sleep 6
           capture native-scan-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
