@@ -13,49 +13,8 @@ struct CategoryManagementView: View {
     var body: some View {
         NavigationStack {
             List {
-                ForEach([TransactionKind.expense, .income]) { kind in
-                    Section {
-                        ForEach(categories.filter { $0.kind == kind }) { category in
-                            Button {
-                                editorTarget = .edit(category)
-                            } label: {
-                                HStack(spacing: FinFlowLayout.groupSpacing) {
-                                    Image(systemName: category.icon)
-                                        .font(.system(size: 15, weight: .semibold))
-                                        .foregroundStyle(Color(hexString: category.colorHex))
-                                        .frame(width: 36, height: 36)
-                                        .background(
-                                            RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                                                .fill(Color(hexString: category.colorHex).opacity(0.12))
-                                        )
-                                    Text(category.name)
-                                        .font(FinFlowFont.label)
-                                        .foregroundStyle(FinFlowColor.ink)
-                                    Spacer()
-                                    if category.isDefault {
-                                        Text("默认")
-                                            .font(FinFlowFont.caption)
-                                            .foregroundStyle(FinFlowColor.textTertiary)
-                                    }
-                                }
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                if !category.isDefault {
-                                    Button(role: .destructive) {
-                                        pendingDelete = category
-                                    } label: {
-                                        Label("删除", systemImage: "trash")
-                                    }
-                                }
-                            }
-                        }
-                    } header: {
-                        Text("\(kind.title)分类")
-                            .font(FinFlowFont.caption)
-                    }
-                }
+                categorySection(for: .expense)
+                categorySection(for: .income)
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
@@ -106,6 +65,42 @@ struct CategoryManagementView: View {
         }
     }
 
+    @ViewBuilder
+    private func categorySection(for kind: TransactionKind) -> some View {
+        Section {
+            ForEach(categories(for: kind)) { category in
+                categoryRow(category)
+            }
+        } header: {
+            Text("\(kind.title)分类")
+                .font(FinFlowFont.caption)
+        }
+    }
+
+    private func categories(for kind: TransactionKind) -> [Category] {
+        categories.filter { $0.kind == kind }
+    }
+
+    private func categoryRow(_ category: Category) -> some View {
+        let tint = Color(hexString: category.colorHex)
+
+        return Button {
+            editorTarget = .edit(category)
+        } label: {
+            CategoryManageRow(category: category, tint: tint)
+        }
+        .buttonStyle(.plain)
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            if !category.isDefault {
+                Button(role: .destructive) {
+                    pendingDelete = category
+                } label: {
+                    Label("删除", systemImage: "trash")
+                }
+            }
+        }
+    }
+
     private func delete(_ category: Category) {
         guard !category.isDefault else { return }
         modelContext.delete(category)
@@ -117,6 +112,37 @@ struct CategoryManagementView: View {
             modelContext.rollback()
             errorMessage = "删除分类失败，请稍后重试。"
         }
+    }
+}
+
+private struct CategoryManageRow: View {
+    let category: Category
+    let tint: Color
+
+    var body: some View {
+        HStack(spacing: FinFlowLayout.groupSpacing) {
+            Image(systemName: category.icon)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 36, height: 36)
+                .background(
+                    RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
+                        .fill(tint.opacity(0.12))
+                )
+
+            Text(category.name)
+                .font(FinFlowFont.label)
+                .foregroundStyle(FinFlowColor.ink)
+
+            Spacer()
+
+            if category.isDefault {
+                Text("默认")
+                    .font(FinFlowFont.caption)
+                    .foregroundStyle(FinFlowColor.textTertiary)
+            }
+        }
+        .contentShape(Rectangle())
     }
 }
 
