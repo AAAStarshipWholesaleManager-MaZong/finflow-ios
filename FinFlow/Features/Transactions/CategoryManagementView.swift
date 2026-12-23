@@ -27,7 +27,7 @@ struct CategoryManagementView: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        editorTarget = .new
+                        editorTarget = .new(.expense)
                     } label: {
                         Image(systemName: "plus")
                     }
