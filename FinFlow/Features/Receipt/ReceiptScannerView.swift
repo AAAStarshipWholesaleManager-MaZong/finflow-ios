@@ -274,14 +274,14 @@ struct ReceiptScannerView: View {
                 .multilineTextAlignment(.center)
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, FinFlowLayout.lg)
+                .padding(.horizontal, FinFlowSpacing.lg)
 
             if let errorMessage {
                 Text(errorMessage)
                     .font(FinFlowFont.caption)
                     .foregroundStyle(Color(hex: 0xF2B8B8))
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, FinFlowLayout.lg)
+                    .padding(.horizontal, FinFlowSpacing.lg)
             }
 
             if isProcessingPhoto {
@@ -314,7 +314,7 @@ struct ReceiptScannerView: View {
             .buttonStyle(.borderedProminent)
             .tint(FinFlowColor.brand)
         }
-        .padding(.horizontal, FinFlowLayout.lg)
+        .padding(.horizontal, FinFlowSpacing.lg)
         .padding(.bottom, 140)
     }
 

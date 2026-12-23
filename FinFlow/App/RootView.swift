@@ -81,7 +81,7 @@ struct RootView: View {
             showReceiptScanner = true
         case "add":
             let kindValue = components?.queryItems?.first(where: { $0.name == "kind" })?.value
-            let kind = kindValue.flatMap(TransactionKind.init(rawValue:)) ?? .expense
+            let kind = kindValue.flatMap { TransactionKind(rawValue: $0) } ?? .expense
             addRequest = AddRequest(kind: kind)
         case "transactions":
             select(.transactions)

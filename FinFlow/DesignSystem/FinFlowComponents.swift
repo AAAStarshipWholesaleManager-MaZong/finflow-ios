@@ -194,16 +194,16 @@ struct FinFlowDivider: View {
 struct FFSectionHeader<Trailing: View>: View {
     let title: String
     var subtitle: String?
-    @ViewBuilder var trailing: () -> Trailing
+    let trailing: Trailing
 
     init(
         _ title: String,
         subtitle: String? = nil,
-        @ViewBuilder trailing: @escaping () -> Trailing
+        @ViewBuilder trailing: () -> Trailing
     ) {
         self.title = title
         self.subtitle = subtitle
-        self.trailing = trailing
+        self.trailing = trailing()
     }
 
     var body: some View {
@@ -219,7 +219,7 @@ struct FFSectionHeader<Trailing: View>: View {
                 }
             }
             Spacer(minLength: FinFlowLayout.tightSpacing)
-            trailing()
+            trailing
         }
     }
 }
