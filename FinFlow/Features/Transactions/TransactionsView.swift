@@ -143,6 +143,13 @@ struct TransactionsView: View {
         }
         .onAppear {
             now = .now
+            selectedDay = defaultSelectedDay(for: anchorMonth)
+        }
+        .onChange(of: mode) { _, newMode in
+            guard newMode == .calendar else { return }
+            withAnimation(reduceMotion ? nil : FinFlowMotion.selection) {
+                selectedDay = defaultSelectedDay(for: anchorMonth)
+            }
         }
         .task {
             #if DEBUG
@@ -961,9 +968,23 @@ struct TransactionsView: View {
     }
 
     private func defaultSelectedDay(for month: Date) -> Date {
+        let bounds = FinanceCalculator.monthBounds(containing: month, calendar: calendar)
+        let monthEntries = allEntries.filter { entry in
+            entry.date >= bounds.start && entry.date < bounds.end
+        }
+
+        // Prefer the most recent day that actually has entries so the calendar
+        // opens on meaningful data rather than an empty today cell.
+        if let latestDate = monthEntries.map(\.date).max() {
+            if calendar.isDate(latestDate, inSameDayAs: now) {
+                return calendar.startOfDay(for: now)
+            }
+            return calendar.startOfDay(for: latestDate)
+        }
+
         if calendar.isDate(month, equalTo: now, toGranularity: .month) {
             return calendar.startOfDay(for: now)
         }
-        return FinanceCalculator.monthBounds(containing: month, calendar: calendar).start
+        return bounds.start
     }
 }

@@ -38,7 +38,6 @@ struct HomeBudgetCapsule: View {
                 alerts: alerts
             )
         }
-        .accessibilityIdentifier("home.budgetCapsule")
     }
 
     // MARK: Collapsed

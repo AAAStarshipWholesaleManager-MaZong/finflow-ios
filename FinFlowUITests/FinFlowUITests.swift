@@ -109,6 +109,17 @@ final class FinFlowUITests: XCTestCase {
         let tabBar = app.tabBars.firstMatch
         XCTAssertTrue(tabBar.waitForExistence(timeout: 15))
 
+        // Home interaction: the budget capsule morphs into an expanded panel and
+        // can open budget management.
+        let budgetCapsule = app.buttons["home.budgetCapsule.toggle"]
+        XCTAssertTrue(budgetCapsule.waitForExistence(timeout: 10))
+        budgetCapsule.tap()
+        let manageBudget = app.buttons["home.budgetCapsule.manage"]
+        XCTAssertTrue(manageBudget.waitForExistence(timeout: 5), "Tapping the capsule should expand the budget panel")
+        manageBudget.tap()
+        XCTAssertTrue(app.staticTexts["预算管理"].waitForExistence(timeout: 8))
+        app.buttons["完成"].tap()
+
         // Phase 2: calendar mode, list mode, search and kind filtering.
         tabBar.buttons["tab.transactions"].tap()
         XCTAssertTrue(app.staticTexts["transactions.title"].waitForExistence(timeout: 8))
@@ -123,6 +134,11 @@ final class FinFlowUITests: XCTestCase {
         searchField.typeText("房租")
         let rentRow = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "房租")).firstMatch
         XCTAssertTrue(rentRow.waitForExistence(timeout: 8), "Searching 房租 should surface the matching ledger row")
+        rentRow.tap()
+        XCTAssertTrue(app.staticTexts["账单详情"].waitForExistence(timeout: 8), "Tapping a ledger row should push the detail view")
+        XCTAssertTrue(app.buttons["entryDetail.edit"].exists, "The detail view should offer editing")
+        app.buttons["关闭账单详情"].tap()
+        XCTAssertTrue(searchField.waitForExistence(timeout: 8))
 
         if app.buttons["清除搜索"].exists {
             app.buttons["清除搜索"].tap()

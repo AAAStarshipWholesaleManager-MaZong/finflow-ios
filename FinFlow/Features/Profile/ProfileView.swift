@@ -33,26 +33,40 @@ struct ProfileView: View {
             ZStack {
                 FinFlowBackground()
 
-                ScrollView {
-                    VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
-                        profileHeader
-                            .ffStaggeredAppear(0)
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
+                            profileHeader
+                                .ffStaggeredAppear(0)
 
-                        hub
-                            .ffStaggeredAppear(1)
+                            hub
+                                .ffStaggeredAppear(1)
 
-                        dataDrawer
-                            .ffStaggeredAppear(2)
+                            dataDrawer
+                                .id("profile.dataSection")
+                                .ffStaggeredAppear(2)
 
-                        aboutSection
-                            .ffStaggeredAppear(3)
+                            aboutSection
+                                .ffStaggeredAppear(3)
+                        }
+                        .padding(.horizontal, FinFlowLayout.pageHorizontal)
+                        .padding(.top, FinFlowLayout.tightSpacing)
+                        .padding(.bottom, FinFlowLayout.moduleSpacing)
                     }
-                    .padding(.horizontal, FinFlowLayout.pageHorizontal)
-                    .padding(.top, FinFlowLayout.tightSpacing)
-                    .padding(.bottom, FinFlowLayout.moduleSpacing)
+                    .scrollIndicators(.hidden)
+                    .ffBottomNavigationClearance()
+                    .task {
+                        #if DEBUG
+                        if ProcessInfo.processInfo.environment["FINFLOW_DEBUG_PROFILE_DRAWER"] == "1" {
+                            drawerExpanded = true
+                            try? await Task.sleep(nanoseconds: 400_000_000)
+                            withAnimation(reduceMotion ? nil : FinFlowMotion.drawer) {
+                                proxy.scrollTo("profile.dataSection", anchor: .top)
+                            }
+                        }
+                        #endif
+                    }
                 }
-                .scrollIndicators(.hidden)
-                .ffBottomNavigationClearance()
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 topBar

@@ -41,35 +41,48 @@ struct StatisticsView: View {
             ZStack {
                 FinFlowBackground()
 
-                ScrollView {
-                    VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
-                        monthNavigator
-                            .ffStaggeredAppear(0)
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
+                            monthNavigator
+                                .ffStaggeredAppear(0)
 
-                        summaryCard
-                            .ffStaggeredAppear(1)
+                            summaryCard
+                                .ffStaggeredAppear(1)
 
-                        categorySection
-                            .ffStaggeredAppear(2)
+                            categorySection
+                                .ffStaggeredAppear(2)
 
-                        trendSection
-                            .ffStaggeredAppear(3)
+                            trendSection
+                                .ffStaggeredAppear(3)
 
-                        comparisonSection
-                            .ffStaggeredAppear(4)
+                            comparisonSection
+                                .ffStaggeredAppear(4)
 
-                        insightDrawer
-                            .ffStaggeredAppear(5)
+                            insightDrawer
+                                .id("statistics.insightSection")
+                                .ffStaggeredAppear(5)
 
-                        privacyFootnote
-                            .ffStaggeredAppear(6)
+                            privacyFootnote
+                                .ffStaggeredAppear(6)
+                        }
+                        .padding(.horizontal, FinFlowLayout.pageHorizontal)
+                        .padding(.top, FinFlowLayout.tightSpacing)
+                        .padding(.bottom, FinFlowLayout.moduleSpacing)
                     }
-                    .padding(.horizontal, FinFlowLayout.pageHorizontal)
-                    .padding(.top, FinFlowLayout.tightSpacing)
-                    .padding(.bottom, FinFlowLayout.moduleSpacing)
+                    .scrollIndicators(.hidden)
+                    .ffBottomNavigationClearance()
+                    .task {
+                        #if DEBUG
+                        if ProcessInfo.processInfo.environment["FINFLOW_DEBUG_STATISTICS_SCROLL_INSIGHTS"] == "1" {
+                            try? await Task.sleep(nanoseconds: 400_000_000)
+                            withAnimation(reduceMotion ? nil : FinFlowMotion.selection) {
+                                proxy.scrollTo("statistics.insightSection", anchor: .top)
+                            }
+                        }
+                        #endif
+                    }
                 }
-                .scrollIndicators(.hidden)
-                .ffBottomNavigationClearance()
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 header
