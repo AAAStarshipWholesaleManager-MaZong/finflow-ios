@@ -1,5 +1,4 @@
 import Foundation
-import Security
 
 /// Small, read-only summary shared with the WidgetKit extension through the
 /// app group. It is written by the app whenever the ledger changes and never
@@ -66,35 +65,28 @@ enum FinFlowWidgetStore {
         return candidates.filter { seen.insert($0).inserted }
     }
 
-    /// Reads the groups from the embedded provisioning profile. The profile is
-    /// CMS-signed, so decode it with Security rather than searching raw bytes.
+    /// Reads the groups from the embedded provisioning profile. The CMS wrapper
+    /// is macOS-only, but its payload is an ordinary XML plist, which is embedded
+    /// verbatim in the profile. Extracting that payload keeps the shared file
+    /// buildable in the iOS widget target.
     private static func provisioningProfileAppGroupIDs() -> [String] {
         guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
               let profileData = try? Data(contentsOf: url) else {
             return []
         }
 
-        var decoder: CMSDecoder?
-        guard CMSDecoderCreate(&decoder) == errSecSuccess, let decoder else { return [] }
-        defer { CFRelease(decoder) }
-
-        let updateStatus: OSStatus = profileData.withUnsafeBytes { rawBuffer in
-            guard let baseAddress = rawBuffer.baseAddress else { return errSecParam }
-            return CMSDecoderUpdateMessage(decoder, baseAddress, rawBuffer.count)
-        }
-        guard updateStatus == errSecSuccess,
-              CMSDecoderFinalizeMessage(decoder) == errSecSuccess else {
+        guard let payloadStart = profileData.range(of: Data("<?xml".utf8))?.lowerBound,
+              let payloadEnd = profileData.range(
+                  of: Data("</plist>".utf8),
+                  options: [],
+                  in: payloadStart..<profileData.endIndex
+              )?.upperBound else {
             return []
         }
 
-        var content: CFData?
-        guard CMSDecoderCopyContent(decoder, &content) == errSecSuccess,
-              let content else {
-            return []
-        }
-
+        let payload = Data(profileData[payloadStart..<payloadEnd])
         guard let propertyList = try? PropertyListSerialization.propertyList(
-                  from: content as Data,
+                  from: payload,
                   options: [],
                   format: nil
               ),
