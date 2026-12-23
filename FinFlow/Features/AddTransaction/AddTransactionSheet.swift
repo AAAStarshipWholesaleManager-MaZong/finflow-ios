@@ -634,7 +634,7 @@ struct AddTransactionSheet: View {
 
     private var saveTitle: String {
         if isEditing { return "保存修改" }
-        switch kind {
+        return switch kind {
         case .transfer: "保存转账"
         case .expense: "保存支出"
         case .income: "保存收入"
