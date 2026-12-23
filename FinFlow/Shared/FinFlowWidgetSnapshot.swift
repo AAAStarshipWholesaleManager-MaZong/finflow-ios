@@ -1,8 +1,11 @@
 import Foundation
+import Security
 
 /// Small, read-only summary shared with the WidgetKit extension through the
-/// app group. It is written by the app whenever the ledger changes and never
-/// writes back to SwiftData.
+/// app group, with a keychain fallback for free personal-team signatures whose
+/// provisioning profile grants a team-wide keychain access group but no App
+/// Group. It is written by the app whenever the ledger changes and never writes
+/// back to SwiftData.
 struct FinFlowWidgetSnapshot: Codable, Equatable {
     var totalBalance: Decimal
     var monthIncome: Decimal
@@ -59,20 +62,29 @@ enum FinFlowWidgetStore {
             candidates.append(contentsOf: groups)
         }
 
-        candidates.append(contentsOf: provisioningProfileAppGroupIDs())
+        candidates.append(contentsOf: provisioningProfile.appGroupIDs)
 
         var seen = Set<String>()
         return candidates.filter { seen.insert($0).inserted }
     }
 
-    /// Reads the groups from the embedded provisioning profile. The CMS wrapper
-    /// is macOS-only, but its payload is an ordinary XML plist, which is embedded
-    /// verbatim in the profile. Extracting that payload keeps the shared file
-    /// buildable in the iOS widget target.
-    private static func provisioningProfileAppGroupIDs() -> [String] {
+    private struct ProvisioningProfileInfo {
+        var appGroupIDs: [String]
+        var teamIdentifiers: [String]
+
+        static let empty = ProvisioningProfileInfo(appGroupIDs: [], teamIdentifiers: [])
+    }
+
+    private static let provisioningProfile = loadProvisioningProfileInfo()
+
+    /// Reads the groups and team identifiers from the embedded provisioning
+    /// profile. The CMS wrapper is macOS-only, but its payload is an ordinary XML
+    /// plist embedded verbatim in the profile. Extracting that payload keeps the
+    /// shared file buildable in the iOS widget target.
+    private static func loadProvisioningProfileInfo() -> ProvisioningProfileInfo {
         guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
               let profileData = try? Data(contentsOf: url) else {
-            return []
+            return .empty
         }
 
         guard let payloadStart = profileData.range(of: Data("<?xml".utf8))?.lowerBound,
@@ -81,7 +93,7 @@ enum FinFlowWidgetStore {
                   options: [],
                   in: payloadStart..<profileData.endIndex
               )?.upperBound else {
-            return []
+            return .empty
         }
 
         let payload = Data(profileData[payloadStart..<payloadEnd])
@@ -90,26 +102,85 @@ enum FinFlowWidgetStore {
                   options: [],
                   format: nil
               ),
-              let plist = propertyList as? [String: Any],
-              let entitlements = plist["Entitlements"] as? [String: Any],
-              let groups = entitlements["com.apple.security.application-groups"] as? [String]
-        else {
-            return []
+              let plist = propertyList as? [String: Any] else {
+            return .empty
         }
-        return groups
+
+        let entitlements = plist["Entitlements"] as? [String: Any] ?? [:]
+        let groups = entitlements["com.apple.security.application-groups"] as? [String] ?? []
+        let teams = plist["TeamIdentifier"] as? [String] ?? []
+        return ProvisioningProfileInfo(appGroupIDs: groups, teamIdentifiers: teams)
     }
 
-    private static var defaults: UserDefaults? {
-        UserDefaults(suiteName: resolvedAppGroupID)
+    private static var usableAppGroupDefaults: UserDefaults? {
+        guard FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: resolvedAppGroupID
+        ) != nil else {
+            return nil
+        }
+        return UserDefaults(suiteName: resolvedAppGroupID)
     }
 
     static func load() -> FinFlowWidgetSnapshot? {
-        guard let data = defaults?.data(forKey: snapshotKey) else { return nil }
+        let data = usableAppGroupDefaults?.data(forKey: snapshotKey) ?? keychainData()
+        guard let data else { return nil }
         return try? JSONDecoder().decode(FinFlowWidgetSnapshot.self, from: data)
     }
 
     static func save(_ snapshot: FinFlowWidgetSnapshot) {
-        guard let defaults, let data = try? JSONEncoder().encode(snapshot) else { return }
-        defaults.set(data, forKey: snapshotKey)
+        guard let data = try? JSONEncoder().encode(snapshot) else { return }
+        usableAppGroupDefaults?.set(data, forKey: snapshotKey)
+        saveKeychainData(data)
+    }
+
+    // MARK: Keychain fallback
+
+    /// Sideloadly's free personal-team profile grants `<TEAMID>.*` in
+    /// `keychain-access-groups`. The app and widget extension can then share a
+    /// concrete group under that wildcard even though free profiles grant no
+    /// App Group. Signed builds with an App Group keep using the defaults path.
+    private static let sharedKeychainGroup: String? = {
+        guard let teamIdentifier = provisioningProfile.teamIdentifiers.first,
+              !teamIdentifier.isEmpty else {
+            return nil
+        }
+        return "\(teamIdentifier).com.finflow.shared"
+    }()
+
+    private static let keychainService = "com.finflow.widget"
+    private static let keychainAccount = "snapshot.v1"
+
+    private static func keychainBaseQuery() -> [String: Any]? {
+        guard let group = sharedKeychainGroup else { return nil }
+        return [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: keychainService,
+            kSecAttrAccount as String: keychainAccount,
+            kSecAttrAccessGroup as String: group
+        ]
+    }
+
+    private static func keychainData() -> Data? {
+        guard var query = keychainBaseQuery() else { return nil }
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        var result: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess else {
+            return nil
+        }
+        return result as? Data
+    }
+
+    private static func saveKeychainData(_ data: Data) {
+        guard let query = keychainBaseQuery() else { return }
+        let attributes: [String: Any] = [
+            kSecValueData as String: data,
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        ]
+        let status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
+        guard status == errSecItemNotFound else { return }
+        var addQuery = query
+        addQuery.merge(attributes) { _, new in new }
+        _ = SecItemAdd(addQuery as CFDictionary, nil)
     }
 }
