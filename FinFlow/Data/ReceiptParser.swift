@@ -213,13 +213,20 @@ enum ReceiptParser {
     // MARK: Category
 
     private static func guessCategory(from lines: [String]) -> String {
-        let text = lines.joined(separator: " ").lowercased()
+        if let first = lines.first, let category = category(in: first) {
+            return category
+        }
+        return category(in: lines.joined(separator: " ")) ?? "其他支出"
+    }
+
+    private static func category(in text: String) -> String? {
+        let lowercased = text.lowercased()
         for rule in categoryKeywords {
-            if rule.keywords.contains(where: { text.contains($0.lowercased()) }) {
+            if rule.keywords.contains(where: { lowercased.contains($0.lowercased()) }) {
                 return rule.category
             }
         }
-        return "其他支出"
+        return nil
     }
 
     // MARK: Regex helpers

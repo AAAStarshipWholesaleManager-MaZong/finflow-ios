@@ -199,10 +199,16 @@ struct SpendingOverviewCard: View {
                         .foregroundStyle(FinFlowColor.textSecondary)
                 }
 
-                Text("本月花销")
-                    .font(FinFlowFont.title)
-                    .foregroundStyle(FinFlowColor.ink)
-                    .padding(.top, FinFlowLayout.groupSpacing)
+                HStack(alignment: .firstTextBaseline) {
+                    Text("本月花销")
+                        .font(FinFlowFont.title)
+                        .foregroundStyle(FinFlowColor.ink)
+                    Spacer(minLength: FinFlowLayout.tightSpacing)
+                    Text("支出")
+                        .font(FinFlowFont.caption)
+                        .foregroundStyle(FinFlowColor.textSecondary)
+                }
+                .padding(.top, FinFlowLayout.groupSpacing)
 
                 MoneyText(
                     amount: monthExpense,
