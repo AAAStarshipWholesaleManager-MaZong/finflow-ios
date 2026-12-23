@@ -417,6 +417,56 @@ final class FinanceCalculatorTests: XCTestCase {
         XCTAssertEqual(totals[1].net, Decimal(800))
     }
 
+    // MARK: Receipt recognition parser
+
+    func testReceiptParserExtractsAmountMerchantDateAndCategory() {
+        let calendar = utcCalendar
+        let now = makeDate(2026, 12, 23, 12, calendar: calendar)
+        let lines = [
+            "好邻居便利店",
+            "2026-12-23 12:30",
+            "每日鲜牛奶 12.50",
+            "面包 8.00",
+            "合计 ¥35.80",
+            "谢谢惠顾"
+        ]
+
+        let draft = ReceiptParser.parse(lines: lines, now: now, calendar: calendar)
+        XCTAssertEqual(draft?.amount, Decimal(string: "35.80"))
+        XCTAssertEqual(draft?.note, "好邻居便利店")
+        XCTAssertEqual(draft?.suggestedCategoryName, "日常生活")
+        let components = calendar.dateComponents([.year, .month, .day], from: draft?.date ?? now)
+        XCTAssertEqual(components.year, 2026)
+        XCTAssertEqual(components.month, 12)
+        XCTAssertEqual(components.day, 23)
+    }
+
+    func testReceiptParserPrefersLabeledTotalAndChineseDate() {
+        let calendar = utcCalendar
+        let now = makeDate(2026, 12, 23, 12, calendar: calendar)
+        let lines = [
+            "星巴克咖啡",
+            "2026年12月20日",
+            "拿铁 32.00",
+            "实付：¥42.00",
+            "合计 68.00"
+        ]
+
+        let draft = ReceiptParser.parse(lines: lines, now: now, calendar: calendar)
+        XCTAssertEqual(draft?.amount, Decimal(string: "42.00"))
+        XCTAssertEqual(draft?.note, "星巴克咖啡")
+        XCTAssertEqual(draft?.suggestedCategoryName, "餐饮美食")
+        let components = calendar.dateComponents([.year, .month, .day], from: draft?.date ?? now)
+        XCTAssertEqual(components.year, 2026)
+        XCTAssertEqual(components.month, 12)
+        XCTAssertEqual(components.day, 20)
+    }
+
+    func testReceiptParserReturnsNilWithoutAmount() {
+        let draft = ReceiptParser.parse(lines: ["欢迎光临", "谢谢惠顾"], now: .now, calendar: utcCalendar)
+        XCTAssertNil(draft)
+    }
+
     // MARK: Degraded everyday-spending mode
 
     func testHomeDegradesWithoutAccountsAndStillCountsEverydaySpending() throws {

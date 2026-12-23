@@ -17,6 +17,7 @@ const projectRoot = path.resolve(__dirname, '..');
 const appRoot = path.join(projectRoot, 'FinFlow');
 const testsRoot = path.join(projectRoot, 'FinFlowTests');
 const uiTestsRoot = path.join(projectRoot, 'FinFlowUITests');
+const widgetRoot = path.join(projectRoot, 'FinFlowWidgets');
 const outputDir = path.join(projectRoot, 'FinFlow.xcodeproj');
 const schemeDir = path.join(outputDir, 'xcshareddata', 'xcschemes');
 
@@ -34,6 +35,7 @@ const appSourceBuildFiles = [];
 const appResourceBuildFiles = [];
 const testSourceBuildFiles = [];
 const uiTestSourceBuildFiles = [];
+const widgetSourceBuildFiles = [];
 const groups = [];
 const sourceFilesSeen = new Set();
 
@@ -46,6 +48,10 @@ const resourcesTestsID = makeID('phase:resources:tests');
 const sourcesUITestsID = makeID('phase:sources:uitests');
 const frameworksUITestsID = makeID('phase:frameworks:uitests');
 const resourcesUITestsID = makeID('phase:resources:uitests');
+const sourcesWidgetID = makeID('phase:sources:widgets');
+const frameworksWidgetID = makeID('phase:frameworks:widgets');
+const resourcesWidgetID = makeID('phase:resources:widgets');
+const embedWidgetPhaseID = makeID('phase:embed:widgets');
 
 function relativeToProjectRoot(absPath) {
   return path.relative(projectRoot, absPath).split(path.sep).join('/');
@@ -116,6 +122,10 @@ function collectDirectory(absDir, groupKeyPrefix, kind) {
       uiTestSourceBuildFiles.push(
         addBuildFile(refID, relEntry, `${entry.name} in Sources`)
       );
+    } else if (kind === 'widget') {
+      widgetSourceBuildFiles.push(
+        addBuildFile(refID, relEntry, `${entry.name} in Sources`)
+      );
     } else {
       testSourceBuildFiles.push(
         addBuildFile(refID, relEntry, `${entry.name} in Sources`)
@@ -139,22 +149,37 @@ function collectDirectory(absDir, groupKeyPrefix, kind) {
 const appFiles = collectDirectory(appRoot, 'app', 'app');
 const testFiles = collectDirectory(testsRoot, 'tests', 'test');
 const uiTestFiles = collectDirectory(uiTestsRoot, 'uitests', 'uiTest');
+const widgetFiles = collectDirectory(widgetRoot, 'widgets', 'widget');
+
+// The summary model is shared verbatim between the app and the widget
+// extension. Reuse the app file reference in the widget Sources phase.
+const widgetSharedRefID = makeID('fileref:FinFlow/Shared/FinFlowWidgetSnapshot.swift');
+if (!fileRefs.some((ref) => ref.id === widgetSharedRefID)) {
+  throw new Error('Shared WidgetKit snapshot source was not collected from FinFlow/Shared');
+}
+widgetSourceBuildFiles.push(
+  addBuildFile(widgetSharedRefID, 'widget-shared:FinFlowWidgetSnapshot.swift', 'FinFlowWidgetSnapshot.swift in Sources')
+);
 
 // Top-level source groups. collectDirectory names them after their folder, which is
 // already the correct path relative to the project root.
 const appGroup = groups.find((group) => group.id === appFiles.groupID);
 const testGroup = groups.find((group) => group.id === testFiles.groupID);
 const uiTestGroup = groups.find((group) => group.id === uiTestFiles.groupID);
+const widgetGroup = groups.find((group) => group.id === widgetFiles.groupID);
 if (appGroup) appGroup.path = 'FinFlow';
 if (testGroup) testGroup.path = 'FinFlowTests';
 if (uiTestGroup) uiTestGroup.path = 'FinFlowUITests';
+if (widgetGroup) widgetGroup.path = 'FinFlowWidgets';
 
 const appTargetID = makeID('target:app');
 const testTargetID = makeID('target:tests');
 const uiTestTargetID = makeID('target:uitests');
+const widgetTargetID = makeID('target:widgets');
 const appProductID = makeID('product:app');
 const testProductID = makeID('product:tests');
 const uiTestProductID = makeID('product:uitests');
+const widgetProductID = makeID('product:widgets');
 const productGroupID = makeID('group:products');
 const mainGroupID = makeID('group:main');
 const projectID = makeID('project');
@@ -183,12 +208,25 @@ fileRefs.push({
   sourceTree: 'BUILT_PRODUCTS_DIR',
   explicit: true
 });
+fileRefs.push({
+  id: widgetProductID,
+  name: 'FinFlowWidgets.appex',
+  path: 'FinFlowWidgets.appex',
+  fileType: 'wrapper.app-extension',
+  sourceTree: 'BUILT_PRODUCTS_DIR',
+  explicit: true
+});
+const widgetEmbedBuildFileID = addBuildFile(
+  widgetProductID,
+  'embed:widgets',
+  'FinFlowWidgets.appex in Embed Foundation Extensions'
+);
 
 groups.push({
   id: productGroupID,
   name: 'Products',
   path: null,
-  children: [appProductID, testProductID, uiTestProductID],
+  children: [appProductID, testProductID, uiTestProductID, widgetProductID],
   sourceTree: '<group>',
   isRootGroup: false
 });
@@ -196,7 +234,7 @@ groups.push({
   id: mainGroupID,
   name: null,
   path: null,
-  children: [appFiles.groupID, testFiles.groupID, uiTestFiles.groupID, productGroupID],
+  children: [appFiles.groupID, testFiles.groupID, uiTestFiles.groupID, widgetFiles.groupID, productGroupID],
   sourceTree: '<group>',
   isRootGroup: true
 });
@@ -213,7 +251,7 @@ function walkSwift(dir, result = []) {
   }
   return result;
 }
-for (const rel of [...walkSwift(appRoot), ...walkSwift(testsRoot), ...walkSwift(uiTestsRoot)]) {
+for (const rel of [...walkSwift(appRoot), ...walkSwift(testsRoot), ...walkSwift(uiTestsRoot), ...walkSwift(widgetRoot)]) {
   if (!sourceFilesSeen.has(rel)) {
     throw new Error(`Source file was not collected: ${rel}`);
   }
@@ -283,10 +321,12 @@ const appTargetSettings = [
   'ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;',
   'ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;',
   'CODE_SIGN_STYLE = Automatic;',
+  'CODE_SIGN_ENTITLEMENTS = FinFlow/Resources/FinFlow.entitlements;',
   'CURRENT_PROJECT_VERSION = 1;',
   'DEVELOPMENT_TEAM = "";',
   'ENABLE_PREVIEWS = YES;',
   'GENERATE_INFOPLIST_FILE = YES;',
+  'INFOPLIST_FILE = FinFlow/Resources/Info.plist;',
   'INFOPLIST_KEY_CFBundleDisplayName = FinFlow;',
   'INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";',
   'INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;',
@@ -343,6 +383,31 @@ const uiTestTargetSettings = [
   'TEST_TARGET_NAME = FinFlow;'
 ];
 
+const widgetTargetSettings = [
+  'APPLICATION_EXTENSION_API_ONLY = YES;',
+  'CODE_SIGN_ENTITLEMENTS = FinFlowWidgets/FinFlowWidgets.entitlements;',
+  'CODE_SIGN_STYLE = Automatic;',
+  'CURRENT_PROJECT_VERSION = 1;',
+  'DEVELOPMENT_TEAM = "";',
+  'GENERATE_INFOPLIST_FILE = YES;',
+  'INFOPLIST_FILE = FinFlowWidgets/Info.plist;',
+  'IPHONEOS_DEPLOYMENT_TARGET = 17.0;',
+  'LD_RUNPATH_SEARCH_PATHS = (',
+  '\t"$(inherited)",',
+  '\t"@executable_path/Frameworks",',
+  '\t"@executable_path/../../Frameworks",',
+  ');',
+  'MARKETING_VERSION = 1.0;',
+  'PRODUCT_BUNDLE_IDENTIFIER = com.finflow.app.widgets;',
+  'PRODUCT_NAME = "$(TARGET_NAME)";',
+  'SKIP_INSTALL = YES;',
+  'SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";',
+  'SWIFT_EMIT_LOC_STRINGS = YES;',
+  'SWIFT_STRICT_CONCURRENCY = minimal;',
+  'SWIFT_VERSION = 5.0;',
+  'TARGETED_DEVICE_FAMILY = 1;'
+];
+
 const projectDebugConfigID = makeID('config:project:Debug');
 const projectReleaseConfigID = makeID('config:project:Release');
 const projectConfigListID = makeID('configlist:project');
@@ -359,6 +424,11 @@ const uiTestReleaseConfigID = makeID('config:uitests:Release');
 const uiTestConfigListID = makeID('configlist:uitests');
 const uiTestTargetDependencyID = makeID('dependency:uitests');
 const uiTestTargetProxyID = makeID('proxy:uitests');
+const widgetDebugConfigID = makeID('config:widgets:Debug');
+const widgetReleaseConfigID = makeID('config:widgets:Release');
+const widgetConfigListID = makeID('configlist:widgets');
+const widgetTargetDependencyID = makeID('dependency:widgets');
+const widgetTargetProxyID = makeID('proxy:widgets');
 
 const lines = [];
 lines.push('// !$*UTF8*$!');
@@ -394,6 +464,13 @@ lines.push('\t\t\tproxyType = 1;');
 lines.push(`\t\t\tremoteGlobalIDString = ${appTargetID};`);
 lines.push('\t\t\tremoteInfo = FinFlow;');
 lines.push('\t\t};');
+lines.push(`\t\t${widgetTargetProxyID} /* PBXContainerItemProxy */ = {`);
+lines.push('\t\t\tisa = PBXContainerItemProxy;');
+lines.push(`\t\t\tcontainerPortal = ${projectID} /* Project object */;`);
+lines.push('\t\t\tproxyType = 1;');
+lines.push(`\t\t\tremoteGlobalIDString = ${widgetTargetID};`);
+lines.push('\t\t\tremoteInfo = FinFlowWidgets;');
+lines.push('\t\t};');
 lines.push('/* End PBXContainerItemProxy section */');
 lines.push('');
 
@@ -412,7 +489,7 @@ lines.push('');
 
 // PBXFrameworksBuildPhase
 lines.push('/* Begin PBXFrameworksBuildPhase section */');
-for (const [id, label] of [[frameworksAppID, 'FinFlow'], [frameworksTestsID, 'FinFlowTests'], [frameworksUITestsID, 'FinFlowUITests']]) {
+for (const [id, label] of [[frameworksAppID, 'FinFlow'], [frameworksTestsID, 'FinFlowTests'], [frameworksUITestsID, 'FinFlowUITests'], [frameworksWidgetID, 'FinFlowWidgets']]) {
   lines.push(`\t\t${id} /* ${label} */ = {`);
   lines.push('\t\t\tisa = PBXFrameworksBuildPhase;');
   lines.push('\t\t\tbuildActionMask = 2147483647;');
@@ -422,6 +499,22 @@ for (const [id, label] of [[frameworksAppID, 'FinFlow'], [frameworksTestsID, 'Fi
   lines.push('\t\t};');
 }
 lines.push('/* End PBXFrameworksBuildPhase section */');
+lines.push('');
+
+// PBXCopyFilesBuildPhase
+lines.push('/* Begin PBXCopyFilesBuildPhase section */');
+lines.push(`\t\t${embedWidgetPhaseID} /* Embed Foundation Extensions */ = {`);
+lines.push('\t\t\tisa = PBXCopyFilesBuildPhase;');
+lines.push('\t\t\tbuildActionMask = 2147483647;');
+lines.push('\t\t\tdstPath = "";');
+lines.push('\t\t\tdstSubfolderSpec = 13;');
+lines.push('\t\t\tfiles = (');
+lines.push(`\t\t\t\t${widgetEmbedBuildFileID} /* FinFlowWidgets.appex in Embed Foundation Extensions */,`);
+lines.push('\t\t\t);');
+lines.push('\t\t\tname = "Embed Foundation Extensions";');
+lines.push('\t\t\trunOnlyForDeploymentPostprocessing = 0;');
+lines.push('\t\t};');
+lines.push('/* End PBXCopyFilesBuildPhase section */');
 lines.push('');
 
 // PBXGroup
@@ -453,10 +546,12 @@ lines.push('\t\t\tbuildPhases = (');
 lines.push(`\t\t\t\t${sourcesRootID} /* Sources */,`);
 lines.push(`\t\t\t\t${frameworksAppID} /* Frameworks */,`);
 lines.push(`\t\t\t\t${resourcesAppID} /* Resources */,`);
+lines.push(`\t\t\t\t${embedWidgetPhaseID} /* Embed Foundation Extensions */,`);
 lines.push('\t\t\t);');
 lines.push('\t\t\tbuildRules = (');
 lines.push('\t\t\t);');
 lines.push('\t\t\tdependencies = (');
+lines.push(`\t\t\t\t${widgetTargetDependencyID} /* PBXTargetDependency */,`);
 lines.push('\t\t\t);');
 lines.push('\t\t\tname = FinFlow;');
 lines.push('\t\t\tproductName = FinFlow;');
@@ -501,6 +596,23 @@ lines.push('\t\t\tproductName = FinFlowUITests;');
 lines.push(`\t\t\tproductReference = ${uiTestProductID} /* FinFlowUITests.xctest */;`);
 lines.push('\t\t\tproductType = "com.apple.product-type.bundle.ui-testing";');
 lines.push('\t\t};');
+lines.push(`\t\t${widgetTargetID} /* FinFlowWidgets */ = {`);
+lines.push('\t\t\tisa = PBXNativeTarget;');
+lines.push(`\t\t\tbuildConfigurationList = ${widgetConfigListID} /* Build configuration list for PBXNativeTarget "FinFlowWidgets" */;`);
+lines.push('\t\t\tbuildPhases = (');
+lines.push(`\t\t\t\t${sourcesWidgetID} /* Sources */,`);
+lines.push(`\t\t\t\t${frameworksWidgetID} /* Frameworks */,`);
+lines.push(`\t\t\t\t${resourcesWidgetID} /* Resources */,`);
+lines.push('\t\t\t);');
+lines.push('\t\t\tbuildRules = (');
+lines.push('\t\t\t);');
+lines.push('\t\t\tdependencies = (');
+lines.push('\t\t\t);');
+lines.push('\t\t\tname = FinFlowWidgets;');
+lines.push('\t\t\tproductName = FinFlowWidgets;');
+lines.push(`\t\t\tproductReference = ${widgetProductID} /* FinFlowWidgets.appex */;`);
+lines.push('\t\t\tproductType = "com.apple.product-type.app-extension";');
+lines.push('\t\t};');
 lines.push('/* End PBXNativeTarget section */');
 lines.push('');
 
@@ -524,6 +636,9 @@ lines.push(`\t\t\t\t\t${uiTestTargetID} = {`);
 lines.push('\t\t\t\t\t\tCreatedOnToolsVersion = 26.0;');
 lines.push(`\t\t\t\t\t\tTestTargetID = ${appTargetID};`);
 lines.push('\t\t\t\t\t};');
+lines.push(`\t\t\t\t\t${widgetTargetID} = {`);
+lines.push('\t\t\t\t\t\tCreatedOnToolsVersion = 26.0;');
+lines.push('\t\t\t\t\t};');
 lines.push('\t\t\t\t};');
 lines.push('\t\t\t};');
 lines.push(`\t\t\tbuildConfigurationList = ${projectConfigListID} /* Build configuration list for PBXProject "FinFlow" */;`);
@@ -543,6 +658,7 @@ lines.push('\t\t\ttargets = (');
 lines.push(`\t\t\t\t${appTargetID} /* FinFlow */,`);
 lines.push(`\t\t\t\t${testTargetID} /* FinFlowTests */,`);
 lines.push(`\t\t\t\t${uiTestTargetID} /* FinFlowUITests */,`);
+lines.push(`\t\t\t\t${widgetTargetID} /* FinFlowWidgets */,`);
 lines.push('\t\t\t);');
 lines.push('\t\t};');
 lines.push('/* End PBXProject section */');
@@ -574,6 +690,13 @@ lines.push('\t\t\tfiles = (');
 lines.push('\t\t\t);');
 lines.push('\t\t\trunOnlyForDeploymentPostprocessing = 0;');
 lines.push('\t\t};');
+lines.push(`\t\t${resourcesWidgetID} /* Resources */ = {`);
+lines.push('\t\t\tisa = PBXResourcesBuildPhase;');
+lines.push('\t\t\tbuildActionMask = 2147483647;');
+lines.push('\t\t\tfiles = (');
+lines.push('\t\t\t);');
+lines.push('\t\t\trunOnlyForDeploymentPostprocessing = 0;');
+lines.push('\t\t};');
 lines.push('/* End PBXResourcesBuildPhase section */');
 lines.push('');
 
@@ -582,7 +705,8 @@ lines.push('/* Begin PBXSourcesBuildPhase section */');
 for (const [id, label, files] of [
   [sourcesRootID, 'Sources', appSourceBuildFiles],
   [sourcesTestsID, 'Sources', testSourceBuildFiles],
-  [sourcesUITestsID, 'Sources', uiTestSourceBuildFiles]
+  [sourcesUITestsID, 'Sources', uiTestSourceBuildFiles],
+  [sourcesWidgetID, 'Sources', widgetSourceBuildFiles]
 ]) {
   lines.push(`\t\t${id} /* ${label} */ = {`);
   lines.push('\t\t\tisa = PBXSourcesBuildPhase;');
@@ -611,6 +735,11 @@ lines.push('\t\t\tisa = PBXTargetDependency;');
 lines.push(`\t\t\ttarget = ${appTargetID} /* FinFlow */;`);
 lines.push(`\t\t\ttargetProxy = ${uiTestTargetProxyID} /* PBXContainerItemProxy */;`);
 lines.push('\t\t};');
+lines.push(`\t\t${widgetTargetDependencyID} /* PBXTargetDependency */ = {`);
+lines.push('\t\t\tisa = PBXTargetDependency;');
+lines.push(`\t\t\ttarget = ${widgetTargetID} /* FinFlowWidgets */;`);
+lines.push(`\t\t\ttargetProxy = ${widgetTargetProxyID} /* PBXContainerItemProxy */;`);
+lines.push('\t\t};');
 lines.push('/* End PBXTargetDependency section */');
 lines.push('');
 
@@ -637,6 +766,8 @@ emitConfig(testDebugConfigID, 'Debug', testTargetSettings);
 emitConfig(testReleaseConfigID, 'Release', testTargetSettings);
 emitConfig(uiTestDebugConfigID, 'Debug', uiTestTargetSettings);
 emitConfig(uiTestReleaseConfigID, 'Release', uiTestTargetSettings);
+emitConfig(widgetDebugConfigID, 'Debug', widgetTargetSettings);
+emitConfig(widgetReleaseConfigID, 'Release', widgetTargetSettings);
 lines.pop();
 lines.push('/* End XCBuildConfiguration section */');
 lines.push('');
@@ -658,6 +789,7 @@ emitConfigList(projectConfigListID, 'PBXProject "FinFlow"', projectDebugConfigID
 emitConfigList(appConfigListID, 'PBXNativeTarget "FinFlow"', appDebugConfigID, appReleaseConfigID);
 emitConfigList(testConfigListID, 'PBXNativeTarget "FinFlowTests"', testDebugConfigID, testReleaseConfigID);
 emitConfigList(uiTestConfigListID, 'PBXNativeTarget "FinFlowUITests"', uiTestDebugConfigID, uiTestReleaseConfigID);
+emitConfigList(widgetConfigListID, 'PBXNativeTarget "FinFlowWidgets"', widgetDebugConfigID, widgetReleaseConfigID);
 lines.push('/* End XCConfigurationList section */');
 lines.push('\t};');
 lines.push(`\trootObject = ${projectID} /* Project object */;`);

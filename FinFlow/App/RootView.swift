@@ -8,11 +8,13 @@ private struct AddRequest: Identifiable {
 struct RootView: View {
     @State private var selectedTab: AppTab = .home
     @State private var addRequest: AddRequest?
+    @State private var showReceiptScanner = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
+            WidgetSnapshotSyncView()
             tabContent
                 .id(selectedTab)
                 .transition(.opacity)
@@ -34,6 +36,12 @@ struct RootView: View {
         .sheet(item: $addRequest) { request in
             AddTransactionSheet(initialKind: request.kind)
         }
+        .fullScreenCover(isPresented: $showReceiptScanner) {
+            ReceiptScannerView()
+        }
+        .onOpenURL { url in
+            handleIncoming(url)
+        }
         .task {
             // Debug-only hooks used by the macOS CI simulator screenshot passes.
             // They never run in Release and are not reachable from normal UI.
@@ -42,11 +50,47 @@ struct RootView: View {
                let tab = AppTab(rawValue: tabValue) {
                 selectedTab = tab
             }
-            guard let kindValue = ProcessInfo.processInfo.environment["FINFLOW_DEBUG_OPEN_ADD"],
-                  let kind = TransactionKind(rawValue: kindValue) else { return }
-            try? await Task.sleep(nanoseconds: 250_000_000)
-            addRequest = AddRequest(kind: kind)
+            if ProcessInfo.processInfo.environment["FINFLOW_DEBUG_OPEN_SCAN"] == "1" {
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                showReceiptScanner = true
+                return
+            }
+            if let kindValue = ProcessInfo.processInfo.environment["FINFLOW_DEBUG_OPEN_ADD"],
+               let kind = TransactionKind(rawValue: kindValue) {
+                try? await Task.sleep(nanoseconds: 250_000_000)
+                addRequest = AddRequest(kind: kind)
+            }
             #endif
+        }
+    }
+
+    // MARK: Deep links / Back Tap shortcut
+
+    /// Handles URLs opened by the Shortcuts "Open URL" action (used as a Back
+    /// Tap target) and by home-screen widgets:
+    ///   finflow://scan        receipt scanner
+    ///   finflow://add?kind=income
+    ///   finflow://statistics / transactions / profile
+    private func handleIncoming(_ url: URL) {
+        guard url.scheme?.lowercased() == "finflow" else { return }
+        let host = url.host?.lowercased() ?? ""
+        let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+
+        switch host {
+        case "scan":
+            showReceiptScanner = true
+        case "add":
+            let kindValue = components?.queryItems?.first(where: { $0.name == "kind" })?.value
+            let kind = kindValue.flatMap(TransactionKind.init(rawValue:)) ?? .expense
+            addRequest = AddRequest(kind: kind)
+        case "transactions":
+            select(.transactions)
+        case "statistics":
+            select(.statistics)
+        case "profile":
+            select(.profile)
+        default:
+            break
         }
     }
 

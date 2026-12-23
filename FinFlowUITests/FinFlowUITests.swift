@@ -102,6 +102,23 @@ final class FinFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["储蓄率"].firstMatch.exists)
     }
 
+    func testReceiptScannerOpensFromDeepLinkEntryAndAllowsManualFallback() throws {
+        let app = XCUIApplication()
+        // DEBUG-only hook that presents the same screen as finflow://scan.
+        app.launchEnvironment["FINFLOW_DEBUG_OPEN_SCAN"] = "1"
+        app.launch()
+
+        XCTAssertTrue(
+            app.staticTexts["receiptScanner.title"].waitForExistence(timeout: 12),
+            "The receipt scanner should be reachable from the Back Tap / URL route"
+        )
+        XCTAssertTrue(app.buttons["receiptScanner.choosePhoto"].exists)
+        XCTAssertTrue(app.buttons["手动记账"].exists)
+
+        app.buttons["手动记账"].tap()
+        XCTAssertTrue(app.textFields["amountField"].waitForExistence(timeout: 8))
+    }
+
     func testTransactionsSearchCalendarStatisticsReportAndBudgetHub() throws {
         let app = XCUIApplication()
         app.launch()

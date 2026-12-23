@@ -588,7 +588,7 @@ private struct BudgetEditorSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("预算范围") {
+                Section {
                     if isEditing {
                         LabeledContent("范围", value: scopeTitle)
                     } else {
@@ -600,6 +600,8 @@ private struct BudgetEditorSheet: View {
                         }
                         .accessibilityIdentifier("budget.scope")
                     }
+                } header: {
+                    Text("预算范围")
                 } footer: {
                     Text(isEditing
                         ? "范围在创建后不可更改。"

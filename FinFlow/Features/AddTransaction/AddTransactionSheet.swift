@@ -14,6 +14,10 @@ struct AddTransactionSheet: View {
     /// When non-nil the sheet edits the existing record in place instead of
     /// creating a new one. The entry type is fixed while editing.
     let editingEntry: LedgerEntry?
+    /// Optional draft from the receipt scanner (Back Tap shortcut). It only
+    /// prefills the form; saving still requires an explicit confirmation.
+    let prefilledReceipt: ReceiptDraft?
+    let onSaved: (() -> Void)?
 
     @State private var kind: TransactionKind
     @State private var amountText = ""
@@ -30,6 +34,7 @@ struct AddTransactionSheet: View {
     @State private var errorMessage: String?
     @State private var isSaving = false
     @State private var didApplyDebugPrefill = false
+    @State private var appliedReceiptCategory = false
 
     @FocusState private var focusedField: Field?
 
@@ -39,8 +44,15 @@ struct AddTransactionSheet: View {
         case tag
     }
 
-    init(initialKind: TransactionKind, editingEntry: LedgerEntry? = nil) {
+    init(
+        initialKind: TransactionKind,
+        editingEntry: LedgerEntry? = nil,
+        prefilledReceipt: ReceiptDraft? = nil,
+        onSaved: (() -> Void)? = nil
+    ) {
         self.editingEntry = editingEntry
+        self.prefilledReceipt = prefilledReceipt
+        self.onSaved = onSaved
         switch editingEntry {
         case .transaction(let transaction)?:
             _kind = State(initialValue: transaction.kind)
@@ -59,7 +71,14 @@ struct AddTransactionSheet: View {
             _date = State(initialValue: transfer.date)
             _note = State(initialValue: transfer.note)
         case nil:
-            _kind = State(initialValue: initialKind)
+            if let receipt = prefilledReceipt {
+                _kind = State(initialValue: receipt.kind)
+                _amountText = State(initialValue: Self.editableAmountText(receipt.amount))
+                _note = State(initialValue: receipt.note)
+                _date = State(initialValue: receipt.date)
+            } else {
+                _kind = State(initialValue: initialKind)
+            }
         }
     }
 
@@ -151,7 +170,7 @@ struct AddTransactionSheet: View {
             #if DEBUG
             guard !didApplyDebugPrefill else { return }
             didApplyDebugPrefill = true
-            guard !isEditing else { return }
+            guard !isEditing, prefilledReceipt == nil else { return }
             if let amount = ProcessInfo.processInfo.environment["FINFLOW_DEBUG_AMOUNT"] {
                 amountText = FinFlowFormat.sanitizeAmountInput(amount)
             }
@@ -652,6 +671,14 @@ struct AddTransactionSheet: View {
             .sorted { $0.sortOrder < $1.sortOrder }
         let currentIsValid = pool.contains { $0.id == selectedCategoryID }
 
+        if !appliedReceiptCategory,
+           let receipt = prefilledReceipt,
+           let match = pool.first(where: { $0.name == receipt.suggestedCategoryName }) {
+            selectedCategoryID = match.id
+            appliedReceiptCategory = true
+            return
+        }
+
         if forceCategory || !currentIsValid {
             selectedCategoryID = (pool.first(where: { $0.isDefault }) ?? pool.first)?.id
         }
@@ -768,6 +795,7 @@ struct AddTransactionSheet: View {
             try modelContext.save()
             FinFlowHaptics.success()
             dismiss()
+            onSaved?()
         } catch {
             modelContext.rollback()
             errorMessage = "保存失败，请稍后重试。"
