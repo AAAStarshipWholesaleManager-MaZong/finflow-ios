@@ -89,96 +89,121 @@ jobs:
           xcrun simctl install "$UDID" "$APP"
           xcrun simctl ui "$UDID" appearance light
 
+          # Warm-up launch: the first launch after a clean install seeds SwiftData
+          # and can take several seconds on a busy simulator runner. Subsequent
+          # launches are fast, so warm up before taking any screenshots.
           xcrun simctl launch "$UDID" com.finflow.app
-          sleep 3
-          xcrun simctl io "$UDID" screenshot native-home-light.png
+          sleep 12
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
-          SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=expense xcrun simctl launch "$UDID" com.finflow.app
-          sleep 3
-          xcrun simctl io "$UDID" screenshot native-add-expense-light.png
+          # Capture helper: retry if the screenshot is obviously blank/partial.
+          capture() {
+            local name="$1"
+            for attempt in 1 2 3; do
+              xcrun simctl io "$UDID" screenshot "$name"
+              local size
+              size=$(stat -f%z "$name")
+              if [ "$size" -ge 100000 ]; then
+                return 0
+              fi
+              echo "Capture $name looked incomplete ($size bytes); retrying (attempt $attempt)"
+              sleep 5
+            done
+            return 0
+          }
+
+          # Every screenshot launch includes FINFLOW_DEBUG_INSTANT_UI=1 so the
+          # staggered entrance renders immediately (DEBUG-only hook).
+
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 xcrun simctl launch "$UDID" com.finflow.app
+          sleep 6
+          capture native-home-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
-          SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=expense SIMCTL_CHILD_FINFLOW_DEBUG_AMOUNT=35 xcrun simctl launch "$UDID" com.finflow.app
-          sleep 3
-          xcrun simctl io "$UDID" screenshot native-add-filled-light.png
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=expense xcrun simctl launch "$UDID" com.finflow.app
+          sleep 6
+          capture native-add-expense-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
-          SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=transfer xcrun simctl launch "$UDID" com.finflow.app
-          sleep 3
-          xcrun simctl io "$UDID" screenshot native-add-transfer-light.png
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=expense SIMCTL_CHILD_FINFLOW_DEBUG_AMOUNT=35 xcrun simctl launch "$UDID" com.finflow.app
+          sleep 6
+          capture native-add-filled-light.png
+          xcrun simctl terminate "$UDID" com.finflow.app || true
+
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=transfer xcrun simctl launch "$UDID" com.finflow.app
+          sleep 6
+          capture native-add-transfer-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
           xcrun simctl ui "$UDID" appearance dark
-          xcrun simctl launch "$UDID" com.finflow.app
-          sleep 3
-          xcrun simctl io "$UDID" screenshot native-home-dark.png
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 xcrun simctl launch "$UDID" com.finflow.app
+          sleep 6
+          capture native-home-dark.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
-          SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=expense SIMCTL_CHILD_FINFLOW_DEBUG_AMOUNT=35 xcrun simctl launch "$UDID" com.finflow.app
-          sleep 3
-          xcrun simctl io "$UDID" screenshot native-add-expense-dark.png
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=expense SIMCTL_CHILD_FINFLOW_DEBUG_AMOUNT=35 xcrun simctl launch "$UDID" com.finflow.app
+          sleep 6
+          capture native-add-expense-dark.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
           # Degraded everyday-spending mode (DEBUG-only presentation hook).
-          SIMCTL_CHILD_FINFLOW_DEBUG_NO_ASSETS=1 xcrun simctl launch "$UDID" com.finflow.app
-          sleep 3
-          xcrun simctl io "$UDID" screenshot native-home-spending-dark.png
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_NO_ASSETS=1 xcrun simctl launch "$UDID" com.finflow.app
+          sleep 6
+          capture native-home-spending-dark.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
           xcrun simctl ui "$UDID" appearance light
-          SIMCTL_CHILD_FINFLOW_DEBUG_NO_ASSETS=1 xcrun simctl launch "$UDID" com.finflow.app
-          sleep 3
-          xcrun simctl io "$UDID" screenshot native-home-spending-light.png
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_NO_ASSETS=1 xcrun simctl launch "$UDID" com.finflow.app
+          sleep 6
+          capture native-home-spending-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
           # Phase 2 / Phase 3 tab captures (DEBUG-only tab/mode hooks).
           for TAB in transactions statistics profile; do
-            xcrun simctl ui "$UDID" appearance light
-            SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB="$TAB" xcrun simctl launch "$UDID" com.finflow.app
-            sleep 3
-            xcrun simctl io "$UDID" screenshot "native-${TAB}-light.png"
+            SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB="$TAB" xcrun simctl launch "$UDID" com.finflow.app
+            sleep 6
+            capture "native-${TAB}-light.png"
             xcrun simctl terminate "$UDID" com.finflow.app || true
           done
 
           # Transactions calendar mode.
-          SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=transactions SIMCTL_CHILD_FINFLOW_DEBUG_TRANSACTIONS_MODE=calendar xcrun simctl launch "$UDID" com.finflow.app
-          sleep 3
-          xcrun simctl io "$UDID" screenshot native-transactions-calendar-light.png
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=transactions SIMCTL_CHILD_FINFLOW_DEBUG_TRANSACTIONS_MODE=calendar xcrun simctl launch "$UDID" com.finflow.app
+          sleep 6
+          capture native-transactions-calendar-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
           # Statistics with the elastic insights drawer expanded and scrolled into view.
-          SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=statistics SIMCTL_CHILD_FINFLOW_DEBUG_STATISTICS_DRAWER=1 SIMCTL_CHILD_FINFLOW_DEBUG_STATISTICS_SCROLL_INSIGHTS=1 xcrun simctl launch "$UDID" com.finflow.app
-          sleep 4
-          xcrun simctl io "$UDID" screenshot native-statistics-drawer-light.png
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=statistics SIMCTL_CHILD_FINFLOW_DEBUG_STATISTICS_DRAWER=1 SIMCTL_CHILD_FINFLOW_DEBUG_STATISTICS_SCROLL_INSIGHTS=1 xcrun simctl launch "$UDID" com.finflow.app
+          sleep 8
+          capture native-statistics-drawer-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
           # Monthly report sheet.
-          SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=statistics SIMCTL_CHILD_FINFLOW_DEBUG_STATISTICS_REPORT=1 xcrun simctl launch "$UDID" com.finflow.app
-          sleep 4
-          xcrun simctl io "$UDID" screenshot native-report-light.png
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=statistics SIMCTL_CHILD_FINFLOW_DEBUG_STATISTICS_REPORT=1 xcrun simctl launch "$UDID" com.finflow.app
+          sleep 8
+          capture native-report-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
           # Profile hub sheets: accounts, budgets and category management.
           for SHEET in accounts budgets categories; do
-            SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=profile SIMCTL_CHILD_FINFLOW_DEBUG_PROFILE_SHEET="$SHEET" xcrun simctl launch "$UDID" com.finflow.app
-            sleep 4
-            xcrun simctl io "$UDID" screenshot "native-${SHEET}-light.png"
+            SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=profile SIMCTL_CHILD_FINFLOW_DEBUG_PROFILE_SHEET="$SHEET" xcrun simctl launch "$UDID" com.finflow.app
+            sleep 8
+            capture "native-${SHEET}-light.png"
             xcrun simctl terminate "$UDID" com.finflow.app || true
           done
 
           # Profile local-data elastic drawer expanded and scrolled into view.
-          SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=profile SIMCTL_CHILD_FINFLOW_DEBUG_PROFILE_DRAWER=1 xcrun simctl launch "$UDID" com.finflow.app
-          sleep 4
-          xcrun simctl io "$UDID" screenshot native-profile-drawer-light.png
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=profile SIMCTL_CHILD_FINFLOW_DEBUG_PROFILE_DRAWER=1 xcrun simctl launch "$UDID" com.finflow.app
+          sleep 8
+          capture native-profile-drawer-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
           # Dark-mode captures of the new tabs.
           xcrun simctl ui "$UDID" appearance dark
           for TAB in transactions statistics profile; do
-            SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB="$TAB" xcrun simctl launch "$UDID" com.finflow.app
-            sleep 3
-            xcrun simctl io "$UDID" screenshot "native-${TAB}-dark.png"
+            SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB="$TAB" xcrun simctl launch "$UDID" com.finflow.app
+            sleep 6
+            capture "native-${TAB}-dark.png"
             xcrun simctl terminate "$UDID" com.finflow.app || true
           done
 

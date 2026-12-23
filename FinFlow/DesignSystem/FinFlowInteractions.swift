@@ -218,14 +218,27 @@ private struct FFStaggeredAppearModifier: ViewModifier {
     @State private var isVisible = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// DEBUG-only simulator capture hook: renders sections immediately so a
+    /// slow cold launch cannot leave a screenshot half-way through the stagger
+    /// entrance. Never active in Release or in normal app launches.
+    private var isInstantUISession: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["FINFLOW_DEBUG_INSTANT_UI"] == "1"
+        #else
+        false
+        #endif
+    }
+
     func body(content: Content) -> some View {
+        let instant = reduceMotion || isInstantUISession
+
         content
-            .opacity(isVisible || reduceMotion ? 1 : 0)
-            .offset(y: isVisible || reduceMotion ? 0 : 16)
-            .scaleEffect(isVisible || reduceMotion ? 1 : 0.985, anchor: .top)
+            .opacity(isVisible || instant ? 1 : 0)
+            .offset(y: isVisible || instant ? 0 : 16)
+            .scaleEffect(isVisible || instant ? 1 : 0.985, anchor: .top)
             .onAppear {
                 guard !isVisible else { return }
-                if reduceMotion {
+                if instant {
                     isVisible = true
                 } else {
                     withAnimation(
