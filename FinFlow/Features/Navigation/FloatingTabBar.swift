@@ -115,10 +115,18 @@ private struct NativeTabBar: UIViewRepresentable {
                 ? UIColor(hex: 0x94A3B8)
                 : UIColor(hex: 0x6B7280)
         }
-        // Keep the system Liquid Glass bar but ask UIKit not to draw an extra
-        // opaque selection-indicator image; the selected icon/text colour is
-        // the only selection cue needed in the redesigned navigation.
+        // Keep the system Liquid Glass bar but suppress the system selection
+        // lens. On iOS 26 the lens ignores `selectionIndicatorImage` alone, so
+        // clear it through the copied standard/scroll-edge appearance instead.
+        // The selected icon and title tint remain as the quiet selection cue.
         tabBar.selectionIndicatorImage = UIImage()
+        if #available(iOS 26.0, *) {
+            let appearance = tabBar.standardAppearance
+            appearance.selectionIndicatorImage = UIImage()
+            appearance.selectionIndicatorTintColor = .clear
+            tabBar.standardAppearance = appearance
+            tabBar.scrollEdgeAppearance = appearance
+        }
 
         let items = AppTab.allCases.enumerated().map { index, tab -> UITabBarItem in
             let item = UITabBarItem(
