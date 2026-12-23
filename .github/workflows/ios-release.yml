@@ -251,6 +251,22 @@ jobs:
             CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \
             MARKETING_VERSION="$MARKETING_VERSION" \
             archive
+
+          APP="$RUNNER_TEMP/FinFlow.xcarchive/Products/Applications/FinFlow.app"
+          WIDGET="$APP/PlugIns/FinFlowWidgets.appex"
+          test -d "$APP"
+          test -d "$WIDGET"
+
+          # Sideloaders discover App Group requirements from the existing
+          # LC_CODE_SIGNATURE entitlements. A CODE_SIGNING_ALLOWED=NO archive has
+          # no entitlement blob, so ad-hoc sign both binaries with the same
+          # entitlements before packaging for local re-signing. No certificate
+          # is involved; the user's signing tool replaces these signatures.
+          codesign --force --sign - --timestamp=none \
+            --entitlements FinFlowWidgets/FinFlowWidgets.entitlements "$WIDGET"
+          codesign --force --sign - --timestamp=none \
+            --entitlements FinFlow/Resources/FinFlow.entitlements "$APP"
+          echo "Ad-hoc signed app and widget with the FinFlow App Group entitlement."
           echo "Unsigned device archive created with the iphoneos SDK."
 
       - name: Export signed IPA
@@ -328,17 +344,23 @@ jobs:
           mkdir -p "$VERIFY_DIR"
           unzip -q "$IPA_PATH" -d "$VERIFY_DIR"
           APP="$VERIFY_DIR/Payload/FinFlow.app"
+          WIDGET="$APP/PlugIns/FinFlowWidgets.appex"
           test -d "$APP"
+          test -d "$WIDGET"
           BUNDLE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")"
           SHORT_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")"
           BUILD_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")"
           MIN_OS="$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")"
           ARCHS="$(lipo -archs "$APP/FinFlow")"
           SDK_NAME="$(/usr/libexec/PlistBuddy -c 'Print :DTSDKName' "$APP/Info.plist" 2>/dev/null || echo unknown)"
+          WIDGET_BUNDLE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$WIDGET/Info.plist")"
+          WIDGET_EXTENSION="$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' "$WIDGET/Info.plist")"
           test "$BUNDLE" = "$BUNDLE_ID"
           test "$BUILD_VERSION" = "$CURRENT_PROJECT_VERSION"
           test "$MIN_OS" = "$IPHONEOS_DEPLOYMENT_TARGET"
           test "$ARCHS" = "arm64"
+          test "$WIDGET_BUNDLE" = "$BUNDLE_ID.widgets"
+          test "$WIDGET_EXTENSION" = "com.apple.widgetkit-extension"
           if [ "$SIGNING_MODE" = "true" ]; then
             codesign --verify --deep --strict --verbose=2 "$APP"
             test -f "$APP/embedded.mobileprovision"
@@ -353,9 +375,17 @@ jobs:
               echo "::error::Unsigned IPA unexpectedly contains an embedded provisioning profile"
               exit 1
             fi
-            SIGNING_DESCRIPTION="UNSIGNED — not directly installable; sign locally (Sideloadly) or configure Apple Developer signing secrets"
-            echo "Unsigned IPA verified as a device build (arm64, $SDK_NAME)."
+            codesign --verify --strict "$APP"
+            codesign --verify --strict "$WIDGET"
+            SIGNING_DESCRIPTION="UNSIGNED (ad-hoc App Group entitlements embedded) — not directly installable; re-sign locally with a profile that supports App Groups"
+            echo "Unsigned IPA verified as a device build (arm64, $SDK_NAME), with ad-hoc app/widget signatures."
           fi
+          for TARGET in "$APP" "$WIDGET"; do
+            if ! codesign -d --entitlements :- "$TARGET" 2>&1 | grep -q 'group.com.finflow.shared'; then
+              echo "::error::App Group entitlement missing from $TARGET"
+              exit 1
+            fi
+          done
           {
             echo "FinFlow Release IPA verification"
             echo "generated_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -364,6 +394,9 @@ jobs:
             echo "file=$(basename "$IPA_PATH")"
             echo "sha256=$(shasum -a 256 "$IPA_PATH" | awk '{print $1}')"
             echo "bundle_id=$BUNDLE"
+            echo "widget_bundle_id=$WIDGET_BUNDLE"
+            echo "widget_extension=$WIDGET_EXTENSION"
+            echo "app_group=group.com.finflow.shared"
             echo "short_version=$SHORT_VERSION"
             echo "build_version=$BUILD_VERSION"
             echo "minimum_os=$MIN_OS"
