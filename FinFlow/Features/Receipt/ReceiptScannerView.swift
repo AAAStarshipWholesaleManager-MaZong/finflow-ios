@@ -53,7 +53,9 @@ struct ReceiptScannerView: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
+        // The camera overlay is dark, but the add-entry sheet it presents must
+        // follow the app/system appearance like every other FinFlow form.
+        .preferredColorScheme(showAddSheet ? nil : .dark)
         .task {
             await prepareCameraIfNeeded()
         }
