@@ -11,6 +11,10 @@ struct AddTransactionSheet: View {
     @Query(sort: \Account.createdAt) private var accounts: [Account]
     @Query(sort: \Category.sortOrder) private var categories: [Category]
 
+    /// When non-nil the sheet edits the existing record in place instead of
+    /// creating a new one. The entry type is fixed while editing.
+    let editingEntry: LedgerEntry?
+
     @State private var kind: TransactionKind
     @State private var amountText = ""
     @State private var selectedCategoryID: UUID?
@@ -36,15 +40,56 @@ struct AddTransactionSheet: View {
         case tag
     }
 
-    init(initialKind: TransactionKind) {
-        _kind = State(initialValue: initialKind)
+    init(initialKind: TransactionKind, editingEntry: LedgerEntry? = nil) {
+        self.editingEntry = editingEntry
+        switch editingEntry {
+        case .transaction(let transaction)?:
+            _kind = State(initialValue: transaction.kind)
+            _amountText = State(initialValue: Self.editableAmountText(transaction.amount))
+            _selectedCategoryID = State(initialValue: transaction.category?.id)
+            _selectedAccountID = State(initialValue: transaction.account?.id)
+            _date = State(initialValue: transaction.date)
+            _note = State(initialValue: transaction.note)
+            _tags = State(initialValue: transaction.tags)
+            _attachmentData = State(initialValue: transaction.attachmentData)
+        case .transfer(let transfer)?:
+            _kind = State(initialValue: .transfer)
+            _amountText = State(initialValue: Self.editableAmountText(transfer.amount))
+            _fromAccountID = State(initialValue: transfer.fromAccount?.id)
+            _toAccountID = State(initialValue: transfer.toAccount?.id)
+            _date = State(initialValue: transfer.date)
+            _note = State(initialValue: transfer.note)
+        case nil:
+            _kind = State(initialValue: initialKind)
+        }
+    }
+
+    private var isEditing: Bool {
+        editingEntry != nil
+    }
+
+    private var editingTransaction: Transaction? {
+        if case .transaction(let transaction)? = editingEntry { return transaction }
+        return nil
+    }
+
+    private static func editableAmountText(_ amount: Decimal) -> String {
+        let formatter = NumberFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.numberStyle = .decimal
+        formatter.usesGroupingSeparator = false
+        formatter.minimumFractionDigits = 0
+        formatter.maximumFractionDigits = 2
+        return formatter.string(from: NSDecimalNumber(decimal: amount)) ?? amount.description
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
                 header
-                EntryTypePicker(kind: $kind, namespace: typeNamespace, onSelect: selectKind)
+                if !isEditing {
+                    EntryTypePicker(kind: $kind, namespace: typeNamespace, onSelect: selectKind)
+                }
                 amountBlock
                 if kind != .transfer {
                     categoryBlock
@@ -77,7 +122,7 @@ struct AddTransactionSheet: View {
         .presentationCornerRadius(32)
         .presentationBackground(FinFlowColor.background)
         .onAppear {
-            configureDefaults(forceCategory: true)
+            configureDefaults(forceCategory: !isEditing)
         }
         .onChange(of: kind) { _, _ in
             configureDefaults(forceCategory: true)
@@ -107,6 +152,7 @@ struct AddTransactionSheet: View {
             #if DEBUG
             guard !didApplyDebugPrefill else { return }
             didApplyDebugPrefill = true
+            guard !isEditing else { return }
             if let amount = ProcessInfo.processInfo.environment["FINFLOW_DEBUG_AMOUNT"] {
                 amountText = FinFlowFormat.sanitizeAmountInput(amount)
             }
@@ -119,10 +165,10 @@ struct AddTransactionSheet: View {
     private var header: some View {
         HStack(alignment: .center, spacing: FinFlowLayout.groupSpacing) {
             VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-                Text("记一笔")
+                Text(isEditing ? "编辑账单" : "记一笔")
                     .font(FinFlowFont.title)
                     .foregroundStyle(FinFlowColor.ink)
-                Text("几秒钟，记下这一笔。")
+                Text(isEditing ? "修改后会同步更新余额与统计。" : "几秒钟，记下这一笔。")
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
             }
@@ -578,12 +624,16 @@ struct AddTransactionSheet: View {
             guard let fromAccount, let toAccount else { return false }
             return fromAccount.id != toAccount.id
         case .expense, .income:
-            if accounts.isEmpty { return selectedCategory != nil }
-            return selectedAccount != nil && selectedCategory != nil
+            guard selectedCategory != nil else { return false }
+            if accounts.isEmpty { return true }
+            if selectedAccount != nil { return true }
+            // Preserve an existing account-less record when accounts were added later.
+            return editingTransaction != nil && editingTransaction?.account == nil
         }
     }
 
     private var saveTitle: String {
+        if isEditing { return "保存修改" }
         switch kind {
         case .transfer: "保存转账"
         case .expense: "保存支出"
@@ -594,14 +644,16 @@ struct AddTransactionSheet: View {
     // MARK: Actions
 
     private func configureDefaults(forceCategory: Bool) {
-        if selectedAccountID == nil {
-            selectedAccountID = accounts.first?.id
-        }
-        if fromAccountID == nil {
-            fromAccountID = accounts.first?.id
-        }
-        if toAccountID == nil {
-            toAccountID = accounts.dropFirst().first?.id ?? accounts.first?.id
+        if !isEditing {
+            if selectedAccountID == nil {
+                selectedAccountID = accounts.first?.id
+            }
+            if fromAccountID == nil {
+                fromAccountID = accounts.first?.id
+            }
+            if toAccountID == nil {
+                toAccountID = accounts.dropFirst().first?.id ?? accounts.first?.id
+            }
         }
 
         guard kind != .transfer else { return }
@@ -672,31 +724,55 @@ struct AddTransactionSheet: View {
         isSaving = true
         defer { isSaving = false }
 
-        switch kind {
-        case .transfer:
-            guard let fromAccount, let toAccount, fromAccount.id != toAccount.id else { return }
-            let transfer = Transfer(
-                amount: amount,
-                date: date,
-                note: note.trimmingCharacters(in: .whitespacesAndNewlines),
-                fromAccount: fromAccount,
-                toAccount: toAccount
-            )
-            modelContext.insert(transfer)
+        let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        case .expense, .income:
-            guard let selectedCategory else { return }
-            let transaction = Transaction(
-                amount: amount,
-                kind: kind,
-                date: date,
-                note: note.trimmingCharacters(in: .whitespacesAndNewlines),
-                tags: tags,
-                attachmentData: attachmentData,
-                account: selectedAccount,
-                category: selectedCategory
-            )
-            modelContext.insert(transaction)
+        if let editingEntry {
+            switch editingEntry {
+            case .transaction(let transaction):
+                guard let selectedCategory else { return }
+                transaction.amount = amount
+                transaction.date = date
+                transaction.note = trimmedNote
+                transaction.tags = tags
+                transaction.attachmentData = attachmentData
+                transaction.account = selectedAccount
+                transaction.category = selectedCategory
+
+            case .transfer(let transfer):
+                guard let fromAccount, let toAccount, fromAccount.id != toAccount.id else { return }
+                transfer.amount = amount
+                transfer.date = date
+                transfer.note = trimmedNote
+                transfer.fromAccount = fromAccount
+                transfer.toAccount = toAccount
+            }
+        } else {
+            switch kind {
+            case .transfer:
+                guard let fromAccount, let toAccount, fromAccount.id != toAccount.id else { return }
+                let transfer = Transfer(
+                    amount: amount,
+                    date: date,
+                    note: trimmedNote,
+                    fromAccount: fromAccount,
+                    toAccount: toAccount
+                )
+                modelContext.insert(transfer)
+
+            case .expense, .income:
+                guard let selectedCategory else { return }
+                let transaction = Transaction(
+                    amount: amount,
+                    kind: kind,
+                    date: date,
+                    note: trimmedNote,
+                    tags: tags,
+                    attachmentData: attachmentData,
+                    account: selectedAccount,
+                    category: selectedCategory
+                )
+                modelContext.insert(transaction)
+            }
         }
 
         do {

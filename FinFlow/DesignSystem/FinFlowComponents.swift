@@ -4,7 +4,7 @@ import UIKit
 // MARK: - Button styles
 
 struct FFPressableStyle: ButtonStyle {
-    var pressedScale: CGFloat = 0.97
+    var pressedScale: CGFloat = 0.96
     var pressedOpacity: Double = 0.9
 
     func makeBody(configuration: Configuration) -> some View {
@@ -27,9 +27,24 @@ struct FFPressableStyle: ButtonStyle {
                 .scaleEffect(configuration.isPressed && !reduceMotion ? pressedScale : 1)
                 .opacity(configuration.isPressed ? pressedOpacity : 1)
                 .animation(
-                    reduceMotion ? nil : FinFlowMotion.quick,
+                    reduceMotion ? nil : FinFlowMotion.bouncy,
                     value: configuration.isPressed
                 )
+                .sensoryFeedback(.impact(weight: .light, intensity: 0.55), trigger: configuration.isPressed) { _, pressed in
+                    pressed && !reduceMotion
+                }
+        }
+    }
+}
+
+extension View {
+    /// Reserve clear bottom space inside a NavigationStack page so scroll content
+    /// never finishes under the floating native tab bar.
+    func ffBottomNavigationClearance() -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            Color.clear
+                .frame(height: FinFlowLayout.contentBottomInset)
+                .accessibilityHidden(true)
         }
     }
 }

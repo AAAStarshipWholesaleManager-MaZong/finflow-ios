@@ -114,6 +114,14 @@ enum FinFlowLayout {
     /// NavigationStack children need this explicit scroll-content inset.
     static let contentBottomInset: CGFloat = navigationHeight + navigationBottomGap
     static let addButtonDiameter: CGFloat = 60
+    /// A standalone iOS 26 UITabBar draws its glass capsule inside internal
+    /// horizontal insets. Render it slightly wider than its HStack slot so the
+    /// visible capsule uses the space left of the add button instead of
+    /// crowding four tabs into a narrow capsule.
+    static let tabBarGlassOverflow: CGFloat = 24
+    /// Optical compensation: UIKit's capsule sits slightly higher than a centred
+    /// 60 pt circle inside the same 64 pt row.
+    static let addButtonOpticalLift: CGFloat = 6
     static let topBarHeight: CGFloat = 56
     static let rowIconSize: CGFloat = 42
 }
@@ -148,6 +156,12 @@ enum FinFlowMotion {
     static let quick = Animation.spring(response: 0.26, dampingFraction: 0.84)
     static let selection = Animation.spring(response: 0.36, dampingFraction: 0.82)
     static let value = Animation.snappy(duration: 0.28)
+    /// Elastic press/press-release overshoot used by interactive controls.
+    static let bouncy = Animation.spring(response: 0.26, dampingFraction: 0.56)
+    /// High-damping morph for a capsule that expands into a panel.
+    static let fluid = Animation.spring(response: 0.56, dampingFraction: 0.86)
+    /// Drawer release: springy anchor with a little inertia.
+    static let drawer = Animation.interpolatingSpring(stiffness: 280, damping: 26)
 }
 
 // MARK: - Semantic tints

@@ -9,7 +9,7 @@ This document is the design contract for FinFlow. Every screen and component in 
 
 **Calm, precise personal finance with glass only where hands touch it.**
 
-- FinFlow is a ledger first and a dashboard second. Numbers are dark, tabular and easy to scan. White cards carry the content. Liquid Glass is reserved for the interaction layer so it never competes with financial data.
+- FinFlow is a ledger first and a dashboard second. Numbers are dark, tabular and easy to scan. Home sections sit directly on the continuous page background with hairlines and whitespace instead of white cards. Liquid Glass is reserved for the native tab bar and the controls hands touch, so it never competes with financial data.
 - The reference material is used structurally, not visually: a calendar-ledger, a lightweight budget dashboard, a modern banking home and a complete fintech product. FinFlow unifies them with one brand system.
 - Signature motif: **Flow Lines** — a few quiet, converging curves on the balance card. They represent money moving calmly and are not used as decoration anywhere else.
 - Brand voice: short, factual, reassuring. No hype, no invented insights, no claims of bank connectivity or AI that is not present.
@@ -32,12 +32,14 @@ This document is the design contract for FinFlow. Every screen and component in 
 | Brand secondary | `#34D399` | `#34D399` | Gradient partner, glow |
 | Brand ink | `#047857` | `#34D399` | Brand-coloured small text/icons; meets contrast better than #10B981 |
 | Navy | `#172554` | `#172554` | Balance card, brand emphasis |
-| Income | `#16A34A` | `#4ADE80` | Income only |
-| Expense | `#EF4444` | `#F87171` | Expense only |
+| Income | `#2F836B` | `#7CC6A4` | Desaturated income tint; income only |
+| Expense | `#B85C5C` | `#E4A1A1` | Desaturated expense tint; expense only |
 | Transfer | `#6366F1` | `#818CF8` | Transfers only |
 | Warning | `#F59E0B` | `#FBBF24` | Validation / warnings |
+| Hero income / expense | `#A8DCC4` / `#E6B3B3` | same | Content on the navy hero |
+| Hero text / lines / pill | white 56–68% / 12% | same | Only tokens for content on the navy hero |
 
-The balance card uses a navy gradient (`#1D3A75 → #172554 → #0D1B3E`) plus a mint ambient glow. It is intentionally **not** glass: it is the hero content surface.
+The balance card uses a navy gradient (`#1D3A75 → #172554 → #0C1838`) plus a mint ambient glow. It is intentionally **not** glass: it is the hero content surface. It has **no border stroke and no drop shadow**; it blends into the page instead of looking like a bordered white card. In degraded mode the same surface shows month spending instead of total assets.
 
 ### Type
 
@@ -45,23 +47,41 @@ The balance card uses a navy gradient (`#1D3A75 → #172554 → #0D1B3E`) plus a
 - All monetary values use `.monospacedDigit()` and a one-line scale-down guard.
 - Scale:
 
-| Role | Size / weight |
-| --- | --- |
-| Display amount | 40–46 pt semibold |
-| Page title | 22–24 pt bold |
-| Section title | 17 pt semibold |
-| Card heading | 15 pt semibold |
-| Body | 15 pt regular |
-| Secondary / row meta | 11.5–12 pt medium |
-| Eyebrow / small caps | 11 pt semibold, tracking 1.2–1.4 |
-| Tab label | 10 pt medium/semibold |
+All text roles come from `FinFlowFont`; page code does not use ad-hoc type sizes (icon glyph sizes are component metrics).
+
+| Token | Spec | Used for |
+| --- | --- | --- |
+| `FinFlowFont.amountLarge` | **34 pt bold rounded** | Hero amount (balance or month spending) |
+| `FinFlowFont.title` | **20 pt semibold** | Page/section titles, hero title |
+| `FinFlowFont.label` | 15 pt semibold | Row titles, metric values, buttons |
+| `FinFlowFont.body` | **15 pt regular** | Body copy |
+| `FinFlowFont.caption` | **12 pt medium** | Secondary copy, captions, eyebrows |
+| Tab label | system UITabBar label (compact vertical icon + text; badge is native) | Native tab bar |
+
+Monetary values use `.monospacedDigit()` and a one-line scale-down guard. Chinese falls back to the system Chinese face automatically.
 
 ### Spacing, radius, elevation
 
-- Page gutter: 20 pt. Card padding: 18 pt. Section gap: 24 pt. Stack gaps: 8 / 12 / 16 pt.
-- Large card radius: 26–28 pt. Standard card: 22–24 pt. Inputs: 18–20 pt. Text fields / icons: 12–16 pt. Pills: full capsule.
-- Cards use a 0.8 pt hairline border and a very soft ambient shadow (`black 5–6%`, radius 16–20, y 8). Do not add shadows to every nested element.
-- Minimum hit target: 44 × 44 pt.
+All page-level spacing comes from `FinFlowLayout` / `FinFlowSpacing`; all corner radii come from `FinFlowRadius`. Do not write page-specific numeric paddings.
+
+| Token | Value |
+| --- | --- |
+| `FinFlowLayout.pageHorizontal` | **16 pt** page gutter |
+| `FinFlowLayout.moduleSpacing` | **16 pt** between modules/sections |
+| `FinFlowLayout.groupSpacing` / `FinFlowLayout.tightSpacing` / `microSpacing` | **12 / 8 / 4 pt** |
+| `FinFlowLayout.navigationHeight` | **64 pt** tab bar capsule height (and navigation row height) |
+| `FinFlowLayout.addButtonDiameter` | **60 pt** independent glass circle |
+| `FinFlowLayout.navigationSpacing` | **12 pt** gap between tab bar and add button |
+| `FinFlowLayout.navigationBottomGap` | **6 pt** above the home indicator |
+| `FinFlowLayout.contentBottomInset` | **70 pt** clear bottom inset for scrollable page content |
+| `FinFlowRadius.container` | **24 pt** large containers (hero) |
+| `FinFlowRadius.control` | **16 pt** small controls, inputs, tiles, icon containers |
+| Pills / capsules | `Capsule(style: .continuous)` |
+
+- Home has no white cards for quick actions, monthly overview, recent transactions or spending trend. They are borderless sections on the continuous page background, separated by 16 pt whitespace and 0.8 pt hairlines (`FinFlowDivider`). The hero is the only large coloured block.
+- Rows on Home use a continuous list: no per-row card, 12 pt vertical padding, a hairline starting after the 42 pt icon. Income and expense tints are desaturated.
+- The top welcome area is lightweight: avatar, greeting, date and icon buttons sit directly on the page background; there is no glass/white capsule around it. The pinned top-backing uses the page background token, not a glass surface or white opacity.
+- Minimum hit target: 44 × 44 pt. Sheets retain the same 16 pt horizontal gutter and rounded 16 pt inputs.
 
 ## 3. Liquid Glass rules (iOS 26 native API)
 
@@ -73,41 +93,51 @@ FinFlow uses Apple's official Liquid Glass API, not hand-painted blur imitations
 | Group related glass effects | `GlassEffectContainer(spacing:)` |
 | Secondary toolbar / close buttons | `.buttonStyle(.glass)` |
 | Primary action button | `.buttonStyle(.glassProminent)` + `.tint(...)` |
-| Independent add button | `.buttonStyle(.glass)` + `.buttonBorderShape(.circle)` |
+| Independent add button | `.ffGlassCircle(interactive: true)` → `.glassEffect(.regular.interactive(), in: Circle())`, 60 × 60 |
 | Bottom navigation | Native UIKit `UITabBar` bridged with `UIViewRepresentable`; iOS 26 renders its own Liquid Glass capsule, selection lens and spring/inertia animation |
+| Canonical glass shapes | `.ffGlassContainer` (rounded rect radius **24**), `.ffGlassCapsule`, `.ffGlassCircle`; no ad-hoc white-opacity glass |
 | Shape | Capsules for bars and segmented tracks; circles for floating buttons |
 
 Rules:
 
-1. Glass is only on the top bar, native bottom tab bar, independent add button, add-entry type switcher, close buttons, glass buttons and modal controls. Lists, amounts, charts and content cards remain opaque / white.
-2. Never place more than one glass surface behind the same piece of text. Top bar buttons sit inside the bar's glass without a second glass layer.
-3. `.glassEffect(.clear)` is intentionally reserved for future media-rich surfaces. Phase 1 controls sit over low-contrast, text-heavy backgrounds, so they use `.regular` to protect legibility.
-4. The bottom navigation is a **native UIKit `UITabBar`** with four items (首页、账单、统计、我的), embedded through `UIViewRepresentable`. UIKit owns the Liquid Glass capsule, selected lens, press lift and stretch/inertia behavior. The app does not draw its own lens, mask animation or SwiftUI `TabView` glass imitation. The primary `+` action is a separate SwiftUI glass button outside the `UITabBar`; selecting a tab is reported through `UITabBarDelegate` and drives the SwiftUI `@State` content switch.
+1. Glass is only on the native bottom tab bar, independent add button, add-entry type switcher, close buttons, glass buttons and modal controls. The top welcome row is intentionally **not** glass or a white capsule. Lists, amounts, charts and Home sections are borderless content on the page background.
+2. Never place more than one glass surface behind the same piece of text. Do not simulate glass with plain white opacity backgrounds; use the canonical `.ffGlass*` helpers (the single `.glassEffect` implementation plus the separated material fallback).
+3. `.glassEffect(.clear)` is intentionally reserved for future media-rich surfaces. Current controls sit over text-heavy backgrounds, so they use `.regular` to protect legibility.
+4. The bottom navigation is a **native UIKit `UITabBar`** with four items (首页、账单、统计、我的), embedded through `UIViewRepresentable`. UIKit owns the Liquid Glass capsule, selected lens, press lift and stretch/inertia behavior. The app does not draw its own lens, mask animation or SwiftUI `TabView` glass imitation. The primary `+` action is a separate SwiftUI glass circle outside the `UITabBar`; selecting a tab is reported through `UITabBarDelegate` and drives the SwiftUI `@State` content switch.
 5. Reduce Transparency: `ffGlass` falls back to an opaque surface with a hairline border.
 6. Reduce Motion: shared animations are disabled in the views that use them.
-7. On iOS 17–25, the same modifier falls back to system `ultraThinMaterial`, an edge-light stroke and a restrained shadow. This is a compatibility fallback, not the primary design.
-7. `.glassEffect` never covers the whole screen. Sheets use an opaque canvas and place glass only on controls.
+7. On iOS 17–25, the same modifier falls back to system `ultraThinMaterial`, an edge-light stroke and a restrained shadow. The native `UITabBar` uses UIKit's system appearance. These are compatibility fallbacks, not the primary design.
+8. `.glassEffect` never covers the whole screen. Sheets use an opaque canvas and place glass only on controls.
 
 ## 4. Navigation
 
 - Four native `UITabBarItem`s: 首页, 账单, 统计, 我的 (text + SF Symbol; selected/unselected symbol variants). The 账单 item carries the native `badgeValue = "35"` demo badge.
-- Layout: the native tab bar capsule occupies the left part of the bottom row; the independent 58 pt glass circular `+` button sits to its right with a 10 pt gap and 18 pt side margins. The `UITabBar` frame explicitly subtracts the add-button width and spacing from the screen width. The container is 68 pt tall, 6 pt above the bottom safe area; the tab bar itself is 64 pt tall.
-- Selected state: UIKit renders the Liquid Glass lens, press feedback and spring/inertia lens motion. The selected tint is brand ink (bright green in dark mode), unselected items use the secondary text colour. The app does not draw, mask-animate or fake the lens.
-- Content clearance: the Home scroll content keeps 124 pt of bottom padding and placeholders 108 pt, so scrolled content (last recent rows, trend card, footnote) clears the bar; content scrolls beneath the glass.
-- Top toolbar: a floating glass capsule pinned with `safeAreaInset(edge: .top)`, containing monogram avatar, greeting/date, notifications and hide-amounts control. It keeps 16 pt side margins and does not cover content.
+- Layout: a single `HStack(spacing: 12)` with **16 pt** horizontal page margins and centered layout. The native capsule is **64 pt** tall and takes the flexible left width; the independent glass `+` is a **60 × 60 pt** circle with its center on the same vertical line. Row bottom gap is 6 pt. The 4 items use compact vertical icon + text, equal distribution; the `35` badge is rendered by UIKit at the icon's top-right, not inside the title layout.
+- Selected state: UIKit renders the Liquid Glass lens, press feedback and spring/inertia lens motion. The selected tint is desaturated brand ink (brighter in dark mode), unselected items use the secondary text colour. The app does not draw, mask-animate or fake the lens.
+- Content clearance: `RootView` places `FloatingTabBar` through `.safeAreaInset(edge: .bottom)`. Scrollable Home content additionally reserves a clear `.safeAreaInset(edge: .bottom)` of `FinFlowLayout.contentBottomInset` (70 pt) inside its NavigationStack so the last transaction and footnote stay above the bar. Borderless placeholders are centred within the remaining safe area; they no longer use hard-coded bottom paddings.
+- Top welcome row: a lightweight pinned row containing monogram avatar, greeting/date, notification and hide-amount buttons; it sits on a solid page-background backing (no white/glass capsule) and uses 16 pt horizontal gutter.
 - Page transition: subtle cross-fade; tab content changes via a short ease-in-out transition while the native tab bar lens animation remains system-owned.
 
 ## 5. Home information hierarchy
 
-1. Top glass toolbar.
-2. Greeting: “欢迎回来” + small data-aware subtitle.
-3. Total balance card (navy hero): total assets, month-over-month asset change, income / expense / net savings. Tap opens asset details.
-4. Quick actions: 记支出 / 记收入 / 转账 / 全部账单. One white card, four equal actions.
-5. Monthly overview: income, expense, net, savings-rate bar. Masked with amounts.
-6. Recent transactions: 6 latest entries from one real data source, including transfers. Tap opens details/delete. “全部” links to the bills module slot.
-7. Spending trend: 7 days / 30 days / this month; native Swift Charts bars from real expense transactions. Total shown in the header.
+1. Lightweight welcome row (not a glass capsule).
+2. Greeting: “欢迎回来” (20 pt semibold) + small data-aware subtitle (12 pt medium).
+3. Navy hero, borderless/continuous: total assets, month-over-month asset change, income / expense / net savings. Tap opens asset details.
+4. Quick actions: 记支出 / 记收入 / 转账 / 全部账单 on the page background (no white card). Transfer is hidden in degraded mode.
+5. Monthly overview: borderless section with income, expense, net and savings-rate bar. Masked with amounts. Hidden in degraded mode because the hero carries the same metrics.
+6. Recent transactions: continuous borderless list of 6 latest entries from one real data source, including transfers. Rows have hairlines, no per-row card. Tap opens details/delete. “全部” links to the bills module slot.
+7. Spending trend: 7 days / 30 days / this month; native Swift Charts bars from real expense transactions. Borderless section, no white card. Total shown in the header.
 
 Amounts can be hidden globally with the toolbar eye. Hidden state persists via `@AppStorage`.
+
+### Home states
+
+| State | Trigger | What changes |
+| --- | --- | --- |
+| Personal assets | At least one `Account` exists | Hero shows `TOTAL BALANCE`, account count and taps into asset detail; monthly overview section is visible; transfer quick action is available. |
+| Everyday spending (degraded) | No `Account` records | Hero becomes **本月日常花销概览 / 本月花销**: large number is month expense, no `TOTAL BALANCE` or account count, tap-to-assets removed. It keeps income, expense (large amount), net and savings rate. The separate monthly section is hidden and transfer quick action is hidden. |
+
+The degraded state does not change the SwiftData schema. `Transaction.account` is already optional, so expenses/income can still be saved with `account == nil`. Existing accounts/bookkeeping behavior and the seed ledger are unchanged. A DEBUG-only environment hook (`FINFLOW_DEBUG_NO_ASSETS=1`) presents the degraded state for UI tests/screenshots; it is compiled out of Release.
 
 ## 6. Add-entry sheet
 
@@ -116,7 +146,7 @@ Amounts can be hidden globally with the toolbar eye. Hidden state persists via `
 - Type switcher: native glass capsule with sliding ink-selected pill.
 - Amount: large tabular input, decimal pad, inline sanitisation and Decimal parsing.
 - Category: horizontally scrollable tiles, default category preselected per type.
-- Accounts: native `Menu` pickers. Transfers require two distinct accounts.
+- Accounts: native `Menu` pickers. Transfers require two distinct accounts. When no accounts are configured (degraded mode), expense/income use a lightweight “日常记账 · 未配置个人资产” notice instead of an account menu and save with `account == nil`.
 - Date/time: native compact `DatePicker`s sharing one state.
 - Note, removable tags, single photo attachment via `PhotosPicker`.
 - Sticky bottom save bar: `.buttonStyle(.glassProminent)` with brand tint on iOS 26; a solid brand fallback below 26. Disabled until valid.

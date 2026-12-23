@@ -50,22 +50,29 @@ final class FinFlowUITests: XCTestCase {
 
         tabBar.buttons["tab.transactions"].tap()
         XCTAssertTrue(
-            app.staticTexts["完整账单列表、日历记账、筛选与编辑将在第二阶段接入。现在可以在首页查看最近交易并记录新账单。"]
-                .waitForExistence(timeout: 8)
+            app.staticTexts["transactions.title"].waitForExistence(timeout: 8),
+            "The transactions tab should show the real ledger screen"
         )
+        XCTAssertTrue(app.textFields["transactions.search"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["transactions.mode.calendar"].exists)
+        XCTAssertTrue(app.buttons["transactions.categories"].exists)
         XCTAssertTrue(app.buttons["addButton"].exists)
 
         tabBar.buttons["tab.statistics"].tap()
         XCTAssertTrue(
-            app.staticTexts["分类占比、趋势对比和月度报告将在第三阶段接入真实账单数据。"]
-                .waitForExistence(timeout: 8)
+            app.staticTexts["statistics.title"].waitForExistence(timeout: 8),
+            "The statistics tab should show the real statistics hub"
         )
+        XCTAssertTrue(app.buttons["statistics.openReport"].exists)
 
         tabBar.buttons["tab.profile"].tap()
         XCTAssertTrue(
-            app.staticTexts["账户、分类、预算与数据管理将在后续阶段逐步开放。当前所有数据仅保存在本机。"]
-                .waitForExistence(timeout: 8)
+            app.staticTexts["profile.title"].waitForExistence(timeout: 8),
+            "The profile tab should show the account/budget/category hub"
         )
+        XCTAssertTrue(app.buttons["profile.accounts"].exists)
+        XCTAssertTrue(app.buttons["profile.budgets"].exists)
+        XCTAssertTrue(app.buttons["profile.categories"].exists)
 
         tabBar.buttons["tab.home"].tap()
         XCTAssertTrue(app.buttons["home.balanceCard"].waitForExistence(timeout: 8))
@@ -93,5 +100,59 @@ final class FinFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["支出"].firstMatch.exists)
         XCTAssertTrue(app.staticTexts["净结余"].firstMatch.exists)
         XCTAssertTrue(app.staticTexts["储蓄率"].firstMatch.exists)
+    }
+
+    func testTransactionsSearchCalendarStatisticsReportAndBudgetHub() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let tabBar = app.tabBars.firstMatch
+        XCTAssertTrue(tabBar.waitForExistence(timeout: 15))
+
+        // Phase 2: calendar mode, list mode, search and kind filtering.
+        tabBar.buttons["tab.transactions"].tap()
+        XCTAssertTrue(app.staticTexts["transactions.title"].waitForExistence(timeout: 8))
+
+        app.buttons["transactions.mode.calendar"].tap()
+        XCTAssertTrue(app.staticTexts["transactions.monthTitle"].waitForExistence(timeout: 5))
+        app.buttons["transactions.mode.list"].tap()
+
+        let searchField = app.textFields["transactions.search"]
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        searchField.tap()
+        searchField.typeText("房租")
+        let rentRow = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "房租")).firstMatch
+        XCTAssertTrue(rentRow.waitForExistence(timeout: 8), "Searching 房租 should surface the matching ledger row")
+
+        if app.buttons["清除搜索"].exists {
+            app.buttons["清除搜索"].tap()
+        }
+        app.buttons["transactions.kind.income"].tap()
+        let salaryRow = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "工资到账")).firstMatch
+        XCTAssertTrue(salaryRow.waitForExistence(timeout: 8), "Income filter should surface salary entries")
+        app.buttons["transactions.resetFilters"].tap()
+
+        // Phase 3: statistics hub and monthly report sheet.
+        tabBar.buttons["tab.statistics"].tap()
+        XCTAssertTrue(app.staticTexts["statistics.title"].waitForExistence(timeout: 8))
+        app.buttons["statistics.openReport"].tap()
+        XCTAssertTrue(app.staticTexts["月度报告"].waitForExistence(timeout: 8), "The monthly report sheet should present")
+        app.buttons["关闭月度报告"].tap()
+
+        // Phase 3: profile hub opens budget management.
+        tabBar.buttons["tab.profile"].tap()
+        XCTAssertTrue(app.staticTexts["profile.title"].waitForExistence(timeout: 8))
+        app.buttons["profile.budgets"].tap()
+        XCTAssertTrue(app.staticTexts["预算管理"].waitForExistence(timeout: 8), "Budget management should open from the profile hub")
+        XCTAssertTrue(app.staticTexts["总预算"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["budgets.add"].exists)
+        app.buttons["完成"].tap()
+
+        // Accounts and category management are reachable from the same hub.
+        XCTAssertTrue(app.buttons["profile.accounts"].waitForExistence(timeout: 5))
+        app.buttons["profile.accounts"].tap()
+        XCTAssertTrue(app.staticTexts["账户管理"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["总资产"].firstMatch.exists)
+        app.buttons["完成"].tap()
     }
 }

@@ -69,6 +69,80 @@ struct TrendData: Equatable {
     }
 }
 
+enum BudgetStatus: String, Equatable {
+    case onTrack
+    case nearLimit
+    case exceeded
+
+    var title: String {
+        switch self {
+        case .onTrack: "正常"
+        case .nearLimit: "接近上限"
+        case .exceeded: "已超支"
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .onTrack: "checkmark.circle.fill"
+        case .nearLimit: "exclamationmark.circle.fill"
+        case .exceeded: "xmark.octagon.fill"
+        }
+    }
+}
+
+struct BudgetSnapshot: Equatable {
+    let limit: Decimal
+    let spent: Decimal
+    /// Unclamped spending / limit ratio (can exceed 1).
+    let ratio: Double
+    let remaining: Decimal
+    let status: BudgetStatus
+
+    var progress: Double {
+        min(max(ratio, 0), 1)
+    }
+}
+
+struct CategorySpending: Identifiable, Equatable {
+    let categoryID: UUID?
+    let name: String
+    let icon: String
+    let colorHex: String
+    let amount: Decimal
+    let share: Double
+
+    var id: String {
+        categoryID?.uuidString ?? "uncategorized"
+    }
+}
+
+struct MonthTotals: Identifiable, Equatable {
+    let monthStart: Date
+    let income: Decimal
+    let expense: Decimal
+
+    var id: Date { monthStart }
+    var net: Decimal { income - expense }
+    var savingsRate: Double {
+        guard income > 0 else { return 0 }
+        return NSDecimalNumber(decimal: net / income).doubleValue
+    }
+}
+
+struct BudgetHistoryPoint: Identifiable, Equatable {
+    let monthStart: Date
+    let spent: Decimal
+    let budget: Decimal?
+
+    var id: Date { monthStart }
+}
+
+/// Identifies a budget scope: `nil` category is the overall monthly budget.
+struct BudgetScope: Hashable {
+    let categoryID: UUID?
+}
+
 enum FinanceCalculator {
     // MARK: Date boundaries
 
@@ -199,6 +273,206 @@ enum FinanceCalculator {
         }
 
         return Array(sorted.prefix(max(0, limit)))
+    }
+
+    // MARK: Category breakdown
+
+    static func categoryBreakdown(
+        transactions: [Transaction],
+        start: Date,
+        end: Date,
+        kind: TransactionKind
+    ) -> [CategorySpending] {
+        var totals: [UUID?: (name: String, icon: String, colorHex: String, amount: Decimal)] = [:]
+        var total: Decimal = .zero
+
+        for transaction in transactions where transaction.kind == kind {
+            guard transaction.date >= start, transaction.date < end else { continue }
+            if let category = transaction.category {
+                let current = totals[category.id]
+                totals[category.id] = (
+                    name: category.name,
+                    icon: category.icon,
+                    colorHex: category.colorHex,
+                    amount: (current?.amount ?? .zero) + transaction.amount
+                )
+            } else {
+                let current = totals[nil]
+                totals[nil] = (
+                    name: "未分类",
+                    icon: "questionmark.circle.fill",
+                    colorHex: "#94A3B8",
+                    amount: (current?.amount ?? .zero) + transaction.amount
+                )
+            }
+            total += transaction.amount
+        }
+
+        return totals
+            .map { key, value in
+                CategorySpending(
+                    categoryID: key,
+                    name: value.name,
+                    icon: value.icon,
+                    colorHex: value.colorHex,
+                    amount: value.amount,
+                    share: total > 0
+                        ? NSDecimalNumber(decimal: value.amount / total).doubleValue
+                        : 0
+                )
+            }
+            .sorted { lhs, rhs in
+                if lhs.amount != rhs.amount { return lhs.amount > rhs.amount }
+                return lhs.name < rhs.name
+            }
+    }
+
+    // MARK: Monthly totals
+
+    static func monthlyTotals(
+        transactions: [Transaction],
+        months: Int,
+        endingAt date: Date,
+        calendar: Calendar = .current
+    ) -> [MonthTotals] {
+        guard months > 0 else { return [] }
+        let currentStart = monthBounds(containing: date, calendar: calendar).start
+
+        return stride(from: -(months - 1), through: 0, by: 1).compactMap { offset in
+            guard let monthStart = calendar.date(byAdding: .month, value: offset, to: currentStart),
+                  let monthEnd = calendar.date(byAdding: .month, value: 1, to: monthStart) else {
+                return nil
+            }
+            let summary = summary(transactions: transactions, start: monthStart, end: monthEnd)
+            return MonthTotals(
+                monthStart: monthStart,
+                income: summary.income,
+                expense: summary.expense
+            )
+        }
+    }
+
+    // MARK: Budgets
+
+    static func budgetSnapshot(limit: Decimal, spent: Decimal) -> BudgetSnapshot {
+        let ratio: Double
+        if limit > 0 {
+            ratio = NSDecimalNumber(decimal: spent / limit).doubleValue
+        } else {
+            ratio = spent > 0 ? Double.greatestFiniteMagnitude : 0
+        }
+
+        let status: BudgetStatus
+        if spent > limit {
+            status = .exceeded
+        } else if ratio >= 0.8 {
+            status = .nearLimit
+        } else {
+            status = .onTrack
+        }
+
+        return BudgetSnapshot(
+            limit: limit,
+            spent: spent,
+            ratio: ratio,
+            remaining: limit - spent,
+            status: status
+        )
+    }
+
+    static func expenseTotal(
+        transactions: [Transaction],
+        start: Date,
+        end: Date
+    ) -> Decimal {
+        summary(transactions: transactions, start: start, end: end).expense
+    }
+
+    static func categoryExpense(
+        transactions: [Transaction],
+        categoryID: UUID?,
+        start: Date,
+        end: Date
+    ) -> Decimal {
+        guard let categoryID else {
+            return transactions.reduce(Decimal.zero) { partial, transaction in
+                guard transaction.kind == .expense,
+                      transaction.category == nil,
+                      transaction.date >= start,
+                      transaction.date < end else { return partial }
+                return partial + transaction.amount
+            }
+        }
+
+        return transactions.reduce(Decimal.zero) { partial, transaction in
+            guard transaction.kind == .expense,
+                  transaction.category?.id == categoryID,
+                  transaction.date >= start,
+                  transaction.date < end else { return partial }
+            return partial + transaction.amount
+        }
+    }
+
+    /// Latest budget per scope that has started by the end of the given month.
+    /// The overall budget (nil category) is listed first.
+    static func activeBudgets(
+        _ budgets: [Budget],
+        forMonthContaining date: Date,
+        calendar: Calendar = .current
+    ) -> [Budget] {
+        let monthEnd = monthBounds(containing: date, calendar: calendar).end
+        var latest: [BudgetScope: Budget] = [:]
+
+        for budget in budgets where budget.startMonth < monthEnd {
+            let key = BudgetScope(categoryID: budget.category?.id)
+            if let existing = latest[key] {
+                if budget.startMonth > existing.startMonth {
+                    latest[key] = budget
+                } else if budget.startMonth == existing.startMonth,
+                          budget.createdAt > existing.createdAt {
+                    latest[key] = budget
+                }
+            } else {
+                latest[key] = budget
+            }
+        }
+
+        return latest.values.sorted { lhs, rhs in
+            switch (lhs.category, rhs.category) {
+            case (nil, nil): return lhs.createdAt < rhs.createdAt
+            case (nil, _): return true
+            case (_, nil): return false
+            case (let left?, let right?):
+                if left.sortOrder != right.sortOrder { return left.sortOrder < right.sortOrder }
+                return left.name < right.name
+            }
+        }
+    }
+
+    static func monthlyBudgetHistory(
+        budgets: [Budget],
+        transactions: [Transaction],
+        months: Int,
+        endingAt date: Date,
+        calendar: Calendar = .current
+    ) -> [BudgetHistoryPoint] {
+        monthlyTotals(
+            transactions: transactions,
+            months: months,
+            endingAt: date,
+            calendar: calendar
+        ).map { totals in
+            let overall = activeBudgets(
+                budgets,
+                forMonthContaining: totals.monthStart,
+                calendar: calendar
+            ).first { $0.category == nil }
+            return BudgetHistoryPoint(
+                monthStart: totals.monthStart,
+                spent: totals.expense,
+                budget: overall?.amount
+            )
+        }
     }
 
     // MARK: Spending trend

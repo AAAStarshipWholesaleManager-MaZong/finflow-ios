@@ -18,20 +18,42 @@ struct FloatingTabBar: View {
     let onAdd: () -> Void
 
     var body: some View {
-        HStack(spacing: FinFlowLayout.navigationSpacing) {
-            NativeTabBar(selectedTab: $selectedTab)
-                .frame(maxWidth: .infinity)
-                .frame(height: FinFlowLayout.navigationHeight)
+        GeometryReader { proxy in
+            let slotWidth = max(
+                0,
+                proxy.size.width
+                    - (FinFlowLayout.pageHorizontal * 2)
+                    - FinFlowLayout.navigationSpacing
+                    - FinFlowLayout.addButtonDiameter
+            )
 
-            addButton
-                .frame(
-                    width: FinFlowLayout.addButtonDiameter,
-                    height: FinFlowLayout.addButtonDiameter
-                )
+            HStack(spacing: FinFlowLayout.navigationSpacing) {
+                // Keep the HStack slot narrow enough for the add button, but let
+                // UIKit draw its glass capsule wider than the slot to compensate
+                // for UITabBar's internal horizontal insets. The visible capsule
+                // gets the width while the add button keeps its 60 pt slot.
+                ZStack {
+                    NativeTabBar(selectedTab: $selectedTab)
+                        .frame(
+                            width: slotWidth + (FinFlowLayout.tabBarGlassOverflow * 2),
+                            height: FinFlowLayout.navigationHeight
+                        )
+                }
+                .frame(width: slotWidth, height: FinFlowLayout.navigationHeight)
+
+                addButton
+                    .frame(
+                        width: FinFlowLayout.addButtonDiameter,
+                        height: FinFlowLayout.addButtonDiameter
+                    )
+                    .frame(height: FinFlowLayout.navigationHeight, alignment: .center)
+                    .offset(y: -FinFlowLayout.addButtonOpticalLift)
+            }
+            .padding(.horizontal, FinFlowLayout.pageHorizontal)
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .center)
         }
-        .padding(.horizontal, FinFlowLayout.pageHorizontal)
+        .frame(height: FinFlowLayout.navigationHeight)
         .padding(.bottom, FinFlowLayout.navigationBottomGap)
-        .frame(maxWidth: .infinity)
     }
 
     private var addButton: some View {

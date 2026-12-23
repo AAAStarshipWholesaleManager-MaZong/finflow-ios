@@ -12,12 +12,17 @@
 		2AF94A66785416D8559801CA /* FinanceCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD1693F448A24459B38C958E; };
 		D7BD617C34AE142C6991F4E2 /* FinFlowFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20308C3A2C2734A6B9842673; };
 		B5F0805D874DBF07881D49F3 /* SeedData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7B6E00E25463D911738424; };
+		7B46F62E98F53F875AEC4FA3 /* FinFlowCharts.swift in Sources */ = {isa = PBXBuildFile; fileRef = E959838DB2A23E4F852F37B1; };
 		9255E8E64864C93CBCCE0451 /* FinFlowComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F15A204A8FA07203AD1396C; };
 		54B42E435EBF258DFF345A05 /* FinFlowGlass.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFCEE7767FB4D4EE8032CF6E; };
+		AC4A15E713C4A157BD9376A1 /* FinFlowInteractions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13FF67EE03A8A900F27A731C; };
 		9EE79505FF527F99B88EA746 /* FinFlowTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F64D72E4CD6F6630873BF96C; };
+		A6CF2BBD7B531890CDE71C95 /* AccountsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 636E36EECF827A1674E9835D; };
 		2C52E8AE47CB378497550648 /* AddTransactionComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DC215FF93E3AEA71398457D; };
 		A0A155FE91158C9D03B90F39 /* AddTransactionSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95ACF2284ADBFE9CD3EBFA82; };
+		B4F79C15259C4C80528DF8AE /* BudgetsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8DBAB680EDD16A913484F5B; };
 		EFE24211808A9789C5318D11 /* BalanceCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7415F66A4014049EAFAA0CBA; };
+		927460330F20C6BD7D1BAC67 /* HomeBudgetCapsule.swift in Sources */ = {isa = PBXBuildFile; fileRef = E42FEE29127CABBEE258B95B; };
 		AB68DDD878418C0908181D67 /* HomeTopBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1553FBA7AEDEC12784C9CB5; };
 		DF7AB798D3A7E9E47373CA0E /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D16342BA6E7BF4F73B187B0; };
 		59F43CEBD04A24CB8B2D5E6D /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8569D809AE0E99BCD0FD333D; };
@@ -29,12 +34,18 @@
 		73E9CF1AF05980E83E5748DD /* AppTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 623D6EA2F5F44C84AF477791; };
 		8E074B6B611F71F85E15E29C /* FloatingTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 610D89F2239A458A6FC0AC3C; };
 		3A55EFE437EB2DBC078CA1CA /* PhasePlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72A0415CDA2A3E2097AF10B4; };
+		E894255328716D057A73E0B1 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D43309F148660B683321B86; };
 		05E3D125EC21E709315DBCD0 /* AssetDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0085EFB6DF1486A1F57677D9; };
 		D496B54467C835B35D11B2E5 /* EntryDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B98E71222EDCA322C39592A7; };
 		BB277755B522AEF296322B46 /* FinancePulseSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0E6C387D57A3C0D288E1DDF; };
 		483AF1BDB4A20BC4472D1581 /* FinFlowSheetHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 238CC97F12BBA1F132329E13; };
+		66DB32E3E3FBC59B119E8F41 /* MonthlyReportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC32A561E2ACBD01F91B70E4; };
+		B772E21974E08DB36DFBC86E /* StatisticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E89AA48E02B22CD6066DEC79; };
+		60D29A691C170F8C75CD8211 /* CategoryManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD28196EDE4A494C81C0FD3C; };
+		A350A7523B1750B39BDC15A2 /* TransactionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD8A4F7BBF11468367672B2C; };
 		C853F74614B7B2D2DB867FDC /* Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = C514A8A1931A7EFE6E24F7E4; };
 		A1E00BF79A6A5D47B37B7185 /* AccountType.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFE4FABE8B05D8936B66D7F2; };
+		23780F1A443491E9E8FE5651 /* Budget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D6D73D077036B5D80D179EB; };
 		653D7FA7BA8FF458FEFBF497 /* Category.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1986EB983E11AD3205538D8; };
 		80B5940377062D62985364AA /* LedgerEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0514AED3B94D87F232C0A233; };
 		F7146390A76DFB9AB0FF4229 /* Transaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CC82C2608A5D6E36184DF81; };
@@ -89,6 +100,11 @@
 			path = SeedData.swift;
 			sourceTree = "<group>";
 		};
+		E959838DB2A23E4F852F37B1 /* FinFlowCharts.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = FinFlowCharts.swift;
+			sourceTree = "<group>";
+		};
 		6F15A204A8FA07203AD1396C /* FinFlowComponents.swift */ = {isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = FinFlowComponents.swift;
@@ -99,9 +115,19 @@
 			path = FinFlowGlass.swift;
 			sourceTree = "<group>";
 		};
+		13FF67EE03A8A900F27A731C /* FinFlowInteractions.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = FinFlowInteractions.swift;
+			sourceTree = "<group>";
+		};
 		F64D72E4CD6F6630873BF96C /* FinFlowTheme.swift */ = {isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = FinFlowTheme.swift;
+			sourceTree = "<group>";
+		};
+		636E36EECF827A1674E9835D /* AccountsView.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AccountsView.swift;
 			sourceTree = "<group>";
 		};
 		4DC215FF93E3AEA71398457D /* AddTransactionComponents.swift */ = {isa = PBXFileReference;
@@ -114,9 +140,19 @@
 			path = AddTransactionSheet.swift;
 			sourceTree = "<group>";
 		};
+		B8DBAB680EDD16A913484F5B /* BudgetsView.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = BudgetsView.swift;
+			sourceTree = "<group>";
+		};
 		7415F66A4014049EAFAA0CBA /* BalanceCard.swift */ = {isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = BalanceCard.swift;
+			sourceTree = "<group>";
+		};
+		E42FEE29127CABBEE258B95B /* HomeBudgetCapsule.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = HomeBudgetCapsule.swift;
 			sourceTree = "<group>";
 		};
 		B1553FBA7AEDEC12784C9CB5 /* HomeTopBar.swift */ = {isa = PBXFileReference;
@@ -174,6 +210,11 @@
 			path = PhasePlaceholderView.swift;
 			sourceTree = "<group>";
 		};
+		2D43309F148660B683321B86 /* ProfileView.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ProfileView.swift;
+			sourceTree = "<group>";
+		};
 		0085EFB6DF1486A1F57677D9 /* AssetDetailSheet.swift */ = {isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = AssetDetailSheet.swift;
@@ -194,6 +235,26 @@
 			path = FinFlowSheetHeader.swift;
 			sourceTree = "<group>";
 		};
+		EC32A561E2ACBD01F91B70E4 /* MonthlyReportSheet.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = MonthlyReportSheet.swift;
+			sourceTree = "<group>";
+		};
+		E89AA48E02B22CD6066DEC79 /* StatisticsView.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = StatisticsView.swift;
+			sourceTree = "<group>";
+		};
+		FD28196EDE4A494C81C0FD3C /* CategoryManagementView.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = CategoryManagementView.swift;
+			sourceTree = "<group>";
+		};
+		CD8A4F7BBF11468367672B2C /* TransactionsView.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = TransactionsView.swift;
+			sourceTree = "<group>";
+		};
 		C514A8A1931A7EFE6E24F7E4 /* Account.swift */ = {isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = Account.swift;
@@ -202,6 +263,11 @@
 		AFE4FABE8B05D8936B66D7F2 /* AccountType.swift */ = {isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = AccountType.swift;
+			sourceTree = "<group>";
+		};
+		6D6D73D077036B5D80D179EB /* Budget.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Budget.swift;
 			sourceTree = "<group>";
 		};
 		E1986EB983E11AD3205538D8 /* Category.swift */ = {isa = PBXFileReference;
@@ -313,11 +379,21 @@
 		7F925B87E9C1D292FF710B53 /* DesignSystem */ = {
 			isa = PBXGroup;
 			children = (
+				E959838DB2A23E4F852F37B1 /* FinFlowCharts.swift */,
 				6F15A204A8FA07203AD1396C /* FinFlowComponents.swift */,
 				EFCEE7767FB4D4EE8032CF6E /* FinFlowGlass.swift */,
+				13FF67EE03A8A900F27A731C /* FinFlowInteractions.swift */,
 				F64D72E4CD6F6630873BF96C /* FinFlowTheme.swift */,
 			);
 			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		EB083C15DF3897712F7D71EA /* Accounts */ = {
+			isa = PBXGroup;
+			children = (
+				636E36EECF827A1674E9835D /* AccountsView.swift */,
+			);
+			path = Accounts;
 			sourceTree = "<group>";
 		};
 		C69AA75C5A98D379BE992C3F /* AddTransaction */ = {
@@ -329,10 +405,19 @@
 			path = AddTransaction;
 			sourceTree = "<group>";
 		};
+		EC2D915D96C33931EF5558D6 /* Budgets */ = {
+			isa = PBXGroup;
+			children = (
+				B8DBAB680EDD16A913484F5B /* BudgetsView.swift */,
+			);
+			path = Budgets;
+			sourceTree = "<group>";
+		};
 		14D7C1579F81256123F37BF4 /* Home */ = {
 			isa = PBXGroup;
 			children = (
 				7415F66A4014049EAFAA0CBA /* BalanceCard.swift */,
+				E42FEE29127CABBEE258B95B /* HomeBudgetCapsule.swift */,
 				B1553FBA7AEDEC12784C9CB5 /* HomeTopBar.swift */,
 				3D16342BA6E7BF4F73B187B0 /* HomeView.swift */,
 				8569D809AE0E99BCD0FD333D /* HomeViewModel.swift */,
@@ -362,6 +447,14 @@
 			path = Placeholder;
 			sourceTree = "<group>";
 		};
+		F34A59C921DAC13889C6E98A /* Profile */ = {
+			isa = PBXGroup;
+			children = (
+				2D43309F148660B683321B86 /* ProfileView.swift */,
+			);
+			path = Profile;
+			sourceTree = "<group>";
+		};
 		8C1159826E67A8397D78E609 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
@@ -373,14 +466,37 @@
 			path = Shared;
 			sourceTree = "<group>";
 		};
+		0B077B50517F99B8FB8CE133 /* Statistics */ = {
+			isa = PBXGroup;
+			children = (
+				EC32A561E2ACBD01F91B70E4 /* MonthlyReportSheet.swift */,
+				E89AA48E02B22CD6066DEC79 /* StatisticsView.swift */,
+			);
+			path = Statistics;
+			sourceTree = "<group>";
+		};
+		EBCAB5C6DB2440A4CF0A0A0D /* Transactions */ = {
+			isa = PBXGroup;
+			children = (
+				FD28196EDE4A494C81C0FD3C /* CategoryManagementView.swift */,
+				CD8A4F7BBF11468367672B2C /* TransactionsView.swift */,
+			);
+			path = Transactions;
+			sourceTree = "<group>";
+		};
 		19FA45FA7B2CC153B618A483 /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				EB083C15DF3897712F7D71EA /* Accounts */,
 				C69AA75C5A98D379BE992C3F /* AddTransaction */,
+				EC2D915D96C33931EF5558D6 /* Budgets */,
 				14D7C1579F81256123F37BF4 /* Home */,
 				0C1669C81F64B6ED4FFBB640 /* Navigation */,
 				499D4F30C104295F46A434B0 /* Placeholder */,
+				F34A59C921DAC13889C6E98A /* Profile */,
 				8C1159826E67A8397D78E609 /* Shared */,
+				0B077B50517F99B8FB8CE133 /* Statistics */,
+				EBCAB5C6DB2440A4CF0A0A0D /* Transactions */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -390,6 +506,7 @@
 			children = (
 				C514A8A1931A7EFE6E24F7E4 /* Account.swift */,
 				AFE4FABE8B05D8936B66D7F2 /* AccountType.swift */,
+				6D6D73D077036B5D80D179EB /* Budget.swift */,
 				E1986EB983E11AD3205538D8 /* Category.swift */,
 				0514AED3B94D87F232C0A233 /* LedgerEntry.swift */,
 				4CC82C2608A5D6E36184DF81 /* Transaction.swift */,
@@ -595,12 +712,17 @@
 				2AF94A66785416D8559801CA /* FinanceCalculator.swift in Sources */,
 				D7BD617C34AE142C6991F4E2 /* FinFlowFormat.swift in Sources */,
 				B5F0805D874DBF07881D49F3 /* SeedData.swift in Sources */,
+				7B46F62E98F53F875AEC4FA3 /* FinFlowCharts.swift in Sources */,
 				9255E8E64864C93CBCCE0451 /* FinFlowComponents.swift in Sources */,
 				54B42E435EBF258DFF345A05 /* FinFlowGlass.swift in Sources */,
+				AC4A15E713C4A157BD9376A1 /* FinFlowInteractions.swift in Sources */,
 				9EE79505FF527F99B88EA746 /* FinFlowTheme.swift in Sources */,
+				A6CF2BBD7B531890CDE71C95 /* AccountsView.swift in Sources */,
 				2C52E8AE47CB378497550648 /* AddTransactionComponents.swift in Sources */,
 				A0A155FE91158C9D03B90F39 /* AddTransactionSheet.swift in Sources */,
+				B4F79C15259C4C80528DF8AE /* BudgetsView.swift in Sources */,
 				EFE24211808A9789C5318D11 /* BalanceCard.swift in Sources */,
+				927460330F20C6BD7D1BAC67 /* HomeBudgetCapsule.swift in Sources */,
 				AB68DDD878418C0908181D67 /* HomeTopBar.swift in Sources */,
 				DF7AB798D3A7E9E47373CA0E /* HomeView.swift in Sources */,
 				59F43CEBD04A24CB8B2D5E6D /* HomeViewModel.swift in Sources */,
@@ -612,12 +734,18 @@
 				73E9CF1AF05980E83E5748DD /* AppTab.swift in Sources */,
 				8E074B6B611F71F85E15E29C /* FloatingTabBar.swift in Sources */,
 				3A55EFE437EB2DBC078CA1CA /* PhasePlaceholderView.swift in Sources */,
+				E894255328716D057A73E0B1 /* ProfileView.swift in Sources */,
 				05E3D125EC21E709315DBCD0 /* AssetDetailSheet.swift in Sources */,
 				D496B54467C835B35D11B2E5 /* EntryDetailSheet.swift in Sources */,
 				BB277755B522AEF296322B46 /* FinancePulseSheet.swift in Sources */,
 				483AF1BDB4A20BC4472D1581 /* FinFlowSheetHeader.swift in Sources */,
+				66DB32E3E3FBC59B119E8F41 /* MonthlyReportSheet.swift in Sources */,
+				B772E21974E08DB36DFBC86E /* StatisticsView.swift in Sources */,
+				60D29A691C170F8C75CD8211 /* CategoryManagementView.swift in Sources */,
+				A350A7523B1750B39BDC15A2 /* TransactionsView.swift in Sources */,
 				C853F74614B7B2D2DB867FDC /* Account.swift in Sources */,
 				A1E00BF79A6A5D47B37B7185 /* AccountType.swift in Sources */,
+				23780F1A443491E9E8FE5651 /* Budget.swift in Sources */,
 				653D7FA7BA8FF458FEFBF497 /* Category.swift in Sources */,
 				80B5940377062D62985364AA /* LedgerEntry.swift in Sources */,
 				F7146390A76DFB9AB0FF4229 /* Transaction.swift in Sources */,

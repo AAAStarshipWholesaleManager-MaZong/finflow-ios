@@ -15,6 +15,9 @@ final class Category {
     @Relationship(deleteRule: .nullify, inverse: \Transaction.category)
     var transactions: [Transaction] = []
 
+    @Relationship(deleteRule: .cascade, inverse: \Budget.category)
+    var budgets: [Budget] = []
+
     init(
         id: UUID = UUID(),
         name: String,

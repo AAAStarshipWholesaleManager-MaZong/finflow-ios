@@ -1,4 +1,3 @@
-import Charts
 import SwiftUI
 
 struct SpendingTrendCard: View {
@@ -87,46 +86,7 @@ struct SpendingTrendCard: View {
     }
 
     private func chart(for data: TrendData) -> some View {
-        Chart(data.points) { point in
-            BarMark(
-                x: .value("日期", point.date, unit: .day),
-                y: .value("支出", point.plottableAmount)
-            )
-            .foregroundStyle(
-                LinearGradient(
-                    colors: [
-                        FinFlowColor.brand,
-                        FinFlowColor.brand.opacity(0.55)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .cornerRadius(4)
-        }
-        .chartXScale(domain: data.startDate...data.endDate)
-        .chartXAxis {
-            AxisMarks(values: .stride(by: .day, count: data.range.axisStride)) { value in
-                AxisValueLabel {
-                    if let date = value.as(Date.self) {
-                        Text(FinFlowFormat.axisLabel(for: date, range: data.range))
-                            .font(FinFlowFont.caption)
-                            .foregroundStyle(FinFlowColor.textTertiary)
-                    }
-                }
-            }
-        }
-        .chartYAxis(.hidden)
-        .frame(height: 148)
-        .animation(reduceMotion ? nil : FinFlowMotion.value, value: data.points)
-        .accessibilityLabel("消费趋势柱状图")
-        .accessibilityValue(
-            hideAmounts
-                ? "金额已隐藏"
-                : (data.range == .sevenDays
-                    ? "最近 7 天支出合计 \(FinFlowFormat.money(data.total))"
-                    : "\(data.range.subtitle)合计 \(FinFlowFormat.money(data.total))")
-        )
+        FFScrubTrendChart(data: data)
     }
 
     private var emptyState: some View {

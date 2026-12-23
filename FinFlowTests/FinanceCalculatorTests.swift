@@ -16,7 +16,8 @@ final class FinanceCalculatorTests: XCTestCase {
             FinFlow.Category.self,
             Transaction.self,
             Transfer.self,
-            UserProfile.self
+            UserProfile.self,
+            Budget.self
         ])
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         return try ModelContainer(for: schema, configurations: [configuration])
@@ -59,11 +60,14 @@ final class FinanceCalculatorTests: XCTestCase {
         let transfers = try context.fetch(FetchDescriptor<Transfer>())
         let categories = try context.fetch(FetchDescriptor<FinFlow.Category>())
         let profiles = try context.fetch(FetchDescriptor<UserProfile>())
+        let budgets = try context.fetch(FetchDescriptor<Budget>())
 
         XCTAssertEqual(accounts.count, 4)
         XCTAssertEqual(categories.count, 19)
         XCTAssertEqual(profiles.count, 1)
         XCTAssertEqual(transfers.count, 1)
+        XCTAssertEqual(budgets.count, 3)
+        XCTAssertEqual(budgets.filter { $0.category == nil }.count, 1)
 
         let total = FinanceCalculator.totalBalance(
             accounts: accounts,
@@ -308,6 +312,109 @@ final class FinanceCalculatorTests: XCTestCase {
         XCTAssertEqual(data.points.last?.amount, Decimal(30))
         XCTAssertEqual(data.points.first?.amount, Decimal(20))
         XCTAssertEqual(data.startDate, calendar.startOfDay(for: makeDate(2026, 12, 9, calendar: calendar)))
+    }
+
+    // MARK: Category breakdown, monthly totals and budgets
+
+    func testCategoryBreakdownBudgetStatusAndHistory() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let calendar = utcCalendar
+        let now = makeDate(2026, 12, 15, 12, calendar: calendar)
+        let bounds = FinanceCalculator.monthBounds(containing: now, calendar: calendar)
+
+        let food = FinFlow.Category(
+            name: "餐饮",
+            kind: .expense,
+            icon: "fork.knife",
+            colorHex: "#F97316",
+            sortOrder: 0
+        )
+        let transport = FinFlow.Category(
+            name: "交通",
+            kind: .expense,
+            icon: "tram.fill",
+            colorHex: "#3B82F6",
+            sortOrder: 1
+        )
+        context.insert(food)
+        context.insert(transport)
+
+        let transactions = [
+            Transaction(amount: Decimal(100), kind: .expense, date: now, note: "午餐", category: food),
+            Transaction(amount: Decimal(50), kind: .expense, date: now, note: "咖啡", category: food),
+            Transaction(amount: Decimal(50), kind: .expense, date: now, note: "地铁", category: transport),
+            Transaction(amount: Decimal(1_000), kind: .income, date: now, note: "收入", category: nil),
+            Transaction(
+                amount: Decimal(999),
+                kind: .expense,
+                date: makeDate(2026, 11, 20, calendar: calendar),
+                note: "上个月",
+                category: food
+            )
+        ]
+        for transaction in transactions {
+            context.insert(transaction)
+        }
+        try context.save()
+
+        let breakdown = FinanceCalculator.categoryBreakdown(
+            transactions: transactions,
+            start: bounds.start,
+            end: bounds.end,
+            kind: .expense
+        )
+        XCTAssertEqual(breakdown.map(\.name), ["餐饮", "交通"])
+        XCTAssertEqual(breakdown[0].amount, Decimal(150))
+        XCTAssertEqual(breakdown[0].share, 0.75, accuracy: 0.000_001)
+        XCTAssertEqual(breakdown[1].amount, Decimal(50))
+
+        let over = FinanceCalculator.budgetSnapshot(limit: Decimal(100), spent: Decimal(150))
+        XCTAssertEqual(over.status, .exceeded)
+        XCTAssertEqual(over.ratio, 1.5, accuracy: 0.000_001)
+        XCTAssertEqual(over.progress, 1)
+        XCTAssertEqual(over.remaining, Decimal(-50))
+
+        let near = FinanceCalculator.budgetSnapshot(limit: Decimal(100), spent: Decimal(80))
+        XCTAssertEqual(near.status, .nearLimit)
+        XCTAssertEqual(near.remaining, Decimal(20))
+
+        let onTrack = FinanceCalculator.budgetSnapshot(limit: Decimal(100), spent: Decimal(50))
+        XCTAssertEqual(onTrack.status, .onTrack)
+
+        let overall = Budget(amount: Decimal(500), startMonth: bounds.start)
+        let foodBudget = Budget(amount: Decimal(100), startMonth: bounds.start, category: food)
+        context.insert(overall)
+        context.insert(foodBudget)
+        try context.save()
+
+        let budgets = [overall, foodBudget]
+        let active = FinanceCalculator.activeBudgets(budgets, forMonthContaining: now, calendar: calendar)
+        XCTAssertEqual(active.count, 2)
+        XCTAssertNil(active.first?.category, "The overall budget is listed first")
+
+        let history = FinanceCalculator.monthlyBudgetHistory(
+            budgets: budgets,
+            transactions: transactions,
+            months: 2,
+            endingAt: now,
+            calendar: calendar
+        )
+        XCTAssertEqual(history.count, 2)
+        XCTAssertNil(history[0].budget, "A budget starting this month has no history last month")
+        XCTAssertEqual(history[1].budget, Decimal(500))
+        XCTAssertEqual(history[1].spent, Decimal(200))
+
+        let totals = FinanceCalculator.monthlyTotals(
+            transactions: transactions,
+            months: 2,
+            endingAt: now,
+            calendar: calendar
+        )
+        XCTAssertEqual(totals[0].expense, Decimal(999))
+        XCTAssertEqual(totals[1].income, Decimal(1_000))
+        XCTAssertEqual(totals[1].expense, Decimal(200))
+        XCTAssertEqual(totals[1].net, Decimal(800))
     }
 
     // MARK: Degraded everyday-spending mode

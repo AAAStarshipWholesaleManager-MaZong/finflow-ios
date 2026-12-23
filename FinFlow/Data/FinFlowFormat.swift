@@ -47,6 +47,13 @@ enum FinFlowFormat {
         return formatter
     }()
 
+    private static let dayTitleFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "zh_CN")
+        formatter.dateFormat = "M月d日 EEE"
+        return formatter
+    }()
+
     static func money(_ amount: Decimal, currencyCode: String = "CNY", masked: Bool = false) -> String {
         if masked { return "••••••" }
 
@@ -76,6 +83,11 @@ enum FinFlowFormat {
         "\(calendar.component(.month, from: date))月"
     }
 
+    static func monthYearTitle(_ date: Date, calendar: Calendar = .current) -> String {
+        let components = calendar.dateComponents([.year, .month], from: date)
+        return "\(components.year ?? 0)年\(components.month ?? 0)月"
+    }
+
     static func relativeDay(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
         if calendar.isDate(date, inSameDayAs: now) { return "今天" }
         if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
@@ -98,6 +110,10 @@ enum FinFlowFormat {
         case .sevenDays: weekday(date)
         case .thirtyDays, .month: axisDayFormatter.string(from: date)
         }
+    }
+
+    static func dayTitle(_ date: Date) -> String {
+        dayTitleFormatter.string(from: date)
     }
 
     static func greeting(for date: Date = .now, calendar: Calendar = .current) -> String {

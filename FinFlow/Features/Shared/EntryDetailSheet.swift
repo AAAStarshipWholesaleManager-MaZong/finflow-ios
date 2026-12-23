@@ -8,6 +8,7 @@ struct EntryDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @State private var showDeleteConfirmation = false
+    @State private var showEditor = false
     @State private var errorMessage: String?
     @State private var isDeleting = false
 
@@ -37,6 +38,27 @@ struct EntryDetailSheet: View {
                             in: RoundedRectangle(cornerRadius: 12, style: .continuous)
                         )
                 }
+
+                Button {
+                    showEditor = true
+                } label: {
+                    Label("编辑这笔记录", systemImage: "pencil")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(FinFlowColor.brandInk)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 48)
+                        .background(
+                            FinFlowColor.brand.opacity(0.10),
+                            in: RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
+                                .strokeBorder(FinFlowColor.brand.opacity(0.18), lineWidth: 0.8)
+                        )
+                }
+                .buttonStyle(FFPressableStyle(pressedScale: 0.98))
+                .disabled(isDeleting)
+                .accessibilityIdentifier("entryDetail.edit")
 
                 Button {
                     showDeleteConfirmation = true
@@ -73,6 +95,9 @@ struct EntryDetailSheet: View {
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(32)
         .presentationBackground(FinFlowColor.background)
+        .sheet(isPresented: $showEditor) {
+            AddTransactionSheet(initialKind: entry.kind, editingEntry: entry)
+        }
         .confirmationDialog(
             "删除这笔记录？",
             isPresented: $showDeleteConfirmation,

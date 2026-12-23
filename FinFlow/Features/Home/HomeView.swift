@@ -4,12 +4,14 @@ import SwiftUI
 private enum HomeSheet: Identifiable {
     case pulse
     case assets
+    case budgets
     case entry(LedgerEntry)
 
     var id: String {
         switch self {
         case .pulse: "pulse"
         case .assets: "assets"
+        case .budgets: "budgets"
         case .entry(let entry): "entry-\(entry.id.uuidString)"
         }
     }
@@ -24,6 +26,7 @@ struct HomeView: View {
     @Query(sort: \Transaction.date, order: .reverse) private var transactions: [Transaction]
     @Query(sort: \Transfer.date, order: .reverse) private var transfers: [Transfer]
     @Query(sort: \UserProfile.createdAt) private var profiles: [UserProfile]
+    @Query(sort: \Budget.createdAt) private var budgets: [Budget]
 
     @AppStorage("finflow.hideAmounts") private var hideAmounts = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -60,30 +63,34 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
                         greeting(for: snapshot.assetMode)
                             .padding(.top, FinFlowLayout.microSpacing)
+                            .ffStaggeredAppear(0)
 
-                        if hasPersonalAssets {
-                            BalanceCard(
-                                totalBalance: snapshot.totalBalance,
-                                monthIncome: snapshot.monthIncome,
-                                monthExpense: snapshot.monthExpense,
-                                monthNet: snapshot.monthNet,
-                                assetChange: snapshot.assetChange,
-                                accountCount: snapshot.accountCount,
-                                onTap: {
-                                    FinFlowHaptics.selection()
-                                    activeSheet = .assets
-                                }
-                            )
-                        } else {
-                            SpendingOverviewCard(
-                                monthTitle: snapshot.monthTitle,
-                                monthIncome: snapshot.monthIncome,
-                                monthExpense: snapshot.monthExpense,
-                                monthNet: snapshot.monthNet,
-                                savingsRate: snapshot.savingsRate,
-                                previousMonthExpense: snapshot.previousMonthExpense
-                            )
+                        FFTiltPanel(cornerRadius: FinFlowRadius.container) {
+                            if hasPersonalAssets {
+                                BalanceCard(
+                                    totalBalance: snapshot.totalBalance,
+                                    monthIncome: snapshot.monthIncome,
+                                    monthExpense: snapshot.monthExpense,
+                                    monthNet: snapshot.monthNet,
+                                    assetChange: snapshot.assetChange,
+                                    accountCount: snapshot.accountCount,
+                                    onTap: {
+                                        FinFlowHaptics.selection()
+                                        activeSheet = .assets
+                                    }
+                                )
+                            } else {
+                                SpendingOverviewCard(
+                                    monthTitle: snapshot.monthTitle,
+                                    monthIncome: snapshot.monthIncome,
+                                    monthExpense: snapshot.monthExpense,
+                                    monthNet: snapshot.monthNet,
+                                    savingsRate: snapshot.savingsRate,
+                                    previousMonthExpense: snapshot.previousMonthExpense
+                                )
+                            }
                         }
+                        .ffStaggeredAppear(1)
 
                         QuickActionsCard(
                             onAddExpense: { onAdd(.expense) },
@@ -92,6 +99,18 @@ struct HomeView: View {
                             onShowAll: onShowAllTransactions,
                             showsTransfer: hasPersonalAssets
                         )
+                        .ffStaggeredAppear(2)
+
+                        HomeBudgetCapsule(
+                            budgets: budgets,
+                            transactions: transactions,
+                            month: now,
+                            onManage: {
+                                FinFlowHaptics.selection()
+                                activeSheet = .budgets
+                            }
+                        )
+                        .ffStaggeredAppear(3)
 
                         FinFlowDivider()
 
@@ -103,6 +122,7 @@ struct HomeView: View {
                                 monthNet: snapshot.monthNet,
                                 savingsRate: snapshot.savingsRate
                             )
+                            .ffStaggeredAppear(4)
 
                             FinFlowDivider()
                         }
@@ -115,12 +135,15 @@ struct HomeView: View {
                             },
                             onShowAll: onShowAllTransactions
                         )
+                        .ffStaggeredAppear(5)
 
                         FinFlowDivider()
 
                         SpendingTrendCard(viewModel: viewModel, now: now)
+                            .ffStaggeredAppear(6)
 
                         privacyFootnote
+                            .ffStaggeredAppear(7)
                     }
                     .padding(.horizontal, FinFlowLayout.pageHorizontal)
                     .padding(.top, FinFlowSpacing.xs)
@@ -167,6 +190,8 @@ struct HomeView: View {
                     FinancePulseSheet(items: snapshot.pulseItems)
                 case .assets:
                     AssetDetailSheet(viewModel: viewModel)
+                case .budgets:
+                    BudgetsView()
                 case .entry(let entry):
                     EntryDetailSheet(entry: entry)
                 }

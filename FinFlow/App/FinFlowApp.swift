@@ -11,7 +11,8 @@ struct FinFlowApp: App {
             Category.self,
             Transaction.self,
             Transfer.self,
-            UserProfile.self
+            UserProfile.self,
+            Budget.self
         ])
 
         let container: ModelContainer

@@ -352,6 +352,25 @@ enum SeedData {
         )
         context.insert(transfer)
 
+        // Recurring monthly budgets: overall + two category budgets. The seed
+        // amounts intentionally leave the overall and shopping budgets close to
+        // their limits so the alert state is visible on a fresh install.
+        let budgetStart = FinanceCalculator.monthBounds(containing: now, calendar: calendar).start
+        let budgetSeeds: [(category: String?, amount: Decimal)] = [
+            (nil, Decimal(3_800)),
+            ("餐饮美食", Decimal(300)),
+            ("购物消费", Decimal(450))
+        ]
+        for (index, seed) in budgetSeeds.enumerated() {
+            let budget = Budget(
+                amount: seed.amount,
+                startMonth: budgetStart,
+                category: seed.category.flatMap { categoryByName[$0] },
+                createdAt: createdAt().addingTimeInterval(Double(index) * 0.0001)
+            )
+            context.insert(budget)
+        }
+
         do {
             try context.save()
         } catch {

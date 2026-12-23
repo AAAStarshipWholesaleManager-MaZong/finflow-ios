@@ -67,25 +67,13 @@ struct RootView: View {
             )
 
         case .transactions:
-            PhasePlaceholderView(
-                title: "账单",
-                symbol: "list.bullet.rectangle",
-                message: "完整账单列表、日历记账、筛选与编辑将在第二阶段接入。现在可以在首页查看最近交易并记录新账单。"
-            )
+            TransactionsView()
 
         case .statistics:
-            PhasePlaceholderView(
-                title: "统计",
-                symbol: "chart.pie",
-                message: "分类占比、趋势对比和月度报告将在第三阶段接入真实账单数据。"
-            )
+            StatisticsView()
 
         case .profile:
-            PhasePlaceholderView(
-                title: "我的",
-                symbol: "person",
-                message: "账户、分类、预算与数据管理将在后续阶段逐步开放。当前所有数据仅保存在本机。"
-            )
+            ProfileView()
         }
     }
 
