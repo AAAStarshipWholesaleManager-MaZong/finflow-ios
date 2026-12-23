@@ -381,10 +381,14 @@ jobs:
             echo "Unsigned IPA verified as a device build (arm64, $SDK_NAME), with ad-hoc app/widget signatures."
           fi
           for TARGET in "$APP" "$WIDGET"; do
-            if ! codesign -d --entitlements :- "$TARGET" 2>&1 | grep -q 'group.com.finflow.shared'; then
-              echo "::error::App Group entitlement missing from $TARGET"
-              exit 1
-            fi
+            TARGET_ENTITLEMENTS="$(codesign -d --entitlements :- "$TARGET" 2>&1 || true)"
+            case "$TARGET_ENTITLEMENTS" in
+              *group.com.finflow.shared*) ;;
+              *)
+                echo "::error::App Group entitlement missing from $TARGET"
+                exit 1
+                ;;
+            esac
           done
           {
             echo "FinFlow Release IPA verification"
