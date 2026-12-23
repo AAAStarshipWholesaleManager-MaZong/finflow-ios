@@ -119,9 +119,11 @@ enum FinFlowLayout {
     /// visible capsule uses the space left of the add button instead of
     /// crowding four tabs into a narrow capsule.
     static let tabBarGlassOverflow: CGFloat = 24
-    /// Optical compensation: UIKit's capsule sits slightly higher than a centred
-    /// 60 pt circle inside the same 64 pt row.
-    static let addButtonOpticalLift: CGFloat = 6
+    /// Optical compensation: the native iOS 26 `UITabBar` draws its glass capsule
+    /// above the vertical centre of its 64 pt frame. Measured against simulator
+    /// captures, a 6 pt lift still left the 60 pt add circle ~4 pt too low, so the
+    /// circle is lifted 10 pt to put both visual centres on the same line.
+    static let addButtonOpticalLift: CGFloat = 10
     static let topBarHeight: CGFloat = 56
     static let rowIconSize: CGFloat = 42
 }

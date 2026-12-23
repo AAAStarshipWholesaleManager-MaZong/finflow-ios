@@ -11,8 +11,9 @@ import UIKit
 ///
 /// Layout: one HStack with a 12 pt gap and 16 pt page margins. The 64 pt tab bar
 /// capsule and the independent 60 pt glass add button share the same vertical
-/// centre line. The row is placed by `RootView` through `safeAreaInset`, so
-/// scrolled content always clears the navigation.
+/// centre line; because UIKit draws the glass capsule above its frame centre,
+/// the add button carries an optical lift token. The row is placed by `RootView`
+/// through `safeAreaInset`, so scrolled content always clears the navigation.
 struct FloatingTabBar: View {
     @Binding var selectedTab: AppTab
     let onAdd: () -> Void

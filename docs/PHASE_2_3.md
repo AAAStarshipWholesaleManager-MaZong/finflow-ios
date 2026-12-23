@@ -37,7 +37,8 @@ Reduce Motion disables tilt/sheen, glow animation, drawer/tilt/fluid springs and
 
 - **New SwiftData entity** `Budget` with `amount`, `startMonth`, optional `category`; inverse `Category.budgets` uses cascade delete. `Budget` is added to the app schema and test container schema. This is an additive model change; no destructive migration was needed for the tested in-memory test containers and fresh simulator installs.
 - **Navigation** (final layout in `FloatingTabBar.swift`):
-  - The `UITabBar` is rendered at `slotWidth + 2 × 24 pt` inside a slot-width ZStack so UIKit's internal glass insets no longer shrink the visible capsule; the add button keeps its 60 pt slot and is lifted 6 pt for optical alignment.
+  - The `UITabBar` is rendered at `slotWidth + 2 × 24 pt` inside a slot-width ZStack so UIKit's internal glass insets no longer shrink the visible capsule; the add button keeps its 60 pt slot.
+  - Height alignment: the native capsule is drawn above the vertical center of its 64 pt frame. The first fix lifted the 60 pt add circle by 6 pt, but pixel measurement of the verified crop showed it still sat ~12 px (~4 pt at 3x) lower than the capsule. `addButtonOpticalLift` is now **10 pt**, which should center the circle (not yet simulator-verified; see section 5).
   - The four native tab items and badge `"35"` remain unchanged; no SwiftUI glass imitation.
   - All scrollable tabs clear the bar with `FinFlowLayout.contentBottomInset` (70 pt).
 - **Home** adds the budget capsule between quick actions and the monthly overview; hero wrapped in `FFTiltPanel`; sections stagger in; content still clears the bar.
@@ -82,7 +83,7 @@ Verified captures (in `preview/native/`, from the simulator run above):
 
 The verified `statistics-*.png` captures show the real Statistics hub (not a placeholder). The calendar capture in the verified run selects today (no entries that day) while dots mark days with entries; follow-up commit `21133d2` changes the default to the latest day with entries, but that commit was not CI-run because of the billing limit.
 
-## 5. Unverified follow-up commit and billing limit
+## 5. Unverified follow-up commits, navigation alignment and billing limit
 
 After the verified runs, commit `21133d2` was pushed with:
 - calendar mode auto-selecting the most recent day with entries;
@@ -94,9 +95,11 @@ The GitHub Actions runs for `21133d2` (CI run `51252493157`, Release run `512524
 
 > The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
 
-The same billing block applies to the whole account, so no macOS runner could be used to re-verify that commit in this round. The code changes were manually reviewed for syntax and behavior, and `node scripts/generate_xcodeproj.mjs` was not needed (no new files). After the polish and documentation edits, all **47** Swift files parse with `tree-sitter-swift` 0.7.4 with **0 syntax errors**, and the generator reports 45 app sources + 1 unit test file + 1 UI test file. This is syntax-only validation; type-checking, XCTest/XCUITest and simulator capture still require the macOS runner. The verified source, screenshots and artifacts remain those of commit `7335ef0`.
+A later visual review of the user-supplied bottom-navigation crop confirmed the independent `+` was still obviously lower than the native capsule. Pixel measurement of the verified 1206-px captures found the capsule surface center at ~251.5 px and the add circle center at ~263.5 px — a ~12 px gap (3x scale = ~4 pt). Since the existing lift was 6 pt, the current fix raises `addButtonOpticalLift` to **10 pt**. This correction is in current HEAD and has not been simulator-verified; the verified captures in `preview/native/` still show the old 6 pt lift.
 
-To close this gap: resolve the GitHub billing/spending limit, then re-run `FinFlow iOS CI` and `FinFlow Release IPA` on `main` (or the latest polish commit). If the new test steps pass, update this document and copy `native-profile-drawer-light.png` / the scrolled `native-statistics-drawer-light.png` into `preview/native/`.
+The same billing block applies to the whole account, so no macOS runner could be used to re-verify these commits in this round. The code changes were manually reviewed for syntax and behavior, and `node scripts/generate_xcodeproj.mjs` was not needed (no new files). All **47** Swift files in the current tree parse with `tree-sitter-swift` 0.7.4 with **0 syntax errors**, and the generator reports 45 app sources + 1 unit test file + 1 UI test file. This is syntax-only validation; type-checking, XCTest/XCUITest and simulator capture still require the macOS runner. The verified source, screenshots and artifacts remain those of commit `7335ef0`.
+
+To close this gap: resolve the GitHub billing/spending limit, then re-run `FinFlow iOS CI` and `FinFlow Release IPA` on current `main`. Check the corrected `+` alignment in the new Home capture (it should be level with the native capsule), then update this document and copy `native-profile-drawer-light.png` / the scrolled `native-statistics-drawer-light.png` into `preview/native/`.
 
 ## 6. Limitations
 
