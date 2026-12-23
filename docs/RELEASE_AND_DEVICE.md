@@ -195,3 +195,16 @@ The unsigned build-3 IPA was signed locally with Sideloadly and installed as `co
 - Real-device interactions used CoreDevice HID, not a browser or simulator.
 
 Updated simulator evidence in `preview/native/` (`home-*`, `add-entry-*`, `statistics-*`, `bottom-navigation-*`, `operation-add-expense.*`) comes from the runs above. The CI-signed IPA remains blocked on the Apple Developer secrets listed in section 4; local Sideloadly signing is the current fallback.
+
+## 9. Phase 2/3 build — Release pipeline run 9 (commit `7335ef0`)
+
+The Phase 2/3 feature work (Transactions list/calendar/search/filters/categories/edit, Accounts, Budgets, Statistics hub, monthly report, interaction layer, navigation width/height fix) was validated with:
+
+| Pipeline | Run | Result |
+| --- | --- | --- |
+| FinFlow iOS CI (Xcode 26.6 / iOS 26.5 simulator) | [51250340040](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/51250340040) | **Success** — 7 unit tests + 4 XCUITests, 0 failures; 20 simulator screenshots + add-flow recording; artifact `finflow-ios-ci-artifacts` id `17628950527`. |
+| FinFlow Release IPA (Xcode 27.3 / iphoneos 27.3) | [51250340024](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/51250340024) | **Success** — same 7 unit + 4 UI tests passed on iOS 27.2 simulator; Release archive and unsigned IPA succeeded; artifact **`finflow-ipa-9-1`** (id `17627419141`) and test results `finflow-release-test-results-9-1` (id `17628587716`). |
+
+No Apple Developer signing secrets are configured, so `finflow-ipa-9-1` is **UNSIGNED**. No physical-device install was performed for this round (simulator-only request). Real-device verification in section 8 remains historical for builds 3/5 and does not include the Phase 2/3 screens.
+
+A follow-up polish commit `21133d2` and its workflow runs (`51252493157`, `51252493161`) failed before any job started because the GitHub account hit its Actions billing/spending limit ("The job was not started because recent account payments have failed or your spending limit needs to be increased"). Re-run the workflows after resolving the limit; the verified artifacts above are from `7335ef0`. See [`PHASE_2_3.md`](PHASE_2_3.md).

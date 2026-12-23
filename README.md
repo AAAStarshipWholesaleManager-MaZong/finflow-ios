@@ -3,86 +3,117 @@
 **Your Money, Beautifully Organized.**
 让每一笔收支都清晰可见。
 
-FinFlow is a native iOS personal-finance app built with **SwiftUI, SwiftData and Swift Charts**, using Apple's **iOS 26 Liquid Glass** APIs for its interactive surfaces. This repository contains the complete Phase 1 deliverable: the visual system, an interactive Home dashboard and a real add-entry sheet backed by a single local SwiftData store.
+FinFlow is a native iOS personal-finance app built with **SwiftUI, SwiftData and Swift Charts**, using Apple's **iOS 26 Liquid Glass** APIs for its interactive surfaces. Phases 1–3 are implemented: the design system, Home (personal-assets and degraded everyday-spending modes), add/edit entries, the full Transactions tab, category management, account management, budgets, the Statistics hub, monthly reports and an interaction layer tuned for springy, tactile feedback.
 
-> **Phase 1 scope.** Home, the four-item native Liquid Glass `UITabBar` with an independent glass `+` button, the top glass toolbar, the add-entry sheet for expense / income / transfer, entry details with confirmed delete, asset details and a derived finance-pulse sheet are implemented. The other tab slots are honest placeholders for later phases, not fake screens.
+> **Scope status.** Phase 1 (Home, native navigation, add-entry, detail, assets, pulse), Phase 2 (date-grouped ledger, calendar ledger, search/filters, categories, edit/delete, zoom detail transition) and Phase 3 (accounts, budgets with alerts/history, asset math, statistics hub, monthly report) are implemented. No placeholder tabs remain. Data is local-only SwiftData; there is no cloud or bank connectivity.
 
-| Home · Light | Add entry · Light | Home · Dark |
+| Home · Light | Transactions · Light | Statistics · Light |
 | --- | --- | --- |
-| ![Home light](preview/native/home-light.png) | ![Add entry light](preview/native/add-entry-filled-light.png) | ![Home dark](preview/native/home-dark.png) |
+| ![Home light](preview/native/home-light.png) | ![Transactions light](preview/native/transactions-light.png) | ![Statistics light](preview/native/statistics-light.png) |
 
-The images above are **real iOS Simulator captures** produced by the GitHub Actions macOS runner (macOS 26, Xcode 26.6, iOS 26.5 Simulator, iPhone 17 Pro). The Liquid Glass toolbar, native `UITabBar` capsule with its system selection lens, the `35` badge on 账单, and the independent `.glass` `+` button are rendered by Apple's iOS 26 APIs.
+| Budgets · Light | Accounts · Light | Monthly report |
+| --- | --- | --- |
+| ![Budgets light](preview/native/budgets-light.png) | ![Accounts light](preview/native/accounts-light.png) | ![Report light](preview/native/report-light.png) |
 
-The organized simulator evidence set is [`preview/native/`](preview/native/README.md): Home (light/dark), add-entry sheet (empty, filled, transfer, dark), the current **Statistics placeholder** (light/dark), bottom-navigation crops and the operation GIF/MP4. The Statistics tab is an intentional Phase 1 placeholder, not a finished statistics dashboard. Real-device photos/screenshots are in [`preview/device/`](preview/device/README.md). The separate browser design-QA mirror in `preview/` uses CSS glass and is **not** native acceptance evidence. See [Verification](#verification), [`docs/NATIVE_AUDIT.md`](docs/NATIVE_AUDIT.md) and [`docs/RELEASE_AND_DEVICE.md`](docs/RELEASE_AND_DEVICE.md).
+All images above are **real iOS Simulator captures** produced by the GitHub Actions macOS runner (Xcode 26.6, iOS 26.5 Simulator, iPhone 17 Pro). The Liquid Glass tab bar is UIKit's native `UITabBar` bridged through `UIViewRepresentable`; the app does not simulate it with SwiftUI `TabView` or CSS.
 
-## What is in Phase 1
+The organized simulator evidence is [`preview/native/`](preview/native/README.md): Home light/dark, degraded Home light/dark, add-entry (empty/filled/transfer/dark), Transactions list/calendar/dark, Statistics light/dark, monthly report, Profile light/dark, Accounts, Budgets, Categories, bottom-navigation crops and the add-expense recording. Real-device photos from earlier builds are in [`preview/device/`](preview/device/README.md). The browser design-QA mirror in `preview/` uses CSS glass and is **not** native acceptance evidence.
 
-- **Design system** — `FinFlowTheme.swift`: colour, typography, spacing, radius, semantic income / expense / transfer tints, light + dark tokens. `DESIGN.md` is the written design contract.
-- **Native Liquid Glass layer** — `FinFlowGlass.swift`:
-  - `.glassEffect(.regular…)` and `.glassEffect(.regular.interactive(), in:)` on iOS 26.
-  - `GlassEffectContainer` (through `FinFlowGlassGroup`) as a design-system helper for grouping glass shapes; the bottom navigation is now a native `UITabBar` and no longer needs it.
-  - `.buttonStyle(.glass)` + `.buttonBorderShape(.circle)` for secondary icon buttons and the independent add button.
-  - `.buttonStyle(.glassProminent)` + tint for the add-sheet save action.
-  - Opaque `Reduce Transparency` fallback and an iOS 17–25 system-material fallback for the SwiftUI glass surfaces. The native `UITabBar` uses UIKit's system appearance on every OS version.
-- **Native Liquid Glass tab bar** — a UIKit `UITabBar` embedded through `UIViewRepresentable` with exactly four `UITabBarItem`s: 首页、账单、统计、我的. On iOS 26+ the system draws the Liquid Glass capsule, selected lens, press lift and stretch/inertia animation; the app does not use SwiftUI `TabView` glass imitation or draw the lens itself. The 账单 item shows the native badge `35`. The `+` is a separate SwiftUI `.buttonStyle(.glass)` circular button placed to the right (58 pt, 10 pt gap, 18 pt side margins); the tab bar frame reserves that width. A `UITabBarDelegate` callback updates the SwiftUI `selectedTab` state. Content keeps extra bottom padding (Home 124 pt, placeholders 108 pt) so the last rows scroll clear of the bar.
-- **Top glass toolbar** — avatar, time-aware greeting, date, finance-pulse button and a persisted hide-amounts eye.
-- **Home** — greeting, navy total-balance hero card, quick actions, monthly overview with savings-rate progress, six recent entries, real Swift Charts 7-day / 30-day / this-month spending trend, privacy footnote.
-- **Add-entry sheet** — type switcher, decimal amount input, horizontal category picker, account menu, date/time pickers, note, removable tags, single photo attachment via `PhotosPicker`, sticky native glass save button.
-- **Real persistence** — expense, income and transfer records insert into SwiftData. Transfers update both accounts and never enter income/expense summaries. Deleting an entry restores derived balances.
-- **Supporting sheets** — entry detail + confirmed delete, account/asset detail, and a “财务动态” sheet whose copy is computed from the actual ledger (no canned “AI” claims).
-- **Tests** — `FinFlowTests/FinanceCalculatorTests.swift` (5 unit tests: seed totals, transfer rules, Decimal precision, delete rollback, 7-day trend boundaries) and `FinFlowUITests/FinFlowUITests.swift` (2 XCUITests: opens the independent `+`, enters ¥35, saves, and asserts the live Home balance drops to ¥28,525.00; and verifies the native `UITabBar` contains the four tabs, switches content, and keeps the independent add button available). **All 7 tests passed** in both the Xcode 26.6 / iOS 26.5 and Xcode 27.3 / iOS 27.2 simulator CI runs on commit `32c6f6c`.
+## What is implemented
+
+### Design system and navigation
+- **Tokens** (`FinFlowTheme.swift`): light/dark colours, desaturated income/expense tints, hero tokens, spacing (page gutter 16, module 16, group 12, tight 8, micro 4), radius (container 24, control 16), typography, motion springs.
+- **Native Liquid Glass** (`FinFlowGlass.swift`): `.glassEffect(.regular…)` / `.glassEffect(.regular.interactive(), in:)` on iOS 26, `GlassEffectContainer` helper, `.buttonStyle(.glass)` / `.glassProminent`, Reduce Transparency opaque fallback and iOS 17–25 system-material fallback.
+- **Native tab bar** (`FloatingTabBar.swift`): four-item UIKit `UITabBar` (首页 / 账单 / 统计 / 我的) with delegate-driven selection, native badge `"35"` on 账单, and an independent SwiftUI glass `+` circle. Width compensation (`tabBarGlassOverflow = 24` per side) gives the native capsule the full left slot instead of crowding the four items; optical lift (`addButtonOpticalLift = 6`) aligns the visual centers of the native capsule and the `+`. Verified in the latest simulator captures.
+- **Content clearance**: `RootView` places the bar with `.safeAreaInset(edge: .bottom)`; each scrollable tab adds `.ffBottomNavigationClearance()` / a 70 pt clear inset so final rows and footnotes stay above the bar.
+
+### Phase 1 — Home and entries
+- **Home**: lightweight welcome row (not a glass capsule), borderless navy hero (no stroke/shadow) inside the tilt interaction, quick actions, budget capsule, borderless monthly overview, continuous recent-transactions list, Swift Charts spending trend, privacy footnote.
+- **Degraded mode**: when there are no `Account` records, the hero becomes **本月日常花销概览 / 本月花销**; TOTAL BALANCE, account count, monthly overview card and transfer action are removed; income, expense, net and savings rate remain. `Transaction.account` stays optional, so bookkeeping still works. No schema change; DEBUG `FINFLOW_DEBUG_NO_ASSETS=1` drives UI tests/screenshots.
+- **Add / edit entry**: type switcher (new entries), Decimal amount input, category tiles, account menu, date/time, note, removable tags, single photo via `PhotosPicker`, sticky glass save bar. Editing keeps the record type and updates the existing `Transaction` or `Transfer`; account-less records can be preserved. In no-account mode, expense/income save with `account == nil`.
+- **Detail and assets**: entry detail (pushed in Transactions with a native zoom transition, or sheet from Home), edit, confirmed delete, finance pulse sheet, asset detail sheet.
+
+### Phase 2 — Transactions
+- **List**: date-grouped ledger with day headers (relative day, weekday, daily income/expense totals), hairlines, summary strip for the visible set, empty states.
+- **Calendar**: custom month grid respecting `firstWeekday`, semantic dots per day (expense / income / transfer), today ring, selected day; selecting a day filters the ledger. Calendar mode starts on the most recent day with entries (or today when none).
+- **Search and filters**: search across note, category, account, type, tags and formatted amount; kind chips (全部 / 支出 / 收入 / 转账); category menu constrained to the current kind; reset; month navigation with previous/next and 回到本月.
+- **Category management**: sheet with expense/income sections; add/edit name, icon, colour (and kind for new); non-default categories can be swiped to delete with confirmation; entries stay and become 未分类.
+- **Shared-element transition**: row `matchedTransitionSource` → detail `navigationTransition(.zoom(sourceID:in:))` on iOS 18+ (push fallback on iOS 17).
+
+### Phase 3 — Accounts, budgets, statistics
+- **Accounts** (`AccountsView.swift`): tilting summary with total assets, positive assets, negative liabilities and the calculation rule; account list with derived balances; add/edit sheet (type, signed initial balance for credit debt, colour, note); delete detaches transactions first and removes related transfers with confirmation so history is not silently cascade-deleted.
+- **Budgets** (`BudgetsView.swift`, `Budget.swift`): new SwiftData entity; recurring monthly overall budget (category `nil`) and category budgets with `startMonth`; active budget = latest per scope started by month end. Overall and category cards show spent/limit, remaining/overage, percent, status chip (正常 / 接近上限 / 已超支), progress bar and a rotating glow border when near/over. Editor chooses scope and limit; duplicate active scopes update rather than duplicate. Six-month history chart (bars = spending, dashed line = active overall budget) plus monthly rows. Budget thresholds: near limit at ≥ 80%, exceeded when spent > limit.
+- **Statistics** (`StatisticsView.swift`): month navigator; tilt summary card (expense, delta vs last month, savings rate, income, net, entry count) with glow border; category donut (`SectorMark`) with top 6 + 其他 and legend; daily trend with magnetic scrub; six-month income/expense bars; elastic insights drawer (top category, largest expense, daily average, month-over-month delta, budget status); monthly report sheet (`MonthlyReportSheet.swift`) with category bars, top 3 expenses, overall/category budget review.
+- **Profile hub** (`ProfileView.swift`): account/budget/category entry points with live summary lines, elastic local-data drawer, privacy notes.
+
+### Interaction system (`FinFlowInteractions.swift`, `FinFlowCharts.swift`, `FinFlowComponents.swift`)
+| Interaction | Implementation |
+| --- | --- |
+| 3D tilt + sheen + spring return | `FFTiltPanel` on Home hero, Accounts summary, Statistics summary |
+| Fluid capsule → panel | `FFFluidPanel` in Home budget capsule (high-damping spring) |
+| Shared-element zoom | Transactions row → entry detail (iOS 18+) |
+| Magnetic cursor + rolling value | `FFScrubTrendChart` on Home and Statistics; nearest-day snap, haptic ticks, numeric-text rolling readout |
+| Damped elastic drawer | `FFElasticDrawer` in Statistics insights and Profile local data; rubber-band resistance, predicted-velocity snap |
+| Diffused rotating glow border | `FFGlowBorder` on near/over budgets, Statistics summary, monthly report |
+| Spring stagger | `.ffStaggeredAppear(index)` on Home sections, ledger rows, legend/category rows, hub sections |
+| Elastic press + haptics | `FFPressableStyle` at 0.96 scale with bouncy overshoot and `.sensoryFeedback`; selection/success haptics |
+
+All motion primitives respect Reduce Motion; glass respects Reduce Transparency.
 
 ## Native Liquid Glass usage
 
 | Surface | API |
 | --- | --- |
-| Top toolbar, add-sheet type switcher | `.glassEffect(.regular.interactive(), in: Capsule(style: .continuous))` |
-| Bottom navigation | Native UIKit `UITabBar` via `UIViewRepresentable`; iOS 26+ renders its own Liquid Glass capsule and selection lens. `badgeValue = "35"` on 账单 |
-| Sheet close buttons | `.buttonStyle(.glass)` + `.buttonBorderShape(.circle)` |
-| Independent add button | `.buttonStyle(.glass)` + `.buttonBorderShape(.circle)` + `.controlSize(.large)` |
+| Add-sheet type switcher, category tiles selection | `.ffGlassCapsule(interactive: true)` → `.glassEffect(.regular.interactive(), in: Capsule())` |
+| Bottom navigation | Native UIKit `UITabBar` via `UIViewRepresentable`; iOS 26 renders its own Liquid Glass capsule and lens. `badgeValue = "35"` on 账单 |
+| Sheet close / category tabs header buttons | `.buttonStyle(.glass)` + `.buttonBorderShape(.circle)` |
+| Independent add button | `.ffGlassCircle(interactive: true)`, 60 × 60 |
 | Save button | `.buttonStyle(.glassProminent)` + `.tint(FinFlowColor.brand)` |
-| Grouped glass helper | `GlassEffectContainer(spacing:)` in `FinFlowGlassGroup` (not used by the native tab bar) |
-| Fallbacks | opaque surface when Reduce Transparency is on; `ultraThinMaterial` + edge highlight on iOS 17–25 for the SwiftUI glass surfaces |
+| Grouped glass helper | `GlassEffectContainer(spacing:)` in `FinFlowGlassGroup` |
+| Fallbacks | opaque surface under Reduce Transparency; `ultraThinMaterial` + edge highlight on iOS 17–25 for SwiftUI glass surfaces |
 
-The balance card, content cards, rows, amounts and charts are deliberately **not** glass. This keeps financial data legible and keeps glass on the interaction layer, as described in `DESIGN.md`.
+The balance hero, content cards, rows, amounts and charts are deliberately **not** glass. The rotating glow border and tilt sheen are motion/edge effects, not a substitute for Liquid Glass.
 
 ## Architecture
 
 ```
 FinFlow/
-├─ FinFlow.xcodeproj/                 Open this in Xcode 26+
+├─ FinFlow.xcodeproj/                 Open in Xcode 26+
 ├─ FinFlow/
 │  ├─ App/                            FinFlowApp, RootView
-│  ├─ DesignSystem/                   tokens, glass modifier, shared press styles, FlowField, MoneyText
-│  ├─ Models/                         Account, Category, Transaction, Transfer, UserProfile, LedgerEntry
+│  ├─ DesignSystem/                   tokens, glass, press styles, interactions, charts helper, MoneyText
+│  ├─ Models/                         Account, Category, Transaction, Transfer, UserProfile, Budget, LedgerEntry
 │  ├─ Data/                           FinanceCalculator, SeedData, FinFlowFormat
 │  ├─ Features/
-│  │  ├─ Home/                        HomeView + HomeViewModel + dashboard cards + LedgerRow
-│  │  ├─ AddTransaction/              sheet + pickers + category tile
-│  │  ├─ Shared/                      asset, entry detail and finance-pulse sheets
-│  │  ├─ Navigation/                  AppTab, FloatingTabBar
-│  │  └─ Placeholder/                 honest next-phase tabs
+│  │  ├─ Home/                        HomeView, HomeViewModel, hero cards, budget capsule, trend
+│  │  ├─ Transactions/                TransactionsView, CategoryManagementView
+│  │  ├─ Accounts/                    AccountsView + account editor
+│  │  ├─ Budgets/                     BudgetsView + budget editor
+│  │  ├─ Statistics/                  StatisticsView, MonthlyReportSheet
+│  │  ├─ Profile/                     ProfileView hub + local data drawer
+│  │  ├─ AddTransaction/              add/edit sheet + pickers
+│  │  ├─ Shared/                      asset, entry detail, finance pulse, sheet header
+│  │  └─ Navigation/                  AppTab, FloatingTabBar
 │  └─ Resources/                      Assets.xcassets, AppIcon
-├─ FinFlowTests/                      XCTest / SwiftData tests (5)
-├─ FinFlowUITests/                    XCUITests: add-expense flow + native tab bar (2)
-├─ .github/workflows/ios-ci.yml       macOS 26 + Xcode 26 CI, tests and simulator captures
-├─ .github/workflows/native-capture.yml  Dispatch-only: build + capture one tab when a capture is missing
-├─ .github/workflows/ios-release.yml  Xcode 27 Release Archive + IPA (signed if secrets configured, otherwise unsigned)
-├─ preview/native/                    Organized native simulator screenshots + operation GIF/MP4
-├─ preview/device/                    Real iPhone 18 Pro Max (iOS 27.3) verification screenshots + iCast live window
-├─ preview/                           Browser design-QA mirror (separate from the app) + legacy native copies
-├─ design/app-icon.html               App icon source
+├─ FinFlowTests/                      XCTest / SwiftData tests (7)
+├─ FinFlowUITests/                    XCUITests (4)
+├─ .github/workflows/ios-ci.yml       Xcode 26 CI, tests + comprehensive simulator captures
+├─ .github/workflows/ios-release.yml  Xcode 27.3 Release Archive + IPA
+├─ .github/workflows/native-capture.yml  Dispatch-only single-tab capture
+├─ preview/native/                    Verified simulator screenshots + recording
+├─ preview/device/                    Historical real-device evidence (builds 3/5)
+├─ preview/                           Browser design-QA mirror (separate, stale)
 ├─ scripts/generate_xcodeproj.mjs     Reproducible project file generator
-├─ DESIGN.md                          Design contract / tokens / glass rules
-├─ docs/PHASE_1.md                    Detailed scope, verification and next steps
-├─ docs/NATIVE_AUDIT.md               Liquid Glass API audit, source map and simulator verification evidence
-└─ docs/RELEASE_AND_DEVICE.md         Release Archive/IPA pipeline, signing requirements, real-device results
+├─ DESIGN.md                          Design contract / tokens / glass / interactions
+├─ docs/PHASE_2_3.md                  Phase 2/3 implementation, tests and limitations
+├─ docs/NATIVE_AUDIT.md               Liquid Glass API audit and verification history
+└─ docs/RELEASE_AND_DEVICE.md         Release pipeline, signing requirements, device results
 ```
 
-- **Presentation** — SwiftUI views, small components, `HomeViewModel` deriving a `HomeSnapshot` from the query arrays.
-- **Business** — `FinanceCalculator` (pure money math) + add-sheet validation + formatting.
-- **Data** — SwiftData models and repositories are the single source of truth. Every screen reads the same store; nothing holds a second copy of totals.
-- **Money** — all stored amounts and balance math use `Decimal`. `Double` is only used for savings-rate display and Swift Charts plotting after `Decimal` aggregation.
+- **Presentation**: SwiftUI views; `HomeViewModel` derives a `HomeSnapshot` from query arrays; management screens compute progress from the same queried ledger.
+- **Business**: `FinanceCalculator` holds pure money math (balances, summaries, trends, category breakdown, monthly totals, budget snapshots/active budgets/history) and is unit-tested.
+- **Data**: SwiftData models are the single source of truth. No screen keeps a second copy of totals.
+- **Money**: stored amounts and balance math use `Decimal`. `Double` appears only for ratios and Swift Charts plotting after Decimal aggregation.
 
 ### Data rules
 
@@ -94,23 +125,31 @@ account.balance = initialBalance
                + Σ incoming transfers
 ```
 
-`TransactionKind.transfer` is not used for stored transactions; transfers have their own `Transfer` entity. This makes double-counting structurally impossible in the summary functions, not just a UI convention.
+`TransactionKind.transfer` is not used for stored transactions; transfers have their own `Transfer` entity, so double-counting is structurally impossible in summary functions.
 
-### Seed ledger
+Budget rules:
+```
+active budgets for month M = latest budget per scope with startMonth < end(M)
+overall spent = Σ expense in M
+category spent = Σ expense in M with category id
+ratio = spent / limit; near limit when ratio >= 0.8; exceeded when spent > limit
+```
 
-Inserted once, locally: 4 accounts, 19 categories, 24 transactions, 1 transfer, 1 profile. No network, no bank connection, no analytics SDK.
+### Seed ledger (fresh install)
+
+4 accounts, 19 categories, 24 transactions, 1 transfer, 1 profile, 3 budgets (总预算 ¥3,800, 餐饮美食 ¥300, 购物消费 ¥450).
 
 - Total balance **¥28,560.00**
 - This month income **¥8,500.00**, expense **¥3,240.00**, net **¥5,260.00**, savings rate **61.9%**
 - Previous month net **¥200.00** (income ¥7,800.00, expense ¥7,600.00)
 - Account balances: 招行储蓄卡 ¥25,500.00 · 微信钱包 ¥1,188.00 · 支付宝 ¥1,372.00 · 现金 ¥500.00
+- Seeded overall budget is 85% used and shopping budget 86% used, so near-limit alerts/glow are visible immediately.
 
 ## Open, run and test
 
 Requirements:
-
-- macOS with **Xcode 26 or newer** (the iOS 26 SDK is required for `.glassEffect`, `.glass` and `.glassProminent`).
-- Deployment target: **iOS 17.0**; native glass on iOS 26+, system-material fallback on earlier systems.
+- macOS with **Xcode 26 or newer** (iOS 26 SDK required for `.glassEffect`, `.glass`, `.glassProminent`).
+- Deployment target **iOS 17.0**; Swift language mode **5.0**; native glass on iOS 26+, system-material fallback below.
 - No third-party packages.
 
 ```bash
@@ -119,84 +158,50 @@ open FinFlow.xcodeproj
 
 Select the **FinFlow** scheme and an iPhone simulator, then Run. For a physical device choose your team under Signing & Capabilities. Run tests with **Product › Test** (⌘U).
 
-If source files are added or removed, regenerate the checked-in project:
+After adding/removing Swift files, regenerate the checked-in project:
 
 ```bash
 node scripts/generate_xcodeproj.mjs
 ```
 
-The project file is checked in; XcodeGen is not required.
-
 ## Verification
 
-There is no macOS host in the local Windows workspace, so native iOS builds and simulator verification run through GitHub Actions on a genuine Apple toolchain. The baseline simulator table below uses Xcode 26.6; the Xcode 27.3 Release/real-device pipeline is documented after it.
+There is no macOS host in the local Windows workspace, so native builds and simulator verification run through GitHub Actions on Apple toolchains.
 
 | Item | Verified result |
 | --- | --- |
-| Runner | GitHub-hosted `macos-26-arm64`, macOS 26.7.3 |
-| Xcode | **Xcode 26.6** (17F113) |
-| Xcode build SDK | **iphonesimulator 26.5** (`iPhoneSimulator26.5.sdk`) |
-| Simulator | iPhone 17 Pro, iOS 26.5 runtime (23F77), 402 × 874 pt; captures are 1206 × 2622 px |
+| Baseline CI runner | GitHub-hosted `macos-26-arm64` |
+| Xcode (CI) | **Xcode 26.6 (17F113)**, iphonesimulator 26.5 SDK |
+| Simulator | iPhone 17 Pro, iOS 26.5 runtime, 402 × 874 pt |
 | Deployment target | **iOS 17.0**; `SWIFT_VERSION = 5.0` |
-| App target | Builds and launches successfully with the iOS 26.5 SDK |
-| XCTest | 5 unit tests, 0 failures — `TEST SUCCEEDED` |
-| XCUITest | 2 tests passed — add-expense flow (18.124 s; 15.897 s when rerun for recording) and native tab bar flow (19.404 s): verifies `app.tabBars` exists with four tab identifiers, switches 账单/统计/我的/首页, and checks the independent add button opens the sheet |
-| Latest Xcode 26.6 CI run | [Actions run 50749132919](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50749132919) — commit `32c6f6c`, push, **success**; 5 unit + 2 XCUITest pass, new native-tab-bar simulator captures and recording |
-| Xcode 27.3 Release pipeline | [Actions run 50749132810](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50749132810) — commit `32c6f6c`, **success**. Xcode **27.3 (27C47)**, **iphoneos 27.3**; 5 unit + 2 XCUITest passed on iOS 27.2 simulator (iPhone 18 Pro Max); `ARCHIVE SUCCEEDED` for Release / generic iOS. Artifact `finflow-ipa-3-1` is **unsigned** (no Apple Developer signing secrets configured yet) and contains the `.ipa`, `.xcarchive` and metadata. |
-| Real-device verification | **Passed on iPhone 18 Pro Max, iOS 27.3**, build 3 — local Sideloadly signing of the Release archive, installed as `com.finflow.app.SM72878BYQ`; native 4-tab `UITabBar` + independent `.glass` add button rendered, tabs switch with the native selection lens, add sheet opens, scrolled content clears the bar, dark mode verified. Evidence: [`preview/device/`](preview/device/README.md). |
-| Targeted stats capture | [Actions run 50751193566](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/50751193566) — commit `32c6f6c`, `workflow_dispatch`, **success**; captured the Statistics tab light/dark with the new native tab bar. The test suite was **not** rerun. |
+| Unit tests | **7 tests, 0 failures** — seed integrity, transfer rules, Decimal precision, delete rollback, 7-day trend boundaries, degraded everyday spending, category breakdown + budget status/history/monthly totals |
+| UI tests | **4 tests, 0 failures** — add expense and balance update; native tab bar tabs/add button; degraded mode; Phase 2/3 flow (transactions calendar/search/income filter → statistics monthly report → profile budget and accounts sheets) |
+| Latest verified Xcode 26.6 CI | [Actions run 51250340040](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/51250340040) — commit `7335ef0`, **success**; 7 unit + 4 UI tests, 20 simulator screenshots plus the add-flow recording. Artifact `finflow-ios-ci-artifacts` (`17628950527`). |
+| Latest verified Release pipeline | [Actions run 51250340024](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/51250340024) — commit `7335ef0`, **success**; Xcode **27.3 (27C47)**, iphoneos **27.3**; 7 unit + 4 UI tests on iOS 27.2 Simulator; `ARCHIVE SUCCEEDED`; artifact `finflow-ipa-9-1` (`17627419141`, **unsigned**) and test results (`17628587716`). |
+| Simulator evidence inspected | `home-light/dark` (nav capsule + `+` aligned, full-width tab slot), `transactions-light/dark`, `transactions-calendar-light`, `statistics-light/dark`, `report-light`, `profile-light/dark`, `accounts-light`, `budgets-light`, `categories-light`, add-entry shots, bottom-nav crops. |
+| Real device | **Not performed this round** (simulator-only request). Earlier build 3/5 real-device evidence remains in `preview/device/`; no CI-signed IPA exists because no Apple Developer signing secrets are configured. |
 
-Release/signing details, required GitHub Actions secrets and the local fallback are in [`docs/RELEASE_AND_DEVICE.md`](docs/RELEASE_AND_DEVICE.md). The latest CI artifact (commit `32c6f6c`, run `50749132810`) is downloaded from [the artifact API](https://api.github.com/repos/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/artifacts/17415776844/zip) with GitHub authentication. It is still **unsigned**, because no Apple Developer signing secrets are configured; the device build was signed locally with Sideloadly.
+### Verification gap (billing limit)
 
-The organized simulator capture set is in `preview/native/` (see its [README](preview/native/README.md) for provenance):
+A follow-up polish commit **`21133d2`** ("Polish calendar selection and verify interaction flows") adds: calendar auto-selects the most recent day with entries; Home budget capsule expansion + entry-detail navigation steps in UI tests; DEBUG scroll hooks for expanded drawer captures; CI capture additions. Both workflow runs for that commit failed **before any job started** with the GitHub annotation:
 
-- `home-light.png`, `home-dark.png` — new native `UITabBar` with badge `35` and independent glass `+`
-- `add-entry-empty-light.png` (empty, disabled save state)
-- `add-entry-filled-light.png` (¥35 prefilled, enabled glass save state)
-- `add-entry-transfer-light.png`
-- `add-entry-filled-dark.png`
-- `statistics-light.png`, `statistics-dark.png` — **the current Statistics placeholder** (Phase 3), now with the native tab bar
-- `bottom-navigation-light.png`, `bottom-navigation-dark.png` — bottom 500 px crops of the new Home captures showing the native tab bar
-- `operation-add-expense.gif`, `operation-add-expense.mp4` — trimmed real simulator recording of the XCUITest add-expense flow on the new build
+> The job was not started because recent account payments have failed or your spending limit needs to be increased.
 
-Home/add screenshots and the add-flow recording come from run `50749132919` (commit `32c6f6c`); the Statistics captures come from run `50751193566`. Bottom-navigation images are crops, not separate simulator captures. Earlier simulator evidence remains under `preview/screenshots/` and `preview/screenshots/native-*.png`.
+So the verified source/evidence above is commit **`7335ef0`**. The polish commit is source-reviewed only and needs a CI rerun once the account billing/spending limit is resolved. Screenshots in `preview/native/` are from the verified run; they do not include the unverified drawer-expanded captures.
 
-Local checks on the current tree:
+### Manual review notes on the verified simulator captures
+- Native tab bar: the glass capsule now occupies the full width left of the plus button, and the plus circle's center is visually aligned with the capsule center; four tab items have comfortable spacing in light and dark.
+- Transactions list, filters, search, month calendar, summary strip, day groups and row amounts render correctly with safe bottom clearance.
+- Statistics summary, donut/legend, month report, Accounts, Budgets (overall + category, near-limit glow, history, fixed bottom action) and Category management render in light/dark without obvious layout defects.
+- Known limitation: the captured Xcode 26 screens were mainly top-of-page; off-screen interactions (tilt during drag, chart scrub readout, drawer expansion, full history chart, zoom transition) are implemented and mostly covered by logic/UI flow, not by automated animation-curve assertions. Reduce Motion / Reduce Transparency / VoiceOver / large Dynamic Type and iOS 17–25 fallbacks are not simulator-verified.
 
-- All **36** Swift files (34 app + 1 unit test + 1 UI test) parse with a tree-sitter Swift grammar: 0 syntax errors.
-- `project.pbxproj` parses with the `xcode` npm parser: **3** native targets, **36** Swift references, and **0** references to `preview/`.
-- CI compile commands show `-target arm64-apple-ios17.0-simulator`; the project file sets `IPHONEOS_DEPLOYMENT_TARGET = 17.0`.
-- Browser QA mirror screenshots were inspected at 393×852, 375×812 and 430×932, light and dark.
-- JavaScript syntax checks for the preview and project generator pass.
+Release/signing details are in [`docs/RELEASE_AND_DEVICE.md`](docs/RELEASE_AND_DEVICE.md). The Release IPA is unsigned because no Apple Developer secrets exist; earlier device builds were signed locally with a free Apple ID and remained 7-day ephemeral.
 
-Still **not** verified:
-
-- iOS 17–25 fallback rendering; CI runs on Xcode 26.6 / iOS 26.5 and Xcode 27.3 / iOS 27.2 simulators, and the real device is iOS 27.3.
-- Reduce Motion / Reduce Transparency, VoiceOver and large Dynamic Type at accessibility sizes.
-- Remaining UI automation: income and transfer entry, tags, `PhotosPicker`, date/time pickers, edit/delete, and transfer balance checks. The expense add flow and decimal-keyboard entry are covered by XCUITest.
-- In-simulator relaunch persistence automation (the real-device relaunch was verified via native tooling; the XCTest UI flow still asserts only the in-session save).
-- **CI-signed IPA** — the workflow currently exports an unsigned Release IPA because no Apple Developer signing secrets are configured. Local Sideloadly signing produced an installable build for the real-device checks.
-- App Store validation/upload and long-duration stability on device.
-- Automated assertions for the native lens animation curve — XCUITest asserts the native tab bar, tab switching and independent add button; the system-rendered lens stretch/squeeze is evidenced by the real-device screen recording (`preview/device/native-tabbar-lens.mp4`) and simulator captures.
-
-Three `FINFLOW_DEBUG_*` environment hooks used for deterministic simulator captures are compiled only under `#if DEBUG` and never run in Release: `FINFLOW_DEBUG_SELECT_TAB` (choose the initial tab), `FINFLOW_DEBUG_OPEN_ADD` (open the add sheet) and `FINFLOW_DEBUG_AMOUNT` (prefill an amount). Both the Xcode 26.6 CI run (`50749132919`) and the Xcode 27.3 Release run (`50749132810`) on commit `32c6f6c` executed the tests with these hooks present; the simulator screenshots use the tab/open/amount hooks.
-
-## Browser design-QA mirror
-
-[`preview/index.html`](preview/index.html) is a **separate browser mirror** for layout review on Windows. It is excluded from the Xcode target (0 references in `project.pbxproj`) and its CSS `backdrop-filter` is not native Liquid Glass.
-
-```bash
-cd preview
-node serve.mjs        # http://127.0.0.1:4173/
-```
-
-The mirror keeps its own in-memory JS ledger that resets on reload. It matches the native seed values, and the add flow updates the visible total, expense and recent row (verified with Playwright: input `35` → save → total ¥28,525.00, expense ¥3,275.00, net ¥5,225.00). It cannot read or mutate the app's SwiftData store, so it cannot conflict with native data. The browser mirror still depicts the earlier custom-dock prototype; it has not been updated to the native `UITabBar` design and remains supplementary only. Native simulator evidence lives only in `preview/native/` and the legacy native captures; real-device evidence lives in `preview/device/`.
+Screenshots and evidence provenance is documented in [`preview/native/README.md`](preview/native/README.md). The browser design-QA mirror (`preview/index.html`) remains a separate, stale prototype with CSS glass; it is not acceptance evidence.
 
 ## Next phases
 
-Phase 2: full Transactions tab with date-grouped list, calendar ledger, search and filters, category management, edit/delete flows.
-Phase 3: accounts management, budgets (overall + category with alerts/history), asset calculations, statistics hub + monthly reports.
-Phase 4: savings goals, subscriptions, debt/credit cards, AI assistant with explicit confirmation boundaries, import/export/backup.
-Phase 5: consistency and UI test passes, performance, dark-mode, accessibility and data-recovery verification.
+- Phase 4: savings goals, subscriptions, debt/credit-card workflows, import/export/backup, optional AI assistant with explicit confirmation boundaries.
+- Phase 5: consistency and UI-test passes, performance profiling, dark-mode, accessibility (VoiceOver, large Dynamic Type, Reduce Motion/Transparency), iOS 17–25 fallback verification and data-recovery tests.
 
-No AI bank-connectivity is claimed or implemented. No external bill upload happens without explicit user action.
+Tests and simulator evidence are refreshed through the GitHub Actions workflows; see `docs/PHASE_2_3.md` for details and the billing caveat on the final polish commit.

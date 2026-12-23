@@ -5,6 +5,8 @@ This document records what is actually in the native project, which Apple APIs t
 > **Release / real-device update (2026-12-21):** sections 1–6 below describe the Phase 1 audit. The Xcode 27.3 Release Archive + IPA workflow, signing requirements and successful iPhone 18 Pro Max (iOS 27.3) verification are recorded in [`RELEASE_AND_DEVICE.md`](RELEASE_AND_DEVICE.md).
 >
 > **Native tab bar redesign (commit `32c6f6c`, 2026-12-21):** the custom SwiftUI floating Dock has been replaced by a native UIKit `UITabBar` (four items) bridged with `UIViewRepresentable`, plus an independent SwiftUI `.buttonStyle(.glass)` circular `+` button. The 账单 tab uses `tabBarItem.badgeValue = "35"`. The tables and notes below have been updated for that change; real-device evidence for the new bar is in [`../preview/device/README.md`](../preview/device/README.md).
+>
+> **Phase 2/3 update (commit `7335ef0`, 2026-12-23):** Transactions, Statistics and Profile are now real screens backed by SwiftData (no placeholder tabs). The navigation width/height fix, budgets, accounts, category management, monthly report and interaction layer are verified in section 8; phase history notes in sections 1–7 that mention placeholders apply only to earlier commits. See [`PHASE_2_3.md`](PHASE_2_3.md).
 
 ## 1. Native source organization
 
@@ -142,3 +144,24 @@ The bottom navigation was replaced with a native UIKit `UITabBar` bridged by `UI
 | UI test for new behavior | `testNativeTabBarSwitchesTabsAndKeepsAddButtonAvailable` asserts `app.tabBars.firstMatch` exists with `tab.home` / `tab.transactions` / `tab.statistics` / `tab.profile` identifiers, tab content switching, independent add button, and that it opens the add-entry sheet. Passed in both Xcode 26.6 and Xcode 27.3 CI runs. |
 
 Real-device interactions were performed through CoreDevice HID (`core-device hid` / `universal-hid-service`) and captured with `core-device screen-capture`; iCast was verified as the live viewer in `preview/device/icast-live-window.png`. The system-owned lens animation was recorded on the device, and the recording was inspected frame-by-frame (contact sheet included in `preview/device/`). Exact animation curves are not asserted by automated tests.
+
+## 8. Phase 2/3 verification and navigation polish (commit `7335ef0`)
+
+Sections 1–7 above are the Phase 1 / native tab bar history. The verified Phase 2/3 feature run is:
+
+| Check | Result |
+| --- | --- |
+| Xcode 26.6 / iOS 26.5 Simulator CI | [Run 51250340040](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/51250340040), commit `7335ef0`, **success**. 7 unit tests + 4 XCUITests, 0 failures. 20 simulator screenshots and the add-flow recording uploaded (`finflow-ios-ci-artifacts`, id `17628950527`). |
+| Xcode 27.3 / iphoneos 27.3 Release pipeline | [Run 51250340024](https://github.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/actions/runs/51250340024), commit `7335ef0`, **success**. Tests passed on iOS 27.2 simulator; Release archive + unsigned IPA uploaded as `finflow-ipa-9-1` (id `17627419141`); test results `finflow-release-test-results-9-1` (id `17628587716`). |
+| Navigation width/height fix | In `FloatingTabBar.swift`, the native `UITabBar` is rendered `slotWidth + 2 × 24 pt` inside a slot-width ZStack; the independent `+` gets a 6 pt upward optical lift. Verified visually in `preview/native/home-light.png`, `home-dark.png` and `bottom-navigation-*.png`: the glass capsule now fills the left slot and the `+` is vertically centered with it. |
+| Shared-element navigation | Transactions rows use `.matchedTransitionSource` + `.navigationTransition(.zoom(sourceID:in:))` on iOS 18+; UI test only asserts the destination appears, not the mid-transition frames. |
+| New models/schema | Additive `Budget` entity included in app and test schemas; seed inserts 3 budgets. Clean simulator installs passed; migration of an existing on-device store was not tested this round. |
+| Release bundle signing | Still **unsigned** in CI (no Apple Developer secrets). No real-device deployment was performed for this round, per request. |
+
+### Billing-limited follow-up (`21133d2`)
+
+Commit `21133d2` ("Polish calendar selection and verify interaction flows") adds calendar default selection, extra XCUITest steps for the Home budget capsule and entry-detail navigation, DEBUG scroll hooks for expanded drawer captures, and CI capture updates. Its runs (`51252493157` CI, `51252493161` Release) failed before any job started. The check-run annotation is:
+
+> The job was not started because recent account payments have failed or your spending limit needs to be increased.
+
+The verified source/evidence therefore corresponds to `7335ef0`. Re-run the workflows after the account spending limit is resolved; see [`PHASE_2_3.md`](PHASE_2_3.md) for what the follow-up changes and what still needs capture.
