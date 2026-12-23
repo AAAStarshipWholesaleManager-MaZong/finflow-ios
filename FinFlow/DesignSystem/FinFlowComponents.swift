@@ -57,17 +57,11 @@ struct FFPrimaryButtonStyle: ButtonStyle {
             .foregroundStyle(Color.white)
             .background(
                 RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [tint, tint.opacity(0.84)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
+                    .fill(tint)
             )
             .opacity(configuration.isPressed ? 0.86 : 1)
             .scaleEffect(configuration.isPressed ? 0.99 : 1)
-            .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
+            .animation(FinFlowMotion.quick, value: configuration.isPressed)
     }
 }
 
@@ -187,55 +181,90 @@ struct FinFlowDivider: View {
     var body: some View {
         Rectangle()
             .fill(FinFlowColor.hairline)
-            .frame(height: 0.8)
+            .frame(height: 0.5)
             .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Section heading
+
+/// Shared section heading language: one medium-weight title, optional quiet
+/// secondary caption and optional trailing action. No icons, capsules or
+/// decorative eyebrow labels.
+struct FFSectionHeader<Trailing: View>: View {
+    let title: String
+    var subtitle: String?
+    @ViewBuilder var trailing: () -> Trailing
+
+    init(
+        _ title: String,
+        subtitle: String? = nil,
+        @ViewBuilder trailing: @escaping () -> Trailing
+    ) {
+        self.title = title
+        self.subtitle = subtitle
+        self.trailing = trailing
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: FinFlowLayout.groupSpacing) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(FinFlowFont.title)
+                    .foregroundStyle(FinFlowColor.ink)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(FinFlowFont.caption)
+                        .foregroundStyle(FinFlowColor.textSecondary)
+                }
+            }
+            Spacer(minLength: FinFlowLayout.tightSpacing)
+            trailing()
+        }
+    }
+}
+
+extension FFSectionHeader where Trailing == EmptyView {
+    init(_ title: String, subtitle: String? = nil) {
+        self.init(title, subtitle: subtitle) { EmptyView() }
+    }
+}
+
+// MARK: - Slim progress bar
+
+/// Native-feeling progress bar used for budgets and savings rate. Track uses a
+/// system fill and the fill is a single flat tint rather than a gradient.
+struct FFProgressBar: View {
+    let progress: Double
+    var tint: Color = FinFlowColor.brand
+    var height: CGFloat = 5
+
+    var body: some View {
+        GeometryReader { proxy in
+            let width = max(proxy.size.width, 1)
+            let clamped = min(max(progress, 0), 1)
+            ZStack(alignment: .leading) {
+                Capsule(style: .continuous)
+                    .fill(FinFlowColor.surfaceMuted)
+                Capsule(style: .continuous)
+                    .fill(tint)
+                    .frame(width: max(height, width * clamped))
+            }
+        }
+        .frame(height: height)
+        .accessibilityHidden(true)
     }
 }
 
 // MARK: - Ambient background
 
+/// Deliberately flat system background. The old radial colour washes were
+/// removed so financial data sits on a calm canvas in both appearances.
 struct FinFlowBackground: View {
-    @Environment(\.colorScheme) private var colorScheme
-
     var body: some View {
-        GeometryReader { proxy in
-            ZStack {
-                FinFlowColor.background
-
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [
-                                FinFlowColor.brand.opacity(colorScheme == .dark ? 0.22 : 0.19),
-                                FinFlowColor.brand.opacity(0.04),
-                                .clear
-                            ],
-                            center: .center,
-                            startRadius: 0,
-                            endRadius: 230
-                        )
-                    )
-                    .frame(width: 520, height: 520)
-                    .position(x: proxy.size.width - 16, y: -26)
-
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [
-                                Color(hex: 0x60A5FA).opacity(colorScheme == .dark ? 0.10 : 0.11),
-                                .clear
-                            ],
-                            center: .center,
-                            startRadius: 0,
-                            endRadius: 210
-                        )
-                    )
-                    .frame(width: 460, height: 460)
-                    .position(x: 6, y: proxy.size.height * 0.58)
-            }
-        }
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
+        FinFlowColor.background
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
     }
 }
 

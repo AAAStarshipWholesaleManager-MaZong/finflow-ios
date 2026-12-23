@@ -18,7 +18,7 @@ struct CategoryManagementView: View {
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
-            .background(FinFlowColor.background.ignoresSafeArea())
+            .background(FinFlowColor.groupedBackground.ignoresSafeArea())
             .navigationTitle("分类管理")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -122,24 +122,25 @@ private struct CategoryManageRow: View {
     var body: some View {
         HStack(spacing: FinFlowLayout.groupSpacing) {
             Image(systemName: category.icon)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 36, height: 36)
-                .background(
-                    RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                        .fill(tint.opacity(0.12))
-                )
+                .font(.system(size: 15, weight: .regular))
+                .foregroundStyle(FinFlowColor.textSecondary)
+                .frame(width: 24)
 
             Text(category.name)
                 .font(FinFlowFont.label)
                 .foregroundStyle(FinFlowColor.ink)
 
-            Spacer()
+            Spacer(minLength: FinFlowLayout.tightSpacing)
+
+            Circle()
+                .fill(tint)
+                .frame(width: 7, height: 7)
+                .opacity(0.85)
 
             if category.isDefault {
                 Text("默认")
                     .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textTertiary)
+                    .foregroundStyle(FinFlowColor.textSecondary)
             }
         }
         .contentShape(Rectangle())
@@ -179,8 +180,8 @@ private struct CategoryEditorSheet: View {
     ]
 
     private static let colorChoices = [
-        "#F97316", "#3B82F6", "#EC4899", "#14B8A6", "#8B5CF6", "#64748B",
-        "#EF4444", "#6366F1", "#0EA5E9", "#22C55E", "#F59E0B", "#10B981"
+        "#1F6F60", "#4E7A72", "#6F8F86", "#8B7B69",
+        "#A65555", "#586A86", "#6B6F8A", "#6F7680"
     ]
 
     init(target: CategoryEditorTarget) {
@@ -189,8 +190,8 @@ private struct CategoryEditorSheet: View {
         case .new(let kind):
             _name = State(initialValue: "")
             _kind = State(initialValue: kind)
-            _icon = State(initialValue: "tag.fill")
-            _colorHex = State(initialValue: "#10B981")
+            _icon = State(initialValue: "tag")
+            _colorHex = State(initialValue: "#1F6F60")
         case .edit(let category):
             _name = State(initialValue: category.name)
             _kind = State(initialValue: category.kind)
@@ -201,20 +202,15 @@ private struct CategoryEditorSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
-                    VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
-                        Text("名称")
-                            .font(FinFlowFont.caption)
-                            .foregroundStyle(FinFlowColor.textSecondary)
-                        TextField("分类名称", text: $name)
-                            .font(FinFlowFont.body)
-                            .foregroundStyle(FinFlowColor.ink)
-                            .padding(FinFlowLayout.groupSpacing)
-                            .ffInputCard()
-                    }
+            Form {
+                Section("名称") {
+                    TextField("分类名称", text: $name)
+                        .font(FinFlowFont.body)
+                        .foregroundStyle(FinFlowColor.ink)
+                }
 
-                    if case .new = target {
+                if case .new = target {
+                    Section("类型") {
                         Picker("类型", selection: $kind) {
                             ForEach([TransactionKind.expense, .income]) { option in
                                 Text(option.title).tag(option)
@@ -222,73 +218,74 @@ private struct CategoryEditorSheet: View {
                         }
                         .pickerStyle(.segmented)
                     }
+                }
 
-                    VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
-                        Text("图标")
-                            .font(FinFlowFont.caption)
-                            .foregroundStyle(FinFlowColor.textSecondary)
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: FinFlowLayout.tightSpacing), count: 4), spacing: FinFlowLayout.tightSpacing) {
-                            ForEach(Self.iconChoices, id: \.self) { choice in
-                                Button {
-                                    icon = choice
-                                    FinFlowHaptics.selection()
-                                } label: {
-                                    Image(systemName: choice)
-                                        .font(.system(size: 17, weight: .semibold))
-                                        .foregroundStyle(Color(hexString: colorHex))
-                                        .frame(maxWidth: .infinity)
-                                        .frame(height: 46)
-                                        .background(
-                                            RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                                                .fill(icon == choice ? Color(hexString: colorHex).opacity(0.14) : FinFlowColor.surface)
-                                        )
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                                                .strokeBorder(icon == choice ? Color(hexString: colorHex).opacity(0.6) : FinFlowColor.hairline, lineWidth: icon == choice ? 1.2 : 0.8)
-                                        )
-                                }
-                                .buttonStyle(FFPressableStyle())
+                Section("图标") {
+                    LazyVGrid(
+                        columns: Array(repeating: GridItem(.flexible(), spacing: FinFlowLayout.tightSpacing), count: 5),
+                        spacing: FinFlowLayout.tightSpacing
+                    ) {
+                        ForEach(Self.iconChoices, id: \.self) { choice in
+                            Button {
+                                icon = choice
+                                FinFlowHaptics.selection()
+                            } label: {
+                                Image(systemName: choice)
+                                    .font(.system(size: 17, weight: .regular))
+                                    .foregroundStyle(icon == choice ? FinFlowColor.brandInk : FinFlowColor.textSecondary)
+                                    .frame(maxWidth: .infinity)
+                                    .frame(height: 40)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
+                                            .fill(icon == choice ? FinFlowColor.brand.opacity(0.12) : Color.clear)
+                                    )
                             }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(choice)
+                            .accessibilityAddTraits(icon == choice ? .isSelected : [])
                         }
                     }
+                    .padding(.vertical, FinFlowLayout.microSpacing)
+                }
 
-                    VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
-                        Text("颜色")
-                            .font(FinFlowFont.caption)
-                            .foregroundStyle(FinFlowColor.textSecondary)
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: FinFlowLayout.tightSpacing), count: 6), spacing: FinFlowLayout.tightSpacing) {
-                            ForEach(Self.colorChoices, id: \.self) { hex in
-                                Button {
-                                    colorHex = hex
-                                    FinFlowHaptics.selection()
-                                } label: {
-                                    Circle()
-                                        .fill(Color(hexString: hex))
-                                        .frame(width: 34, height: 34)
-                                        .overlay(
-                                            Circle()
-                                                .strokeBorder(FinFlowColor.surface, lineWidth: colorHex == hex ? 3 : 0)
-                                        )
-                                        .frame(height: 44)
-                                }
-                                .buttonStyle(FFPressableStyle())
-                                .accessibilityLabel("颜色 \(hex)")
-                                .accessibilityAddTraits(colorHex == hex ? .isSelected : [])
+                Section("颜色") {
+                    LazyVGrid(
+                        columns: Array(repeating: GridItem(.flexible(), spacing: FinFlowLayout.groupSpacing), count: 8),
+                        spacing: FinFlowLayout.tightSpacing
+                    ) {
+                        ForEach(Self.colorChoices, id: \.self) { hex in
+                            Button {
+                                colorHex = hex
+                                FinFlowHaptics.selection()
+                            } label: {
+                                Circle()
+                                    .fill(Color(hexString: hex))
+                                    .frame(width: 26, height: 26)
+                                    .overlay(
+                                        Circle()
+                                            .strokeBorder(FinFlowColor.ink, lineWidth: colorHex == hex ? 2 : 0)
+                                            .padding(-4)
+                                    )
+                                    .frame(width: 36, height: 36)
                             }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("颜色 \(hex)")
+                            .accessibilityAddTraits(colorHex == hex ? .isSelected : [])
                         }
                     }
+                    .padding(.vertical, FinFlowLayout.microSpacing)
+                }
 
-                    if let errorMessage {
+                if let errorMessage {
+                    Section {
                         Text(errorMessage)
                             .font(FinFlowFont.caption)
                             .foregroundStyle(FinFlowColor.expense)
                     }
                 }
-                .padding(.horizontal, FinFlowLayout.pageHorizontal)
-                .padding(.top, FinFlowSpacing.md)
-                .padding(.bottom, FinFlowSpacing.xl)
             }
-            .background(FinFlowColor.background.ignoresSafeArea())
+            .scrollContentBackground(.hidden)
+            .background(FinFlowColor.groupedBackground.ignoresSafeArea())
             .navigationTitle(isEditing ? "编辑分类" : "新增分类")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -302,8 +299,8 @@ private struct CategoryEditorSheet: View {
             }
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
-            .presentationCornerRadius(32)
-            .presentationBackground(FinFlowColor.background)
+            .presentationCornerRadius(24)
+            .presentationBackground(FinFlowColor.groupedBackground)
         }
     }
 

@@ -4,7 +4,6 @@ import SwiftUI
 struct AccountsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Query(sort: \Account.createdAt) private var accounts: [Account]
     @Query(sort: \Transaction.date, order: .reverse) private var transactions: [Transaction]
@@ -17,31 +16,43 @@ struct AccountsView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                FinFlowBackground()
+                FinFlowColor.groupedBackground.ignoresSafeArea()
 
-                ScrollView {
-                    VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
+                List {
+                    Section {
                         summary
-                            .ffStaggeredAppear(0)
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                    }
 
-                        if accounts.isEmpty {
+                    if accounts.isEmpty {
+                        Section {
                             emptyState
-                                .ffStaggeredAppear(1)
-                        } else {
-                            accountList
+                                .listRowBackground(Color.clear)
+                        }
+                    } else {
+                        Section("账户") {
+                            ForEach(accounts) { account in
+                                accountRow(account, balance: balanceMap[account.id] ?? account.initialBalance)
+                                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                        Button(role: .destructive) {
+                                            pendingDelete = account
+                                        } label: {
+                                            Label("删除", systemImage: "trash")
+                                        }
+                                    }
+                            }
                         }
                     }
-                    .padding(.horizontal, FinFlowLayout.pageHorizontal)
-                    .padding(.top, FinFlowLayout.tightSpacing)
-                    .padding(.bottom, FinFlowSpacing.xl)
                 }
-                .scrollIndicators(.hidden)
+                .listStyle(.insetGrouped)
+                .scrollContentBackground(.hidden)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     addButton
                         .padding(.horizontal, FinFlowLayout.pageHorizontal)
                         .padding(.top, FinFlowLayout.tightSpacing)
                         .padding(.bottom, FinFlowLayout.navigationBottomGap)
-                        .background(FinFlowColor.background)
+                        .background(FinFlowColor.groupedBackground)
                 }
             }
             .navigationTitle("账户管理")
@@ -96,48 +107,39 @@ struct AccountsView: View {
             return value < 0 ? partial + value : partial
         }
 
-        return FFTiltPanel(cornerRadius: FinFlowRadius.container) {
-            VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("总资产")
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textSecondary)
-                    Spacer()
-                    Text("\(accounts.count) 个账户")
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textTertiary)
-                }
-
-                MoneyText(
-                    amount: total,
-                    sign: .none,
-                    font: FinFlowFont.amountLarge,
-                    color: FinFlowColor.ink
-                )
-                .accessibilityIdentifier("accounts.total")
-
-                HStack(alignment: .top, spacing: 0) {
-                    summaryMetric(label: "资产", amount: positive, tint: FinFlowColor.ink)
-                    summaryDivider
-                    summaryMetric(label: "负债", amount: negative, tint: negative < 0 ? FinFlowColor.expense : FinFlowColor.ink)
-                }
-
-                Text("总资产 = 各账户初始余额 + 全部收支 ± 账户转账")
+        return VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("总资产")
                     .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(FinFlowColor.textSecondary)
+                Spacer()
+                Text("\(accounts.count) 个账户")
+                    .font(FinFlowFont.caption)
+                    .foregroundStyle(FinFlowColor.textSecondary)
             }
-            .padding(FinFlowLayout.pageHorizontal)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                FinFlowColor.surface,
-                in: RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
+
+            MoneyText(
+                amount: total,
+                sign: .none,
+                font: FinFlowFont.amountHero,
+                color: FinFlowColor.ink
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
-                    .strokeBorder(FinFlowColor.hairline.opacity(0.8), lineWidth: 0.8)
-            )
+            .accessibilityIdentifier("accounts.total")
+
+            FinFlowDivider()
+
+            HStack(alignment: .top, spacing: 0) {
+                summaryMetric(label: "资产", amount: positive, tint: FinFlowColor.ink)
+                summaryDivider
+                summaryMetric(label: "负债", amount: negative, tint: negative < 0 ? FinFlowColor.expense : FinFlowColor.ink)
+            }
+
+            Text("总资产 = 各账户初始余额 + 全部收支 ± 账户转账")
+                .font(FinFlowFont.caption)
+                .foregroundStyle(FinFlowColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(.vertical, FinFlowLayout.tightSpacing)
         .accessibilityIdentifier("accounts.summary")
     }
 
@@ -146,7 +148,7 @@ struct AccountsView: View {
             Text(label)
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
-            MoneyText(amount: amount, sign: .none, font: FinFlowFont.label, color: tint)
+            MoneyText(amount: amount, sign: .none, font: FinFlowFont.strong, color: tint)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -154,97 +156,50 @@ struct AccountsView: View {
     private var summaryDivider: some View {
         Rectangle()
             .fill(FinFlowColor.hairline)
-            .frame(width: 1, height: 30)
+            .frame(width: 0.5, height: 30)
             .padding(.horizontal, FinFlowLayout.groupSpacing)
     }
 
-    // MARK: List
-
-    private var accountList: some View {
-        let balances = balanceMap
-
-        return VStack(spacing: 0) {
-            ForEach(accounts) { account in
-                accountRow(account, balance: balances[account.id] ?? account.initialBalance)
-                    .ffStaggeredAppear(1)
-
-                if account.id != accounts.last?.id {
-                    Rectangle()
-                        .fill(FinFlowColor.hairline)
-                        .frame(height: 0.8)
-                        .padding(.leading, FinFlowLayout.rowIconSize + FinFlowLayout.groupSpacing)
-                }
-            }
-        }
-        .padding(.horizontal, 2)
-    }
+    // MARK: Rows
 
     private func accountRow(_ account: Account, balance: Decimal) -> some View {
-        let tint = Color(hexString: account.colorHex)
+        Button {
+            FinFlowHaptics.selection()
+            editorTarget = .edit(account)
+        } label: {
+            HStack(spacing: FinFlowLayout.groupSpacing) {
+                Image(systemName: account.icon)
+                    .font(.system(size: 16, weight: .regular))
+                    .foregroundStyle(FinFlowColor.textSecondary)
+                    .frame(width: 24)
 
-        return HStack(spacing: FinFlowLayout.groupSpacing) {
-            Button {
-                FinFlowHaptics.selection()
-                editorTarget = .edit(account)
-            } label: {
-                HStack(spacing: FinFlowLayout.groupSpacing) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                            .fill(tint.opacity(0.12))
-                        Image(systemName: account.icon)
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(tint)
-                    }
-                    .frame(width: FinFlowLayout.rowIconSize, height: FinFlowLayout.rowIconSize)
-
-                    VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-                        Text(account.name)
-                            .font(FinFlowFont.label)
-                            .foregroundStyle(FinFlowColor.ink)
-                            .lineLimit(1)
-                        Text(accountSubtitle(account))
-                            .font(FinFlowFont.caption)
-                            .foregroundStyle(FinFlowColor.textSecondary)
-                            .lineLimit(1)
-                    }
-
-                    Spacer(minLength: FinFlowLayout.tightSpacing)
-
-                    MoneyText(
-                        amount: balance,
-                        sign: .none,
-                        font: FinFlowFont.label,
-                        color: balance < 0 ? FinFlowColor.expense : FinFlowColor.ink
-                    )
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(account.name)
+                        .font(FinFlowFont.label)
+                        .foregroundStyle(FinFlowColor.ink)
+                        .lineLimit(1)
+                    Text(accountSubtitle(account))
+                        .font(FinFlowFont.caption)
+                        .foregroundStyle(FinFlowColor.textSecondary)
+                        .lineLimit(1)
                 }
-                .padding(.vertical, FinFlowLayout.groupSpacing)
-                .contentShape(Rectangle())
+
+                Spacer(minLength: FinFlowLayout.tightSpacing)
+
+                MoneyText(
+                    amount: balance,
+                    sign: .none,
+                    font: FinFlowFont.strong,
+                    color: balance < 0 ? FinFlowColor.expense : FinFlowColor.ink
+                )
+                .multilineTextAlignment(.trailing)
             }
-            .buttonStyle(FFPressableStyle(pressedScale: 0.99, pressedOpacity: 0.78))
-            .accessibilityHint("编辑账户")
-            .accessibilityIdentifier("accounts.row.\(account.name)")
-
-            Menu {
-                Button {
-                    FinFlowHaptics.selection()
-                    editorTarget = .edit(account)
-                } label: {
-                    Label("编辑账户", systemImage: "pencil")
-                }
-                Button(role: .destructive) {
-                    pendingDelete = account
-                } label: {
-                    Label("删除账户", systemImage: "trash")
-                }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(FinFlowColor.textTertiary)
-                    .frame(width: 34, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .accessibilityLabel("\(account.name) 更多操作")
+            .padding(.vertical, 2)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityHint("编辑账户")
+        .accessibilityIdentifier("accounts.row.\(account.name)")
     }
 
     private func accountSubtitle(_ account: Account) -> String {
@@ -254,23 +209,18 @@ struct AccountsView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: FinFlowLayout.groupSpacing) {
-            Image(systemName: "wallet.pass")
-                .font(.system(size: 26, weight: .medium))
-                .foregroundStyle(FinFlowColor.textTertiary)
+        VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
             Text("还没有账户")
                 .font(FinFlowFont.label)
                 .foregroundStyle(FinFlowColor.ink)
             Text("添加账户后，首页会显示总资产与各账户余额；不添加也可以继续按日常记账。")
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
-                .multilineTextAlignment(.center)
                 .lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, FinFlowSpacing.xl)
-        .padding(.horizontal, FinFlowLayout.pageHorizontal)
+        .padding(.vertical, FinFlowLayout.groupSpacing)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var addButton: some View {
@@ -279,16 +229,12 @@ struct AccountsView: View {
             editorTarget = .new
         } label: {
             Label("新增账户", systemImage: "plus")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Color.white)
+                .font(FinFlowFont.strong)
                 .frame(maxWidth: .infinity)
-                .frame(height: 48)
-                .background(
-                    RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                        .fill(FinFlowColor.brand)
-                )
         }
-        .buttonStyle(FFPressableStyle(pressedScale: 0.97))
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+        .tint(FinFlowColor.brand)
         .accessibilityIdentifier("accounts.add")
     }
 
@@ -345,7 +291,6 @@ private struct AccountEditorTarget: Identifiable {
 private struct AccountEditorSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let account: Account?
 
@@ -357,8 +302,8 @@ private struct AccountEditorSheet: View {
     @State private var errorMessage: String?
 
     private static let colorChoices = [
-        "#172554", "#10B981", "#2563EB", "#F59E0B",
-        "#EF4444", "#8B5CF6", "#EC4899", "#64748B"
+        "#1F6F60", "#2C755B", "#3F7DA6", "#B0803A",
+        "#A65555", "#6B6FA3", "#9A6F86", "#6F7680"
     ]
 
     init(account: Account?) {
@@ -373,7 +318,7 @@ private struct AccountEditorSheet: View {
             _name = State(initialValue: "")
             _type = State(initialValue: .debitCard)
             _balanceText = State(initialValue: "0")
-            _colorHex = State(initialValue: "#172554")
+            _colorHex = State(initialValue: "#1F6F60")
             _note = State(initialValue: "")
         }
     }
@@ -404,132 +349,87 @@ private struct AccountEditorSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
-                    fieldBlock(title: "账户名称") {
-                        TextField("例如：招行储蓄卡", text: $name)
+            Form {
+                Section("账户名称") {
+                    TextField("例如：招行储蓄卡", text: $name)
+                        .font(FinFlowFont.body)
+                        .foregroundStyle(FinFlowColor.ink)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .accessibilityIdentifier("account.name")
+                }
+
+                Section("账户类型") {
+                    Picker("账户类型", selection: $type) {
+                        ForEach(AccountType.allCases) { option in
+                            Label(option.title, systemImage: option.symbolName).tag(option)
+                        }
+                    }
+                }
+
+                Section {
+                    HStack(spacing: FinFlowLayout.tightSpacing) {
+                        Text("¥")
                             .font(FinFlowFont.body)
+                            .foregroundStyle(FinFlowColor.textSecondary)
+                        TextField("0", text: $balanceText)
+                            .font(FinFlowFont.body)
+                            .monospacedDigit()
                             .foregroundStyle(FinFlowColor.ink)
+                            .keyboardType(.numbersAndPunctuation)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
-                            .accessibilityIdentifier("account.name")
+                            .accessibilityIdentifier("account.balance")
                     }
+                } header: {
+                    Text("初始余额")
+                } footer: {
+                    Text(type == .creditCard
+                        ? "信用卡欠款可填负数，例如 -1200。"
+                        : "记录第一笔账单之前的余额。")
+                }
 
-                    VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
-                        Text("账户类型")
-                            .font(FinFlowFont.caption)
-                            .foregroundStyle(FinFlowColor.textSecondary)
-                            .padding(.leading, 2)
-
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: FinFlowLayout.tightSpacing) {
-                                ForEach(AccountType.allCases) { option in
-                                    let isSelected = type == option
-                                    Button {
-                                        guard type != option else { return }
-                                        FinFlowHaptics.selection()
-                                        withAnimation(reduceMotion ? nil : FinFlowMotion.selection) {
-                                            type = option
-                                        }
-                                    } label: {
-                                        HStack(spacing: FinFlowLayout.microSpacing) {
-                                            Image(systemName: option.symbolName)
-                                                .font(.system(size: 11, weight: .semibold))
-                                            Text(option.title)
-                                                .font(FinFlowFont.caption)
-                                                .fontWeight(isSelected ? .semibold : .medium)
-                                        }
-                                        .foregroundStyle(isSelected ? FinFlowColor.brandInk : FinFlowColor.textSecondary)
-                                        .padding(.horizontal, FinFlowLayout.groupSpacing)
-                                        .frame(height: 36)
-                                        .background(
-                                            Capsule(style: .continuous)
-                                                .fill(isSelected ? FinFlowColor.brand.opacity(0.13) : FinFlowColor.surface)
-                                        )
-                                        .overlay(
-                                            Capsule(style: .continuous)
-                                                .strokeBorder(
-                                                    isSelected ? FinFlowColor.brand.opacity(0.32) : FinFlowColor.hairline.opacity(0.85),
-                                                    lineWidth: 0.8
-                                                )
-                                        )
-                                    }
-                                    .buttonStyle(FFPressableStyle(pressedScale: 0.95))
-                                    .accessibilityAddTraits(isSelected ? .isSelected : [])
-                                }
+                Section("账户颜色") {
+                    HStack(spacing: FinFlowLayout.groupSpacing) {
+                        ForEach(Self.colorChoices, id: \.self) { hex in
+                            Button {
+                                colorHex = hex
+                                FinFlowHaptics.selection()
+                            } label: {
+                                Circle()
+                                    .fill(Color(hexString: hex))
+                                    .frame(width: 26, height: 26)
+                                    .overlay(
+                                        Circle()
+                                            .strokeBorder(FinFlowColor.ink, lineWidth: colorHex == hex ? 2 : 0)
+                                            .padding(-4)
+                                    )
+                                    .frame(width: 34, height: 34)
                             }
-                            .padding(.vertical, 2)
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("颜色 \(hex)")
+                            .accessibilityAddTraits(colorHex == hex ? .isSelected : [])
                         }
                     }
+                }
 
-                    fieldBlock(
-                        title: "初始余额",
-                        caption: type == .creditCard
-                            ? "信用卡欠款可填负数，例如 -1200。"
-                            : "记录第一笔账单之前的余额。"
-                    ) {
-                        HStack(spacing: FinFlowLayout.tightSpacing) {
-                            Text("¥")
-                                .font(FinFlowFont.label)
-                                .foregroundStyle(FinFlowColor.textSecondary)
-                            TextField("0", text: $balanceText)
-                                .font(FinFlowFont.body)
-                                .monospacedDigit()
-                                .foregroundStyle(FinFlowColor.ink)
-                                .keyboardType(.numbersAndPunctuation)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                                .accessibilityIdentifier("account.balance")
-                        }
-                    }
+                Section("备注（可选）") {
+                    TextField("例如：工资卡、日常小额支付", text: $note)
+                        .font(FinFlowFont.body)
+                        .foregroundStyle(FinFlowColor.ink)
+                        .accessibilityIdentifier("account.note")
+                }
 
-                    VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
-                        Text("账户颜色")
-                            .font(FinFlowFont.caption)
-                            .foregroundStyle(FinFlowColor.textSecondary)
-                            .padding(.leading, 2)
-
-                        HStack(spacing: FinFlowLayout.groupSpacing) {
-                            ForEach(Self.colorChoices, id: \.self) { hex in
-                                Button {
-                                    colorHex = hex
-                                    FinFlowHaptics.selection()
-                                } label: {
-                                    Circle()
-                                        .fill(Color(hexString: hex))
-                                        .frame(width: 32, height: 32)
-                                        .overlay(
-                                            Circle()
-                                                .strokeBorder(FinFlowColor.surface, lineWidth: colorHex == hex ? 3 : 0)
-                                        )
-                                        .frame(height: 42)
-                                }
-                                .buttonStyle(FFPressableStyle(pressedScale: 0.90))
-                                .accessibilityLabel("颜色 \(hex)")
-                                .accessibilityAddTraits(colorHex == hex ? .isSelected : [])
-                            }
-                        }
-                    }
-
-                    fieldBlock(title: "备注（可选）") {
-                        TextField("例如：工资卡、日常小额支付", text: $note)
-                            .font(FinFlowFont.body)
-                            .foregroundStyle(FinFlowColor.ink)
-                            .accessibilityIdentifier("account.note")
-                    }
-
-                    if let errorMessage {
+                if let errorMessage {
+                    Section {
                         Label(errorMessage, systemImage: "exclamationmark.circle.fill")
                             .font(FinFlowFont.caption)
                             .foregroundStyle(FinFlowColor.expense)
                     }
                 }
-                .padding(.horizontal, FinFlowLayout.pageHorizontal)
-                .padding(.top, FinFlowSpacing.md)
-                .padding(.bottom, FinFlowSpacing.xl)
             }
-            .scrollDismissesKeyboard(.interactively)
-            .background(FinFlowColor.background.ignoresSafeArea())
+            .scrollContentBackground(.hidden)
+            .background(FinFlowColor.groupedBackground.ignoresSafeArea())
             .navigationTitle(isEditing ? "编辑账户" : "新增账户")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -555,39 +455,15 @@ private struct AccountEditorSheet: View {
             }
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
-            .presentationCornerRadius(32)
-            .presentationBackground(FinFlowColor.background)
-        }
-    }
-
-    private func fieldBlock<Content: View>(
-        title: String,
-        caption: String? = nil,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
-            Text(title)
-                .font(FinFlowFont.caption)
-                .foregroundStyle(FinFlowColor.textSecondary)
-                .padding(.leading, 2)
-
-            VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-                content()
-                if let caption {
-                    Text(caption)
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textTertiary)
-                }
-            }
-            .padding(FinFlowLayout.groupSpacing)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .ffInputCard()
+            .presentationCornerRadius(24)
+            .presentationBackground(FinFlowColor.groupedBackground)
         }
     }
 
     private static func sanitiseSignedAmount(_ input: String) -> String {
-        let isNegative = input.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("-")
-        let digits = isNegative ? String(input.trimmingCharacters(in: .whitespacesAndNewlines).dropFirst()) : input
+        let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        let isNegative = trimmed.hasPrefix("-")
+        let digits = isNegative ? String(trimmed.dropFirst()) : input
         let sanitised = FinFlowFormat.sanitizeAmountInput(digits)
         guard isNegative else { return sanitised }
         return "-" + sanitised

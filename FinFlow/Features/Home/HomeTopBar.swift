@@ -15,20 +15,9 @@ struct HomeTopBar: View {
             Button(action: onProfile) {
                 Text(avatarInitial)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Color.white)
-                    .frame(width: 38, height: 38)
-                    .background(
-                        Circle().fill(
-                            LinearGradient(
-                                colors: [FinFlowColor.navy, FinFlowColor.brand],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                    )
-                    .overlay(
-                        Circle().strokeBorder(Color.white.opacity(0.38), lineWidth: 0.8)
-                    )
+                    .foregroundStyle(FinFlowColor.ink)
+                    .frame(width: 36, height: 36)
+                    .background(Circle().fill(FinFlowColor.surfaceMuted))
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -36,8 +25,8 @@ struct HomeTopBar: View {
             .accessibilityLabel("个人中心")
 
             VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-                Text("\(FinFlowFormat.greeting(for: now))，\(name)")
-                    .font(FinFlowFont.label)
+                Text(name)
+                    .font(FinFlowFont.strong)
                     .foregroundStyle(FinFlowColor.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.82)
@@ -52,15 +41,15 @@ struct HomeTopBar: View {
             HStack(spacing: 0) {
                 Button(action: onPulse) {
                     Image(systemName: "bell")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: 16, weight: .regular))
                         .foregroundStyle(FinFlowColor.ink)
                         .frame(width: 44, height: 44)
                         .overlay(alignment: .topTrailing) {
                             if hasUpdates {
                                 Circle()
                                     .fill(FinFlowColor.brand)
-                                    .frame(width: 8, height: 8)
-                                    .overlay(Circle().strokeBorder(FinFlowColor.surface, lineWidth: 1.5))
+                                    .frame(width: 7, height: 7)
+                                    .overlay(Circle().strokeBorder(FinFlowColor.background, lineWidth: 1.5))
                                     .offset(x: -11, y: 10)
                             }
                         }
@@ -71,7 +60,7 @@ struct HomeTopBar: View {
 
                 Button(action: onToggleAmounts) {
                     Image(systemName: hideAmounts ? "eye.slash" : "eye")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.system(size: 15, weight: .regular))
                         .foregroundStyle(FinFlowColor.ink)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())

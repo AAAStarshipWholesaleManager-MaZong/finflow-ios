@@ -159,18 +159,17 @@ struct StatisticsView: View {
                 shiftMonth(-1)
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(FinFlowColor.ink)
-                    .frame(width: 34, height: 34)
-                    .background(Circle().fill(FinFlowColor.surface))
-                    .overlay(Circle().strokeBorder(FinFlowColor.hairline.opacity(0.85), lineWidth: 0.8))
+                    .frame(width: 36, height: 36)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(FFPressableStyle(pressedScale: 0.90))
             .accessibilityLabel("上个月")
             .accessibilityIdentifier("statistics.previousMonth")
 
             Text(FinFlowFormat.monthYearTitle(anchorMonth, calendar: calendar))
-                .font(FinFlowFont.label)
+                .font(FinFlowFont.strong)
                 .foregroundStyle(FinFlowColor.ink)
                 .frame(minWidth: 104)
                 .accessibilityIdentifier("statistics.monthTitle")
@@ -179,11 +178,10 @@ struct StatisticsView: View {
                 shiftMonth(1)
             } label: {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(FinFlowColor.ink)
-                    .frame(width: 34, height: 34)
-                    .background(Circle().fill(FinFlowColor.surface))
-                    .overlay(Circle().strokeBorder(FinFlowColor.hairline.opacity(0.85), lineWidth: 0.8))
+                    .frame(width: 36, height: 36)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(FFPressableStyle(pressedScale: 0.90))
             .accessibilityLabel("下个月")
@@ -201,9 +199,8 @@ struct StatisticsView: View {
                     Text("回到本月")
                         .font(FinFlowFont.caption)
                         .foregroundStyle(FinFlowColor.brandInk)
-                        .padding(.horizontal, FinFlowLayout.groupSpacing)
-                        .frame(height: 32)
-                        .background(Capsule().fill(FinFlowColor.brand.opacity(0.10)))
+                        .frame(minHeight: 36)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(FFPressableStyle(pressedScale: 0.94))
             }
@@ -217,74 +214,64 @@ struct StatisticsView: View {
         let previous = previousMonthSummary
         let delta = summary.expense - previous.expense
 
-        return FFTiltPanel(cornerRadius: FinFlowRadius.container) {
-            VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("\(FinFlowFormat.monthTitle(anchorMonth, calendar: calendar))月度概览")
+        return VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("\(FinFlowFormat.monthTitle(anchorMonth, calendar: calendar))支出")
+                    .font(FinFlowFont.caption)
+                    .foregroundStyle(FinFlowColor.textSecondary)
+
+                Spacer(minLength: FinFlowLayout.tightSpacing)
+
+                Text("本月")
+                    .font(FinFlowFont.caption)
+                    .foregroundStyle(FinFlowColor.textSecondary)
+            }
+
+            MoneyText(
+                amount: summary.expense,
+                sign: .none,
+                font: FinFlowFont.amountHero,
+                color: FinFlowColor.ink
+            )
+            .accessibilityIdentifier("statistics.monthExpense")
+
+            HStack(spacing: FinFlowLayout.microSpacing) {
+                Image(systemName: delta >= 0 ? "arrow.up.right" : "arrow.down.right")
+                    .font(.system(size: 9, weight: .semibold))
+                Text(previous.expense > 0
+                    ? "较上月支出 \(delta >= 0 ? "+" : "−")\(FinFlowFormat.money(abs(delta)))"
+                    : "上月没有支出记录")
+                    .font(FinFlowFont.caption)
+                    .monospacedDigit()
+                Spacer(minLength: 0)
+                Text("储蓄率 \(summary.income > 0 ? FinFlowFormat.percent(summary.savingsRate) : "—")")
+                    .font(FinFlowFont.caption)
+                    .monospacedDigit()
+            }
+            .foregroundStyle(previous.expense > 0 && delta > 0 ? FinFlowColor.expense : FinFlowColor.textSecondary)
+
+            FinFlowDivider()
+                .padding(.top, FinFlowLayout.microSpacing)
+
+            HStack(alignment: .top, spacing: 0) {
+                summaryMetric(label: "收入", amount: summary.income, tint: FinFlowColor.income)
+                summaryDivider
+                summaryMetric(label: "净结余", amount: summary.net, tint: summary.net >= 0 ? FinFlowColor.ink : FinFlowColor.expense)
+                summaryDivider
+                VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
+                    Text("记账笔数")
                         .font(FinFlowFont.caption)
                         .foregroundStyle(FinFlowColor.textSecondary)
-
-                    Spacer(minLength: FinFlowLayout.tightSpacing)
-
-                    Text("支出")
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textTertiary)
-                }
-
-                MoneyText(
-                    amount: summary.expense,
-                    sign: .none,
-                    font: FinFlowFont.amountLarge,
-                    color: FinFlowColor.ink
-                )
-                .accessibilityIdentifier("statistics.monthExpense")
-
-                HStack(spacing: FinFlowLayout.microSpacing) {
-                    Image(systemName: delta >= 0 ? "arrow.up.right" : "arrow.down.right")
-                        .font(.system(size: 9, weight: .bold))
-                    Text(previous.expense > 0
-                        ? "较上月支出 \(delta >= 0 ? "+" : "−")\(FinFlowFormat.money(abs(delta)))"
-                        : "上月没有支出记录")
-                        .font(FinFlowFont.caption)
+                    Text("\(summary.transactionCount)")
+                        .font(FinFlowFont.strong)
                         .monospacedDigit()
-                    Spacer(minLength: 0)
-                    Text("储蓄率 \(summary.income > 0 ? FinFlowFormat.percent(summary.savingsRate) : "—")")
-                        .font(FinFlowFont.caption)
-                        .monospacedDigit()
+                        .foregroundStyle(FinFlowColor.ink)
                 }
-                .foregroundStyle(previous.expense > 0 && delta > 0 ? FinFlowColor.expense : FinFlowColor.textSecondary)
-
-                Rectangle()
-                    .fill(FinFlowColor.hairline)
-                    .frame(height: 0.8)
-
-                HStack(alignment: .top, spacing: 0) {
-                    summaryMetric(label: "收入", amount: summary.income, tint: FinFlowColor.income)
-                    summaryDivider
-                    summaryMetric(label: "净结余", amount: summary.net, tint: summary.net >= 0 ? FinFlowColor.ink : FinFlowColor.expense)
-                    summaryDivider
-                    VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-                        Text("记账笔数")
-                            .font(FinFlowFont.caption)
-                            .foregroundStyle(FinFlowColor.textSecondary)
-                        Text("\(summary.transactionCount)")
-                            .font(FinFlowFont.label)
-                            .monospacedDigit()
-                            .foregroundStyle(FinFlowColor.ink)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(FinFlowLayout.pageHorizontal)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                FinFlowColor.surface,
-                in: RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
-            )
-            .overlay {
-                FFGlowBorder(cornerRadius: FinFlowRadius.container, isActive: !reduceMotion)
-            }
+            .padding(.top, FinFlowLayout.microSpacing)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityIdentifier("statistics.monthlySummary")
     }
 
@@ -293,7 +280,7 @@ struct StatisticsView: View {
             Text(label)
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
-            MoneyText(amount: amount, sign: .none, font: FinFlowFont.label, color: tint)
+            MoneyText(amount: amount, sign: .none, font: FinFlowFont.strong, color: tint)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -301,7 +288,7 @@ struct StatisticsView: View {
     private var summaryDivider: some View {
         Rectangle()
             .fill(FinFlowColor.hairline)
-            .frame(width: 1, height: 30)
+            .frame(width: 0.5, height: 30)
             .padding(.horizontal, FinFlowLayout.groupSpacing)
     }
 
@@ -333,14 +320,14 @@ struct StatisticsView: View {
                     Chart(slices) { slice in
                         SectorMark(
                             angle: .value("金额", doubleValue(slice.amount)),
-                            innerRadius: .ratio(0.64),
-                            angularInset: 1.5
+                            innerRadius: .ratio(0.68),
+                            angularInset: 1.2
                         )
-                        .cornerRadius(5)
-                        .foregroundStyle(Color(hexString: slice.colorHex))
+                        .cornerRadius(2)
+                        .foregroundStyle(sliceColor(slice))
                     }
                     .chartLegend(.hidden)
-                    .frame(height: 186)
+                    .frame(height: 180)
 
                     VStack(spacing: FinFlowLayout.microSpacing) {
                         Text("本月支出")
@@ -349,7 +336,7 @@ struct StatisticsView: View {
                         MoneyText(
                             amount: summary.expense,
                             sign: .none,
-                            font: FinFlowFont.label,
+                            font: FinFlowFont.strong,
                             color: FinFlowColor.ink
                         )
                         .frame(maxWidth: 132)
@@ -364,8 +351,8 @@ struct StatisticsView: View {
                         let slice = slices[index]
                         HStack(spacing: FinFlowLayout.groupSpacing) {
                             Circle()
-                                .fill(Color(hexString: slice.colorHex))
-                                .frame(width: 8, height: 8)
+                                .fill(FinFlowColor.chartColor(at: index))
+                                .frame(width: 7, height: 7)
 
                             Text(slice.name)
                                 .font(FinFlowFont.label)
@@ -381,7 +368,7 @@ struct StatisticsView: View {
                             MoneyText(
                                 amount: slice.amount,
                                 sign: .none,
-                                font: FinFlowFont.label,
+                                font: FinFlowFont.strong,
                                 color: FinFlowColor.ink
                             )
                         }
@@ -395,16 +382,14 @@ struct StatisticsView: View {
                 }
             }
         }
-        .padding(FinFlowLayout.pageHorizontal)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            FinFlowColor.surface,
-            in: RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
-                .strokeBorder(FinFlowColor.hairline.opacity(0.8), lineWidth: 0.8)
-        )
+    }
+
+    private func sliceColor(_ slice: ChartSlice) -> Color {
+        guard let index = displaySlices.firstIndex(where: { $0.id == slice.id }) else {
+            return FinFlowColor.chartColor(at: 0)
+        }
+        return FinFlowColor.chartColor(at: index)
     }
 
     // MARK: Trend
@@ -432,17 +417,17 @@ struct StatisticsView: View {
                         x: .value("月份", label),
                         y: .value("金额", doubleValue(point.income))
                     )
-                    .foregroundStyle(FinFlowColor.income.opacity(0.85))
+                    .foregroundStyle(FinFlowColor.income)
                     .position(by: .value("类型", "收入"))
-                    .cornerRadius(3)
+                    .cornerRadius(2)
 
                     BarMark(
                         x: .value("月份", label),
                         y: .value("金额", doubleValue(point.expense))
                     )
-                    .foregroundStyle(FinFlowColor.expense.opacity(0.85))
+                    .foregroundStyle(FinFlowColor.expense)
                     .position(by: .value("类型", "支出"))
-                    .cornerRadius(3)
+                    .cornerRadius(2)
                 }
             }
             .chartXAxis {
@@ -450,7 +435,7 @@ struct StatisticsView: View {
                     AxisValueLabel {
                         if let label = value.as(String.self) {
                             Text(label)
-                                .font(FinFlowFont.caption)
+                                .font(FinFlowFont.micro)
                                 .foregroundStyle(FinFlowColor.textTertiary)
                         }
                     }
@@ -466,16 +451,7 @@ struct StatisticsView: View {
                 Spacer()
             }
         }
-        .padding(FinFlowLayout.pageHorizontal)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            FinFlowColor.surface,
-            in: RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
-                .strokeBorder(FinFlowColor.hairline.opacity(0.8), lineWidth: 0.8)
-        )
     }
 
     private func legendDot(color: Color, label: String) -> some View {
@@ -517,10 +493,9 @@ struct StatisticsView: View {
                         }
                         Spacer(minLength: FinFlowLayout.tightSpacing)
                         Image(systemName: drawerExpanded ? "chevron.down" : "chevron.up")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(FinFlowColor.textTertiary)
                             .frame(width: 30, height: 30)
-                            .background(Circle().fill(FinFlowColor.surfaceMuted))
                     }
 
                     ForEach(rows) { row in
@@ -534,14 +509,10 @@ struct StatisticsView: View {
             }
             .background(
                 FinFlowColor.surface,
-                in: RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
+                in: RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
-                    .strokeBorder(FinFlowColor.hairline.opacity(0.8), lineWidth: 0.8)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous))
             .onTapGesture {
                 FinFlowHaptics.light()
                 withAnimation(reduceMotion ? nil : FinFlowMotion.drawer) {
@@ -556,10 +527,9 @@ struct StatisticsView: View {
     private func insightRow(_ row: InsightRow) -> some View {
         HStack(spacing: FinFlowLayout.groupSpacing) {
             Image(systemName: row.symbol)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 13, weight: .regular))
                 .foregroundStyle(row.tint)
-                .frame(width: 32, height: 32)
-                .background(Circle().fill(row.tint.opacity(0.12)))
+                .frame(width: 24, height: 24)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.title)
@@ -575,7 +545,7 @@ struct StatisticsView: View {
             Spacer(minLength: FinFlowLayout.tightSpacing)
 
             Text(row.value)
-                .font(FinFlowFont.label)
+                .font(FinFlowFont.strong)
                 .monospacedDigit()
                 .foregroundStyle(FinFlowColor.ink)
                 .lineLimit(1)
@@ -724,7 +694,7 @@ struct StatisticsView: View {
                     title: "最大支出类别",
                     value: top.name,
                     detail: "\(FinFlowFormat.money(top.amount)) · 占本月支出 \(FinFlowFormat.percent(top.share, fractionDigits: 0))",
-                    tint: Color(hexString: top.colorHex)
+                    tint: FinFlowColor.chartColor(at: 0)
                 )
             )
         } else {

@@ -11,7 +11,6 @@ struct MonthlyReportSheet: View {
     @Query(sort: \Budget.createdAt) private var budgets: [Budget]
 
     @State private var now = Date()
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var calendar: Calendar { .current }
 
@@ -38,7 +37,7 @@ struct MonthlyReportSheet: View {
         .background(FinFlowColor.background.ignoresSafeArea())
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .presentationCornerRadius(32)
+        .presentationCornerRadius(24)
         .presentationBackground(FinFlowColor.background)
         .onAppear {
             now = .now
@@ -66,7 +65,7 @@ struct MonthlyReportSheet: View {
             MoneyText(
                 amount: summary.expense,
                 sign: .none,
-                font: FinFlowFont.amountLarge,
+                font: FinFlowFont.amountHero,
                 color: FinFlowColor.ink
             )
 
@@ -91,7 +90,7 @@ struct MonthlyReportSheet: View {
                         .font(FinFlowFont.caption)
                         .foregroundStyle(FinFlowColor.textSecondary)
                     Text(summary.income > 0 ? FinFlowFormat.percent(summary.savingsRate) : "—")
-                        .font(FinFlowFont.label)
+                        .font(FinFlowFont.strong)
                         .monospacedDigit()
                         .foregroundStyle(FinFlowColor.ink)
                 }
@@ -102,15 +101,7 @@ struct MonthlyReportSheet: View {
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textTertiary)
         }
-        .padding(FinFlowLayout.pageHorizontal)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            FinFlowColor.surface,
-            in: RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
-        )
-        .overlay {
-            FFGlowBorder(cornerRadius: FinFlowRadius.container, isActive: !reduceMotion)
-        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("report.hero")
     }
@@ -120,7 +111,7 @@ struct MonthlyReportSheet: View {
             Text(label)
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
-            MoneyText(amount: amount, sign: .none, font: FinFlowFont.label, color: tint)
+            MoneyText(amount: amount, sign: .none, font: FinFlowFont.strong, color: tint)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -128,7 +119,7 @@ struct MonthlyReportSheet: View {
     private var heroDivider: some View {
         Rectangle()
             .fill(FinFlowColor.hairline)
-            .frame(width: 1, height: 30)
+            .frame(width: 0.5, height: 30)
             .padding(.horizontal, FinFlowLayout.groupSpacing)
     }
 
@@ -150,9 +141,10 @@ struct MonthlyReportSheet: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .ffInputCard()
             } else {
+                let items = Array(breakdown.prefix(8))
                 VStack(spacing: FinFlowLayout.groupSpacing) {
-                    ForEach(breakdown.prefix(8)) { item in
-                        categoryBar(item)
+                    ForEach(items.indices, id: \.self) { index in
+                        categoryBar(items[index], colorIndex: index)
                     }
                 }
                 .padding(FinFlowLayout.groupSpacing)
@@ -161,16 +153,15 @@ struct MonthlyReportSheet: View {
         }
     }
 
-    private func categoryBar(_ item: CategorySpending) -> some View {
-        let tint = Color(hexString: item.colorHex)
+    private func categoryBar(_ item: CategorySpending, colorIndex: Int) -> some View {
+        let tint = FinFlowColor.chartColor(at: colorIndex)
 
         return VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
             HStack(spacing: FinFlowLayout.tightSpacing) {
                 Image(systemName: item.icon)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(tint)
-                    .frame(width: 24, height: 24)
-                    .background(Circle().fill(tint.opacity(0.12)))
+                    .font(.system(size: 12, weight: .regular))
+                    .foregroundStyle(FinFlowColor.textSecondary)
+                    .frame(width: 20, height: 20)
 
                 Text(item.name)
                     .font(FinFlowFont.label)
@@ -183,7 +174,7 @@ struct MonthlyReportSheet: View {
 
                 Spacer(minLength: FinFlowLayout.tightSpacing)
 
-                MoneyText(amount: item.amount, sign: .none, font: FinFlowFont.label, color: FinFlowColor.ink)
+                MoneyText(amount: item.amount, sign: .none, font: FinFlowFont.strong, color: FinFlowColor.ink)
             }
 
             GeometryReader { proxy in

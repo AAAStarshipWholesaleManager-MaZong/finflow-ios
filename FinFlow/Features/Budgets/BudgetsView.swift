@@ -34,35 +34,85 @@ struct BudgetsView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                FinFlowBackground()
+                FinFlowColor.groupedBackground.ignoresSafeArea()
 
-                ScrollView {
-                    VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
+                List {
+                    Section {
                         monthNavigator
-                            .ffStaggeredAppear(0)
-
-                        overallSection
-                            .ffStaggeredAppear(1)
-
-                        categorySection
-                            .ffStaggeredAppear(2)
-
-                        historySection
-                            .ffStaggeredAppear(3)
-
-                        privacyFootnote
                     }
-                    .padding(.horizontal, FinFlowLayout.pageHorizontal)
-                    .padding(.top, FinFlowLayout.tightSpacing)
-                    .padding(.bottom, FinFlowSpacing.xl)
+                    .listRowBackground(Color.clear)
+
+                    Section {
+                        overallSection
+                    } header: {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text("总预算")
+                            Spacer()
+                            if let overall = activeBudgets.first(where: { $0.category == nil }) {
+                                Button("编辑") {
+                                    FinFlowHaptics.selection()
+                                    editorTarget = .edit(overall)
+                                }
+                                .font(FinFlowFont.caption)
+                                .accessibilityIdentifier("budgets.editOverall")
+                            }
+                        }
+                    }
+
+                    Section {
+                        if categoryBudgets.isEmpty {
+                            Text("还没有分类预算。可以为餐饮、购物等单独设定上限。")
+                                .font(FinFlowFont.caption)
+                                .foregroundStyle(FinFlowColor.textSecondary)
+                                .padding(.vertical, FinFlowLayout.tightSpacing)
+                        } else {
+                            ForEach(categoryBudgets) { budget in
+                                categoryBudgetRow(budget, bounds: monthBounds)
+                                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                        Button(role: .destructive) {
+                                            pendingDelete = budget
+                                        } label: {
+                                            Label("删除", systemImage: "trash")
+                                        }
+                                    }
+                            }
+                        }
+                    } header: {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text("分类预算")
+                            Spacer()
+                            Button {
+                                FinFlowHaptics.selection()
+                                editorTarget = .new
+                            } label: {
+                                Label("添加", systemImage: "plus")
+                            }
+                            .font(FinFlowFont.caption)
+                            .accessibilityIdentifier("budgets.addCategory")
+                        }
+                    }
+
+                    Section {
+                        historySection
+                    } header: {
+                        Text("近 6 个月")
+                    } footer: {
+                        Text("柱形为实际支出，虚线为当月生效的总预算。")
+                    }
+
+                    Section {
+                        privacyFootnote
+                            .listRowBackground(Color.clear)
+                    }
                 }
-                .scrollIndicators(.hidden)
+                .listStyle(.insetGrouped)
+                .scrollContentBackground(.hidden)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     addButton
                         .padding(.horizontal, FinFlowLayout.pageHorizontal)
                         .padding(.top, FinFlowLayout.tightSpacing)
                         .padding(.bottom, FinFlowLayout.navigationBottomGap)
-                        .background(FinFlowColor.background)
+                        .background(FinFlowColor.groupedBackground)
                 }
             }
             .navigationTitle("预算管理")
@@ -114,17 +164,16 @@ struct BudgetsView: View {
                 shiftMonth(-1)
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(FinFlowColor.ink)
-                    .frame(width: 34, height: 34)
-                    .background(Circle().fill(FinFlowColor.surface))
-                    .overlay(Circle().strokeBorder(FinFlowColor.hairline.opacity(0.85), lineWidth: 0.8))
+                    .frame(width: 36, height: 36)
+                    .contentShape(Rectangle())
             }
-            .buttonStyle(FFPressableStyle(pressedScale: 0.90))
+            .buttonStyle(.plain)
             .accessibilityLabel("上个月")
 
             Text(FinFlowFormat.monthYearTitle(anchorMonth, calendar: calendar))
-                .font(FinFlowFont.label)
+                .font(FinFlowFont.strong)
                 .foregroundStyle(FinFlowColor.ink)
                 .frame(minWidth: 104)
                 .accessibilityIdentifier("budgets.monthTitle")
@@ -133,214 +182,109 @@ struct BudgetsView: View {
                 shiftMonth(1)
             } label: {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(FinFlowColor.ink)
-                    .frame(width: 34, height: 34)
-                    .background(Circle().fill(FinFlowColor.surface))
-                    .overlay(Circle().strokeBorder(FinFlowColor.hairline.opacity(0.85), lineWidth: 0.8))
+                    .frame(width: 36, height: 36)
+                    .contentShape(Rectangle())
             }
-            .buttonStyle(FFPressableStyle(pressedScale: 0.90))
+            .buttonStyle(.plain)
             .accessibilityLabel("下个月")
 
             Spacer(minLength: FinFlowLayout.tightSpacing)
 
             if !calendar.isDate(anchorMonth, equalTo: now, toGranularity: .month) {
-                Button {
+                Button("回到本月") {
                     FinFlowHaptics.selection()
                     withAnimation(reduceMotion ? nil : FinFlowMotion.selection) {
                         anchorMonth = now
                     }
-                } label: {
-                    Text("回到本月")
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.brandInk)
-                        .padding(.horizontal, FinFlowLayout.groupSpacing)
-                        .frame(height: 32)
-                        .background(Capsule().fill(FinFlowColor.brand.opacity(0.10)))
                 }
-                .buttonStyle(FFPressableStyle(pressedScale: 0.94))
+                .font(FinFlowFont.caption)
+                .foregroundStyle(FinFlowColor.brandInk)
             }
         }
+        .padding(.vertical, FinFlowLayout.microSpacing)
     }
 
     // MARK: Overall budget
 
+    @ViewBuilder
     private var overallSection: some View {
         let bounds = monthBounds
-        let active = activeBudgets
-        let overall = active.first { $0.category == nil }
+        let overall = activeBudgets.first { $0.category == nil }
         let totalExpense = FinanceCalculator.expenseTotal(
             transactions: transactions,
             start: bounds.start,
             end: bounds.end
         )
 
-        return VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("总预算")
-                    .font(FinFlowFont.title)
-                    .foregroundStyle(FinFlowColor.ink)
-                Spacer()
-                if let overall {
-                    Button {
-                        FinFlowHaptics.selection()
-                        editorTarget = .edit(overall)
-                    } label: {
-                        Text("编辑")
-                            .font(FinFlowFont.caption)
-                            .foregroundStyle(FinFlowColor.brandInk)
-                            .frame(minHeight: 36)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(FFPressableStyle(pressedScale: 0.95))
-                    .accessibilityIdentifier("budgets.editOverall")
-                }
-            }
+        if let overall {
+            let snapshot = FinanceCalculator.budgetSnapshot(limit: overall.amount, spent: totalExpense)
 
-            if let overall {
-                let snapshot = FinanceCalculator.budgetSnapshot(limit: overall.amount, spent: totalExpense)
-                let tint = tint(for: snapshot.status)
-
-                FFTiltPanel(cornerRadius: FinFlowRadius.container) {
-                    VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
-                        HStack(alignment: .top, spacing: FinFlowLayout.groupSpacing) {
-                            VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-                                Text("已用")
-                                    .font(FinFlowFont.caption)
-                                    .foregroundStyle(FinFlowColor.textSecondary)
-                                MoneyText(
-                                    amount: snapshot.spent,
-                                    sign: .none,
-                                    font: .system(size: 30, weight: .bold, design: .rounded),
-                                    color: FinFlowColor.ink
-                                )
-                                    .accessibilityIdentifier("budgets.overallSpent")
-                            }
-
-                            Spacer(minLength: FinFlowLayout.tightSpacing)
-
-                            statusChip(snapshot.status, tint: tint)
-                        }
-
-                        budgetProgressBar(progress: snapshot.progress, tint: tint)
-
-                        HStack(alignment: .firstTextBaseline) {
-                            Text("预算 \(FinFlowFormat.money(snapshot.limit))")
-                                .font(FinFlowFont.caption)
-                                .foregroundStyle(FinFlowColor.textSecondary)
-                            Spacer()
-                            Text(snapshot.remaining >= 0
-                                ? "剩余 \(FinFlowFormat.money(snapshot.remaining))"
-                                : "超支 \(FinFlowFormat.money(-snapshot.remaining))")
-                                .font(FinFlowFont.caption)
-                                .foregroundStyle(snapshot.remaining >= 0 ? FinFlowColor.textSecondary : FinFlowColor.expense)
-                        }
-
-                        Text("已使用 \(FinFlowFormat.percent(max(snapshot.ratio, 0), fractionDigits: 0))")
-                            .font(FinFlowFont.caption)
-                            .foregroundStyle(FinFlowColor.textTertiary)
-                    }
-                    .padding(FinFlowLayout.pageHorizontal)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(
-                        FinFlowColor.surface,
-                        in: RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
-                    )
-                    .overlay {
-                        if snapshot.status != .onTrack {
-                            FFGlowBorder(cornerRadius: FinFlowRadius.container, isActive: true)
-                        }
-                    }
-                }
-                .accessibilityElement(children: .contain)
-                .accessibilityIdentifier("budgets.overallCard")
-            } else {
-                VStack(spacing: FinFlowLayout.groupSpacing) {
-                    Image(systemName: "gauge.with.dots.needle.33percent")
-                        .font(.system(size: 24, weight: .medium))
-                        .foregroundStyle(FinFlowColor.textTertiary)
-                    Text("还没有总预算")
-                        .font(FinFlowFont.label)
-                        .foregroundStyle(FinFlowColor.ink)
-                    Text("设定一个每月总支出上限，进度接近或超过上限时会提醒你。")
+            VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("已用")
                         .font(FinFlowFont.caption)
                         .foregroundStyle(FinFlowColor.textSecondary)
-                        .multilineTextAlignment(.center)
-                        .lineSpacing(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button {
-                        FinFlowHaptics.selection()
-                        editorTarget = .new
-                    } label: {
-                        Text("设置总预算")
-                            .font(FinFlowFont.caption)
-                            .foregroundStyle(FinFlowColor.brandInk)
-                            .padding(.horizontal, FinFlowLayout.groupSpacing)
-                            .frame(height: 36)
-                            .background(Capsule().fill(FinFlowColor.brand.opacity(0.11)))
-                    }
-                    .buttonStyle(FFPressableStyle(pressedScale: 0.95))
-                    .accessibilityIdentifier("budgets.setOverall")
+                    Spacer()
+                    Text(snapshot.status.title)
+                        .font(FinFlowFont.caption)
+                        .foregroundStyle(statusTint(snapshot.status))
+                        .accessibilityLabel("预算状态：\(snapshot.status.title)")
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, FinFlowSpacing.lg)
-                .padding(.horizontal, FinFlowLayout.pageHorizontal)
-                .background(
-                    FinFlowColor.surface,
-                    in: RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
+
+                MoneyText(
+                    amount: snapshot.spent,
+                    sign: .none,
+                    font: FinFlowFont.amountLarge,
+                    color: FinFlowColor.ink
                 )
-                .overlay(
-                    RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
-                        .strokeBorder(FinFlowColor.hairline.opacity(0.8), lineWidth: 0.8)
-                )
+                .accessibilityIdentifier("budgets.overallSpent")
+
+                FFProgressBar(progress: snapshot.progress, tint: statusTint(snapshot.status), height: 6)
+
+                HStack(alignment: .firstTextBaseline) {
+                    Text("预算 \(FinFlowFormat.money(snapshot.limit))")
+                    Spacer()
+                    Text(snapshot.remaining >= 0
+                        ? "剩余 \(FinFlowFormat.money(snapshot.remaining))"
+                        : "超支 \(FinFlowFormat.money(-snapshot.remaining))")
+                        .foregroundStyle(snapshot.remaining >= 0 ? FinFlowColor.textSecondary : FinFlowColor.expense)
+                }
+                .font(FinFlowFont.caption)
+                .monospacedDigit()
+                .foregroundStyle(FinFlowColor.textSecondary)
+
+                Text("已使用 \(FinFlowFormat.percent(max(snapshot.ratio, 0), fractionDigits: 0))")
+                    .font(FinFlowFont.caption)
+                    .foregroundStyle(FinFlowColor.textSecondary)
             }
+            .padding(.vertical, FinFlowLayout.tightSpacing)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("budgets.overallCard")
+        } else {
+            VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
+                Text("还没有总预算")
+                    .font(FinFlowFont.label)
+                    .foregroundStyle(FinFlowColor.ink)
+                Text("设定每月总支出上限后，接近或超过上限时会在这里提示。")
+                    .font(FinFlowFont.caption)
+                    .foregroundStyle(FinFlowColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("设置总预算") {
+                    FinFlowHaptics.selection()
+                    editorTarget = .new
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.regular)
+                .tint(FinFlowColor.brandInk)
+                .accessibilityIdentifier("budgets.setOverall")
+            }
+            .padding(.vertical, FinFlowLayout.tightSpacing)
         }
     }
 
     // MARK: Category budgets
-
-    private var categorySection: some View {
-        let bounds = monthBounds
-        let categoryBudgets = activeBudgets.filter { $0.category != nil }
-
-        return VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("分类预算")
-                    .font(FinFlowFont.title)
-                    .foregroundStyle(FinFlowColor.ink)
-                Spacer()
-                Button {
-                    FinFlowHaptics.selection()
-                    editorTarget = .new
-                } label: {
-                    Label("添加", systemImage: "plus")
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.brandInk)
-                        .frame(minHeight: 36)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(FFPressableStyle(pressedScale: 0.95))
-                .accessibilityIdentifier("budgets.addCategory")
-            }
-
-            if categoryBudgets.isEmpty {
-                Text("还没有分类预算。可以为餐饮、购物等单独设定上限，避免某一类悄悄超支。")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
-                    .lineSpacing(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(FinFlowLayout.groupSpacing)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .ffInputCard()
-            } else {
-                VStack(spacing: FinFlowLayout.groupSpacing) {
-                    ForEach(categoryBudgets) { budget in
-                        categoryBudgetRow(budget, bounds: bounds)
-                    }
-                }
-            }
-        }
-    }
 
     private func categoryBudgetRow(
         _ budget: Budget,
@@ -354,85 +298,61 @@ struct BudgetsView: View {
             end: bounds.end
         )
         let snapshot = FinanceCalculator.budgetSnapshot(limit: budget.amount, spent: spent)
-        let tint = tint(for: snapshot.status)
-        let categoryTint = category.map { Color(hexString: $0.colorHex) } ?? FinFlowColor.textTertiary
 
-        return VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
-            HStack(spacing: FinFlowLayout.groupSpacing) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                        .fill(categoryTint.opacity(0.12))
-                    Image(systemName: category?.icon ?? "questionmark.circle.fill")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(categoryTint)
-                }
-                .frame(width: 40, height: 40)
-
-                VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-                    Text(category?.name ?? "已删除的分类")
-                        .font(FinFlowFont.label)
-                        .foregroundStyle(FinFlowColor.ink)
-                    Text("已用 \(FinFlowFormat.money(snapshot.spent)) / \(FinFlowFormat.money(snapshot.limit))")
-                        .font(FinFlowFont.caption)
-                        .monospacedDigit()
+        return Button {
+            FinFlowHaptics.selection()
+            editorTarget = .edit(budget)
+        } label: {
+            VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
+                HStack(spacing: FinFlowLayout.groupSpacing) {
+                    Image(systemName: category?.icon ?? "questionmark.circle")
+                        .font(.system(size: 15, weight: .regular))
                         .foregroundStyle(FinFlowColor.textSecondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .frame(width: 22)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(category?.name ?? "已删除的分类")
+                            .font(FinFlowFont.label)
+                            .foregroundStyle(FinFlowColor.ink)
+                        Text("已用 \(FinFlowFormat.money(snapshot.spent)) / \(FinFlowFormat.money(snapshot.limit))")
+                            .font(FinFlowFont.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(FinFlowColor.textSecondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+
+                    Spacer(minLength: FinFlowLayout.tightSpacing)
+
+                    Text(snapshot.status.title)
+                        .font(FinFlowFont.caption)
+                        .foregroundStyle(statusTint(snapshot.status))
                 }
 
-                Spacer(minLength: FinFlowLayout.tightSpacing)
+                FFProgressBar(progress: snapshot.progress, tint: statusTint(snapshot.status))
 
-                statusChip(snapshot.status, tint: tint)
-
-                Menu {
-                    Button {
-                        FinFlowHaptics.selection()
-                        editorTarget = .edit(budget)
-                    } label: {
-                        Label("编辑预算", systemImage: "pencil")
-                    }
-                    Button(role: .destructive) {
-                        pendingDelete = budget
-                    } label: {
-                        Label("删除预算", systemImage: "trash")
-                    }
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(FinFlowColor.textTertiary)
-                        .frame(width: 30, height: 40)
-                        .contentShape(Rectangle())
+                HStack(alignment: .firstTextBaseline) {
+                    Text("已使用 \(FinFlowFormat.percent(max(snapshot.ratio, 0), fractionDigits: 0))")
+                    Spacer()
+                    Text(snapshot.remaining >= 0
+                        ? "剩余 \(FinFlowFormat.money(snapshot.remaining))"
+                        : "超支 \(FinFlowFormat.money(-snapshot.remaining))")
+                        .foregroundStyle(snapshot.remaining >= 0 ? FinFlowColor.textSecondary : FinFlowColor.expense)
                 }
-                .accessibilityLabel("预算更多操作")
+                .font(FinFlowFont.caption)
+                .monospacedDigit()
+                .foregroundStyle(FinFlowColor.textSecondary)
             }
-
-            budgetProgressBar(progress: snapshot.progress, tint: tint)
-
-            HStack(alignment: .firstTextBaseline) {
-                Text("已使用 \(FinFlowFormat.percent(max(snapshot.ratio, 0), fractionDigits: 0))")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textTertiary)
-                Spacer()
-                Text(snapshot.remaining >= 0
-                    ? "剩余 \(FinFlowFormat.money(snapshot.remaining))"
-                    : "超支 \(FinFlowFormat.money(-snapshot.remaining))")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(snapshot.remaining >= 0 ? FinFlowColor.textSecondary : FinFlowColor.expense)
-            }
+            .padding(.vertical, FinFlowLayout.microSpacing)
+            .contentShape(Rectangle())
         }
-        .padding(FinFlowLayout.groupSpacing)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay {
-            if snapshot.status != .onTrack {
-                FFGlowBorder(cornerRadius: FinFlowRadius.control, isActive: true)
-            }
-        }
-        .ffInputCard()
+        .buttonStyle(.plain)
         .accessibilityElement(children: .contain)
     }
 
     // MARK: History
 
+    @ViewBuilder
     private var historySection: some View {
         let history = FinanceCalculator.monthlyBudgetHistory(
             budgets: budgets,
@@ -442,80 +362,51 @@ struct BudgetsView: View {
             calendar: calendar
         )
 
-        return VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
-            VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-                Text("近 6 个月")
-                    .font(FinFlowFont.title)
-                    .foregroundStyle(FinFlowColor.ink)
-                Text("柱形为实际支出，虚线为当月生效的总预算。")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
-            }
+        if history.contains(where: { $0.budget != nil }) {
+            Chart(history) { point in
+                BarMark(
+                    x: .value("月份", FinFlowFormat.monthTitle(point.monthStart, calendar: calendar)),
+                    y: .value("支出", NSDecimalNumber(decimal: point.spent).doubleValue)
+                )
+                .foregroundStyle(FinFlowColor.brand)
+                .cornerRadius(2)
 
-            if history.contains(where: { $0.budget != nil }) {
-                Chart(history) { point in
-                    BarMark(
+                if let budget = point.budget {
+                    LineMark(
                         x: .value("月份", FinFlowFormat.monthTitle(point.monthStart, calendar: calendar)),
-                        y: .value("支出", NSDecimalNumber(decimal: point.spent).doubleValue)
+                        y: .value("预算", NSDecimalNumber(decimal: budget).doubleValue)
                     )
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [FinFlowColor.brand, FinFlowColor.brand.opacity(0.5)],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-                    .cornerRadius(4)
-
-                    if let budget = point.budget {
-                        LineMark(
-                            x: .value("月份", FinFlowFormat.monthTitle(point.monthStart, calendar: calendar)),
-                            y: .value("预算", NSDecimalNumber(decimal: budget).doubleValue)
-                        )
-                        .foregroundStyle(FinFlowColor.warning)
-                        .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-                        .interpolationMethod(.catmullRom)
-                    }
+                    .foregroundStyle(FinFlowColor.warning)
+                    .lineStyle(StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
+                    .interpolationMethod(.monotone)
                 }
-                .chartXAxis {
-                    AxisMarks { value in
-                        AxisValueLabel {
-                            if let label = value.as(String.self) {
-                                Text(label)
-                                    .font(FinFlowFont.caption)
-                                    .foregroundStyle(FinFlowColor.textTertiary)
-                            }
+            }
+            .chartXAxis {
+                AxisMarks { value in
+                    AxisValueLabel {
+                        if let label = value.as(String.self) {
+                            Text(label)
+                                .font(FinFlowFont.micro)
+                                .foregroundStyle(FinFlowColor.textTertiary)
                         }
                     }
                 }
-                .chartYAxis(.hidden)
-                .frame(height: 150)
-                .padding(.horizontal, FinFlowLayout.groupSpacing)
-                .padding(.vertical, FinFlowLayout.groupSpacing)
-                .background(
-                    FinFlowColor.surface,
-                    in: RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
-                        .strokeBorder(FinFlowColor.hairline.opacity(0.8), lineWidth: 0.8)
-                )
-                .accessibilityLabel("近 6 个月预算与支出对比图")
-            } else {
-                Text("还没有生效的总预算。设置后这里会显示每月支出与预算的对比。")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
-                    .lineSpacing(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(FinFlowLayout.groupSpacing)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .ffInputCard()
             }
+            .chartYAxis(.hidden)
+            .frame(height: 140)
+            .accessibilityLabel("近 6 个月预算与支出对比图")
+        } else {
+            Text("还没有生效的总预算。设置后这里会显示每月支出与预算的对比。")
+                .font(FinFlowFont.caption)
+                .foregroundStyle(FinFlowColor.textSecondary)
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
 
+        if !history.isEmpty {
             VStack(spacing: 0) {
                 ForEach(history) { point in
                     historyRow(point)
-
                     if point.id != history.last?.id {
                         FinFlowDivider()
                     }
@@ -531,27 +422,18 @@ struct BudgetsView: View {
 
         if let budget = point.budget {
             let snapshot = FinanceCalculator.budgetSnapshot(limit: budget, spent: point.spent)
-            switch snapshot.status {
-            case .onTrack:
-                stateText = "正常"
-                stateTint = FinFlowColor.brandInk
-            case .nearLimit:
-                stateText = "接近上限"
-                stateTint = FinFlowColor.warning
-            case .exceeded:
-                stateText = "已超支"
-                stateTint = FinFlowColor.expense
-            }
+            stateText = snapshot.status.title
+            stateTint = statusTint(snapshot.status)
         } else {
             stateText = "未设置"
-            stateTint = FinFlowColor.textTertiary
+            stateTint = FinFlowColor.textSecondary
         }
 
         return HStack(alignment: .firstTextBaseline, spacing: FinFlowLayout.groupSpacing) {
             Text(label)
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
-                .frame(width: 76, alignment: .leading)
+                .frame(width: 86, alignment: .leading)
 
             MoneyText(amount: point.spent, sign: .none, font: FinFlowFont.label, color: FinFlowColor.ink)
 
@@ -567,52 +449,14 @@ struct BudgetsView: View {
                 .font(FinFlowFont.caption)
                 .foregroundStyle(stateTint)
         }
-        .padding(.vertical, FinFlowLayout.groupSpacing)
+        .padding(.vertical, FinFlowLayout.tightSpacing)
     }
 
     // MARK: Shared pieces
 
-    private func budgetProgressBar(progress: Double, tint: Color) -> some View {
-        GeometryReader { proxy in
-            let width = max(proxy.size.width, 1)
-            let clamped = min(max(progress, 0), 1)
-            ZStack(alignment: .leading) {
-                Capsule(style: .continuous)
-                    .fill(FinFlowColor.surfaceMuted)
-                Capsule(style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [tint, tint.opacity(0.68)],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .frame(width: max(8, width * clamped))
-            }
-        }
-        .frame(height: 10)
-        .animation(reduceMotion ? nil : FinFlowMotion.value, value: progress)
-        .accessibilityHidden(true)
-    }
-
-    private func statusChip(_ status: BudgetStatus, tint: Color) -> some View {
-        HStack(spacing: FinFlowLayout.microSpacing) {
-            Image(systemName: status.symbolName)
-                .font(.system(size: 9, weight: .bold))
-            Text(status.title)
-                .font(FinFlowFont.caption)
-                .fontWeight(.semibold)
-        }
-        .foregroundStyle(tint)
-        .padding(.horizontal, FinFlowLayout.tightSpacing)
-        .padding(.vertical, 5)
-        .background(Capsule(style: .continuous).fill(tint.opacity(0.11)))
-        .accessibilityLabel("预算状态：\(status.title)")
-    }
-
-    private func tint(for status: BudgetStatus) -> Color {
+    private func statusTint(_ status: BudgetStatus) -> Color {
         switch status {
-        case .onTrack: FinFlowColor.brand
+        case .onTrack: FinFlowColor.brandInk
         case .nearLimit: FinFlowColor.warning
         case .exceeded: FinFlowColor.expense
         }
@@ -624,29 +468,25 @@ struct BudgetsView: View {
             editorTarget = .new
         } label: {
             Label("设置预算", systemImage: "plus")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Color.white)
+                .font(FinFlowFont.strong)
                 .frame(maxWidth: .infinity)
-                .frame(height: 48)
-                .background(
-                    RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                        .fill(FinFlowColor.brand)
-                )
         }
-        .buttonStyle(FFPressableStyle(pressedScale: 0.97))
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+        .tint(FinFlowColor.brand)
         .accessibilityIdentifier("budgets.add")
     }
 
     private var privacyFootnote: some View {
         HStack(spacing: FinFlowLayout.tightSpacing) {
-            Image(systemName: "lock.fill")
-                .font(.system(size: 9, weight: .semibold))
+            Image(systemName: "lock")
+                .font(.system(size: 11, weight: .regular))
             Text("预算只根据本机账单计算，不连接银行账户。")
                 .font(FinFlowFont.caption)
         }
         .foregroundStyle(FinFlowColor.textTertiary)
-        .frame(maxWidth: .infinity)
-        .padding(.top, FinFlowSpacing.xs)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, FinFlowLayout.tightSpacing)
         .accessibilityElement(children: .combine)
     }
 
@@ -658,6 +498,10 @@ struct BudgetsView: View {
 
     private var activeBudgets: [Budget] {
         FinanceCalculator.activeBudgets(budgets, forMonthContaining: anchorMonth, calendar: calendar)
+    }
+
+    private var categoryBudgets: [Budget] {
+        activeBudgets.filter { $0.category != nil }
     }
 
     // MARK: Actions
@@ -688,7 +532,6 @@ struct BudgetsView: View {
 private struct BudgetEditorSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Query(sort: \Budget.createdAt) private var budgets: [Budget]
     @Query(sort: \Category.sortOrder) private var categories: [Category]
@@ -744,134 +587,57 @@ private struct BudgetEditorSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
-                    VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
-                        Text("预算范围")
-                            .font(FinFlowFont.caption)
-                            .foregroundStyle(FinFlowColor.textSecondary)
-                            .padding(.leading, 2)
-
-                        if isEditing {
-                            HStack(spacing: FinFlowLayout.groupSpacing) {
-                                ZStack {
-                                    RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                                        .fill(FinFlowColor.brand.opacity(0.10))
-                                    Image(systemName: selectedCategory?.icon ?? "gauge.with.dots.needle.33percent")
-                                        .font(.system(size: 16, weight: .semibold))
-                                        .foregroundStyle(FinFlowColor.brandInk)
-                                }
-                                .frame(width: 40, height: 40)
-
-                                VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-                                    Text(scopeTitle)
-                                        .font(FinFlowFont.label)
-                                        .foregroundStyle(FinFlowColor.ink)
-                                    Text(isEditing ? "范围在创建后不可更改。" : "预算从 \(FinFlowFormat.monthYearTitle(targetMonthStart, calendar: calendar)) 起生效。")
-                                        .font(FinFlowFont.caption)
-                                        .foregroundStyle(FinFlowColor.textSecondary)
-                                }
-                                Spacer(minLength: 0)
+            Form {
+                Section("预算范围") {
+                    if isEditing {
+                        LabeledContent("范围", value: scopeTitle)
+                    } else {
+                        Picker("预算范围", selection: $selectedCategoryID) {
+                            Text("总预算").tag(UUID?.none)
+                            ForEach(expenseCategories) { category in
+                                Text(category.name).tag(Optional(category.id))
                             }
-                            .padding(FinFlowLayout.groupSpacing)
-                            .ffInputCard()
-                        } else {
-                            Menu {
-                                Button {
-                                    selectedCategoryID = nil
-                                    FinFlowHaptics.selection()
-                                } label: {
-                                    Label("总预算", systemImage: selectedCategoryID == nil ? "checkmark" : "gauge.with.dots.needle.33percent")
-                                }
-                                ForEach(expenseCategories) { category in
-                                    Button {
-                                        selectedCategoryID = category.id
-                                        FinFlowHaptics.selection()
-                                    } label: {
-                                        Label(category.name, systemImage: category.icon)
-                                    }
-                                }
-                            } label: {
-                                HStack(spacing: FinFlowLayout.groupSpacing) {
-                                    ZStack {
-                                        RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                                            .fill(FinFlowColor.brand.opacity(0.10))
-                                        Image(systemName: selectedCategory?.icon ?? "gauge.with.dots.needle.33percent")
-                                            .font(.system(size: 16, weight: .semibold))
-                                            .foregroundStyle(FinFlowColor.brandInk)
-                                    }
-                                    .frame(width: 40, height: 40)
-
-                                    VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-                                        Text(scopeTitle)
-                                            .font(FinFlowFont.label)
-                                            .foregroundStyle(FinFlowColor.ink)
-                                        Text("点按切换总预算或支出分类")
-                                            .font(FinFlowFont.caption)
-                                            .foregroundStyle(FinFlowColor.textSecondary)
-                                    }
-
-                                    Spacer(minLength: FinFlowLayout.tightSpacing)
-
-                                    Image(systemName: "chevron.up.chevron.down")
-                                        .font(.system(size: 11, weight: .semibold))
-                                        .foregroundStyle(FinFlowColor.textTertiary)
-                                }
-                                .padding(FinFlowLayout.groupSpacing)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .ffInputCard()
-                            }
-                            .accessibilityLabel("预算范围，当前：\(scopeTitle)")
-                            .accessibilityIdentifier("budget.scope")
                         }
+                        .accessibilityIdentifier("budget.scope")
                     }
+                } footer: {
+                    Text(isEditing
+                        ? "范围在创建后不可更改。"
+                        : "预算从 \(FinFlowFormat.monthYearTitle(targetMonthStart, calendar: calendar)) 起生效，之后每月沿用。")
+                }
 
-                    VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
-                        Text("每月上限")
-                            .font(FinFlowFont.caption)
+                Section {
+                    HStack(alignment: .firstTextBaseline, spacing: FinFlowLayout.tightSpacing) {
+                        Text("¥")
+                            .font(.system(size: 22, weight: .medium))
                             .foregroundStyle(FinFlowColor.textSecondary)
-                            .padding(.leading, 2)
-
-                        VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-                            HStack(alignment: .firstTextBaseline, spacing: FinFlowLayout.tightSpacing) {
-                                Text("¥")
-                                    .font(.system(size: 20, weight: .medium))
-                                    .foregroundStyle(FinFlowColor.textSecondary)
-                                TextField("0.00", text: $amountText)
-                                    .font(.system(size: 34, weight: .bold, design: .rounded))
-                                    .monospacedDigit()
-                                    .foregroundStyle(FinFlowColor.ink)
-                                    .keyboardType(.decimalPad)
-                                    .textInputAutocapitalization(.never)
-                                    .autocorrectionDisabled()
-                                    .accessibilityIdentifier("budget.amount")
-                            }
-
-                            Text(
-                                isEditing
-                                    ? "修改金额会立即影响该预算的进度与历史。"
-                                    : "预算从 \(FinFlowFormat.monthYearTitle(targetMonthStart, calendar: calendar)) 起生效，之后每月沿用。"
-                            )
-                            .font(FinFlowFont.caption)
-                            .foregroundStyle(FinFlowColor.textTertiary)
-                        }
-                        .padding(FinFlowLayout.groupSpacing)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .ffInputCard()
+                        TextField("0.00", text: $amountText)
+                            .font(.system(size: 34, weight: .semibold))
+                            .monospacedDigit()
+                            .foregroundStyle(FinFlowColor.ink)
+                            .keyboardType(.decimalPad)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .accessibilityIdentifier("budget.amount")
                     }
+                } header: {
+                    Text("每月上限")
+                } footer: {
+                    Text(isEditing
+                        ? "修改金额会立即影响该预算的进度与历史。"
+                        : "预算从 \(FinFlowFormat.monthYearTitle(targetMonthStart, calendar: calendar)) 起生效。")
+                }
 
-                    if let errorMessage {
+                if let errorMessage {
+                    Section {
                         Label(errorMessage, systemImage: "exclamationmark.circle.fill")
                             .font(FinFlowFont.caption)
                             .foregroundStyle(FinFlowColor.expense)
                     }
                 }
-                .padding(.horizontal, FinFlowLayout.pageHorizontal)
-                .padding(.top, FinFlowSpacing.md)
-                .padding(.bottom, FinFlowSpacing.xl)
             }
-            .scrollDismissesKeyboard(.interactively)
-            .background(FinFlowColor.background.ignoresSafeArea())
+            .scrollContentBackground(.hidden)
+            .background(FinFlowColor.groupedBackground.ignoresSafeArea())
             .navigationTitle(isEditing ? "编辑预算" : "设置预算")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -892,8 +658,8 @@ private struct BudgetEditorSheet: View {
             }
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
-            .presentationCornerRadius(32)
-            .presentationBackground(FinFlowColor.background)
+            .presentationCornerRadius(24)
+            .presentationBackground(FinFlowColor.groupedBackground)
         }
     }
 

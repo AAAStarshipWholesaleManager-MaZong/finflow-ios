@@ -67,16 +67,12 @@ struct LedgerRow: View {
 
     var body: some View {
         HStack(spacing: FinFlowLayout.groupSpacing) {
-            ZStack {
-                RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                    .fill(entry.tint.opacity(0.12))
-                Image(systemName: entry.symbolName)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(entry.tint)
-            }
-            .frame(width: FinFlowLayout.rowIconSize, height: FinFlowLayout.rowIconSize)
+            Image(systemName: entry.symbolName)
+                .font(.system(size: 16, weight: .regular))
+                .foregroundStyle(entry.kind == .transfer ? FinFlowColor.transfer : FinFlowColor.textSecondary)
+                .frame(width: FinFlowLayout.rowIconSize, alignment: .leading)
 
-            VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(entry.title)
                     .font(FinFlowFont.label)
                     .foregroundStyle(FinFlowColor.ink)
@@ -93,9 +89,10 @@ struct LedgerRow: View {
             MoneyText(
                 amount: entry.amount,
                 sign: entry.amountSign,
-                font: FinFlowFont.label,
+                font: FinFlowFont.strong,
                 color: entry.amountTint
             )
+            .multilineTextAlignment(.trailing)
         }
         .accessibilityElement(children: .combine)
     }

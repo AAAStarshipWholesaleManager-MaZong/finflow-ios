@@ -31,7 +31,7 @@ struct RecentTransactionsSection: View {
                         if entry.id != entries.last?.id {
                             Rectangle()
                                 .fill(FinFlowColor.hairline)
-                                .frame(height: 0.8)
+                                .frame(height: 0.5)
                                 .padding(.leading, FinFlowLayout.rowIconSize + FinFlowLayout.groupSpacing)
                         }
                     }
@@ -52,7 +52,7 @@ struct RecentTransactionsSection: View {
                 HStack(spacing: FinFlowLayout.microSpacing) {
                     Text("全部")
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 9, weight: .bold))
+                        .font(.system(size: 9, weight: .semibold))
                 }
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.brandInk)

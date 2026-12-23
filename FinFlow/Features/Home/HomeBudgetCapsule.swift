@@ -1,9 +1,9 @@
 import SwiftData
 import SwiftUI
 
-/// Home budget entry point. Collapsed it is a compact capsule; tapping it
-/// morphs the same surface into a budget panel with a high-damping spring
-/// (`FFFluidPanel`). It also surfaces near-limit / exceeded alerts.
+/// Home budget section. Collapsed it is a quiet inset row with a slim progress
+/// bar; tapping expands the same surface into a details panel via the existing
+/// high-damping fluid transition.
 struct HomeBudgetCapsule: View {
     let budgets: [Budget]
     let transactions: [Transaction]
@@ -49,54 +49,57 @@ struct HomeBudgetCapsule: View {
                 isExpanded = true
             }
         } label: {
-            HStack(spacing: FinFlowLayout.groupSpacing) {
-                Image(systemName: "gauge.with.dots.needle.33percent")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(snapshot.map { tint(for: $0.status) } ?? FinFlowColor.brandInk)
-                    .frame(width: 32, height: 32)
-                    .background(
-                        Circle().fill(
-                            (snapshot.map { tint(for: $0.status) } ?? FinFlowColor.brand).opacity(0.12)
-                        )
-                    )
-
-                VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
+                HStack(alignment: .firstTextBaseline, spacing: FinFlowLayout.tightSpacing) {
                     Text("本月预算")
-                        .font(FinFlowFont.label)
+                        .font(FinFlowFont.strong)
                         .foregroundStyle(FinFlowColor.ink)
-                    Text(collapsedSubtitle(snapshot))
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(
-                            snapshot?.status == .exceeded
-                                ? FinFlowColor.expense
-                                : FinFlowColor.textSecondary
-                        )
-                        .lineLimit(1)
+
+                    Spacer(minLength: FinFlowLayout.tightSpacing)
+
+                    if let snapshot {
+                        Text("已用 \(FinFlowFormat.percent(max(snapshot.ratio, 0), fractionDigits: 0))")
+                            .font(FinFlowFont.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(statusColor(snapshot.status))
+                    } else {
+                        Text("未设置")
+                            .font(FinFlowFont.caption)
+                            .foregroundStyle(FinFlowColor.textSecondary)
+                    }
+
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(FinFlowColor.textTertiary)
                 }
 
-                Spacer(minLength: FinFlowLayout.tightSpacing)
-
-                Image(systemName: "chevron.up")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(FinFlowColor.textTertiary)
+                if let snapshot {
+                    FFProgressBar(progress: snapshot.progress, tint: statusColor(snapshot.status))
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(snapshot.remaining >= 0
+                            ? "剩余 \(FinFlowFormat.money(snapshot.remaining))"
+                            : "超支 \(FinFlowFormat.money(-snapshot.remaining))")
+                            .foregroundStyle(snapshot.remaining >= 0 ? FinFlowColor.textSecondary : FinFlowColor.expense)
+                        Spacer()
+                        Text("预算 \(FinFlowFormat.money(snapshot.limit))")
+                            .foregroundStyle(FinFlowColor.textSecondary)
+                    }
+                    .font(FinFlowFont.caption)
+                    .monospacedDigit()
+                } else {
+                    Text("设置月度上限后，这里会显示使用进度和剩余额度")
+                        .font(FinFlowFont.caption)
+                        .foregroundStyle(FinFlowColor.textSecondary)
+                }
             }
             .padding(.horizontal, FinFlowLayout.pageHorizontal)
-            .frame(height: 54)
-            .frame(maxWidth: .infinity)
+            .padding(.vertical, FinFlowLayout.groupSpacing)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
-        .buttonStyle(FFPressableStyle(pressedScale: 0.985, pressedOpacity: 0.9))
-        .accessibilityHint("展开本月预算概览")
+        .buttonStyle(FFPressableStyle(pressedScale: 0.99, pressedOpacity: 0.88))
+        .accessibilityHint("展开本月预算详情")
         .accessibilityIdentifier("home.budgetCapsule.toggle")
-    }
-
-    private func collapsedSubtitle(_ snapshot: BudgetSnapshot?) -> String {
-        guard let snapshot else { return "还没有设置预算 · 点按设置" }
-        let percent = FinFlowFormat.percent(max(snapshot.ratio, 0), fractionDigits: 0)
-        if snapshot.remaining >= 0 {
-            return "已用 \(percent) · 剩余 \(FinFlowFormat.money(snapshot.remaining))"
-        }
-        return "已用 \(percent) · 超支 \(FinFlowFormat.money(-snapshot.remaining))"
     }
 
     // MARK: Expanded
@@ -110,9 +113,9 @@ struct HomeBudgetCapsule: View {
             HStack(alignment: .center, spacing: FinFlowLayout.groupSpacing) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("本月预算")
-                        .font(FinFlowFont.label)
+                        .font(FinFlowFont.strong)
                         .foregroundStyle(FinFlowColor.ink)
-                    Text("实际支出实时对照预算上限")
+                    Text("实际支出与预算上限")
                         .font(FinFlowFont.caption)
                         .foregroundStyle(FinFlowColor.textSecondary)
                 }
@@ -120,7 +123,9 @@ struct HomeBudgetCapsule: View {
                 Spacer(minLength: FinFlowLayout.tightSpacing)
 
                 if let snapshot {
-                    statusChip(snapshot.status)
+                    Text(snapshot.status.title)
+                        .font(FinFlowFont.caption)
+                        .foregroundStyle(statusColor(snapshot.status))
                 }
 
                 Button {
@@ -129,11 +134,11 @@ struct HomeBudgetCapsule: View {
                         isExpanded = false
                     }
                 } label: {
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 11, weight: .bold))
+                    Image(systemName: "chevron.up")
+                        .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(FinFlowColor.textSecondary)
-                        .frame(width: 32, height: 32)
-                        .background(Circle().fill(FinFlowColor.surfaceMuted))
+                        .frame(width: 30, height: 30)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(FFPressableStyle(pressedScale: 0.90))
                 .accessibilityLabel("收起预算面板")
@@ -144,7 +149,7 @@ struct HomeBudgetCapsule: View {
                     MoneyText(
                         amount: snapshot.spent,
                         sign: .none,
-                        font: .system(size: 28, weight: .bold, design: .rounded),
+                        font: .system(size: 28, weight: .semibold),
                         color: FinFlowColor.ink
                     )
                     Text("/ \(FinFlowFormat.money(snapshot.limit))")
@@ -156,23 +161,23 @@ struct HomeBudgetCapsule: View {
                         .foregroundStyle(FinFlowColor.textSecondary)
                 }
 
-                progressBar(progress: snapshot.progress, tint: tint(for: snapshot.status))
+                FFProgressBar(progress: snapshot.progress, tint: statusColor(snapshot.status))
 
                 Text(snapshot.remaining >= 0
                     ? "本月还可使用 \(FinFlowFormat.money(snapshot.remaining))"
-                    : "已超出预算 \(FinFlowFormat.money(-snapshot.remaining))，接下来可以留意支出节奏。")
+                    : "已超出预算 \(FinFlowFormat.money(-snapshot.remaining))")
                     .font(FinFlowFont.caption)
                     .foregroundStyle(snapshot.remaining >= 0 ? FinFlowColor.textSecondary : FinFlowColor.expense)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("还没有设置预算。设置后可以在这里看到总预算、分类预警和剩余额度。")
+                Text("还没有设置预算。设置后可以查看总预算、分类提醒和剩余额度。")
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
                     .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("本月已支出 \(FinFlowFormat.money(totalExpense))")
                     .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textTertiary)
+                    .foregroundStyle(FinFlowColor.textSecondary)
             }
 
             if !alerts.isEmpty {
@@ -181,10 +186,9 @@ struct HomeBudgetCapsule: View {
                     ForEach(alerts.prefix(3)) { alert in
                         HStack(spacing: FinFlowLayout.tightSpacing) {
                             Image(systemName: alert.icon)
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundStyle(alert.tint)
-                                .frame(width: 26, height: 26)
-                                .background(Circle().fill(alert.tint.opacity(0.12)))
+                                .font(.system(size: 12, weight: .regular))
+                                .foregroundStyle(FinFlowColor.textSecondary)
+                                .frame(width: 20)
 
                             Text(alert.name)
                                 .font(FinFlowFont.caption)
@@ -192,7 +196,7 @@ struct HomeBudgetCapsule: View {
 
                             Text(alert.status.title)
                                 .font(FinFlowFont.caption)
-                                .foregroundStyle(tint(for: alert.status))
+                                .foregroundStyle(statusColor(alert.status))
 
                             Spacer(minLength: FinFlowLayout.tightSpacing)
 
@@ -211,70 +215,22 @@ struct HomeBudgetCapsule: View {
                 FinFlowHaptics.selection()
                 onManage()
             } label: {
-                HStack(spacing: FinFlowLayout.tightSpacing) {
-                    Text("管理预算")
-                        .font(.system(size: 14, weight: .semibold))
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 10, weight: .bold))
-                }
-                .foregroundStyle(FinFlowColor.brandInk)
-                .frame(maxWidth: .infinity)
-                .frame(height: 42)
-                .background(
-                    RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                        .fill(FinFlowColor.brand.opacity(0.11))
-                )
+                Label("管理预算", systemImage: "slider.horizontal.3")
+                    .font(FinFlowFont.strong)
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(FFPressableStyle(pressedScale: 0.97))
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+            .tint(FinFlowColor.brandInk)
             .accessibilityIdentifier("home.budgetCapsule.manage")
         }
         .padding(FinFlowLayout.pageHorizontal)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    // MARK: Pieces and data
-
-    private func progressBar(progress: Double, tint: Color) -> some View {
-        GeometryReader { proxy in
-            let width = max(proxy.size.width, 1)
-            let clamped = min(max(progress, 0), 1)
-            ZStack(alignment: .leading) {
-                Capsule(style: .continuous)
-                    .fill(FinFlowColor.surfaceMuted)
-                Capsule(style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [tint, tint.opacity(0.68)],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .frame(width: max(8, width * clamped))
-            }
-        }
-        .frame(height: 10)
-        .animation(reduceMotion ? nil : FinFlowMotion.value, value: progress)
-        .accessibilityHidden(true)
-    }
-
-    private func statusChip(_ status: BudgetStatus) -> some View {
-        let color = tint(for: status)
-        return HStack(spacing: FinFlowLayout.microSpacing) {
-            Image(systemName: status.symbolName)
-                .font(.system(size: 9, weight: .bold))
-            Text(status.title)
-                .font(FinFlowFont.caption)
-                .fontWeight(.semibold)
-        }
-        .foregroundStyle(color)
-        .padding(.horizontal, FinFlowLayout.tightSpacing)
-        .padding(.vertical, 5)
-        .background(Capsule(style: .continuous).fill(color.opacity(0.11)))
-    }
-
-    private func tint(for status: BudgetStatus) -> Color {
+    private func statusColor(_ status: BudgetStatus) -> Color {
         switch status {
-        case .onTrack: FinFlowColor.brand
+        case .onTrack: FinFlowColor.brandInk
         case .nearLimit: FinFlowColor.warning
         case .exceeded: FinFlowColor.expense
         }
@@ -298,7 +254,6 @@ struct HomeBudgetCapsule: View {
                 id: budget.id,
                 name: category.name,
                 icon: category.icon,
-                tint: Color(hexString: category.colorHex),
                 status: snapshot.status,
                 snapshot: snapshot
             )
@@ -314,7 +269,6 @@ private struct CategoryBudgetAlert: Identifiable {
     let id: UUID
     let name: String
     let icon: String
-    let tint: Color
     let status: BudgetStatus
     let snapshot: BudgetSnapshot
 }

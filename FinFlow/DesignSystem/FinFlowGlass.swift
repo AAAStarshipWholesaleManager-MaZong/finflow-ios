@@ -54,9 +54,11 @@ extension View {
         ffGlass(in: Circle(), interactive: interactive)
     }
 
-    /// Standard FinFlow content card. Content cards are deliberately not glass.
+    /// Standard FinFlow grouped surface. Content is deliberately not glass and
+    /// no longer carries a border or drop shadow: grouping comes from the
+    /// surface step, spacing and hairline dividers.
     func ffCard(
-        radius: CGFloat = FinFlowRadius.container,
+        radius: CGFloat = FinFlowRadius.card,
         padding: CGFloat = FinFlowSpacing.md
     ) -> some View {
         self
@@ -65,23 +67,15 @@ extension View {
                 FinFlowColor.surface,
                 in: RoundedRectangle(cornerRadius: radius, style: .continuous)
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .strokeBorder(FinFlowColor.hairline.opacity(0.78), lineWidth: 0.8)
-            )
-            .shadow(color: FinFlowColor.cardShadow, radius: 18, x: 0, y: 8)
     }
 
-    /// Borderless-feeling white input block used inside the add-entry sheet.
+    /// Quiet inset group used for form rows inside sheets. No outline and no
+    /// shadow; the system surface step does the grouping.
     func ffInputCard(radius: CGFloat = FinFlowRadius.input) -> some View {
         self
             .background(
                 FinFlowColor.surface,
                 in: RoundedRectangle(cornerRadius: radius, style: .continuous)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .strokeBorder(FinFlowColor.hairline.opacity(0.85), lineWidth: 0.8)
             )
     }
 }

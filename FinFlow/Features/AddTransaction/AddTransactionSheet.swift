@@ -32,7 +32,6 @@ struct AddTransactionSheet: View {
     @State private var didApplyDebugPrefill = false
 
     @FocusState private var focusedField: Field?
-    @Namespace private var typeNamespace
 
     private enum Field: Hashable {
         case amount
@@ -88,7 +87,7 @@ struct AddTransactionSheet: View {
             VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
                 header
                 if !isEditing {
-                    EntryTypePicker(kind: $kind, namespace: typeNamespace, onSelect: selectKind)
+                    EntryTypePicker(kind: $kind, onSelect: selectKind)
                 }
                 amountBlock
                 if kind != .transfer {
@@ -119,7 +118,7 @@ struct AddTransactionSheet: View {
         .environment(\.finFlowHideAmounts, false)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .presentationCornerRadius(32)
+        .presentationCornerRadius(24)
         .presentationBackground(FinFlowColor.background)
         .onAppear {
             configureDefaults(forceCategory: !isEditing)
@@ -164,11 +163,11 @@ struct AddTransactionSheet: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: FinFlowLayout.groupSpacing) {
-            VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(isEditing ? "编辑账单" : "记一笔")
                     .font(FinFlowFont.title)
                     .foregroundStyle(FinFlowColor.ink)
-                Text(isEditing ? "修改后会同步更新余额与统计。" : "几秒钟，记下这一笔。")
+                Text(isEditing ? "修改后会同步更新余额与统计" : "几秒钟，记下这一笔")
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
             }
@@ -184,43 +183,43 @@ struct AddTransactionSheet: View {
     // MARK: Amount
 
     private var amountBlock: some View {
-        VStack(spacing: 11) {
+        VStack(spacing: FinFlowLayout.tightSpacing) {
             Text(kind == .transfer ? "转账金额" : "金额")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(FinFlowColor.textTertiary)
+                .font(FinFlowFont.caption)
+                .foregroundStyle(FinFlowColor.textSecondary)
 
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: FinFlowLayout.microSpacing) {
                 Text("¥")
-                    .font(.system(size: 26, weight: .medium))
+                    .font(.system(size: 26, weight: .regular))
                     .foregroundStyle(FinFlowColor.textSecondary)
 
                 TextField("0.00", text: $amountText)
-                    .font(.system(size: 46, weight: .semibold))
+                    .font(.system(size: 44, weight: .semibold))
                     .monospacedDigit()
                     .foregroundStyle(FinFlowColor.ink)
                     .keyboardType(.decimalPad)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .multilineTextAlignment(.center)
-                    .frame(maxWidth: 220)
+                    .frame(maxWidth: 240)
                     .focused($focusedField, equals: .amount)
                     .accessibilityLabel("金额")
                     .accessibilityIdentifier("amountField")
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 4)
+            .padding(.vertical, FinFlowLayout.microSpacing)
             .contentShape(Rectangle())
             .onTapGesture {
                 focusedField = .amount
             }
 
-            Capsule()
+            Rectangle()
                 .fill(focusedField == .amount ? FinFlowColor.brand : FinFlowColor.hairline)
-                .frame(width: 128, height: 2)
-                .animation(.easeOut(duration: 0.18), value: focusedField)
+                .frame(width: 96, height: 1)
+                .animation(FinFlowMotion.quick, value: focusedField)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 2)
+        .padding(.top, FinFlowLayout.tightSpacing)
     }
 
     // MARK: Category
@@ -231,25 +230,24 @@ struct AddTransactionSheet: View {
 
             if filteredCategories.isEmpty {
                 Text("还没有可用的分类，请先在分类管理中创建。")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
-                    .padding(14)
+                    .padding(FinFlowLayout.groupSpacing)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .ffInputCard()
             } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(filteredCategories) { category in
-                            CategoryTile(
-                                category: category,
-                                isSelected: selectedCategoryID == category.id
-                            ) {
-                                selectCategory(category)
-                            }
+                LazyVGrid(
+                    columns: Array(repeating: GridItem(.flexible(), spacing: FinFlowLayout.microSpacing), count: 4),
+                    spacing: FinFlowLayout.microSpacing
+                ) {
+                    ForEach(filteredCategories) { category in
+                        CategoryTile(
+                            category: category,
+                            isSelected: selectedCategoryID == category.id
+                        ) {
+                            selectCategory(category)
                         }
                     }
-                    .padding(.vertical, 3)
-                    .padding(.horizontal, 1)
                 }
             }
         }
@@ -321,7 +319,7 @@ struct AddTransactionSheet: View {
 
                 Rectangle()
                     .fill(FinFlowColor.hairline)
-                    .frame(width: 0.8, height: 44)
+                    .frame(width: 0.5, height: 44)
                     .padding(.horizontal, 12)
 
                 VStack(alignment: .leading, spacing: 7) {
@@ -342,23 +340,18 @@ struct AddTransactionSheet: View {
     // MARK: Note
 
     private var noteBlock: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
             sectionTitle("备注")
 
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "square.and.pencil")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(FinFlowColor.textTertiary)
-                    .padding(.top, 2)
-
+            HStack(alignment: .top, spacing: FinFlowLayout.tightSpacing) {
                 TextField("写点什么，方便以后想起来", text: $note, axis: .vertical)
-                    .font(.system(size: 15, weight: .regular))
+                    .font(FinFlowFont.body)
                     .foregroundStyle(FinFlowColor.ink)
                     .lineLimit(1...3)
                     .focused($focusedField, equals: .note)
                     .submitLabel(.done)
             }
-            .padding(14)
+            .padding(FinFlowLayout.groupSpacing)
             .ffInputCard()
         }
     }
@@ -410,7 +403,7 @@ struct AddTransactionSheet: View {
                     .accessibilityLabel("添加标签")
                 }
             }
-            .padding(14)
+            .padding(FinFlowLayout.groupSpacing)
             .ffInputCard()
         }
     }
@@ -464,7 +457,7 @@ struct AddTransactionSheet: View {
 
                 Spacer(minLength: 0)
             }
-            .padding(14)
+            .padding(FinFlowLayout.groupSpacing)
             .ffInputCard()
         }
     }
@@ -550,15 +543,11 @@ struct AddTransactionSheet: View {
             sectionTitle("记账方式")
             HStack(spacing: FinFlowLayout.groupSpacing) {
                 Image(systemName: "wallet.pass")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(FinFlowColor.brandInk)
-                    .frame(width: 38, height: 38)
-                    .background(
-                        RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                            .fill(FinFlowColor.brand.opacity(0.10))
-                    )
+                    .font(.system(size: 16, weight: .regular))
+                    .foregroundStyle(FinFlowColor.textSecondary)
+                    .frame(width: 24)
 
-                VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text("日常记账")
                         .font(FinFlowFont.label)
                         .foregroundStyle(FinFlowColor.ink)

@@ -28,8 +28,8 @@ struct AssetDetailSheet: View {
                         .font(.system(size: 10, weight: .semibold))
                         .padding(.top, 1)
                     Text("账户之间的转账只移动资金，不计入收入或支出。")
-                        .font(.system(size: 11.5, weight: .medium))
-                        .foregroundStyle(FinFlowColor.textTertiary)
+                        .font(FinFlowFont.caption)
+                        .foregroundStyle(FinFlowColor.textSecondary)
                         .lineSpacing(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -42,7 +42,7 @@ struct AssetDetailSheet: View {
         .background(FinFlowColor.background.ignoresSafeArea())
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .presentationCornerRadius(32)
+        .presentationCornerRadius(24)
         .presentationBackground(FinFlowColor.background)
     }
 
@@ -50,77 +50,62 @@ struct AssetDetailSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("总资产")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
                 Spacer()
                 Text("\(accountCount) 个账户")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(FinFlowColor.textTertiary)
+                    .font(FinFlowFont.caption)
+                    .foregroundStyle(FinFlowColor.textSecondary)
             }
 
             MoneyText(
                 amount: total,
                 sign: .none,
-                font: .system(size: 32, weight: .semibold),
+                font: FinFlowFont.amountHero,
                 color: FinFlowColor.ink
             )
             .accessibilityHint(hideAmounts ? "金额已隐藏" : "")
         }
-        .padding(18)
-        .background(
-            FinFlowColor.surface,
-            in: RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
-                .strokeBorder(FinFlowColor.hairline.opacity(0.78), lineWidth: 0.8)
-        )
-        .shadow(color: FinFlowColor.cardShadow, radius: 18, x: 0, y: 8)
+        .padding(.vertical, FinFlowLayout.tightSpacing)
     }
 
     private func accountsCard(_ balances: [AccountBalance]) -> some View {
         VStack(spacing: 0) {
             ForEach(balances) { account in
-                HStack(spacing: 12) {
-                    let tint = Color(hexString: account.colorHex)
+                HStack(spacing: FinFlowLayout.groupSpacing) {
+                    Image(systemName: account.icon)
+                        .font(.system(size: 16, weight: .regular))
+                        .foregroundStyle(FinFlowColor.textSecondary)
+                        .frame(width: 24)
 
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 13, style: .continuous)
-                            .fill(tint.opacity(0.12))
-                        Image(systemName: account.icon)
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(tint)
-                    }
-                    .frame(width: 40, height: 40)
-
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(account.name)
-                            .font(.system(size: 14.5, weight: .semibold))
+                            .font(FinFlowFont.label)
                             .foregroundStyle(FinFlowColor.ink)
                             .lineLimit(1)
                         Text(account.type.title)
-                            .font(.system(size: 11, weight: .medium))
+                            .font(FinFlowFont.caption)
                             .foregroundStyle(FinFlowColor.textSecondary)
                     }
 
-                    Spacer(minLength: 8)
+                    Spacer(minLength: FinFlowLayout.tightSpacing)
 
                     MoneyText(
                         amount: account.balance,
                         sign: .none,
-                        font: .system(size: 15, weight: .semibold),
+                        font: FinFlowFont.strong,
                         color: account.balance < 0 ? FinFlowColor.expense : FinFlowColor.ink
                     )
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 12)
+                .padding(.horizontal, FinFlowLayout.groupSpacing)
+                .padding(.vertical, FinFlowLayout.groupSpacing)
                 .accessibilityElement(children: .combine)
 
                 if account.id != balances.last?.id {
                     Rectangle()
                         .fill(FinFlowColor.hairline)
-                        .frame(height: 0.8)
-                        .padding(.leading, 66)
+                        .frame(height: 0.5)
+                        .padding(.leading, FinFlowLayout.groupSpacing + 36)
                 }
             }
         }
@@ -128,10 +113,5 @@ struct AssetDetailSheet: View {
             FinFlowColor.surface,
             in: RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
         )
-        .overlay(
-            RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
-                .strokeBorder(FinFlowColor.hairline.opacity(0.78), lineWidth: 0.8)
-        )
-        .shadow(color: FinFlowColor.cardShadow, radius: 18, x: 0, y: 8)
     }
 }

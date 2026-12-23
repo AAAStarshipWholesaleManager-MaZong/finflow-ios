@@ -9,11 +9,10 @@ private enum ProfileSheet: String, Identifiable {
     var id: String { rawValue }
 }
 
-/// "我的" hub: personal summary, entry points to accounts / budgets / category
-/// management, and an elastic local-data drawer. All data stays on device.
+/// "我的" hub in the system inset-grouped list style. Account, budget and
+/// category management live in one grouped section; local data and privacy are
+/// plain rows rather than decorative cards.
 struct ProfileView: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     @Query(sort: \Account.createdAt) private var accounts: [Account]
     @Query(sort: \Transaction.date, order: .reverse) private var transactions: [Transaction]
     @Query(sort: \Transfer.date, order: .reverse) private var transfers: [Transfer]
@@ -23,7 +22,6 @@ struct ProfileView: View {
 
     @AppStorage("finflow.hideAmounts") private var hideAmounts = false
     @State private var activeSheet: ProfileSheet?
-    @State private var drawerExpanded = false
     @State private var now = Date()
 
     private var calendar: Calendar { .current }
@@ -31,41 +29,74 @@ struct ProfileView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                FinFlowBackground()
+                FinFlowColor.groupedBackground.ignoresSafeArea()
 
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
-                            profileHeader
-                                .ffStaggeredAppear(0)
-
-                            hub
-                                .ffStaggeredAppear(1)
-
-                            dataDrawer
-                                .id("profile.dataSection")
-                                .ffStaggeredAppear(2)
-
-                            aboutSection
-                                .ffStaggeredAppear(3)
-                        }
-                        .padding(.horizontal, FinFlowLayout.pageHorizontal)
-                        .padding(.top, FinFlowLayout.tightSpacing)
-                        .padding(.bottom, FinFlowLayout.moduleSpacing)
+                List {
+                    Section {
+                        profileIdentityRow
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
                     }
-                    .scrollIndicators(.hidden)
-                    .ffBottomNavigationClearance()
-                    .task {
-                        #if DEBUG
-                        if ProcessInfo.processInfo.environment["FINFLOW_DEBUG_PROFILE_DRAWER"] == "1" {
-                            drawerExpanded = true
-                            try? await Task.sleep(nanoseconds: 400_000_000)
-                            withAnimation(reduceMotion ? nil : FinFlowMotion.drawer) {
-                                proxy.scrollTo("profile.dataSection", anchor: .top)
-                            }
+
+                    Section("管理") {
+                        settingsButton(
+                            icon: "wallet.pass",
+                            title: "账户管理",
+                            subtitle: accountsSubtitle,
+                            identifier: "profile.accounts"
+                        ) {
+                            activeSheet = .accounts
                         }
-                        #endif
+
+                        settingsButton(
+                            icon: "chart.line.uptrend.xyaxis",
+                            title: "预算管理",
+                            subtitle: budgetsSubtitle,
+                            identifier: "profile.budgets"
+                        ) {
+                            activeSheet = .budgets
+                        }
+
+                        settingsButton(
+                            icon: "tag",
+                            title: "分类管理",
+                            subtitle: "\(categories.count) 个分类 · 可新增、编辑与删除自定义分类",
+                            identifier: "profile.categories"
+                        ) {
+                            activeSheet = .categories
+                        }
                     }
+
+                    Section {
+                        dataRow(label: "账单记录", value: "\(transactions.count + transfers.count) 笔")
+                        dataRow(label: "账户", value: "\(accounts.count) 个")
+                        dataRow(label: "分类", value: "\(categories.count) 个")
+                        dataRow(label: "预算规则", value: "\(budgets.count) 条")
+                        dataRow(label: "最早记录", value: earliestEntryLabel)
+                    } header: {
+                        Text("本机数据")
+                    } footer: {
+                        Text("收支、账户、预算与统计全部在这台设备上计算，不上传云端，也不连接银行或支付平台。")
+                    }
+
+                    Section("关于") {
+                        HStack {
+                            Text("FinFlow")
+                                .font(FinFlowFont.label)
+                                .foregroundStyle(FinFlowColor.ink)
+                            Spacer()
+                            Text("版本 1.0 · 原生 iOS")
+                                .font(FinFlowFont.caption)
+                                .foregroundStyle(FinFlowColor.textSecondary)
+                        }
+                    }
+                }
+                .listStyle(.insetGrouped)
+                .scrollContentBackground(.hidden)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    Color.clear
+                        .frame(height: FinFlowLayout.contentBottomInset)
+                        .accessibilityHidden(true)
                 }
             }
             .safeAreaInset(edge: .top, spacing: 0) {
@@ -97,11 +128,11 @@ struct ProfileView: View {
         }
     }
 
-    // MARK: Top bar
+    // MARK: Header
 
     private var topBar: some View {
         HStack(alignment: .center) {
-            VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text("我的")
                     .font(FinFlowFont.title)
                     .foregroundStyle(FinFlowColor.ink)
@@ -115,29 +146,18 @@ struct ProfileView: View {
         .padding(.horizontal, FinFlowLayout.pageHorizontal)
         .padding(.top, FinFlowLayout.microSpacing)
         .padding(.bottom, FinFlowLayout.tightSpacing)
-        .background(FinFlowColor.background.ignoresSafeArea(edges: .top))
+        .background(FinFlowColor.groupedBackground.ignoresSafeArea(edges: .top))
     }
 
-    // MARK: Profile header
-
-    private var profileHeader: some View {
+    private var profileIdentityRow: some View {
         HStack(spacing: FinFlowLayout.groupSpacing) {
-            ZStack {
-                Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [FinFlowColor.brand, FinFlowColor.brand.opacity(0.62)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                Text(avatarInitial)
-                    .font(.system(size: 21, weight: .bold, design: .rounded))
-                    .foregroundStyle(Color.white)
-            }
-            .frame(width: 54, height: 54)
+            Text(avatarInitial)
+                .font(.system(size: 19, weight: .semibold))
+                .foregroundStyle(FinFlowColor.brandInk)
+                .frame(width: 48, height: 48)
+                .background(Circle().fill(FinFlowColor.surfaceMuted))
 
-            VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(displayName)
                     .font(FinFlowFont.title)
                     .foregroundStyle(FinFlowColor.ink)
@@ -154,58 +174,10 @@ struct ProfileView: View {
         .padding(.vertical, FinFlowLayout.tightSpacing)
     }
 
-    // MARK: Hub
+    // MARK: Rows
 
-    private var hub: some View {
-        VStack(spacing: 0) {
-            hubRow(
-                icon: "wallet.pass.fill",
-                tint: FinFlowColor.brandInk,
-                title: "账户管理",
-                subtitle: accountsSubtitle,
-                identifier: "profile.accounts"
-            ) {
-                activeSheet = .accounts
-            }
-
-            FinFlowDivider()
-
-            hubRow(
-                icon: "gauge.with.dots.needle.33percent",
-                tint: FinFlowColor.warning,
-                title: "预算管理",
-                subtitle: budgetsSubtitle,
-                identifier: "profile.budgets"
-            ) {
-                activeSheet = .budgets
-            }
-
-            FinFlowDivider()
-
-            hubRow(
-                icon: "tag.fill",
-                tint: FinFlowColor.transfer,
-                title: "分类管理",
-                subtitle: "\(categories.count) 个分类 · 可新增、编辑与删除自定义分类",
-                identifier: "profile.categories"
-            ) {
-                activeSheet = .categories
-            }
-        }
-        .padding(.horizontal, FinFlowLayout.groupSpacing)
-        .background(
-            FinFlowColor.surface,
-            in: RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
-                .strokeBorder(FinFlowColor.hairline.opacity(0.8), lineWidth: 0.8)
-        )
-    }
-
-    private func hubRow(
+    private func settingsButton(
         icon: String,
-        tint: Color,
         title: String,
         subtitle: String,
         identifier: String,
@@ -216,16 +188,12 @@ struct ProfileView: View {
             action()
         } label: {
             HStack(spacing: FinFlowLayout.groupSpacing) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                        .fill(tint.opacity(0.12))
-                    Image(systemName: icon)
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(tint)
-                }
-                .frame(width: 40, height: 40)
+                Image(systemName: icon)
+                    .font(.system(size: 16, weight: .regular))
+                    .foregroundStyle(FinFlowColor.brandInk)
+                    .frame(width: 24)
 
-                VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(FinFlowFont.label)
                         .foregroundStyle(FinFlowColor.ink)
@@ -240,149 +208,27 @@ struct ProfileView: View {
                 Spacer(minLength: FinFlowLayout.tightSpacing)
 
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(FinFlowColor.textTertiary)
             }
-            .padding(.vertical, FinFlowLayout.groupSpacing)
             .contentShape(Rectangle())
         }
-        .buttonStyle(FFPressableStyle(pressedScale: 0.99, pressedOpacity: 0.78))
+        .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)
     }
 
-    // MARK: Local data drawer
-
-    private var dataDrawer: some View {
-        let totalEntries = transactions.count + transfers.count
-
-        return VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
-            Text("本机数据")
-                .font(FinFlowFont.title)
-                .foregroundStyle(FinFlowColor.ink)
-
-            FFElasticDrawer(
-                isExpanded: $drawerExpanded,
-                collapsedHeight: 150,
-                expandedHeight: 384
-            ) {
-                VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
-                    Capsule(style: .continuous)
-                        .fill(FinFlowColor.hairline)
-                        .frame(width: 34, height: 4)
-                        .frame(maxWidth: .infinity)
-                        .padding(.bottom, 2)
-
-                    HStack(alignment: .center) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("这台设备上的账本")
-                                .font(FinFlowFont.label)
-                                .foregroundStyle(FinFlowColor.ink)
-                            Text(drawerExpanded ? "点按或向下拖动收起" : "点按或向上拖动展开")
-                                .font(FinFlowFont.caption)
-                                .foregroundStyle(FinFlowColor.textSecondary)
-                        }
-                        Spacer(minLength: FinFlowLayout.tightSpacing)
-                        Image(systemName: drawerExpanded ? "chevron.down" : "chevron.up")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(FinFlowColor.textTertiary)
-                            .frame(width: 30, height: 30)
-                            .background(Circle().fill(FinFlowColor.surfaceMuted))
-                    }
-
-                    drawerRow(label: "账单记录", value: "\(totalEntries) 笔")
-                    FinFlowDivider()
-                    drawerRow(label: "账户", value: "\(accounts.count) 个")
-                    FinFlowDivider()
-                    drawerRow(label: "分类", value: "\(categories.count) 个")
-                    FinFlowDivider()
-                    drawerRow(label: "预算规则", value: "\(budgets.count) 条")
-                    FinFlowDivider()
-                    drawerRow(label: "最早记录", value: earliestEntryLabel)
-
-                    Spacer(minLength: 0)
-                }
-                .padding(FinFlowLayout.pageHorizontal)
-                .frame(maxWidth: .infinity, alignment: .topLeading)
-            }
-            .background(
-                FinFlowColor.surface,
-                in: RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
-                    .strokeBorder(FinFlowColor.hairline.opacity(0.8), lineWidth: 0.8)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous))
-            .onTapGesture {
-                FinFlowHaptics.light()
-                withAnimation(reduceMotion ? nil : FinFlowMotion.drawer) {
-                    drawerExpanded.toggle()
-                }
-            }
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("profile.dataDrawer")
-        }
-    }
-
-    private func drawerRow(label: String, value: String) -> some View {
+    private func dataRow(label: String, value: String) -> some View {
         HStack {
             Text(label)
-                .font(FinFlowFont.caption)
-                .foregroundStyle(FinFlowColor.textSecondary)
+                .font(FinFlowFont.body)
+                .foregroundStyle(FinFlowColor.ink)
             Spacer()
             Text(value)
                 .font(FinFlowFont.label)
                 .monospacedDigit()
-                .foregroundStyle(FinFlowColor.ink)
+                .foregroundStyle(FinFlowColor.textSecondary)
         }
         .accessibilityElement(children: .combine)
-    }
-
-    // MARK: About
-
-    private var aboutSection: some View {
-        VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
-            HStack(spacing: FinFlowLayout.groupSpacing) {
-                Image(systemName: "lock.shield.fill")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(FinFlowColor.brandInk)
-                    .frame(width: 36, height: 36)
-                    .background(Circle().fill(FinFlowColor.brand.opacity(0.10)))
-
-                VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-                    Text("隐私优先")
-                        .font(FinFlowFont.label)
-                        .foregroundStyle(FinFlowColor.ink)
-                    Text("收支、账户、预算与统计全部在本机计算，不上传云端，也不读取银行或支付平台数据。")
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textSecondary)
-                        .lineSpacing(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-
-            FinFlowDivider()
-
-            HStack {
-                Text("FinFlow")
-                    .font(FinFlowFont.label)
-                    .foregroundStyle(FinFlowColor.ink)
-                Spacer()
-                Text("原生 iOS · Liquid Glass")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textTertiary)
-            }
-        }
-        .padding(FinFlowLayout.pageHorizontal)
-        .background(
-            FinFlowColor.surface,
-            in: RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: FinFlowRadius.container, style: .continuous)
-                .strokeBorder(FinFlowColor.hairline.opacity(0.8), lineWidth: 0.8)
-        )
     }
 
     // MARK: Derived data

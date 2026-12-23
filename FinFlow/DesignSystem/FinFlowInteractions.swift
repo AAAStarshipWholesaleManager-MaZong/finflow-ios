@@ -52,10 +52,10 @@ struct FFTiltPanel<Content: View>: View {
             )
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .shadow(
-                color: Color.black.opacity(tilt == .zero ? 0 : 0.16),
-                radius: tilt == .zero ? 0 : 22,
+                color: Color.black.opacity(tilt == .zero ? 0 : 0.10),
+                radius: tilt == .zero ? 0 : 16,
                 x: 0,
-                y: tilt == .zero ? 0 : 13
+                y: tilt == .zero ? 0 : 8
             )
             .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .simultaneousGesture(
@@ -84,7 +84,7 @@ struct FFTiltPanel<Content: View>: View {
             let width = max(proxy.size.width, 1)
             let lit = tilt != .zero
             LinearGradient(
-                colors: [.clear, Color.white.opacity(0.28), .clear],
+                colors: [.clear, Color.white.opacity(0.12), .clear],
                 startPoint: .top,
                 endPoint: .bottom
             )
@@ -147,18 +147,14 @@ struct FFFluidPanel<Collapsed: View, Expanded: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            let radius = isExpanded ? FinFlowRadius.container : 26
+            let radius = isExpanded ? FinFlowRadius.card : FinFlowRadius.compactCard + 2
             RoundedRectangle(cornerRadius: radius, style: .continuous)
                 .fill(FinFlowColor.surface)
-                .overlay(
-                    RoundedRectangle(cornerRadius: radius, style: .continuous)
-                        .strokeBorder(FinFlowColor.hairline.opacity(0.8), lineWidth: 0.8)
-                )
                 .matchedGeometryEffect(id: "fluid.surface", in: surfaceNamespace)
         }
         .clipShape(
             RoundedRectangle(
-                cornerRadius: isExpanded ? FinFlowRadius.container : 26,
+                cornerRadius: isExpanded ? FinFlowRadius.card : FinFlowRadius.compactCard + 2,
                 style: .continuous
             )
         )
@@ -234,16 +230,16 @@ private struct FFStaggeredAppearModifier: ViewModifier {
 
         content
             .opacity(isVisible || instant ? 1 : 0)
-            .offset(y: isVisible || instant ? 0 : 16)
-            .scaleEffect(isVisible || instant ? 1 : 0.985, anchor: .top)
+            .offset(y: isVisible || instant ? 0 : 10)
+            .scaleEffect(isVisible || instant ? 1 : 0.992, anchor: .top)
             .onAppear {
                 guard !isVisible else { return }
                 if instant {
                     isVisible = true
                 } else {
                     withAnimation(
-                        .spring(response: 0.48, dampingFraction: 0.78)
-                        .delay(Double(min(index, 8)) * 0.055)
+                        .spring(response: 0.42, dampingFraction: 0.82)
+                        .delay(Double(min(index, 8)) * 0.05)
                     ) {
                         isVisible = true
                     }

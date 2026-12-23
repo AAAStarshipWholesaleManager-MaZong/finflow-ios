@@ -102,16 +102,9 @@ struct TransactionsView: View {
                                 .background(
                                     FinFlowColor.surface,
                                     in: RoundedRectangle(
-                                        cornerRadius: FinFlowRadius.container,
+                                        cornerRadius: FinFlowRadius.card,
                                         style: .continuous
                                     )
-                                )
-                                .overlay(
-                                    RoundedRectangle(
-                                        cornerRadius: FinFlowRadius.container,
-                                        style: .continuous
-                                    )
-                                    .strokeBorder(FinFlowColor.hairline.opacity(0.8), lineWidth: 0.8)
                                 )
                                 .ffStaggeredAppear(4)
                         }
@@ -228,65 +221,55 @@ struct TransactionsView: View {
             }
         }
         .padding(.horizontal, FinFlowLayout.groupSpacing)
-        .frame(height: 46)
+        .frame(height: 40)
         .background(
             FinFlowColor.surface,
             in: RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                .strokeBorder(FinFlowColor.hairline.opacity(0.85), lineWidth: 0.8)
         )
     }
 
     // MARK: Mode and kind filters
 
     private var modeAndFilters: some View {
-        VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
-            HStack(spacing: FinFlowLayout.groupSpacing) {
-                HStack(spacing: 3) {
-                    ForEach(TransactionsMode.allCases) { option in
-                        let isSelected = mode == option
-                        Button {
-                            guard mode != option else { return }
-                            FinFlowHaptics.selection()
-                            withAnimation(reduceMotion ? nil : FinFlowMotion.selection) {
-                                mode = option
-                            }
-                        } label: {
+        VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
+            HStack(spacing: FinFlowLayout.moduleSpacing) {
+                ForEach(TransactionsMode.allCases) { option in
+                    let isSelected = mode == option
+
+                    Button {
+                        guard mode != option else { return }
+                        FinFlowHaptics.selection()
+                        withAnimation(reduceMotion ? nil : FinFlowMotion.selection) {
+                            mode = option
+                        }
+                    } label: {
+                        VStack(spacing: FinFlowLayout.tightSpacing) {
                             HStack(spacing: FinFlowLayout.microSpacing) {
                                 Image(systemName: option.symbolName)
-                                    .font(.system(size: 11, weight: .semibold))
+                                    .font(.system(size: 12, weight: .medium))
                                 Text(option.title)
-                                    .font(FinFlowFont.caption)
-                                    .fontWeight(isSelected ? .semibold : .medium)
+                                    .font(FinFlowFont.label)
                             }
                             .foregroundStyle(isSelected ? FinFlowColor.ink : FinFlowColor.textSecondary)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 34)
-                            .background {
+
+                            ZStack {
+                                Rectangle().fill(Color.clear)
                                 if isSelected {
-                                    Capsule(style: .continuous)
-                                        .fill(FinFlowColor.segmentedThumb)
-                                        .overlay(
-                                            Capsule(style: .continuous)
-                                                .strokeBorder(FinFlowColor.hairline.opacity(0.8), lineWidth: 0.6)
-                                        )
-                                        .shadow(color: Color.black.opacity(0.06), radius: 5, x: 0, y: 2)
+                                    Rectangle()
+                                        .fill(FinFlowColor.brand)
                                         .matchedGeometryEffect(id: "transactions.mode", in: modeNamespace)
                                 }
                             }
-                            .contentShape(Capsule())
+                            .frame(width: 44, height: 2)
                         }
-                        .buttonStyle(FFPressableStyle(pressedScale: 0.97))
-                        .accessibilityLabel(option.title)
-                        .accessibilityIdentifier("transactions.mode.\(option.rawValue)")
-                        .accessibilityAddTraits(isSelected ? .isSelected : [])
+                        .frame(minHeight: 36)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(FFPressableStyle(pressedScale: 0.96))
+                    .accessibilityLabel(option.title)
+                    .accessibilityIdentifier("transactions.mode.\(option.rawValue)")
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
-                .padding(FinFlowLayout.microSpacing)
-                .frame(width: 150)
-                .background(Capsule(style: .continuous).fill(FinFlowColor.segmentedTrack))
 
                 Spacer(minLength: 0)
 
@@ -294,10 +277,11 @@ struct TransactionsView: View {
                     Button {
                         resetFilters()
                     } label: {
-                        Label("重置", systemImage: "arrow.counterclockwise")
+                        Text("重置")
                             .font(FinFlowFont.caption)
                             .foregroundStyle(FinFlowColor.brandInk)
                             .frame(minHeight: 36)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(FFPressableStyle(pressedScale: 0.95))
                     .accessibilityLabel("重置筛选")
@@ -306,7 +290,7 @@ struct TransactionsView: View {
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: FinFlowLayout.tightSpacing) {
+                HStack(spacing: FinFlowLayout.groupSpacing + FinFlowLayout.tightSpacing) {
                     ForEach(EntryKindFilter.allCases) { option in
                         filterChip(
                             title: option.title,
@@ -339,22 +323,11 @@ struct TransactionsView: View {
             }
         } label: {
             Text(title)
-                .font(FinFlowFont.caption)
-                .fontWeight(isSelected ? .semibold : .medium)
+                .font(FinFlowFont.label)
+                .fontWeight(isSelected ? .semibold : .regular)
                 .foregroundStyle(isSelected ? FinFlowColor.brandInk : FinFlowColor.textSecondary)
-                .padding(.horizontal, FinFlowLayout.groupSpacing)
-                .frame(height: 34)
-                .background(
-                    Capsule(style: .continuous)
-                        .fill(isSelected ? FinFlowColor.brand.opacity(0.13) : FinFlowColor.surface)
-                )
-                .overlay(
-                    Capsule(style: .continuous)
-                        .strokeBorder(
-                            isSelected ? FinFlowColor.brand.opacity(0.32) : FinFlowColor.hairline.opacity(0.85),
-                            lineWidth: 0.8
-                        )
-                )
+                .frame(minHeight: 34)
+                .contentShape(Rectangle())
         }
         .buttonStyle(FFPressableStyle(pressedScale: 0.95))
         .accessibilityIdentifier(identifier)
@@ -379,29 +352,16 @@ struct TransactionsView: View {
             }
         } label: {
             HStack(spacing: FinFlowLayout.microSpacing) {
-                Image(systemName: "circle.grid.2x2")
-                    .font(.system(size: 11, weight: .semibold))
                 Text(selectedCategoryLabel)
                     .lineLimit(1)
                 Image(systemName: "chevron.down")
-                    .font(.system(size: 9, weight: .bold))
+                    .font(.system(size: 9, weight: .semibold))
             }
-            .font(FinFlowFont.caption)
-            .fontWeight(categoryFilterID == nil ? .medium : .semibold)
+            .font(FinFlowFont.label)
+            .fontWeight(categoryFilterID == nil ? .regular : .semibold)
             .foregroundStyle(categoryFilterID == nil ? FinFlowColor.textSecondary : FinFlowColor.brandInk)
-            .padding(.horizontal, FinFlowLayout.groupSpacing)
-            .frame(height: 34)
-            .background(
-                Capsule(style: .continuous)
-                    .fill(categoryFilterID == nil ? FinFlowColor.surface : FinFlowColor.brand.opacity(0.13))
-            )
-            .overlay(
-                Capsule(style: .continuous)
-                    .strokeBorder(
-                        categoryFilterID == nil ? FinFlowColor.hairline.opacity(0.85) : FinFlowColor.brand.opacity(0.32),
-                        lineWidth: 0.8
-                    )
-            )
+            .frame(minHeight: 34)
+            .contentShape(Rectangle())
         }
         .accessibilityLabel("分类筛选，当前：\(selectedCategoryLabel)")
         .accessibilityIdentifier("transactions.categoryFilter")
@@ -414,7 +374,7 @@ struct TransactionsView: View {
             monthShiftButton(symbol: "chevron.left", label: "上个月", delta: -1)
 
             Text(FinFlowFormat.monthYearTitle(anchorMonth, calendar: calendar))
-                .font(FinFlowFont.label)
+                .font(FinFlowFont.strong)
                 .foregroundStyle(FinFlowColor.ink)
                 .frame(minWidth: 104)
                 .accessibilityIdentifier("transactions.monthTitle")
@@ -430,9 +390,8 @@ struct TransactionsView: View {
                     Text("回到本月")
                         .font(FinFlowFont.caption)
                         .foregroundStyle(FinFlowColor.brandInk)
-                        .padding(.horizontal, FinFlowLayout.groupSpacing)
-                        .frame(height: 32)
-                        .background(Capsule().fill(FinFlowColor.brand.opacity(0.10)))
+                        .frame(minHeight: 36)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(FFPressableStyle(pressedScale: 0.94))
                 .accessibilityIdentifier("transactions.currentMonth")
@@ -445,11 +404,10 @@ struct TransactionsView: View {
             shiftMonth(delta)
         } label: {
             Image(systemName: symbol)
-                .font(.system(size: 12, weight: .bold))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(FinFlowColor.ink)
-                .frame(width: 34, height: 34)
-                .background(Circle().fill(FinFlowColor.surface))
-                .overlay(Circle().strokeBorder(FinFlowColor.hairline.opacity(0.85), lineWidth: 0.8))
+                .frame(width: 36, height: 36)
+                .contentShape(Rectangle())
         }
         .buttonStyle(FFPressableStyle(pressedScale: 0.90))
         .accessibilityLabel(label)
@@ -543,15 +501,15 @@ struct TransactionsView: View {
                     .monospacedDigit()
                     .foregroundStyle(
                         isSelected
-                            ? FinFlowColor.brandInk
+                            ? Color.white
                             : (hasEntries ? FinFlowColor.ink : FinFlowColor.textTertiary)
                     )
                     .frame(width: 30, height: 30)
                     .background {
                         if isSelected {
-                            Circle().fill(FinFlowColor.brand.opacity(0.16))
+                            Circle().fill(FinFlowColor.brand)
                         } else if isToday {
-                            Circle().strokeBorder(FinFlowColor.brand.opacity(0.5), lineWidth: 1)
+                            Circle().strokeBorder(FinFlowColor.brand.opacity(0.65), lineWidth: 1)
                         }
                     }
 

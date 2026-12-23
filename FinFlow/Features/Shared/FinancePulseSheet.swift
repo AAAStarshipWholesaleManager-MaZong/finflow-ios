@@ -34,18 +34,13 @@ struct FinancePulseSheet: View {
                         FinFlowColor.surface,
                         in: RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
                     )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
-                            .strokeBorder(FinFlowColor.hairline.opacity(0.78), lineWidth: 0.8)
-                    )
-                    .shadow(color: FinFlowColor.cardShadow, radius: 18, x: 0, y: 8)
                 }
 
-                HStack(spacing: 6) {
-                    Image(systemName: "lock.fill")
-                        .font(.system(size: 9, weight: .semibold))
-                    Text("FinFlow 不会上传你的账单数据。")
-                        .font(.system(size: 10.5, weight: .medium))
+                HStack(spacing: FinFlowLayout.microSpacing) {
+                    Image(systemName: "lock")
+                        .font(.system(size: 10, weight: .regular))
+                    Text("FinFlow 不会上传你的账单数据")
+                        .font(FinFlowFont.caption)
                 }
                 .foregroundStyle(FinFlowColor.textTertiary)
                 .frame(maxWidth: .infinity)
@@ -57,7 +52,7 @@ struct FinancePulseSheet: View {
         .background(FinFlowColor.background.ignoresSafeArea())
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .presentationCornerRadius(32)
+        .presentationCornerRadius(24)
         .presentationBackground(FinFlowColor.background)
     }
 
@@ -67,10 +62,10 @@ struct FinancePulseSheet: View {
                 .font(.system(size: 26, weight: .medium))
                 .foregroundStyle(FinFlowColor.textTertiary)
             Text("暂时没有新的动态")
-                .font(.system(size: 15, weight: .semibold))
+                .font(FinFlowFont.label)
                 .foregroundStyle(FinFlowColor.ink)
             Text("记录更多账单后，这里会出现按真实数据计算的消费变化。")
-                .font(.system(size: 12, weight: .medium))
+                .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
                 .multilineTextAlignment(.center)
         }
@@ -83,22 +78,19 @@ struct FinancePulseSheet: View {
     private func row(_ item: PulseItem) -> some View {
         let tint = toneTint(item.tone)
 
-        return HStack(alignment: .top, spacing: 12) {
-            ZStack {
-                Circle().fill(tint.opacity(0.12))
-                Image(systemName: item.symbol)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(tint)
-            }
-            .frame(width: 40, height: 40)
+        return HStack(alignment: .top, spacing: FinFlowLayout.groupSpacing) {
+            Image(systemName: item.symbol)
+                .font(.system(size: 15, weight: .regular))
+                .foregroundStyle(tint)
+                .frame(width: 24, height: 24)
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
                 Text(item.title)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(FinFlowFont.label)
                     .foregroundStyle(FinFlowColor.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(item.detail)
-                    .font(.system(size: 12.5, weight: .regular))
+                    .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
                     .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -106,8 +98,8 @@ struct FinancePulseSheet: View {
 
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 14)
+        .padding(.horizontal, FinFlowLayout.groupSpacing)
+        .padding(.vertical, FinFlowLayout.groupSpacing)
         .accessibilityElement(children: .combine)
     }
 

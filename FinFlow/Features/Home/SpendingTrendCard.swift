@@ -7,7 +7,6 @@ struct SpendingTrendCard: View {
     @State private var range: TrendRange = .sevenDays
     @Namespace private var rangeNamespace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.finFlowHideAmounts) private var hideAmounts
 
     var body: some View {
         let data = viewModel.trend(for: range, now: now)
@@ -28,7 +27,7 @@ struct SpendingTrendCard: View {
                 MoneyText(
                     amount: data.total,
                     sign: .none,
-                    font: FinFlowFont.label,
+                    font: FinFlowFont.strong,
                     color: FinFlowColor.ink
                 )
             }
@@ -44,7 +43,7 @@ struct SpendingTrendCard: View {
     }
 
     private var rangePicker: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: FinFlowLayout.moduleSpacing) {
             ForEach(TrendRange.allCases) { option in
                 let isSelected = range == option
 
@@ -55,33 +54,32 @@ struct SpendingTrendCard: View {
                         range = option
                     }
                 } label: {
-                    Text(option.title)
-                        .font(FinFlowFont.caption)
-                        .fontWeight(isSelected ? .semibold : .medium)
-                        .foregroundStyle(isSelected ? FinFlowColor.ink : FinFlowColor.textSecondary)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 32)
-                        .background {
+                    VStack(spacing: FinFlowLayout.tightSpacing) {
+                        Text(option.title)
+                            .font(FinFlowFont.label)
+                            .fontWeight(isSelected ? .semibold : .regular)
+                            .foregroundStyle(isSelected ? FinFlowColor.ink : FinFlowColor.textSecondary)
+
+                        ZStack {
+                            Rectangle()
+                                .fill(Color.clear)
                             if isSelected {
-                                Capsule(style: .continuous)
-                                    .fill(FinFlowColor.segmentedThumb)
-                                    .overlay(
-                                        Capsule(style: .continuous)
-                                            .strokeBorder(FinFlowColor.hairline.opacity(0.8), lineWidth: 0.6)
-                                    )
-                                    .shadow(color: Color.black.opacity(0.06), radius: 5, x: 0, y: 2)
+                                Rectangle()
+                                    .fill(FinFlowColor.brand)
                                     .matchedGeometryEffect(id: "trend.range.selection", in: rangeNamespace)
                             }
                         }
-                        .contentShape(Capsule())
+                        .frame(height: 2)
+                    }
+                    .frame(minHeight: 36)
+                    .contentShape(Rectangle())
                 }
-                .buttonStyle(FFPressableStyle(pressedScale: 0.97))
+                .buttonStyle(FFPressableStyle(pressedScale: 0.96))
                 .accessibilityLabel(option.title)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
+            Spacer(minLength: 0)
         }
-        .padding(FinFlowLayout.microSpacing)
-        .background(Capsule(style: .continuous).fill(FinFlowColor.segmentedTrack))
         .accessibilityElement(children: .contain)
     }
 

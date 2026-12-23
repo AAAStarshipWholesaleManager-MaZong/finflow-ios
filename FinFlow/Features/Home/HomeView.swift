@@ -61,11 +61,7 @@ struct HomeView: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
-                        greeting(for: snapshot.assetMode)
-                            .padding(.top, FinFlowLayout.microSpacing)
-                            .ffStaggeredAppear(0)
-
-                        FFTiltPanel(cornerRadius: FinFlowRadius.container) {
+                        FFTiltPanel(cornerRadius: FinFlowRadius.container, maxTilt: 4) {
                             if hasPersonalAssets {
                                 BalanceCard(
                                     totalBalance: snapshot.totalBalance,
@@ -74,6 +70,7 @@ struct HomeView: View {
                                     monthNet: snapshot.monthNet,
                                     assetChange: snapshot.assetChange,
                                     accountCount: snapshot.accountCount,
+                                    savingsRate: snapshot.savingsRate,
                                     onTap: {
                                         FinFlowHaptics.selection()
                                         activeSheet = .assets
@@ -90,7 +87,8 @@ struct HomeView: View {
                                 )
                             }
                         }
-                        .ffStaggeredAppear(1)
+                        .padding(.top, FinFlowLayout.groupSpacing)
+                        .ffStaggeredAppear(0)
 
                         QuickActionsCard(
                             onAddExpense: { onAdd(.expense) },
@@ -99,7 +97,7 @@ struct HomeView: View {
                             onShowAll: onShowAllTransactions,
                             showsTransfer: hasPersonalAssets
                         )
-                        .ffStaggeredAppear(2)
+                        .ffStaggeredAppear(1)
 
                         HomeBudgetCapsule(
                             budgets: budgets,
@@ -110,22 +108,9 @@ struct HomeView: View {
                                 activeSheet = .budgets
                             }
                         )
-                        .ffStaggeredAppear(3)
+                        .ffStaggeredAppear(2)
 
                         FinFlowDivider()
-
-                        if hasPersonalAssets {
-                            MonthlyOverviewCard(
-                                monthTitle: snapshot.monthTitle,
-                                monthIncome: snapshot.monthIncome,
-                                monthExpense: snapshot.monthExpense,
-                                monthNet: snapshot.monthNet,
-                                savingsRate: snapshot.savingsRate
-                            )
-                            .ffStaggeredAppear(4)
-
-                            FinFlowDivider()
-                        }
 
                         RecentTransactionsSection(
                             entries: snapshot.recentEntries,
@@ -135,18 +120,18 @@ struct HomeView: View {
                             },
                             onShowAll: onShowAllTransactions
                         )
-                        .ffStaggeredAppear(5)
+                        .ffStaggeredAppear(3)
 
                         FinFlowDivider()
 
                         SpendingTrendCard(viewModel: viewModel, now: now)
-                            .ffStaggeredAppear(6)
+                            .ffStaggeredAppear(4)
 
                         privacyFootnote
-                            .ffStaggeredAppear(7)
+                            .ffStaggeredAppear(5)
                     }
                     .padding(.horizontal, FinFlowLayout.pageHorizontal)
-                    .padding(.top, FinFlowSpacing.xs)
+                    .padding(.top, FinFlowLayout.tightSpacing)
                     .padding(.bottom, FinFlowLayout.moduleSpacing)
                 }
                 .scrollIndicators(.hidden)
@@ -200,23 +185,6 @@ struct HomeView: View {
                 now = .now
             }
         }
-    }
-
-    private func greeting(for mode: HomeAssetMode) -> some View {
-        VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
-            Text("欢迎回来")
-                .font(FinFlowFont.title)
-                .foregroundStyle(FinFlowColor.ink)
-
-            Text(
-                mode == .personalAssets
-                    ? "这是你本月的财务概览。"
-                    : "这是你本月的日常花销概览。"
-            )
-            .font(FinFlowFont.caption)
-            .foregroundStyle(FinFlowColor.textSecondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var privacyFootnote: some View {

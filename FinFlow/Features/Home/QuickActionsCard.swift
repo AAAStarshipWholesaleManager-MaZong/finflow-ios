@@ -33,13 +33,15 @@ struct QuickActionsCard: View {
             action(
                 title: "全部账单",
                 symbol: "list.bullet.rectangle",
-                tint: FinFlowColor.neutralAccent,
+                tint: FinFlowColor.textSecondary,
                 perform: onShowAll
             )
         }
-        .padding(.vertical, FinFlowLayout.tightSpacing)
+        .padding(.vertical, FinFlowLayout.microSpacing)
     }
 
+    /// Quiet action row: plain SF Symbols and labels on the page background.
+    /// Colour is carried only by the glyph and only where it signals meaning.
     private func action(
         title: String,
         symbol: String,
@@ -51,13 +53,10 @@ struct QuickActionsCard: View {
             perform()
         } label: {
             VStack(spacing: FinFlowLayout.tightSpacing) {
-                ZStack {
-                    Circle().fill(tint.opacity(0.12))
-                    Image(systemName: symbol)
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(tint)
-                }
-                .frame(width: 44, height: 44)
+                Image(systemName: symbol)
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(tint)
+                    .frame(height: 22)
 
                 Text(title)
                     .font(FinFlowFont.caption)
@@ -66,6 +65,7 @@ struct QuickActionsCard: View {
                     .minimumScaleFactor(0.80)
             }
             .frame(maxWidth: .infinity)
+            .frame(height: 54)
             .contentShape(Rectangle())
         }
         .buttonStyle(FFPressableStyle(pressedScale: 0.94))

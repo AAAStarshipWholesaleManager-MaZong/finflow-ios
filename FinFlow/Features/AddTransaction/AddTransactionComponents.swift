@@ -4,42 +4,27 @@ import SwiftUI
 
 struct EntryTypePicker: View {
     @Binding var kind: TransactionKind
-    let namespace: Namespace.ID
     let onSelect: (TransactionKind) -> Void
 
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(TransactionKind.allCases) { option in
-                let isSelected = kind == option
+    private var selection: Binding<TransactionKind> {
+        Binding(
+            get: { kind },
+            set: { newValue in
+                guard newValue != kind else { return }
+                onSelect(newValue)
+            }
+        )
+    }
 
-                Button {
-                    onSelect(option)
-                } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: option.symbolName)
-                            .font(.system(size: 11, weight: .semibold))
-                        Text(option.title)
-                    }
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(isSelected ? FinFlowColor.background : FinFlowColor.textSecondary)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 40)
-                    .background {
-                        if isSelected {
-                            Capsule(style: .continuous)
-                                .fill(FinFlowColor.ink)
-                                .matchedGeometryEffect(id: "entry.type.selection", in: namespace)
-                        }
-                    }
-                    .contentShape(Capsule())
-                }
-                .buttonStyle(FFPressableStyle(pressedScale: 0.97))
-                .accessibilityLabel(option.title)
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
+    var body: some View {
+        Picker("类型", selection: selection) {
+            ForEach(TransactionKind.allCases) { option in
+                Text(option.title).tag(option)
             }
         }
-        .padding(FinFlowLayout.microSpacing)
-        .ffGlassCapsule(interactive: true)
+        .pickerStyle(.segmented)
+        .tint(FinFlowColor.brand)
+        .accessibilityIdentifier("entry.typePicker")
     }
 }
 
@@ -50,43 +35,28 @@ struct CategoryTile: View {
     let isSelected: Bool
     let onSelect: () -> Void
 
-    private var tint: Color {
-        Color(hexString: category.colorHex)
-    }
-
     var body: some View {
         Button(action: onSelect) {
-            VStack(spacing: 7) {
-                ZStack {
-                    Circle()
-                        .fill(tint.opacity(isSelected ? 0.20 : 0.10))
-                    Image(systemName: category.icon)
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(tint)
-                }
-                .frame(width: 42, height: 42)
+            VStack(spacing: FinFlowLayout.tightSpacing) {
+                Image(systemName: category.icon)
+                    .font(.system(size: 17, weight: .regular))
+                    .foregroundStyle(isSelected ? FinFlowColor.brandInk : FinFlowColor.textSecondary)
+                    .frame(height: 22)
 
                 Text(category.name)
-                    .font(.system(size: 11, weight: isSelected ? .semibold : .medium))
+                    .font(FinFlowFont.micro)
+                    .fontWeight(isSelected ? .semibold : .regular)
                     .foregroundStyle(isSelected ? FinFlowColor.ink : FinFlowColor.textSecondary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.80)
+                    .minimumScaleFactor(0.78)
             }
-            .frame(width: 68)
-            .padding(.vertical, 8)
-            .background {
-                RoundedRectangle(cornerRadius: FinFlowRadius.tile, style: .continuous)
-                    .fill(isSelected ? FinFlowColor.brand.opacity(0.10) : FinFlowColor.surface)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: FinFlowRadius.tile, style: .continuous)
-                            .strokeBorder(
-                                isSelected
-                                    ? FinFlowColor.brand.opacity(0.55)
-                                    : FinFlowColor.hairline.opacity(0.85),
-                                lineWidth: isSelected ? 1.2 : 0.8
-                            )
-                    )
-            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 58)
+            .background(
+                RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
+                    .fill(isSelected ? FinFlowColor.brand.opacity(0.11) : Color.clear)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous))
         }
         .buttonStyle(FFPressableStyle(pressedScale: 0.95))
         .accessibilityLabel(category.name)
@@ -113,30 +83,26 @@ struct AccountMenuRow: View {
                 }
             }
         } label: {
-            HStack(spacing: 12) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Color(hexString: account?.colorHex ?? "#94A3B8").opacity(0.12))
-                    Image(systemName: account?.icon ?? "wallet.pass.fill")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Color(hexString: account?.colorHex ?? "#94A3B8"))
-                }
-                .frame(width: 38, height: 38)
+            HStack(spacing: FinFlowLayout.groupSpacing) {
+                Image(systemName: account?.icon ?? "wallet.pass")
+                    .font(.system(size: 16, weight: .regular))
+                    .foregroundStyle(FinFlowColor.textSecondary)
+                    .frame(width: 24)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(caption)
-                        .font(.system(size: 10.5, weight: .semibold))
-                        .foregroundStyle(FinFlowColor.textTertiary)
+                        .font(FinFlowFont.caption)
+                        .foregroundStyle(FinFlowColor.textSecondary)
                     Text(account?.name ?? "选择账户")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(FinFlowFont.label)
                         .foregroundStyle(FinFlowColor.ink)
                         .lineLimit(1)
                 }
 
-                Spacer(minLength: 8)
+                Spacer(minLength: FinFlowLayout.tightSpacing)
 
                 Text(account?.type.title ?? "")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
                     .lineLimit(1)
 
@@ -144,8 +110,8 @@ struct AccountMenuRow: View {
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(FinFlowColor.textTertiary)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 11)
+            .padding(.horizontal, FinFlowLayout.groupSpacing)
+            .padding(.vertical, FinFlowLayout.groupSpacing)
             .contentShape(Rectangle())
         }
         .buttonStyle(FFPressableStyle(pressedScale: 0.995, pressedOpacity: 0.8))

@@ -33,7 +33,7 @@ struct FFScrubTrendChart: View {
             HStack(alignment: .firstTextBaseline, spacing: FinFlowLayout.tightSpacing) {
                 Text(selectedPoint.map { FinFlowFormat.dayTitle($0.date) } ?? "合计")
                     .font(FinFlowFont.caption)
-                    .foregroundStyle(selectedPoint == nil ? FinFlowColor.textSecondary : FinFlowColor.brandInk)
+                    .foregroundStyle(selectedPoint == nil ? FinFlowColor.textSecondary : FinFlowColor.ink)
                     .contentTransition(.opacity)
 
                 Spacer(minLength: FinFlowLayout.tightSpacing)
@@ -41,7 +41,7 @@ struct FFScrubTrendChart: View {
                 MoneyText(
                     amount: readoutAmount,
                     sign: .none,
-                    font: FinFlowFont.label,
+                    font: FinFlowFont.strong,
                     color: FinFlowColor.ink
                 )
             }
@@ -58,30 +58,21 @@ struct FFScrubTrendChart: View {
                     x: .value("日期", point.date, unit: .day),
                     y: .value("支出", point.plottableAmount)
                 )
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [
-                            FinFlowColor.brand,
-                            FinFlowColor.brand.opacity(0.55)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .cornerRadius(4)
-                .opacity(isHighlighted(point) ? 1 : 0.32)
+                .foregroundStyle(FinFlowColor.brand)
+                .cornerRadius(2)
+                .opacity(isHighlighted(point) ? 1 : 0.30)
             }
 
             if let selectedPoint {
                 RuleMark(x: .value("选中", selectedPoint.date, unit: .day))
-                    .foregroundStyle(FinFlowColor.ink.opacity(0.32))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                    .foregroundStyle(FinFlowColor.textTertiary.opacity(0.7))
+                    .lineStyle(StrokeStyle(lineWidth: 0.75, dash: [3, 3]))
 
                 PointMark(
                     x: .value("选中日期", selectedPoint.date, unit: .day),
                     y: .value("选中金额", selectedPoint.plottableAmount)
                 )
-                .symbolSize(72)
+                .symbolSize(64)
                 .foregroundStyle(FinFlowColor.brand)
             }
         }
@@ -91,7 +82,7 @@ struct FFScrubTrendChart: View {
                 AxisValueLabel {
                     if let date = value.as(Date.self) {
                         Text(FinFlowFormat.axisLabel(for: date, range: data.range))
-                            .font(FinFlowFont.caption)
+                            .font(FinFlowFont.micro)
                             .foregroundStyle(FinFlowColor.textTertiary)
                     }
                 }

@@ -43,20 +43,12 @@ struct EntryDetailSheet: View {
                     showEditor = true
                 } label: {
                     Label("编辑这笔记录", systemImage: "pencil")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(FinFlowColor.brandInk)
+                        .font(FinFlowFont.strong)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 48)
-                        .background(
-                            FinFlowColor.brand.opacity(0.10),
-                            in: RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                                .strokeBorder(FinFlowColor.brand.opacity(0.18), lineWidth: 0.8)
-                        )
                 }
-                .buttonStyle(FFPressableStyle(pressedScale: 0.98))
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .tint(FinFlowColor.brand)
                 .disabled(isDeleting)
                 .accessibilityIdentifier("entryDetail.edit")
 
@@ -64,26 +56,18 @@ struct EntryDetailSheet: View {
                     showDeleteConfirmation = true
                 } label: {
                     Label("删除这笔记录", systemImage: "trash")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(FinFlowColor.expense)
+                        .font(FinFlowFont.strong)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 48)
-                        .background(
-                            FinFlowColor.expense.opacity(0.09),
-                            in: RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                                .strokeBorder(FinFlowColor.expense.opacity(0.16), lineWidth: 0.8)
-                        )
                 }
-                .buttonStyle(FFPressableStyle(pressedScale: 0.98))
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .tint(FinFlowColor.expense)
                 .disabled(isDeleting)
                 .accessibilityHint("删除前会再次确认")
 
-                Text("删除后，相关账户余额会自动恢复。")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(FinFlowColor.textTertiary)
+                Text("删除后，相关账户余额会自动恢复")
+                    .font(FinFlowFont.caption)
+                    .foregroundStyle(FinFlowColor.textSecondary)
                     .frame(maxWidth: .infinity)
             }
             .padding(.horizontal, FinFlowLayout.pageHorizontal)
@@ -93,7 +77,7 @@ struct EntryDetailSheet: View {
         .background(FinFlowColor.background.ignoresSafeArea())
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .presentationCornerRadius(32)
+        .presentationCornerRadius(24)
         .presentationBackground(FinFlowColor.background)
         .sheet(isPresented: $showEditor) {
             AddTransactionSheet(initialKind: entry.kind, editingEntry: entry)
@@ -115,36 +99,30 @@ struct EntryDetailSheet: View {
     // MARK: Hero
 
     private var hero: some View {
-        VStack(spacing: 10) {
-            ZStack {
-                Circle().fill(entry.tint.opacity(0.12))
-                Image(systemName: entry.symbolName)
-                    .font(.system(size: 24, weight: .semibold))
-                    .foregroundStyle(entry.tint)
-            }
-            .frame(width: 62, height: 62)
+        VStack(spacing: FinFlowLayout.tightSpacing) {
+            Image(systemName: entry.symbolName)
+                .font(.system(size: 26, weight: .regular))
+                .foregroundStyle(FinFlowColor.textSecondary)
+                .frame(height: 36)
 
             Text(displayTitle)
-                .font(.system(size: 19, weight: .semibold))
+                .font(FinFlowFont.title)
                 .foregroundStyle(FinFlowColor.ink)
                 .multilineTextAlignment(.center)
 
             MoneyText(
                 amount: entry.amount,
                 sign: entry.amountSign,
-                font: .system(size: 34, weight: .semibold),
+                font: FinFlowFont.amountLarge,
                 color: entry.amountTint
             )
 
             Text(entry.kind.title)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(entry.amountTint)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(Capsule().fill(entry.amountTint.opacity(0.10)))
+                .font(FinFlowFont.caption)
+                .foregroundStyle(FinFlowColor.textSecondary)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 4)
+        .padding(.vertical, FinFlowLayout.tightSpacing)
     }
 
     // MARK: Details
@@ -152,6 +130,7 @@ struct EntryDetailSheet: View {
     private var detailsCard: some View {
         VStack(alignment: .leading, spacing: 14) {
             detailRow(label: "类型", value: entry.kind.title)
+
 
             if case .transaction(let transaction) = entry {
                 detailRow(label: "分类", value: transaction.category?.name ?? "未分类")
@@ -174,9 +153,9 @@ struct EntryDetailSheet: View {
             }
 
             if let attachmentData, let image = UIImage(data: attachmentData) {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
                     Text("附件")
-                        .font(.system(size: 12.5, weight: .medium))
+                        .font(FinFlowFont.caption)
                         .foregroundStyle(FinFlowColor.textSecondary)
                     Image(uiImage: image)
                         .resizable()
@@ -196,14 +175,14 @@ struct EntryDetailSheet: View {
         value: String,
         alignment: VerticalAlignment = .firstTextBaseline
     ) -> some View {
-        HStack(alignment: alignment, spacing: 12) {
+        HStack(alignment: alignment, spacing: FinFlowLayout.groupSpacing) {
             Text(label)
-                .font(.system(size: 12.5, weight: .medium))
+                .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
-                .frame(width: 68, alignment: .leading)
+                .frame(width: 72, alignment: .leading)
 
             Text(value)
-                .font(.system(size: 13.5, weight: .medium))
+                .font(FinFlowFont.body)
                 .foregroundStyle(FinFlowColor.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
