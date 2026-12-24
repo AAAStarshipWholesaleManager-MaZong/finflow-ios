@@ -100,7 +100,7 @@ jobs:
           # and can take several seconds on a busy simulator runner. Subsequent
           # launches are fast, so warm up before taking any screenshots.
           xcrun simctl launch "$UDID" com.finflow.app
-          sleep 12
+          sleep 25
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
           # Capture helper: retry if the screenshot is obviously blank/partial.
@@ -123,7 +123,7 @@ jobs:
           # staggered entrance renders immediately (DEBUG-only hook).
 
           SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 xcrun simctl launch "$UDID" com.finflow.app
-          sleep 6
+          sleep 12
           capture native-home-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
