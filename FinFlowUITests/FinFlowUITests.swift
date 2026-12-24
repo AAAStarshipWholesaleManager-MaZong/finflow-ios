@@ -27,12 +27,12 @@ final class FinFlowUITests: XCTestCase {
 
         let balanceCard = app.buttons["home.balanceCard"]
         XCTAssertTrue(balanceCard.waitForExistence(timeout: 10), "Home should be visible after saving")
-        let updatedBalance = NSPredicate(format: "label CONTAINS %@", "26,725.00")
+        let updatedBalance = NSPredicate(format: "label CONTAINS %@", "31,725.00")
         let expectation = XCTNSPredicateExpectation(predicate: updatedBalance, object: balanceCard)
         XCTAssertEqual(
             XCTWaiter().wait(for: [expectation], timeout: 10),
             .completed,
-            "Saving a ¥35 expense should lower total assets from ¥26,760.00 to ¥26,725.00. Balance label: \(balanceCard.label)"
+            "Saving a ¥35 expense should lower total assets from ¥31,760.00 to ¥31,725.00. Balance label: \(balanceCard.label)"
         )
     }
 

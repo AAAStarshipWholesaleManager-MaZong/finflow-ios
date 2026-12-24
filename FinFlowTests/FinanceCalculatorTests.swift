@@ -64,7 +64,7 @@ final class FinanceCalculatorTests: XCTestCase {
         let budgets = try context.fetch(FetchDescriptor<Budget>())
         let goals = try context.fetch(FetchDescriptor<SavingsGoal>())
 
-        XCTAssertEqual(accounts.count, 5)
+        XCTAssertEqual(accounts.count, 6)
         XCTAssertEqual(categories.count, 19)
         XCTAssertEqual(profiles.count, 1)
         XCTAssertEqual(transfers.count, 1)
@@ -81,7 +81,7 @@ final class FinanceCalculatorTests: XCTestCase {
             transactions: transactions,
             transfers: transfers
         )
-        XCTAssertEqual(total, Decimal(26_760))
+        XCTAssertEqual(total, Decimal(31_760))
 
         let current = FinanceCalculator.monthSummary(
             transactions: transactions,
@@ -113,7 +113,8 @@ final class FinanceCalculatorTests: XCTestCase {
         XCTAssertEqual(balances[accountID("支付宝", in: accounts)], Decimal(1_372))
         XCTAssertEqual(balances[accountID("现金", in: accounts)], Decimal(500))
         XCTAssertEqual(balances[accountID("招行信用卡", in: accounts)], Decimal(-1_800))
-        XCTAssertEqual(balances.values.filter { $0 > 0 }.reduce(Decimal.zero, +), Decimal(28_560))
+        XCTAssertEqual(balances[accountID("指数基金", in: accounts)], Decimal(5_000))
+        XCTAssertEqual(balances.values.filter { $0 > 0 }.reduce(Decimal.zero, +), Decimal(33_560))
         XCTAssertEqual(balances.values.filter { $0 < 0 }.reduce(Decimal.zero, +), Decimal(-1_800))
 
         let recent = FinanceCalculator.recentEntries(

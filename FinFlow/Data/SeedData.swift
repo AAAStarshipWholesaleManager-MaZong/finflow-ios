@@ -4,8 +4,9 @@ import SwiftData
 /// Creates the local sample ledger on first launch. It uses the same entities and
 /// calculation rules as user-entered data; nothing here is hard-coded into the UI.
 ///
-/// Sample totals: total balance ¥28,560.00, this month income ¥8,500.00,
-/// expense ¥3,240.00, net ¥5,260.00, previous month net ¥200.00.
+/// Sample totals: net balance ¥31,760.00 (assets ¥33,560.00 − credit debt
+/// ¥1,800.00), this month income ¥8,500.00, expense ¥3,240.00, net ¥5,260.00,
+/// previous month net ¥200.00.
 enum SeedData {
     private struct CategorySeed {
         let name: String
@@ -31,7 +32,7 @@ enum SeedData {
             return
         }
 
-        // Accounts: opening balances total ¥21,300.00 (including -¥1,800
+        // Accounts: opening balances total ¥26,300.00 (including -¥1,800
         // outstanding credit-card debt). Only the last four digits are stored.
         let bank = Account(
             name: "招行储蓄卡",
@@ -114,7 +115,22 @@ enum SeedData {
             creditLimit: Decimal(20_000),
             sortOrder: 1
         )
-        let accounts = [bank, wechat, alipay, cash, credit]
+        let investment = Account(
+            name: "指数基金",
+            type: .investment,
+            initialBalance: Decimal(5_000),
+            icon: "chart.line.uptrend.xyaxis",
+            colorHex: "#1F6F60",
+            note: "长期定投",
+            createdAt: now.addingTimeInterval(-12),
+            currencyCode: "CNY",
+            connectionStatus: .manual,
+            providerName: "Manual",
+            lastSyncedAt: now,
+            dataFreshness: .manual,
+            sortOrder: 0
+        )
+        let accounts = [bank, wechat, alipay, cash, credit, investment]
         for account in accounts {
             context.insert(account)
         }

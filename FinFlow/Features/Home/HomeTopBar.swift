@@ -25,7 +25,7 @@ struct HomeTopBar: View {
             .accessibilityLabel("个人中心")
 
             VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-                Text(name)
+                Text("\(FinFlowFormat.greeting(for: now))，\(name)")
                     .font(FinFlowFont.strong)
                     .foregroundStyle(FinFlowColor.ink)
                     .lineLimit(1)
