@@ -35,7 +35,7 @@ struct ProfileView: View {
 
     var body: some View {
         NavigationStack {
-            ZStack {
+            ZStack(alignment: .top) {
                 FinFlowColor.groupedBackground.ignoresSafeArea()
 
                 List {
@@ -161,13 +161,20 @@ struct ProfileView: View {
                     collapseAfter: 30,
                     expandBelow: 12
                 )
+                // Fixed top inset keeps the List's layout stable while the
+                // overlaid header animates its height, so List never snaps back
+                // to the top when the header collapses.
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    Color.clear
+                        .frame(height: profileHeaderHeight)
+                        .accessibilityHidden(true)
+                }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     Color.clear
                         .frame(height: FinFlowLayout.contentBottomInset)
                         .accessibilityHidden(true)
                 }
-            }
-            .safeAreaInset(edge: .top, spacing: 0) {
+
                 topBar
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -208,6 +215,8 @@ struct ProfileView: View {
 
     // MARK: Header
 
+    private let profileHeaderHeight: CGFloat = 64
+
     private var topBar: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: headerCollapsed ? 0 : 2) {
@@ -227,6 +236,7 @@ struct ProfileView: View {
         .padding(.horizontal, FinFlowLayout.pageHorizontal)
         .padding(.top, headerCollapsed ? 2 : FinFlowLayout.microSpacing)
         .padding(.bottom, headerCollapsed ? 4 : FinFlowLayout.tightSpacing)
+        .frame(height: headerCollapsed ? 38 : profileHeaderHeight, alignment: .center)
         .background(FinFlowColor.groupedBackground.ignoresSafeArea(edges: .top))
         .animation(.easeInOut(duration: 0.22), value: headerCollapsed)
     }
