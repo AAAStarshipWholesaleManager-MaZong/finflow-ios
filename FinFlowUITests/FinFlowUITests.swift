@@ -126,7 +126,7 @@ final class FinFlowUITests: XCTestCase {
         let nameField = app.textFields["goal.name"]
         XCTAssertTrue(nameField.waitForExistence(timeout: 8))
         nameField.tap()
-        nameField.typeText("测试目标")
+        nameField.typeText("TestGoal")
 
         let targetField = app.textFields["goal.target"]
         XCTAssertTrue(targetField.waitForExistence(timeout: 5))
@@ -143,7 +143,7 @@ final class FinFlowUITests: XCTestCase {
         XCTAssertTrue(saveButton.isEnabled, "A name and a positive target amount should enable saving")
         saveButton.tap()
 
-        XCTAssertTrue(app.staticTexts["测试目标"].waitForExistence(timeout: 8), "The new goal should appear in the local goals list")
+        XCTAssertTrue(app.staticTexts["TestGoal"].waitForExistence(timeout: 8), "The new goal should appear in the local goals list")
         app.buttons["完成"].tap()
         XCTAssertTrue(app.staticTexts["profile.title"].waitForExistence(timeout: 8))
     }
