@@ -150,23 +150,8 @@ struct HomeView: View {
                     .padding(.horizontal, FinFlowLayout.pageHorizontal)
                     .padding(.top, FinFlowLayout.tightSpacing)
                     .padding(.bottom, FinFlowLayout.moduleSpacing)
-                    .background(
-                        GeometryReader { proxy in
-                            Color.clear.preference(
-                                key: FFScrollOffsetKey.self,
-                                value: proxy.frame(in: .named("homeScroll")).minY
-                            )
-                        }
-                    )
                 }
-                .coordinateSpace(name: "homeScroll")
-                .onPreferenceChange(FFScrollOffsetKey.self) { offset in
-                    let shouldCollapse = headerCollapsed ? offset < -18 : offset < -42
-                    guard shouldCollapse != headerCollapsed else { return }
-                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
-                        headerCollapsed = shouldCollapse
-                    }
-                }
+                .ffCollapsingHeader(isCollapsed: $headerCollapsed)
                 .scrollIndicators(.hidden)
                 .scrollDismissesKeyboard(.interactively)
                 .safeAreaInset(edge: .bottom, spacing: 0) {

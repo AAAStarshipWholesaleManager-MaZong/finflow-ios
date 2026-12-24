@@ -99,14 +99,49 @@ struct GlassCircleIconButton: View {
     }
 }
 
-// MARK: - Scroll offset
+// MARK: - Collapsing scroll header
 
-/// Shared preference for views that collapse their top bar while scrolling.
-struct FFScrollOffsetKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
+/// Collapses a pinned top bar once a scroll view passes `collapseAfter` points.
+/// Uses the system scroll geometry (iOS 18+) with hysteresis so a bar never
+/// flickers between its full and compact heights.
+private struct FFCollapsingHeaderModifier: ViewModifier {
+    @Binding var isCollapsed: Bool
+    let collapseAfter: CGFloat
+    let expandBelow: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = nextValue()
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.onScrollGeometryChange(for: CGFloat.self) { geometry in
+                geometry.contentOffset.y + geometry.contentInsets.top
+            } action: { _, scrolled in
+                let shouldCollapse = isCollapsed ? scrolled > expandBelow : scrolled > collapseAfter
+                guard shouldCollapse != isCollapsed else { return }
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
+                    isCollapsed = shouldCollapse
+                }
+            }
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// Collapses the screen header when the attached scroll view scrolls down.
+    func ffCollapsingHeader(
+        isCollapsed: Binding<Bool>,
+        collapseAfter: CGFloat = 44,
+        expandBelow: CGFloat = 18
+    ) -> some View {
+        modifier(
+            FFCollapsingHeaderModifier(
+                isCollapsed: isCollapsed,
+                collapseAfter: collapseAfter,
+                expandBelow: expandBelow
+            )
+        )
     }
 }
 

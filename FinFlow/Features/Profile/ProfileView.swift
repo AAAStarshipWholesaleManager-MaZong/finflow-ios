@@ -41,14 +41,6 @@ struct ProfileView: View {
                 List {
                     Section {
                         profileIdentityRow
-                            .background(
-                                GeometryReader { proxy in
-                                    Color.clear.preference(
-                                        key: FFScrollOffsetKey.self,
-                                        value: proxy.frame(in: .named("profileList")).minY
-                                    )
-                                }
-                            )
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
                     }
@@ -164,14 +156,11 @@ struct ProfileView: View {
                 }
                 .listStyle(.insetGrouped)
                 .scrollContentBackground(.hidden)
-                .coordinateSpace(name: "profileList")
-                .onPreferenceChange(FFScrollOffsetKey.self) { offset in
-                    let shouldCollapse = headerCollapsed ? offset < -14 : offset < -32
-                    guard shouldCollapse != headerCollapsed else { return }
-                    withAnimation(.easeInOut(duration: 0.22)) {
-                        headerCollapsed = shouldCollapse
-                    }
-                }
+                .ffCollapsingHeader(
+                    isCollapsed: $headerCollapsed,
+                    collapseAfter: 30,
+                    expandBelow: 12
+                )
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     Color.clear
                         .frame(height: FinFlowLayout.contentBottomInset)
