@@ -76,8 +76,8 @@ jobs:
           PY
           )"
           echo "Selected simulator: $UDID"
-          xcrun simctl boot "$UDID" || true
-          xcrun simctl bootstatus "$UDID" -b
+          # Let xcodebuild boot this simulator itself so simulator startup can
+          # overlap with compilation instead of blocking the workflow first.
           xcodebuild \
             -project FinFlow.xcodeproj \
             -scheme FinFlow \
