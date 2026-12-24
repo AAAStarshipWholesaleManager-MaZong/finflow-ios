@@ -1,0 +1,89 @@
+name: FinFlow Quick Build
+
+# Fast compilation + unit-test check for normal development pushes. The full
+# UI suite, screenshots and archive live in ios-ci.yml / ios-release.yml and
+# are run nightly, manually, or on a release tag.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'FinFlow/**'
+      - 'FinFlowWidgets/**'
+      - 'FinFlowTests/**'
+      - 'FinFlow.xcodeproj/**'
+      - '.github/workflows/ios-quick.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: finflow-quick-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quick:
+    name: Build and run unit tests
+    runs-on: macos-26
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        shell: bash
+        run: |
+          set -euo pipefail
+          XCODE_APP="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -z "$XCODE_APP" ]; then
+            XCODE_APP="/Applications/Xcode.app"
+          fi
+          sudo xcode-select -s "$XCODE_APP"
+          echo "Selected: $XCODE_APP"
+          xcodebuild -version
+
+      - name: Build and run FinFlowTests on iOS Simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          UDID="$(python3 - <<'PY'
+          import json, subprocess, sys
+          data = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))
+          for runtime, devices in data.get("devices", {}).items():
+              if "iOS-26" not in runtime:
+                  continue
+              for device in devices:
+                  if device.get("isAvailable", True) and device.get("name", "").startswith("iPhone"):
+                      print(device["udid"])
+                      sys.exit(0)
+          for runtime, devices in data.get("devices", {}).items():
+              for device in devices:
+                  if device.get("isAvailable", True) and device.get("name", "").startswith("iPhone"):
+                      print(device["udid"])
+                      sys.exit(0)
+          sys.exit(1)
+          PY
+          )"
+          echo "Selected simulator: $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcodebuild \
+            -project FinFlow.xcodeproj \
+            -scheme FinFlow \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath build \
+            -resultBundlePath QuickTestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            -only-testing:FinFlowTests \
+            test
+          echo "PASS: build and unit tests"
+
+      - name: Upload quick test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: finflow-quick-test-results
+          if-no-files-found: ignore
+          retention-days: 7
+          path: QuickTestResults.xcresult

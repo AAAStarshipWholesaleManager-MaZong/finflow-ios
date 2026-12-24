@@ -1,12 +1,19 @@
-name: FinFlow iOS CI
+name: FinFlow iOS Full CI
 
+# Full simulator verification is intentionally off the normal push path.
+# Day-to-day pushes use ios-quick.yml (build + unit tests); this workflow runs
+# the complete UI suite, screenshots and demo recording nightly or on demand.
 on:
-  push:
-    branches: [main]
+  schedule:
+    - cron: '30 18 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: finflow-full-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-test:

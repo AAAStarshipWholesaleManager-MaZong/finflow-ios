@@ -7,16 +7,12 @@ name: FinFlow Release IPA
 #      otherwise package a clearly-labelled UNSIGNED Release IPA for local signing
 #
 # No certificate, private key or password is stored in this repository.
+# Regular development is covered by ios-quick.yml. Create a v* tag or run this
+# workflow manually when a signed/unsigned device IPA is actually needed.
 on:
   push:
-    branches: [main]
-    paths:
-      - 'FinFlow/**'
-      - 'FinFlowTests/**'
-      - 'FinFlowUITests/**'
-      - 'FinFlow.xcodeproj/**'
-      - 'scripts/**'
-      - '.github/workflows/ios-release.yml'
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 permissions:
