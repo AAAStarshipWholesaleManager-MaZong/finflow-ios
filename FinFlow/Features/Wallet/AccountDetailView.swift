@@ -199,7 +199,7 @@ struct AccountDetailView: View {
     private var syncDetail: String {
         let provider = account.providerDisplayName
         if let last = account.lastSyncedAt {
-            return "\(provider) · 更新于 \(FinFlowFormat.relativeDay(last, now: now))"
+            return "\(provider) · 更新于\(FinFlowFormat.relativeDay(last, now: now))"
         }
         return "\(provider) · 尚未同步"
     }

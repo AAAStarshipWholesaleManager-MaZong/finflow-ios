@@ -187,7 +187,7 @@ struct WalletCardFace<Trailing: View>: View {
 
     private var syncText: String {
         guard let lastSyncedAt = account.lastSyncedAt else { return "尚未同步" }
-        return "更新于 \(FinFlowFormat.relativeDay(lastSyncedAt, now: now))"
+        return "更新于\(FinFlowFormat.relativeDay(lastSyncedAt, now: now))"
     }
 }
 

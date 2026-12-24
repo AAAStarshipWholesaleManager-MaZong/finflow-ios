@@ -64,7 +64,9 @@ struct HomeView: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
-                        FFTiltPanel(cornerRadius: FinFlowRadius.container, maxTilt: 4) {
+                        // The hero is open typography on the page canvas; keep the
+                        // tilt sheen but do not round-clip the first label at the edge.
+                        FFTiltPanel(cornerRadius: 0, maxTilt: 4) {
                             if hasPersonalAssets {
                                 BalanceCard(
                                     totalBalance: snapshot.totalBalance,
