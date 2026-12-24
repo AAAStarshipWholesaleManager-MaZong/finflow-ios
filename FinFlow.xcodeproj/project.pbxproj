@@ -13,6 +13,7 @@
 		2AF94A66785416D8559801CA /* FinanceCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD1693F448A24459B38C958E; };
 		BC2754F0C647B92087F4C467 /* FinancialConnections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7124F74DA68CBEDD2E5F5A3A; };
 		D7BD617C34AE142C6991F4E2 /* FinFlowFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20308C3A2C2734A6B9842673; };
+		C43B41FA3FC19F44C07E5EF2 /* LedgerExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0398728955DEB1A1038C79F6; };
 		E1E20EA9038288F07D751E5E /* ReceiptParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7875C93494400F224DECF770; };
 		B5F0805D874DBF07881D49F3 /* SeedData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7B6E00E25463D911738424; };
 		7B46F62E98F53F875AEC4FA3 /* FinFlowCharts.swift in Sources */ = {isa = PBXBuildFile; fileRef = E959838DB2A23E4F852F37B1; };
@@ -40,6 +41,7 @@
 		8E074B6B611F71F85E15E29C /* FloatingTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 610D89F2239A458A6FC0AC3C; };
 		3A55EFE437EB2DBC078CA1CA /* PhasePlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72A0415CDA2A3E2097AF10B4; };
 		9C64746349E00E420B3FB9F0 /* AppearanceSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DD6BFE92F663DEA8B09EB5C; };
+		CAECD01A6F970C00929F4A94 /* ExportDataView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51969041644F1FF347F8AA7C; };
 		C84645DF56712CC940BC7D3A /* PrivacyInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F0648C1834385BC244753D0; };
 		E894255328716D057A73E0B1 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D43309F148660B683321B86; };
 		C2F88D8D80A0019D4843A05B /* ReceiptScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 874C43CC2DE0704346947E17; };
@@ -130,6 +132,11 @@
 		20308C3A2C2734A6B9842673 /* FinFlowFormat.swift */ = {isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = FinFlowFormat.swift;
+			sourceTree = "<group>";
+		};
+		0398728955DEB1A1038C79F6 /* LedgerExportService.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = LedgerExportService.swift;
 			sourceTree = "<group>";
 		};
 		7875C93494400F224DECF770 /* ReceiptParser.swift */ = {isa = PBXFileReference;
@@ -265,6 +272,11 @@
 		6DD6BFE92F663DEA8B09EB5C /* AppearanceSettingsView.swift */ = {isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = AppearanceSettingsView.swift;
+			sourceTree = "<group>";
+		};
+		51969041644F1FF347F8AA7C /* ExportDataView.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ExportDataView.swift;
 			sourceTree = "<group>";
 		};
 		9F0648C1834385BC244753D0 /* PrivacyInfoView.swift */ = {isa = PBXFileReference;
@@ -516,6 +528,7 @@
 				BD1693F448A24459B38C958E /* FinanceCalculator.swift */,
 				7124F74DA68CBEDD2E5F5A3A /* FinancialConnections.swift */,
 				20308C3A2C2734A6B9842673 /* FinFlowFormat.swift */,
+				0398728955DEB1A1038C79F6 /* LedgerExportService.swift */,
 				7875C93494400F224DECF770 /* ReceiptParser.swift */,
 				AA7B6E00E25463D911738424 /* SeedData.swift */,
 			);
@@ -606,6 +619,7 @@
 			isa = PBXGroup;
 			children = (
 				6DD6BFE92F663DEA8B09EB5C /* AppearanceSettingsView.swift */,
+				51969041644F1FF347F8AA7C /* ExportDataView.swift */,
 				9F0648C1834385BC244753D0 /* PrivacyInfoView.swift */,
 				2D43309F148660B683321B86 /* ProfileView.swift */,
 			);
@@ -945,6 +959,7 @@
 				2AF94A66785416D8559801CA /* FinanceCalculator.swift in Sources */,
 				BC2754F0C647B92087F4C467 /* FinancialConnections.swift in Sources */,
 				D7BD617C34AE142C6991F4E2 /* FinFlowFormat.swift in Sources */,
+				C43B41FA3FC19F44C07E5EF2 /* LedgerExportService.swift in Sources */,
 				E1E20EA9038288F07D751E5E /* ReceiptParser.swift in Sources */,
 				B5F0805D874DBF07881D49F3 /* SeedData.swift in Sources */,
 				7B46F62E98F53F875AEC4FA3 /* FinFlowCharts.swift in Sources */,
@@ -972,6 +987,7 @@
 				8E074B6B611F71F85E15E29C /* FloatingTabBar.swift in Sources */,
 				3A55EFE437EB2DBC078CA1CA /* PhasePlaceholderView.swift in Sources */,
 				9C64746349E00E420B3FB9F0 /* AppearanceSettingsView.swift in Sources */,
+				CAECD01A6F970C00929F4A94 /* ExportDataView.swift in Sources */,
 				C84645DF56712CC940BC7D3A /* PrivacyInfoView.swift in Sources */,
 				E894255328716D057A73E0B1 /* ProfileView.swift in Sources */,
 				C2F88D8D80A0019D4843A05B /* ReceiptScannerView.swift in Sources */,

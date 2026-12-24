@@ -8,6 +8,7 @@ private enum ProfileSheet: String, Identifiable {
     case categories
     case appearance
     case connections
+    case export
     case privacy
 
     var id: String { rawValue }
@@ -107,6 +108,15 @@ struct ProfileView: View {
                         }
 
                         settingsButton(
+                            icon: "square.and.arrow.up",
+                            title: "Export Data",
+                            subtitle: "导出本机账本 JSON 备份",
+                            identifier: "profile.export"
+                        ) {
+                            activeSheet = .export
+                        }
+
+                        settingsButton(
                             icon: "hand.raised",
                             title: "Privacy",
                             subtitle: "本地数据、授权与隐私说明",
@@ -170,6 +180,8 @@ struct ProfileView: View {
                 AppearanceSettingsView()
             case .connections:
                 FinancialConnectionsView()
+            case .export:
+                ExportDataView()
             case .privacy:
                 PrivacyInfoView()
             }

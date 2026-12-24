@@ -523,6 +523,42 @@ final class FinanceCalculatorTests: XCTestCase {
         XCTAssertEqual(totals[1].net, Decimal(800))
     }
 
+    // MARK: Local export
+
+    func testLedgerExportProducesVersionedJSONWithWalletAndTransactions() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let account = Account(
+            name: "Export Bank",
+            type: .debitCard,
+            initialBalance: Decimal(100),
+            icon: "creditcard.fill",
+            colorHex: "#172554",
+            lastFourDigits: "1234",
+            currencyCode: "CNY"
+        )
+        let transaction = Transaction(
+            amount: Decimal(25),
+            kind: .expense,
+            date: .now,
+            note: "Export test",
+            account: account
+        )
+        context.insert(UserProfile(displayName: "Exporter"))
+        context.insert(account)
+        context.insert(transaction)
+        try context.save()
+
+        let data = try LedgerExportService.exportData(context: context)
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(object["schemaVersion"] as? Int, 1)
+        XCTAssertEqual((object["accounts"] as? [Any])?.count, 1)
+        XCTAssertEqual((object["transactions"] as? [Any])?.count, 1)
+        XCTAssertEqual((object["savingsGoals"] as? [Any])?.count, 0)
+        let exportedAccount = try XCTUnwrap((object["accounts"] as? [[String: Any]])?.first)
+        XCTAssertEqual(exportedAccount["lastFourDigits"] as? String, "1234")
+    }
+
     // MARK: Savings goals
 
     func testSavingsGoalSnapshotHandlesMonthlyPlanCompletionAndOverdueTargets() {

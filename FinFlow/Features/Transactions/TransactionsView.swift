@@ -223,7 +223,7 @@ struct TransactionsView: View {
         .padding(.horizontal, FinFlowLayout.groupSpacing)
         .frame(height: 40)
         .background(
-            FinFlowColor.surface,
+            FinFlowColor.surfaceMuted,
             in: RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
         )
     }
