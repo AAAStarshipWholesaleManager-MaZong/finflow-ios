@@ -47,13 +47,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
-          # The first simulator boot is the slowest part of a clean runner.
-          # Prepare it in the background while xcodebuild compiles the app and
-          # unit-test bundle, instead of waiting for the boot to finish first.
-          (
-            set -euo pipefail
-            UDID="$(python3 - <<'PY'
+          UDID="$(python3 - <<'PY'
           import json, subprocess, sys
           data = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))
           for runtime, devices in data.get("devices", {}).items():
@@ -71,32 +65,9 @@ jobs:
           sys.exit(1)
           PY
           )"
-            echo "$UDID" > quick-simulator.udid
-            xcrun simctl boot "$UDID" || true
-            xcrun simctl bootstatus "$UDID" -b
-          ) > quick-simulator-boot.log 2>&1 &
-          boot_pid=$!
-
-          # Compile-only first so simulator boot overlaps with the build. The
-          # generic destination avoids waiting for a booted device.
-          xcodebuild \
-            -project FinFlow.xcodeproj \
-            -scheme FinFlow \
-            -destination "generic/platform=iOS Simulator" \
-            -derivedDataPath build \
-            -only-testing:FinFlowTests \
-            ARCHS=arm64 \
-            ONLY_ACTIVE_ARCH=YES \
-            CODE_SIGNING_ALLOWED=NO \
-            build-for-testing
-
-          if ! wait "$boot_pid"; then
-            cat quick-simulator-boot.log
-            exit 1
-          fi
-          UDID="$(cat quick-simulator.udid)"
-          echo "Simulator ready: $UDID"
-
+          echo "Selected simulator: $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
           xcodebuild \
             -project FinFlow.xcodeproj \
             -scheme FinFlow \
@@ -105,7 +76,7 @@ jobs:
             -resultBundlePath QuickTestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             -only-testing:FinFlowTests \
-            test-without-building
+            test
           echo "PASS: build and unit tests"
 
       - name: Upload quick test results
