@@ -17,7 +17,9 @@ concurrency:
 jobs:
   build:
     name: Archive iPhone Release IPA
-    runs-on: xcode-27
+    # Standard free macos-15 pool (Xcode 26.3) starts faster than the Xcode 27
+    # runner; the iOS 26 SDK still builds and installs on the iOS 27.3 iPhone.
+    runs-on: macos-15
     timeout-minutes: 30
     env:
       MARKETING_VERSION: "1.0"
@@ -27,13 +29,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Select Xcode 27
+      - name: Select Xcode 26
         shell: bash
         run: |
           set -euo pipefail
-          XCODE_APP="$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1 || true)"
+          XCODE_APP="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -z "$XCODE_APP" ] && xcodebuild -version 2>/dev/null | grep -q '^Xcode 26'; then
+            XCODE_APP="/Applications/Xcode.app"
+          fi
           if [ -z "$XCODE_APP" ]; then
-            echo "::error::Xcode 27 is not installed on this runner."
+            echo "::error::Xcode 26 is required on this runner."
             exit 1
           fi
           sudo xcode-select -s "$XCODE_APP"
