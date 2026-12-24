@@ -52,10 +52,10 @@ struct FFTiltPanel<Content: View>: View {
             )
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .shadow(
-                color: Color.black.opacity(tilt == .zero ? 0 : 0.10),
-                radius: tilt == .zero ? 0 : 16,
+                color: Color.black.opacity(tilt == .zero ? 0.09 : 0.15),
+                radius: tilt == .zero ? 14 : 20,
                 x: 0,
-                y: tilt == .zero ? 0 : 8
+                y: tilt == .zero ? 6 : 10
             )
             .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .simultaneousGesture(

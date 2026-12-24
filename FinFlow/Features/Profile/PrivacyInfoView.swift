@@ -7,7 +7,7 @@ struct PrivacyInfoView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
                 FinFlowSheetHeader(
-                    title: "Privacy",
+                    title: "隐私",
                     subtitle: "FinFlow 当前是一个本机账本，数据边界是清楚的。",
                     closeAccessibilityLabel: "关闭隐私说明",
                     onClose: { dismiss() }
@@ -39,7 +39,7 @@ struct PrivacyInfoView: View {
                 )
             }
             .padding(.horizontal, FinFlowLayout.pageHorizontal)
-            .padding(.top, FinFlowSpacing.xs)
+            .padding(.top, FinFlowSpacing.lg)
             .padding(.bottom, FinFlowSpacing.xl)
         }
         .background(FinFlowColor.background.ignoresSafeArea())

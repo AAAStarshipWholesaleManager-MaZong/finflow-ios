@@ -17,14 +17,14 @@ struct AppearanceSettingsView: View {
                     .labelsHidden()
                     .accessibilityIdentifier("appearance.picker")
                 } header: {
-                    Text("Theme")
+                    Text("主题")
                 } footer: {
-                    Text("跟随系统会使用 iOS 当前的浅色或深色外观。手动选择只影响 FinFlow，不会改变系统设置。Wallet 卡片的主题颜色由账户类型决定，不随页面外观改变。")
+                    Text("跟随系统会使用 iOS 当前的浅色或深色外观。手动选择只影响 FinFlow，不会改变系统设置。钱包卡片的主题颜色由账户类型决定，不随页面外观改变。")
                 }
             }
             .scrollContentBackground(.hidden)
             .background(FinFlowColor.groupedBackground.ignoresSafeArea())
-            .navigationTitle("Theme")
+            .navigationTitle("外观")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

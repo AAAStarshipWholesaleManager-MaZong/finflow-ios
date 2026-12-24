@@ -368,7 +368,7 @@ struct BudgetsView: View {
                     x: .value("月份", FinFlowFormat.monthTitle(point.monthStart, calendar: calendar)),
                     y: .value("支出", NSDecimalNumber(decimal: point.spent).doubleValue)
                 )
-                .foregroundStyle(FinFlowColor.brand)
+                .foregroundStyle(FinFlowColor.chartExpense)
                 .cornerRadius(2)
 
                 if let budget = point.budget {
@@ -376,7 +376,7 @@ struct BudgetsView: View {
                         x: .value("月份", FinFlowFormat.monthTitle(point.monthStart, calendar: calendar)),
                         y: .value("预算", NSDecimalNumber(decimal: budget).doubleValue)
                     )
-                    .foregroundStyle(FinFlowColor.warning)
+                    .foregroundStyle(FinFlowColor.chartNeutral)
                     .lineStyle(StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
                     .interpolationMethod(.monotone)
                 }

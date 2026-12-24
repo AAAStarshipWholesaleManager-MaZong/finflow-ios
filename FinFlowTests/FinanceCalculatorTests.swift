@@ -524,6 +524,52 @@ final class FinanceCalculatorTests: XCTestCase {
         XCTAssertEqual(totals[1].net, Decimal(800))
     }
 
+    // MARK: Wallet card themes
+
+    func testWalletCardThemeMatchesKnownBankNames() {
+        let cmb = Account(
+            name: "招行储蓄卡",
+            type: .debitCard,
+            initialBalance: Decimal(0),
+            icon: "creditcard.fill",
+            colorHex: "#172554"
+        )
+        let ccb = Account(
+            name: "中国建设银行储蓄卡",
+            type: .debitCard,
+            initialBalance: Decimal(0),
+            icon: "creditcard.fill",
+            colorHex: "#2E3134"
+        )
+        let abc = Account(
+            name: "农业银行信用卡",
+            type: .creditCard,
+            initialBalance: Decimal(0),
+            icon: "creditcard",
+            colorHex: "#2E3134"
+        )
+        let cmbc = Account(
+            name: "民生银行储蓄卡",
+            type: .debitCard,
+            initialBalance: Decimal(0),
+            icon: "creditcard.fill",
+            colorHex: "#2E3134"
+        )
+        let unknown = Account(
+            name: "我的自定义账户",
+            type: .custom,
+            initialBalance: Decimal(0),
+            icon: "wallet.pass.fill",
+            colorHex: "#2E3134"
+        )
+
+        XCTAssertEqual(WalletCardThemePalette.theme(for: cmb).id, "bank.cmb")
+        XCTAssertEqual(WalletCardThemePalette.theme(for: ccb).id, "bank.ccb")
+        XCTAssertEqual(WalletCardThemePalette.theme(for: abc).id, "bank.abc")
+        XCTAssertEqual(WalletCardThemePalette.theme(for: cmbc).id, "bank.cmbc")
+        XCTAssertEqual(WalletCardThemePalette.theme(for: unknown).id, "bank.graphite")
+    }
+
     // MARK: Local export
 
     func testLedgerExportProducesVersionedJSONWithWalletAndTransactions() throws {

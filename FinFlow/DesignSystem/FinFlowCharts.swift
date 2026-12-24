@@ -58,7 +58,7 @@ struct FFScrubTrendChart: View {
                     x: .value("日期", point.date, unit: .day),
                     y: .value("支出", point.plottableAmount)
                 )
-                .foregroundStyle(FinFlowColor.brand)
+                .foregroundStyle(FinFlowColor.chartExpense)
                 .cornerRadius(2)
                 .opacity(isHighlighted(point) ? 1 : 0.30)
             }
@@ -73,7 +73,7 @@ struct FFScrubTrendChart: View {
                     y: .value("选中金额", selectedPoint.plottableAmount)
                 )
                 .symbolSize(64)
-                .foregroundStyle(FinFlowColor.brand)
+                .foregroundStyle(FinFlowColor.chartExpense)
             }
         }
         .chartXScale(domain: data.startDate...data.endDate)

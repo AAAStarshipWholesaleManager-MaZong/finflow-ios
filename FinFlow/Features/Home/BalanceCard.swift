@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Quiet hero surface: no gradient, no illustration, no card frame. The
-/// typography and a single hairline establish the hierarchy.
-private struct HeroSurface<Content: View>: View {
+/// The Home balance/overview card. It is deliberately a card now: a deep warm
+/// charcoal surface with an ivory hairline, never pure black and never a stack
+/// of nested containers. Content is padded so the rounded clip never cuts text.
+private struct HomeCardSurface<Content: View>: View {
     private let content: Content
 
     init(@ViewBuilder content: () -> Content) {
@@ -11,7 +12,34 @@ private struct HeroSurface<Content: View>: View {
 
     var body: some View {
         content
+            .padding(FinFlowLayout.pageHorizontal)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                ZStack {
+                    RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [FinFlowColor.heroCardTop, FinFlowColor.heroCardBottom],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                    RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [
+                                    Color.white.opacity(0.08),
+                                    Color.clear,
+                                    Color.black.opacity(0.18)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                    RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
+                        .strokeBorder(FinFlowColor.heroCardInk.opacity(0.10), lineWidth: 0.7)
+                }
+            }
     }
 }
 
@@ -39,47 +67,53 @@ struct BalanceCard: View {
     }
 
     private var content: some View {
-        HeroSurface {
+        HomeCardSurface {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: FinFlowLayout.tightSpacing) {
                     Text("总资产")
                         .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textSecondary)
+                        .foregroundStyle(FinFlowColor.heroCardSecondary)
 
                     Spacer(minLength: FinFlowLayout.tightSpacing)
 
                     HStack(spacing: FinFlowLayout.microSpacing) {
                         Text("\(accountCount) 个账户")
+                            .lineLimit(1)
                         Image(systemName: "chevron.right")
                             .font(.system(size: 9, weight: .semibold))
                     }
                     .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
+                    .foregroundStyle(FinFlowColor.heroCardSecondary)
+                    .minimumScaleFactor(0.8)
                 }
 
                 MoneyText(
                     amount: totalBalance,
                     sign: .none,
-                    font: FinFlowFont.amountHero,
-                    color: FinFlowColor.ink
+                    font: .system(.largeTitle, design: .default, weight: .semibold),
+                    color: FinFlowColor.heroCardInk
                 )
+                .lineLimit(1)
+                .minimumScaleFactor(0.55)
                 .padding(.top, FinFlowLayout.tightSpacing)
 
                 deltaLine
                     .padding(.top, FinFlowLayout.tightSpacing)
 
-                FinFlowDivider()
+                Rectangle()
+                    .fill(FinFlowColor.heroCardInk.opacity(0.14))
+                    .frame(height: 0.7)
                     .padding(.top, FinFlowLayout.moduleSpacing)
 
                 HStack(alignment: .top, spacing: 0) {
-                    metric(title: "收入", amount: monthIncome, tint: FinFlowColor.income)
+                    metric(title: "收入", amount: monthIncome, tint: FinFlowColor.heroCardIncome)
                     metricDivider
-                    metric(title: "支出", amount: monthExpense, tint: FinFlowColor.expense)
+                    metric(title: "支出", amount: monthExpense, tint: FinFlowColor.heroCardExpense)
                     metricDivider
                     metric(
                         title: "净结余",
                         amount: monthNet,
-                        tint: monthNet >= 0 ? FinFlowColor.ink : FinFlowColor.expense
+                        tint: monthNet >= 0 ? FinFlowColor.heroCardInk : FinFlowColor.heroCardExpense
                     )
                 }
                 .padding(.top, FinFlowLayout.groupSpacing)
@@ -97,21 +131,23 @@ struct BalanceCard: View {
                 .foregroundStyle(deltaTint)
             Text("较上月")
                 .font(FinFlowFont.caption)
-                .foregroundStyle(FinFlowColor.textSecondary)
+                .foregroundStyle(FinFlowColor.heroCardSecondary)
             MoneyText(
                 amount: assetChange,
                 sign: .automatic,
                 font: FinFlowFont.caption,
                 color: deltaTint
             )
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
         }
         .accessibilityElement(children: .combine)
     }
 
     private var deltaTint: Color {
-        if assetChange > 0 { return FinFlowColor.income }
-        if assetChange < 0 { return FinFlowColor.expense }
-        return FinFlowColor.textSecondary
+        if assetChange > 0 { return FinFlowColor.heroCardIncome }
+        if assetChange < 0 { return FinFlowColor.heroCardExpense }
+        return FinFlowColor.heroCardSecondary
     }
 
     private var savingsLine: some View {
@@ -119,16 +155,27 @@ struct BalanceCard: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("本月储蓄率")
                     .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
+                    .foregroundStyle(FinFlowColor.heroCardSecondary)
                 Spacer()
                 Text(savingsRateLabel)
                     .font(FinFlowFont.label)
                     .monospacedDigit()
-                    .foregroundStyle(FinFlowColor.ink)
+                    .foregroundStyle(FinFlowColor.heroCardInk)
             }
 
-            FFProgressBar(progress: savingsProgress, tint: FinFlowColor.brand)
-                .opacity(hideAmounts ? 0.28 : 1)
+            GeometryReader { proxy in
+                let width = max(proxy.size.width, 1)
+                ZStack(alignment: .leading) {
+                    Capsule(style: .continuous)
+                        .fill(FinFlowColor.heroCardInk.opacity(0.14))
+                    Capsule(style: .continuous)
+                        .fill(FinFlowColor.heroCardAccent)
+                        .frame(width: max(5, width * savingsProgress))
+                }
+            }
+            .frame(height: 5)
+            .opacity(hideAmounts ? 0.4 : 1)
+            .accessibilityHidden(true)
         }
         .accessibilityElement(children: .combine)
     }
@@ -148,28 +195,30 @@ struct BalanceCard: View {
         VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
             Text(title)
                 .font(FinFlowFont.caption)
-                .foregroundStyle(FinFlowColor.textSecondary)
+                .foregroundStyle(FinFlowColor.heroCardSecondary)
             MoneyText(
                 amount: amount,
                 sign: .none,
                 font: FinFlowFont.strong,
                 color: tint
             )
+            .lineLimit(1)
+            .minimumScaleFactor(0.55)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var metricDivider: some View {
         Rectangle()
-            .fill(FinFlowColor.hairline)
+            .fill(FinFlowColor.heroCardInk.opacity(0.14))
             .frame(width: 0.5, height: 34)
             .padding(.horizontal, FinFlowLayout.groupSpacing)
     }
 }
 
-/// Degraded mode used when no personal accounts are configured. It keeps the
-/// same open typographic treatment and replaces total assets with month
-/// spending, while preserving income, net and savings rate.
+/// Degraded mode used when no personal accounts are configured. It uses the
+/// same warm-charcoal card and ivory typography, replacing total assets with
+/// month spending while preserving income, net and savings rate.
 struct SpendingOverviewCard: View {
     let monthTitle: String
     let monthIncome: Decimal
@@ -185,56 +234,58 @@ struct SpendingOverviewCard: View {
     }
 
     var body: some View {
-        HeroSurface {
+        HomeCardSurface {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("本月日常花销概览")
                         .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textSecondary)
-
+                        .foregroundStyle(FinFlowColor.heroCardSecondary)
                     Spacer(minLength: FinFlowLayout.tightSpacing)
-
                     Text(monthTitle)
                         .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textSecondary)
+                        .foregroundStyle(FinFlowColor.heroCardSecondary)
                 }
 
                 HStack(alignment: .firstTextBaseline) {
                     Text("本月花销")
                         .font(FinFlowFont.title)
-                        .foregroundStyle(FinFlowColor.ink)
+                        .foregroundStyle(FinFlowColor.heroCardInk)
                     Spacer(minLength: FinFlowLayout.tightSpacing)
                     Text("支出")
                         .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textSecondary)
+                        .foregroundStyle(FinFlowColor.heroCardSecondary)
                 }
                 .padding(.top, FinFlowLayout.groupSpacing)
 
                 MoneyText(
                     amount: monthExpense,
                     sign: .none,
-                    font: FinFlowFont.amountHero,
-                    color: FinFlowColor.ink
+                    font: .system(.largeTitle, design: .default, weight: .semibold),
+                    color: FinFlowColor.heroCardInk
                 )
+                .lineLimit(1)
+                .minimumScaleFactor(0.55)
                 .padding(.top, FinFlowLayout.microSpacing)
 
                 deltaLine
                     .padding(.top, FinFlowLayout.tightSpacing)
 
-                FinFlowDivider()
+                Rectangle()
+                    .fill(FinFlowColor.heroCardInk.opacity(0.14))
+                    .frame(height: 0.7)
                     .padding(.top, FinFlowLayout.moduleSpacing)
 
                 HStack(alignment: .top, spacing: 0) {
                     metric(
                         title: "收入",
                         amount: monthIncome,
-                        tint: FinFlowColor.income
+                        tint: FinFlowColor.heroCardIncome
                     )
                     metricDivider
                     metric(
                         title: "净结余",
                         amount: monthNet,
-                        tint: monthNet >= 0 ? FinFlowColor.ink : FinFlowColor.expense
+                        tint: monthNet >= 0 ? FinFlowColor.heroCardInk : FinFlowColor.heroCardExpense
                     )
                     metricDivider
                     savingsRateMetric
@@ -251,14 +302,17 @@ struct SpendingOverviewCard: View {
                 .font(.system(size: 10, weight: .semibold))
             Text("较上月支出")
                 .font(FinFlowFont.caption)
-                .foregroundStyle(FinFlowColor.textSecondary)
+                .foregroundStyle(FinFlowColor.heroCardSecondary)
             MoneyText(
                 amount: expenseDelta,
                 sign: .automatic,
                 font: FinFlowFont.caption,
-                color: expenseDelta > 0 ? FinFlowColor.expense : FinFlowColor.income
+                color: expenseDelta > 0 ? FinFlowColor.heroCardExpense : FinFlowColor.heroCardIncome
             )
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
         }
+        .foregroundStyle(FinFlowColor.heroCardSecondary)
         .accessibilityElement(children: .combine)
     }
 
@@ -266,13 +320,15 @@ struct SpendingOverviewCard: View {
         VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
             Text(title)
                 .font(FinFlowFont.caption)
-                .foregroundStyle(FinFlowColor.textSecondary)
+                .foregroundStyle(FinFlowColor.heroCardSecondary)
             MoneyText(
                 amount: amount,
                 sign: .none,
                 font: FinFlowFont.strong,
                 color: tint
             )
+            .lineLimit(1)
+            .minimumScaleFactor(0.55)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -281,11 +337,11 @@ struct SpendingOverviewCard: View {
         VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
             Text("储蓄率")
                 .font(FinFlowFont.caption)
-                .foregroundStyle(FinFlowColor.textSecondary)
+                .foregroundStyle(FinFlowColor.heroCardSecondary)
             Text(savingsRateLabel)
                 .font(FinFlowFont.strong)
                 .monospacedDigit()
-                .foregroundStyle(FinFlowColor.ink)
+                .foregroundStyle(FinFlowColor.heroCardInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
         }
@@ -300,7 +356,7 @@ struct SpendingOverviewCard: View {
 
     private var metricDivider: some View {
         Rectangle()
-            .fill(FinFlowColor.hairline)
+            .fill(FinFlowColor.heroCardInk.opacity(0.14))
             .frame(width: 0.5, height: 34)
             .padding(.horizontal, FinFlowLayout.groupSpacing)
     }

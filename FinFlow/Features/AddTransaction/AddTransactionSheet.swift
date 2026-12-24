@@ -126,7 +126,7 @@ struct AddTransactionSheet: View {
                 }
             }
             .padding(.horizontal, FinFlowLayout.pageHorizontal)
-            .padding(.top, FinFlowSpacing.xs)
+            .padding(.top, FinFlowSpacing.lg)
             .padding(.bottom, FinFlowLayout.moduleSpacing)
         }
         .scrollDismissesKeyboard(.interactively)

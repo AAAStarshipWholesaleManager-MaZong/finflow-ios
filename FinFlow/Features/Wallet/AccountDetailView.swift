@@ -298,7 +298,7 @@ struct AccountDetailView: View {
                 )
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [FinFlowColor.brandInk.opacity(0.22), FinFlowColor.brandInk.opacity(0.01)],
+                        colors: [FinFlowColor.chartPrimary.opacity(0.22), FinFlowColor.chartPrimary.opacity(0.01)],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -309,7 +309,7 @@ struct AccountDetailView: View {
                     x: .value("日期", point.date),
                     y: .value("余额", NSDecimalNumber(decimal: point.balance).doubleValue)
                 )
-                .foregroundStyle(FinFlowColor.brandInk)
+                .foregroundStyle(FinFlowColor.chartPrimary)
                 .lineStyle(StrokeStyle(lineWidth: 1.8, lineCap: .round))
                 .interpolationMethod(.monotone)
             }

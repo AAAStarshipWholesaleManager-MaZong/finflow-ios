@@ -99,6 +99,17 @@ struct GlassCircleIconButton: View {
     }
 }
 
+// MARK: - Scroll offset
+
+/// Shared preference for views that collapse their top bar while scrolling.
+struct FFScrollOffsetKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
+
 // MARK: - Haptics
 
 enum FinFlowHaptics {

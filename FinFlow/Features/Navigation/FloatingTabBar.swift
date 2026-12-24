@@ -87,10 +87,6 @@ struct FloatingTabBar: View {
 private struct NativeTabBar: UIViewRepresentable {
     @Binding var selectedTab: AppTab
 
-    /// Temporary demo badge requested for the 账单 item. Keep it on the native
-    /// tab bar item so UIKit renders the system badge beside the glass lens
-    /// without taking any width from the title.
-    private static let transactionsBadge = "35"
 
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
@@ -107,13 +103,13 @@ private struct NativeTabBar: UIViewRepresentable {
         // iOS 26's native Liquid Glass rendering intact.
         tabBar.tintColor = UIColor { traits in
             traits.userInterfaceStyle == .dark
-                ? UIColor(hex: 0xF3F3F0)
-                : UIColor(hex: 0x101112)
+                ? UIColor(hex: 0xEFEAE0)
+                : UIColor(hex: 0x22211F)
         }
         tabBar.unselectedItemTintColor = UIColor { traits in
             traits.userInterfaceStyle == .dark
-                ? UIColor(hex: 0x8E9194)
-                : UIColor(hex: 0x85888B)
+                ? UIColor(hex: 0xABA59B)
+                : UIColor(hex: 0x7C7872)
         }
         // Keep the system Liquid Glass bar but ask UIKit not to draw an extra
         // opaque selection-indicator image; the selected icon/text colour is
@@ -128,9 +124,6 @@ private struct NativeTabBar: UIViewRepresentable {
             )
             item.tag = index
             item.accessibilityIdentifier = "tab.\(tab.rawValue)"
-            if tab == .transactions {
-                item.badgeValue = Self.transactionsBadge
-            }
             return item
         }
 
@@ -145,7 +138,7 @@ private struct NativeTabBar: UIViewRepresentable {
         guard let items = tabBar.items else { return }
         for (index, item) in items.enumerated() where index < AppTab.allCases.count {
             let tab = AppTab.allCases[index]
-            item.badgeValue = tab == .transactions ? Self.transactionsBadge : nil
+            item.badgeValue = nil
             item.accessibilityIdentifier = "tab.\(tab.rawValue)"
         }
 

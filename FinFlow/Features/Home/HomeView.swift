@@ -35,6 +35,7 @@ struct HomeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var now = Date()
     @State private var activeSheet: HomeSheet?
+    @State private var headerCollapsed = false
 
     /// Personal-assets mode is data-driven: an account in SwiftData means the
     /// user has configured assets. The DEBUG hook lets CI exercise the degraded
@@ -64,9 +65,9 @@ struct HomeView: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
-                        // The hero is open typography on the page canvas; keep the
-                        // tilt sheen but do not round-clip the first label at the edge.
-                        FFTiltPanel(cornerRadius: 0, maxTilt: 4) {
+                        // The balance card is warm-charcoal with its own inner
+                        // padding, so the tilt clip follows the card radius.
+                        FFTiltPanel(cornerRadius: FinFlowRadius.card, maxTilt: 4) {
                             if hasPersonalAssets {
                                 BalanceCard(
                                     totalBalance: snapshot.totalBalance,
@@ -151,6 +152,22 @@ struct HomeView: View {
                     .padding(.horizontal, FinFlowLayout.pageHorizontal)
                     .padding(.top, FinFlowLayout.tightSpacing)
                     .padding(.bottom, FinFlowLayout.moduleSpacing)
+                    .background(
+                        GeometryReader { proxy in
+                            Color.clear.preference(
+                                key: FFScrollOffsetKey.self,
+                                value: proxy.frame(in: .named("homeScroll")).minY
+                            )
+                        }
+                    )
+                }
+                .coordinateSpace(name: "homeScroll")
+                .onPreferenceChange(FFScrollOffsetKey.self) { offset in
+                    let shouldCollapse = headerCollapsed ? offset < -18 : offset < -42
+                    guard shouldCollapse != headerCollapsed else { return }
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
+                        headerCollapsed = shouldCollapse
+                    }
                 }
                 .scrollIndicators(.hidden)
                 .scrollDismissesKeyboard(.interactively)
@@ -167,6 +184,7 @@ struct HomeView: View {
                         now: now,
                         hasUpdates: !snapshot.pulseItems.isEmpty,
                         hideAmounts: hideAmounts,
+                        collapsed: headerCollapsed,
                         onProfile: onOpenProfile,
                         onPulse: {
                             FinFlowHaptics.selection()

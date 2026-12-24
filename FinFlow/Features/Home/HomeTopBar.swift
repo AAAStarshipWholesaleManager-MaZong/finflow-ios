@@ -6,6 +6,7 @@ struct HomeTopBar: View {
     let now: Date
     let hasUpdates: Bool
     let hideAmounts: Bool
+    let collapsed: Bool
     let onProfile: () -> Void
     let onPulse: () -> Void
     let onToggleAmounts: () -> Void
@@ -14,26 +15,29 @@ struct HomeTopBar: View {
         HStack(spacing: FinFlowLayout.groupSpacing) {
             Button(action: onProfile) {
                 Text(avatarInitial)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: collapsed ? 13 : 15, weight: .semibold))
                     .foregroundStyle(FinFlowColor.ink)
-                    .frame(width: 36, height: 36)
+                    .frame(width: collapsed ? 30 : 36, height: collapsed ? 30 : 36)
                     .background(Circle().fill(FinFlowColor.surfaceMuted))
-                    .frame(width: 44, height: 44)
+                    .frame(width: collapsed ? 36 : 44, height: collapsed ? 36 : 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(FFPressableStyle(pressedScale: 0.92))
             .accessibilityLabel("个人中心")
 
-            VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-                Text("\(FinFlowFormat.greeting(for: now))，\(name)")
-                    .font(FinFlowFont.strong)
-                    .foregroundStyle(FinFlowColor.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.82)
-                Text(FinFlowFormat.topBarDate(now))
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
-                    .lineLimit(1)
+            if !collapsed {
+                VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
+                    Text("\(FinFlowFormat.greeting(for: now))，\(name)")
+                        .font(FinFlowFont.strong)
+                        .foregroundStyle(FinFlowColor.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.82)
+                    Text(FinFlowFormat.topBarDate(now))
+                        .font(FinFlowFont.caption)
+                        .foregroundStyle(FinFlowColor.textSecondary)
+                        .lineLimit(1)
+                }
+                .transition(.opacity.combined(with: .move(edge: .top)))
             }
 
             Spacer(minLength: FinFlowLayout.microSpacing)
@@ -69,6 +73,7 @@ struct HomeTopBar: View {
                 .accessibilityLabel(hideAmounts ? "显示金额" : "隐藏金额")
             }
         }
-        .frame(height: FinFlowLayout.topBarHeight)
+        .frame(height: collapsed ? 38 : FinFlowLayout.topBarHeight)
+        .animation(.easeInOut(duration: 0.22), value: collapsed)
     }
 }

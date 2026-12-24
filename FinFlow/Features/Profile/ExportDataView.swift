@@ -20,7 +20,7 @@ struct ExportDataView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
                 FinFlowSheetHeader(
-                    title: "Export Data",
+                    title: "导出数据",
                     subtitle: "导出一份本机账本备份，便于你自己保存或迁移。",
                     closeAccessibilityLabel: "关闭数据导出",
                     onClose: { dismiss() }
@@ -96,7 +96,7 @@ struct ExportDataView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, FinFlowLayout.pageHorizontal)
-            .padding(.top, FinFlowSpacing.xs)
+            .padding(.top, FinFlowSpacing.lg)
             .padding(.bottom, FinFlowSpacing.xl)
         }
         .background(FinFlowColor.background.ignoresSafeArea())

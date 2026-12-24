@@ -39,7 +39,6 @@
 		AC47CAC400764B4EF1754F2F /* SpendingTrendCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20B2D62E5E7E90C4EE2A04D9; };
 		73E9CF1AF05980E83E5748DD /* AppTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 623D6EA2F5F44C84AF477791; };
 		8E074B6B611F71F85E15E29C /* FloatingTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 610D89F2239A458A6FC0AC3C; };
-		3A55EFE437EB2DBC078CA1CA /* PhasePlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72A0415CDA2A3E2097AF10B4; };
 		9C64746349E00E420B3FB9F0 /* AppearanceSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DD6BFE92F663DEA8B09EB5C; };
 		CAECD01A6F970C00929F4A94 /* ExportDataView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51969041644F1FF347F8AA7C; };
 		C84645DF56712CC940BC7D3A /* PrivacyInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F0648C1834385BC244753D0; };
@@ -262,11 +261,6 @@
 		610D89F2239A458A6FC0AC3C /* FloatingTabBar.swift */ = {isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = FloatingTabBar.swift;
-			sourceTree = "<group>";
-		};
-		72A0415CDA2A3E2097AF10B4 /* PhasePlaceholderView.swift */ = {isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = PhasePlaceholderView.swift;
 			sourceTree = "<group>";
 		};
 		6DD6BFE92F663DEA8B09EB5C /* AppearanceSettingsView.swift */ = {isa = PBXFileReference;
@@ -610,7 +604,6 @@
 		499D4F30C104295F46A434B0 /* Placeholder */ = {
 			isa = PBXGroup;
 			children = (
-				72A0415CDA2A3E2097AF10B4 /* PhasePlaceholderView.swift */,
 			);
 			path = Placeholder;
 			sourceTree = "<group>";
@@ -985,7 +978,6 @@
 				AC47CAC400764B4EF1754F2F /* SpendingTrendCard.swift in Sources */,
 				73E9CF1AF05980E83E5748DD /* AppTab.swift in Sources */,
 				8E074B6B611F71F85E15E29C /* FloatingTabBar.swift in Sources */,
-				3A55EFE437EB2DBC078CA1CA /* PhasePlaceholderView.swift in Sources */,
 				9C64746349E00E420B3FB9F0 /* AppearanceSettingsView.swift in Sources */,
 				CAECD01A6F970C00929F4A94 /* ExportDataView.swift in Sources */,
 				C84645DF56712CC940BC7D3A /* PrivacyInfoView.swift in Sources */,

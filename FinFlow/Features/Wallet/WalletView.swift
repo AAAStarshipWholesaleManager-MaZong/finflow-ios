@@ -89,7 +89,7 @@ struct WalletView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
                         summary
-                            .padding(.top, FinFlowLayout.tightSpacing)
+                            .padding(.top, FinFlowSpacing.md)
 
                         if !visibleAccounts.isEmpty {
                             ForEach(WalletSection.allCases) { section in

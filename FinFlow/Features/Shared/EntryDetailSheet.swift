@@ -72,7 +72,7 @@ struct EntryDetailSheet: View {
                     .frame(maxWidth: .infinity)
             }
             .padding(.horizontal, FinFlowLayout.pageHorizontal)
-            .padding(.top, FinFlowSpacing.xs)
+            .padding(.top, FinFlowSpacing.lg)
             .padding(.bottom, FinFlowSpacing.xl)
         }
         .background(FinFlowColor.background.ignoresSafeArea())
