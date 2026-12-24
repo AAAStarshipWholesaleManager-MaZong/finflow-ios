@@ -103,8 +103,8 @@ struct AccountEditorSheet: View {
     private var supportsThemePicker: Bool {
         guard WalletCardThemePalette.bankTheme(forName: name) == nil else { return false }
         switch type {
-        case .debitCard, .bankCard, .custom: true
-        default: false
+        case .debitCard, .bankCard, .custom: return true
+        default: return false
         }
     }
 
