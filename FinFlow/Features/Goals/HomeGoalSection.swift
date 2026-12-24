@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Compact goal progress on Home. It stays quiet: one section, at most two
-/// goals, no coloured cards. Tapping any row opens the full goals sheet.
+/// Compact goal progress on Home. It stays quiet: one section, one featured
+/// goal, no coloured cards. Tapping the row opens the full goals sheet.
 struct HomeGoalSection: View {
     let goals: [SavingsGoal]
     let now: Date
@@ -16,7 +16,7 @@ struct HomeGoalSection: View {
     private var featuredGoals: [SavingsGoal] {
         let active = goals.filter { !snapshot(for: $0).isCompleted }
         let completed = goals.filter { snapshot(for: $0).isCompleted }
-        return Array((active + completed).prefix(2))
+        return Array((active + completed).prefix(1))
     }
 
     var body: some View {
