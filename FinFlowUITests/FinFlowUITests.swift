@@ -215,7 +215,7 @@ final class FinFlowUITests: XCTestCase {
         let searchField = app.textFields["transactions.search"]
         XCTAssertTrue(searchField.waitForExistence(timeout: 5))
         searchField.tap()
-        searchField.typeText("房租")
+        searchField.typeText("房租\n")
         let rentRow = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "房租")).firstMatch
         XCTAssertTrue(rentRow.waitForExistence(timeout: 8), "Searching 房租 should surface the matching ledger row")
         rentRow.tap()

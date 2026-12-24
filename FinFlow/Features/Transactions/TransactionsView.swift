@@ -71,6 +71,7 @@ struct TransactionsView: View {
     @State private var searchText = ""
     @State private var showCategoryManagement = false
     @State private var now = Date()
+    @FocusState private var searchFieldFocused: Bool
 
     @Namespace private var modeNamespace
     @Namespace private var zoomNamespace
@@ -204,6 +205,10 @@ struct TransactionsView: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
+                .focused($searchFieldFocused)
+                .onSubmit {
+                    searchFieldFocused = false
+                }
                 .accessibilityIdentifier("transactions.search")
 
             if !searchText.isEmpty {
