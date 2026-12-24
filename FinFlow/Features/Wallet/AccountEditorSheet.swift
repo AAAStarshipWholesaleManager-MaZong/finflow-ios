@@ -110,140 +110,7 @@ struct AccountEditorSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("账户名称") {
-                    TextField("例如：招商银行储蓄卡", text: $name)
-                        .font(FinFlowFont.body)
-                        .foregroundStyle(FinFlowColor.ink)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .accessibilityIdentifier("account.name")
-                }
-
-                Section("账户类型") {
-                    Picker("账户类型", selection: $type) {
-                        ForEach(AccountType.allCases) { option in
-                            Label(option.title, systemImage: option.symbolName).tag(option)
-                        }
-                    }
-                    .accessibilityIdentifier("account.type")
-                }
-
-                Section {
-                    HStack(spacing: FinFlowLayout.tightSpacing) {
-                        Text("¥")
-                            .font(FinFlowFont.body)
-                            .foregroundStyle(FinFlowColor.textSecondary)
-                        TextField("0", text: $balanceText)
-                            .font(FinFlowFont.body)
-                            .monospacedDigit()
-                            .foregroundStyle(FinFlowColor.ink)
-                            .keyboardType(.numbersAndPunctuation)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .accessibilityIdentifier("account.balance")
-                    }
-
-                    if type == .creditCard {
-                        HStack(spacing: FinFlowLayout.tightSpacing) {
-                            Text("¥")
-                                .font(FinFlowFont.body)
-                                .foregroundStyle(FinFlowColor.textSecondary)
-                            TextField("信用额度", text: $creditLimitText)
-                                .font(FinFlowFont.body)
-                                .monospacedDigit()
-                                .foregroundStyle(FinFlowColor.ink)
-                                .keyboardType(.decimalPad)
-                                .accessibilityIdentifier("account.creditLimit")
-                        }
-                    }
-                } header: {
-                    Text(type == .creditCard ? "当前欠款与信用额度" : "初始余额")
-                } footer: {
-                    if type == .creditCard {
-                        Text("信用卡欠款填负数，例如 -1200。已用额度与待还款金额会按负债计算，不会增加总资产。")
-                    } else {
-                        Text("记录第一笔账单之前的余额。之后的所有收支会自动更新当前余额。")
-                    }
-                }
-
-                Section {
-                    LabeledContent("账户币种", value: currencyCode)
-                    HStack(spacing: FinFlowLayout.tightSpacing) {
-                        Text("尾号")
-                            .font(FinFlowFont.body)
-                            .foregroundStyle(FinFlowColor.ink)
-                        Spacer()
-                        TextField("后 4 位", text: $tailDigits)
-                            .font(FinFlowFont.body)
-                            .monospacedDigit()
-                            .multilineTextAlignment(.trailing)
-                            .keyboardType(.numberPad)
-                            .accessibilityIdentifier("account.tail")
-                    }
-                } header: {
-                    Text("卡片信息")
-                } footer: {
-                    Text("只保存必要的脱敏尾号，最多 4 位数字。不要填写完整卡号、有效期、CVV、网银或支付密码。多币种汇率服务尚未配置，当前账本以报表币种记账。")
-                }
-
-                if supportsThemePicker {
-                    Section("卡片主题") {
-                        HStack(spacing: FinFlowLayout.groupSpacing) {
-                            ForEach(Self.colorChoices.indices, id: \.self) { index in
-                                let choice = Self.colorChoices[index]
-                                Button {
-                                    colorHex = choice.hex
-                                    FinFlowHaptics.selection()
-                                } label: {
-                                    VStack(spacing: 6) {
-                                        Circle()
-                                            .fill(Color(hexString: choice.hex))
-                                            .frame(width: 30, height: 30)
-                                            .overlay(
-                                                Circle()
-                                                    .strokeBorder(FinFlowColor.ink, lineWidth: colorHex == choice.hex ? 2 : 0)
-                                                    .padding(-4)
-                                            )
-                                            .frame(width: 40, height: 40)
-                                        Text(choice.name)
-                                            .font(.caption2)
-                                            .foregroundStyle(FinFlowColor.textSecondary)
-                                    }
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel("卡片主题 \(choice.name)")
-                                .accessibilityAddTraits(colorHex == choice.hex ? .isSelected : [])
-                            }
-                        }
-                    }
-                }
-
-                Section("别名（可选）") {
-                    TextField("例如：工资卡、日常小额支付", text: $note)
-                        .font(FinFlowFont.body)
-                        .foregroundStyle(FinFlowColor.ink)
-                        .accessibilityIdentifier("account.note")
-                }
-
-                if let account {
-                    Section("连接状态") {
-                        LabeledContent("服务", value: account.providerDisplayName)
-                        LabeledContent("状态", value: account.connectionStatus.title)
-                        if let synced = account.lastSyncedAt {
-                            LabeledContent("上次同步", value: FinFlowFormat.relativeDay(synced))
-                        }
-                    } footer: {
-                        Text("手动账户的余额来自本机账本。真实银行或钱包连接需要在服务端授权配置后才能使用，当前不会伪造连接。")
-                    }
-                }
-
-                if let errorMessage {
-                    Section {
-                        Label(errorMessage, systemImage: "exclamationmark.circle.fill")
-                            .font(FinFlowFont.caption)
-                            .foregroundStyle(FinFlowColor.expense)
-                    }
-                }
+                formSections
             }
             .scrollContentBackground(.hidden)
             .background(FinFlowColor.groupedBackground.ignoresSafeArea())
@@ -288,6 +155,169 @@ struct AccountEditorSheet: View {
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(24)
             .presentationBackground(FinFlowColor.groupedBackground)
+        }
+    }
+
+    @ViewBuilder
+    private var formSections: some View {
+        nameSection
+        typeSection
+        amountSection
+        cardInfoSection
+        if supportsThemePicker {
+            themeSection
+        }
+        aliasSection
+        if let account {
+            connectionSection(account)
+        }
+        if let errorMessage {
+            errorSection(errorMessage)
+        }
+    }
+
+    private var nameSection: some View {
+        Section("账户名称") {
+            TextField("例如：招商银行储蓄卡", text: $name)
+                .font(FinFlowFont.body)
+                .foregroundStyle(FinFlowColor.ink)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .accessibilityIdentifier("account.name")
+        }
+    }
+
+    private var typeSection: some View {
+        Section("账户类型") {
+            Picker("账户类型", selection: $type) {
+                ForEach(AccountType.allCases) { option in
+                    Label(option.title, systemImage: option.symbolName).tag(option)
+                }
+            }
+            .accessibilityIdentifier("account.type")
+        }
+    }
+
+    private var amountSection: some View {
+        Section {
+            HStack(spacing: FinFlowLayout.tightSpacing) {
+                Text("¥")
+                    .font(FinFlowFont.body)
+                    .foregroundStyle(FinFlowColor.textSecondary)
+                TextField("0", text: $balanceText)
+                    .font(FinFlowFont.body)
+                    .monospacedDigit()
+                    .foregroundStyle(FinFlowColor.ink)
+                    .keyboardType(.numbersAndPunctuation)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .accessibilityIdentifier("account.balance")
+            }
+
+            if type == .creditCard {
+                HStack(spacing: FinFlowLayout.tightSpacing) {
+                    Text("¥")
+                        .font(FinFlowFont.body)
+                        .foregroundStyle(FinFlowColor.textSecondary)
+                    TextField("信用额度", text: $creditLimitText)
+                        .font(FinFlowFont.body)
+                        .monospacedDigit()
+                        .foregroundStyle(FinFlowColor.ink)
+                        .keyboardType(.decimalPad)
+                        .accessibilityIdentifier("account.creditLimit")
+                }
+            }
+        } header: {
+            Text(type == .creditCard ? "当前欠款与信用额度" : "初始余额")
+        } footer: {
+            Text(type == .creditCard
+                ? "信用卡欠款填负数，例如 -1200。已用额度与待还款金额会按负债计算，不会增加总资产。"
+                : "记录第一笔账单之前的余额。之后的所有收支会自动更新当前余额。")
+        }
+    }
+
+    private var cardInfoSection: some View {
+        Section {
+            LabeledContent("账户币种", value: currencyCode)
+            HStack(spacing: FinFlowLayout.tightSpacing) {
+                Text("尾号")
+                    .font(FinFlowFont.body)
+                    .foregroundStyle(FinFlowColor.ink)
+                Spacer()
+                TextField("后 4 位", text: $tailDigits)
+                    .font(FinFlowFont.body)
+                    .monospacedDigit()
+                    .multilineTextAlignment(.trailing)
+                    .keyboardType(.numberPad)
+                    .accessibilityIdentifier("account.tail")
+            }
+        } header: {
+            Text("卡片信息")
+        } footer: {
+            Text("只保存必要的脱敏尾号，最多 4 位数字。不要填写完整卡号、有效期、CVV、网银或支付密码。多币种汇率服务尚未配置，当前账本以报表币种记账。")
+        }
+    }
+
+    private var themeSection: some View {
+        Section("卡片主题") {
+            HStack(spacing: FinFlowLayout.groupSpacing) {
+                ForEach(Self.colorChoices.indices, id: \.self) { index in
+                    let choice = Self.colorChoices[index]
+                    Button {
+                        colorHex = choice.hex
+                        FinFlowHaptics.selection()
+                    } label: {
+                        VStack(spacing: 6) {
+                            Circle()
+                                .fill(Color(hexString: choice.hex))
+                                .frame(width: 30, height: 30)
+                                .overlay(
+                                    Circle()
+                                        .strokeBorder(FinFlowColor.ink, lineWidth: colorHex == choice.hex ? 2 : 0)
+                                        .padding(-4)
+                                )
+                                .frame(width: 40, height: 40)
+                            Text(choice.name)
+                                .font(.caption2)
+                                .foregroundStyle(FinFlowColor.textSecondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("卡片主题 \(choice.name)")
+                    .accessibilityAddTraits(colorHex == choice.hex ? .isSelected : [])
+                }
+            }
+        }
+    }
+
+    private var aliasSection: some View {
+        Section("别名（可选）") {
+            TextField("例如：工资卡、日常小额支付", text: $note)
+                .font(FinFlowFont.body)
+                .foregroundStyle(FinFlowColor.ink)
+                .accessibilityIdentifier("account.note")
+        }
+    }
+
+    private func connectionSection(_ account: Account) -> some View {
+        Section {
+            LabeledContent("服务", value: account.providerDisplayName)
+            LabeledContent("状态", value: account.connectionStatus.title)
+            if let synced = account.lastSyncedAt {
+                LabeledContent("上次同步", value: FinFlowFormat.relativeDay(synced))
+            }
+        } header: {
+            Text("连接状态")
+        } footer: {
+            Text("手动账户的余额来自本机账本。真实银行或钱包连接需要在服务端授权配置后才能使用，当前不会伪造连接。")
+        }
+    }
+
+    private func errorSection(_ message: String) -> some View {
+        Section {
+            Label(message, systemImage: "exclamationmark.circle.fill")
+                .font(FinFlowFont.caption)
+                .foregroundStyle(FinFlowColor.expense)
         }
     }
 
