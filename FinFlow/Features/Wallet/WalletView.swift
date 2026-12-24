@@ -178,7 +178,7 @@ struct WalletView: View {
             LazyVStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
                 summary
                     .ffCard(radius: FinFlowRadius.card, padding: FinFlowSpacing.lg)
-                    .padding(.top, FinFlowSpacing.tightSpacing)
+                    .padding(.top, FinFlowLayout.tightSpacing)
 
                 if !visibleAccounts.isEmpty {
                     ForEach(WalletSection.allCases) { section in
