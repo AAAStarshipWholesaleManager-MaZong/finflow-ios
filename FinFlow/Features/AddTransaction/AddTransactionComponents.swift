@@ -87,53 +87,51 @@ struct AccountMenuRow: View {
                 let theme = WalletCardThemePalette.theme(for: account)
                 HStack(spacing: FinFlowLayout.groupSpacing) {
                     Image(systemName: account.type.symbolName)
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundStyle(theme.primaryText)
-                        .frame(width: 24)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(theme.top)
+                        .frame(width: 26, height: 26)
+                        .background(Circle().fill(theme.top.opacity(0.12)))
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(caption)
                             .font(FinFlowFont.caption)
-                            .foregroundStyle(theme.secondaryText)
+                            .foregroundStyle(FinFlowColor.textSecondary)
                         Text(account.name)
                             .font(FinFlowFont.label)
-                            .foregroundStyle(theme.primaryText)
-                            .lineLimit(2)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text("\(account.type.title) · \(account.displayCurrencyCode)")
-                            .font(FinFlowFont.caption)
-                            .foregroundStyle(theme.secondaryText)
+                            .foregroundStyle(FinFlowColor.ink)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
 
                     Spacer(minLength: FinFlowLayout.tightSpacing)
 
-                    Text(account.maskedTail)
+                    Text(account.type.title)
                         .font(FinFlowFont.caption)
-                        .monospacedDigit()
-                        .foregroundStyle(theme.secondaryText)
+                        .foregroundStyle(FinFlowColor.textTertiary)
                         .lineLimit(1)
 
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(theme.secondaryText)
+                        .foregroundStyle(FinFlowColor.textTertiary)
                 }
-                .padding(FinFlowLayout.groupSpacing)
+                .padding(.horizontal, 14)
+                .frame(height: 56)
                 .background(
-                    theme.background,
-                    in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    FinFlowColor.surface,
+                    in: RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .strokeBorder(theme.primaryText.opacity(0.08), lineWidth: 0.6)
+                    RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
+                        .strokeBorder(FinFlowColor.hairline, lineWidth: 0.6)
                 )
-                .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous))
             } else {
                 HStack(spacing: FinFlowLayout.groupSpacing) {
                     Image(systemName: "wallet.pass")
-                        .font(.system(size: 16, weight: .regular))
+                        .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(FinFlowColor.textSecondary)
-                        .frame(width: 24)
+                        .frame(width: 26, height: 26)
+                        .background(Circle().fill(FinFlowColor.surfaceMuted))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(caption)
                             .font(FinFlowFont.caption)
@@ -147,12 +145,17 @@ struct AccountMenuRow: View {
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(FinFlowColor.textTertiary)
                 }
-                .padding(FinFlowLayout.groupSpacing)
+                .padding(.horizontal, 14)
+                .frame(height: 56)
                 .background(
-                    FinFlowColor.surfaceMuted,
-                    in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    FinFlowColor.surface,
+                    in: RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
                 )
-                .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
+                        .strokeBorder(FinFlowColor.hairline, lineWidth: 0.6)
+                )
+                .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous))
             }
         }
         .buttonStyle(FFPressableStyle(pressedScale: 0.995, pressedOpacity: 0.8))

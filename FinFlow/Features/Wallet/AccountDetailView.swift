@@ -100,7 +100,7 @@ struct AccountDetailView: View {
                     Button {
                         sync()
                     } label: {
-                        Label("Sync Now", systemImage: "arrow.clockwise")
+                        Label("立即同步", systemImage: "arrow.clockwise")
                     }
                     Button {
                         showConnection = true

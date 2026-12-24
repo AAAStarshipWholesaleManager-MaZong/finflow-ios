@@ -95,9 +95,11 @@ final class Account {
         return trimmed.isEmpty ? type.title : trimmed
     }
 
+    /// Last four digits only when the user actually recorded them. Manual
+    /// accounts without a tail show nothing rather than a decorative mask.
     var maskedTail: String {
         let digits = (lastFourDigits ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !digits.isEmpty else { return "•••• ----" }
+        guard !digits.isEmpty else { return "" }
         return "•••• \(digits.suffix(4))"
     }
 

@@ -12,11 +12,11 @@ enum WalletSection: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .bankCards: "BANK CARDS"
-        case .digitalWallets: "DIGITAL WALLETS"
-        case .cash: "CASH"
-        case .investment: "INVESTMENT"
-        case .other: "OTHER"
+        case .bankCards: "银行卡"
+        case .digitalWallets: "数字钱包"
+        case .cash: "现金"
+        case .investment: "投资"
+        case .other: "其他"
         }
     }
 
@@ -89,7 +89,8 @@ struct WalletView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
                         summary
-                            .padding(.top, FinFlowSpacing.md)
+                            .ffCard(radius: FinFlowRadius.card, padding: FinFlowSpacing.lg)
+                            .padding(.top, FinFlowSpacing.tightSpacing)
 
                         if !visibleAccounts.isEmpty {
                             ForEach(WalletSection.allCases) { section in
@@ -113,7 +114,7 @@ struct WalletView: View {
                 }
                 .scrollIndicators(.hidden)
             }
-            .navigationTitle("Wallet")
+            .navigationTitle("钱包")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -206,10 +207,9 @@ struct WalletView: View {
             transfers: transfers
         )
         return VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
-            Text("YOUR FINANCIAL ACCOUNTS")
-                .font(.system(.caption2, design: .default, weight: .semibold))
-                .tracking(1.4)
-                .foregroundStyle(FinFlowColor.textSecondary)
+            Text("账户总览")
+                .font(FinFlowFont.label)
+                .foregroundStyle(FinFlowColor.ink)
 
             HStack(alignment: .firstTextBaseline) {
                 Text("总资产")
@@ -287,9 +287,8 @@ struct WalletView: View {
     private func walletSection(_ section: WalletSection, accounts: [Account]) -> some View {
         VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
             Text(section.title)
-                .font(.system(.caption, design: .default, weight: .semibold))
-                .tracking(1.2)
-                .foregroundStyle(FinFlowColor.textSecondary)
+                .font(FinFlowFont.label)
+                .foregroundStyle(FinFlowColor.ink)
 
             VStack(spacing: FinFlowLayout.groupSpacing + 2) {
                 ForEach(accounts) { account in

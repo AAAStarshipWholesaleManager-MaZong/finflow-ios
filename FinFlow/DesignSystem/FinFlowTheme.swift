@@ -78,18 +78,23 @@ enum FinFlowColor {
     /// graphite (neutral) and warm greys. No chart uses a raw category rainbow.
     static let chartPrimary = income
     static let chartExpense = expense
-    static let chartNeutral = Color.dynamic(light: 0x4A4945, dark: 0xD8D2C7)
-    static let chartSecondary = Color.dynamic(light: 0x8F8A82, dark: 0x9B958B)
-    static let chartTertiary = Color.dynamic(light: 0xC4BEB3, dark: 0x5E5A53)
-    static let chartSlate = Color.dynamic(light: 0x62707C, dark: 0x93A4B2)
+    static let chartNeutral = Color.dynamic(light: 0x8E8172, dark: 0xC1B5A5)
+    static let chartSecondary = Color.dynamic(light: 0x80627F, dark: 0xBBA5BB)
+    static let chartTertiary = Color.dynamic(light: 0x9A7B45, dark: 0xD3B585)
+    static let chartSlate = Color.dynamic(light: 0x4E6A86, dark: 0x9BB2C8)
 
+    /// Muted categorical scale for donut/legend slices. Every tone has similar
+    /// lightness in its appearance, so no slice reads as a pure-black block and
+    /// adjacent slices stay distinguishable without a rainbow.
     static let chartColors: [Color] = [
-        chartPrimary,
-        chartExpense,
-        chartNeutral,
-        chartSecondary,
-        chartTertiary,
-        chartSlate
+        Color.dynamic(light: 0x2F6F5E, dark: 0x7FB8A8), // deep emerald
+        Color.dynamic(light: 0xB5675A, dark: 0xD9A79F), // muted clay
+        Color.dynamic(light: 0x9A7B45, dark: 0xD3B585), // ochre
+        Color.dynamic(light: 0x4E6A86, dark: 0x9BB2C8), // dusty blue
+        Color.dynamic(light: 0x80627F, dark: 0xBBA5BB), // muted plum
+        Color.dynamic(light: 0x74795A, dark: 0xB4B99A), // olive
+        Color.dynamic(light: 0x8E8172, dark: 0xC1B5A5), // warm taupe
+        Color.dynamic(light: 0x5F7A7C, dark: 0xA1BCBE)  // teal grey
     ]
 
     static func chartColor(at index: Int) -> Color {
@@ -151,9 +156,9 @@ enum FinFlowLayout {
     static let navigationHeight: CGFloat = 64
     static let navigationSpacing: CGFloat = 12
     static let navigationBottomGap: CGFloat = 10
-    /// Extra breathing room at the end of every scrollable page so the last
-    /// row, order button or footnote never sits under the floating navigation.
-    static let contentBottomInset: CGFloat = navigationHeight + navigationBottomGap + 22
+    /// Extra breathing room above the navigation. The bottom bar itself is a
+    /// root safe-area inset, so pages only add this small clearance on top.
+    static let contentBottomInset: CGFloat = 24
     static let addButtonDiameter: CGFloat = 60
     /// A standalone iOS 26 UITabBar draws its glass capsule inside internal
     /// horizontal insets. Render it slightly wider than its HStack slot so the

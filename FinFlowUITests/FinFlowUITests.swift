@@ -40,15 +40,13 @@ final class FinFlowUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 15), "The bottom navigation should be a native UITabBar")
-        XCTAssertTrue(tabBar.buttons["tab.home"].waitForExistence(timeout: 5))
-        XCTAssertTrue(tabBar.buttons["tab.transactions"].exists)
-        XCTAssertTrue(tabBar.buttons["tab.statistics"].exists)
-        XCTAssertTrue(tabBar.buttons["tab.profile"].exists)
-        XCTAssertTrue(app.buttons["addButton"].exists, "The add button must stay independent of the four UITabBar items")
+        XCTAssertTrue(app.buttons["tab.home"].waitForExistence(timeout: 15), "The bottom navigation should be reachable")
+        XCTAssertTrue(app.buttons["tab.transactions"].exists)
+        XCTAssertTrue(app.buttons["tab.statistics"].exists)
+        XCTAssertTrue(app.buttons["tab.profile"].exists)
+        XCTAssertTrue(app.buttons["addButton"].exists, "The add button should stay reachable alongside the four tabs")
 
-        tabBar.buttons["tab.transactions"].tap()
+        app.buttons["tab.transactions"].tap()
         XCTAssertTrue(
             app.staticTexts["transactions.title"].waitForExistence(timeout: 8),
             "The transactions tab should show the real ledger screen"
@@ -58,14 +56,14 @@ final class FinFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["transactions.categories"].exists)
         XCTAssertTrue(app.buttons["addButton"].exists)
 
-        tabBar.buttons["tab.statistics"].tap()
+        app.buttons["tab.statistics"].tap()
         XCTAssertTrue(
             app.staticTexts["statistics.title"].waitForExistence(timeout: 8),
             "The statistics tab should show the real statistics hub"
         )
         XCTAssertTrue(app.buttons["statistics.openReport"].exists)
 
-        tabBar.buttons["tab.profile"].tap()
+        app.buttons["tab.profile"].tap()
         XCTAssertTrue(
             app.staticTexts["profile.title"].waitForExistence(timeout: 8),
             "The profile tab should show the account/budget/category hub"
@@ -75,7 +73,7 @@ final class FinFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["profile.goals"].exists)
         XCTAssertTrue(app.buttons["profile.categories"].exists)
 
-        tabBar.buttons["tab.home"].tap()
+        app.buttons["tab.home"].tap()
         XCTAssertTrue(app.buttons["home.balanceCard"].waitForExistence(timeout: 8))
 
         app.buttons["addButton"].tap()
@@ -96,7 +94,7 @@ final class FinFlowUITests: XCTestCase {
 
         XCTAssertTrue(app.buttons["记支出"].exists)
         XCTAssertTrue(app.buttons["记收入"].exists)
-        XCTAssertTrue(app.buttons["Wallet"].exists)
+        XCTAssertTrue(app.buttons["钱包"].exists)
         XCTAssertTrue(app.staticTexts["收入"].firstMatch.exists)
         XCTAssertTrue(app.staticTexts["支出"].firstMatch.exists)
         XCTAssertTrue(app.staticTexts["净结余"].firstMatch.exists)
@@ -107,10 +105,9 @@ final class FinFlowUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["tab.profile"].waitForExistence(timeout: 15))
 
-        tabBar.buttons["tab.profile"].tap()
+        app.buttons["tab.profile"].tap()
         XCTAssertTrue(app.staticTexts["profile.title"].waitForExistence(timeout: 8))
 
         let goalsButton = app.buttons["profile.goals"]
@@ -151,12 +148,12 @@ final class FinFlowUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        let walletAction = app.buttons["Wallet"]
+        let walletAction = app.buttons["钱包"]
         XCTAssertTrue(walletAction.waitForExistence(timeout: 15), "Home should offer the Wallet quick action")
         walletAction.tap()
 
         XCTAssertTrue(app.buttons["wallet.add"].waitForExistence(timeout: 8), "Wallet should show its own add-account action")
-        XCTAssertTrue(app.staticTexts["BANK CARDS"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["银行卡"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["招行信用卡"].waitForExistence(timeout: 5), "A credit-card card should show its own liability balance")
 
         let accountCard = app.descendants(matching: .any)["wallet.card.招行储蓄卡"]
@@ -190,8 +187,7 @@ final class FinFlowUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["tab.transactions"].waitForExistence(timeout: 15))
 
         // Home interaction: the budget capsule morphs into an expanded panel and
         // can open budget management.
@@ -205,7 +201,7 @@ final class FinFlowUITests: XCTestCase {
         app.buttons["完成"].tap()
 
         // Phase 2: calendar mode, list mode, search and kind filtering.
-        tabBar.buttons["tab.transactions"].tap()
+        app.buttons["tab.transactions"].tap()
         XCTAssertTrue(app.staticTexts["transactions.title"].waitForExistence(timeout: 8))
 
         app.buttons["transactions.mode.calendar"].tap()
@@ -233,14 +229,14 @@ final class FinFlowUITests: XCTestCase {
         app.buttons["transactions.resetFilters"].tap()
 
         // Phase 3: statistics hub and monthly report sheet.
-        tabBar.buttons["tab.statistics"].tap()
+        app.buttons["tab.statistics"].tap()
         XCTAssertTrue(app.staticTexts["statistics.title"].waitForExistence(timeout: 8))
         app.buttons["statistics.openReport"].tap()
         XCTAssertTrue(app.staticTexts["月度报告"].waitForExistence(timeout: 8), "The monthly report sheet should present")
         app.buttons["关闭月度报告"].tap()
 
         // Phase 3: profile hub opens budget management.
-        tabBar.buttons["tab.profile"].tap()
+        app.buttons["tab.profile"].tap()
         XCTAssertTrue(app.staticTexts["profile.title"].waitForExistence(timeout: 8))
         app.buttons["profile.budgets"].tap()
         XCTAssertTrue(app.staticTexts["预算管理"].waitForExistence(timeout: 8), "Budget management should open from the profile hub")

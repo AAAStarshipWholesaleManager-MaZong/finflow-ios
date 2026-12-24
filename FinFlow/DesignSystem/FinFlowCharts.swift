@@ -56,10 +56,11 @@ struct FFScrubTrendChart: View {
             ForEach(data.points) { point in
                 BarMark(
                     x: .value("日期", point.date, unit: .day),
-                    y: .value("支出", point.plottableAmount)
+                    y: .value("支出", point.plottableAmount),
+                    width: .fixed(12)
                 )
                 .foregroundStyle(FinFlowColor.chartExpense)
-                .cornerRadius(2)
+                .cornerRadius(3)
                 .opacity(isHighlighted(point) ? 1 : 0.30)
             }
 
@@ -79,6 +80,8 @@ struct FFScrubTrendChart: View {
         .chartXScale(domain: data.startDate...data.endDate)
         .chartXAxis {
             AxisMarks(values: .stride(by: .day, count: data.range.axisStride)) { value in
+                AxisGridLine().foregroundStyle(FinFlowColor.hairline.opacity(0.55))
+                AxisTick().foregroundStyle(FinFlowColor.hairline)
                 AxisValueLabel {
                     if let date = value.as(Date.self) {
                         Text(FinFlowFormat.axisLabel(for: date, range: data.range))
@@ -90,6 +93,7 @@ struct FFScrubTrendChart: View {
         }
         .chartYAxis(.hidden)
         .frame(height: chartHeight)
+        .padding(.top, FinFlowLayout.microSpacing)
         .chartOverlay { proxy in
             GeometryReader { geo in
                 Rectangle()

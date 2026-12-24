@@ -33,6 +33,7 @@ struct FinFlowApp: App {
             RootView()
                 .environment(\.locale, Locale(identifier: "zh_CN"))
                 .preferredColorScheme(FinFlowAppearance(rawValue: appearanceRaw)?.colorScheme)
+                .tint(FinFlowColor.brandInk)
         }
         .modelContainer(container)
     }

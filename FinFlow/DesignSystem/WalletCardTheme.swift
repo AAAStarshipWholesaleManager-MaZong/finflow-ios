@@ -29,29 +29,29 @@ enum WalletCardThemePalette {
         case .alipay:
             return WalletCardTheme(
                 id: "alipay",
-                top: Color(hex: 0x1D6CD8),
-                bottom: Color(hex: 0x0A3A85),
-                primaryText: .white,
-                secondaryText: Color.white.opacity(0.72),
-                accent: Color(hex: 0x9ED2FF)
+                top: Color(hex: 0x2D4A73),
+                bottom: Color(hex: 0x121F33),
+                primaryText: ivory,
+                secondaryText: warmSecondary,
+                accent: Color(hex: 0xAFC4DE)
             )
         case .wechat:
             return WalletCardTheme(
                 id: "wechat",
-                top: Color(hex: 0x2B9860),
-                bottom: Color(hex: 0x0C5A34),
-                primaryText: .white,
-                secondaryText: Color.white.opacity(0.72),
-                accent: Color(hex: 0xAAEAC4)
+                top: Color(hex: 0x2E5547),
+                bottom: Color(hex: 0x12251F),
+                primaryText: ivory,
+                secondaryText: warmSecondary,
+                accent: Color(hex: 0xAACBBB)
             )
         case .paypal:
             return WalletCardTheme(
                 id: "paypal",
-                top: Color(hex: 0x1D4C98),
-                bottom: Color(hex: 0x071B47),
-                primaryText: .white,
-                secondaryText: Color.white.opacity(0.72),
-                accent: Color(hex: 0x9DC2FF)
+                top: Color(hex: 0x2C4568),
+                bottom: Color(hex: 0x101D2E),
+                primaryText: ivory,
+                secondaryText: warmSecondary,
+                accent: Color(hex: 0xA9BDD6)
             )
         case .cash:
             return WalletCardTheme(
@@ -65,8 +65,8 @@ enum WalletCardThemePalette {
         case .investment:
             return WalletCardTheme(
                 id: "investment",
-                top: Color(hex: 0x203B35),
-                bottom: Color(hex: 0x0C1814),
+                top: Color(hex: 0x263B35),
+                bottom: Color(hex: 0x0F1A16),
                 primaryText: ivory,
                 secondaryText: warmSecondary,
                 accent: Color(hex: 0x9BC9B9)

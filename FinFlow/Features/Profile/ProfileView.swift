@@ -156,7 +156,7 @@ struct ProfileView: View {
                                 .font(FinFlowFont.label)
                                 .foregroundStyle(FinFlowColor.ink)
                             Spacer()
-                            Text("Black Edition · 版本 1.0")
+                            Text("黑金版 · 版本 1.0")
                                 .font(FinFlowFont.caption)
                                 .foregroundStyle(FinFlowColor.textSecondary)
                         }

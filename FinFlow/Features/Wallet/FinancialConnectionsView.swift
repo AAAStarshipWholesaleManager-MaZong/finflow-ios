@@ -81,7 +81,7 @@ struct FinancialConnectionsView: View {
                     .foregroundStyle(FinFlowColor.textSecondary)
                     .frame(width: 22)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(provider.name)
+                    Text(provider.id == ManualAccountProvider.identifier ? "手动账户" : provider.name)
                         .font(FinFlowFont.label)
                         .foregroundStyle(FinFlowColor.ink)
                     Text(provider.summary)

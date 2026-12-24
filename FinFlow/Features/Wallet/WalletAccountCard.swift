@@ -50,10 +50,12 @@ struct WalletCardFace<Trailing: View>: View {
                         .foregroundStyle(theme.primaryText)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(account.type.title)
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(theme.secondaryText)
-                        .lineLimit(2)
+                    if showsTypeSubtitle {
+                        Text(account.type.title)
+                            .font(FinFlowFont.caption)
+                            .foregroundStyle(theme.secondaryText)
+                            .lineLimit(1)
+                    }
                 }
 
                 Spacer(minLength: FinFlowLayout.tightSpacing)
@@ -67,9 +69,8 @@ struct WalletCardFace<Trailing: View>: View {
                 }
             }
 
-            Text("ACCOUNT BALANCE")
+            Text("账户余额")
                 .font(.system(.caption2, design: .default, weight: .medium))
-                .tracking(1.2)
                 .foregroundStyle(theme.secondaryText)
                 .padding(.top, FinFlowLayout.moduleSpacing)
 
@@ -86,14 +87,15 @@ struct WalletCardFace<Trailing: View>: View {
                 .frame(height: 0.6)
                 .padding(.top, FinFlowLayout.moduleSpacing)
 
-            HStack(alignment: .bottom, spacing: FinFlowLayout.groupSpacing) {
+            HStack(alignment: .center, spacing: FinFlowLayout.groupSpacing) {
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: FinFlowLayout.tightSpacing) {
-                        Text(account.displayAlias)
+                    if let note = normalizedNote {
+                        Text(note)
                             .font(FinFlowFont.caption.weight(.medium))
                             .foregroundStyle(theme.primaryText)
-                            .lineLimit(2)
-                            .fixedSize(horizontal: false, vertical: true)
+                            .lineLimit(1)
+                    }
+                    HStack(spacing: FinFlowLayout.tightSpacing) {
                         if isDefault {
                             Text("默认")
                                 .font(.system(.caption2, design: .default, weight: .semibold))
@@ -102,31 +104,25 @@ struct WalletCardFace<Trailing: View>: View {
                                 .padding(.vertical, 2)
                                 .background(Capsule().fill(theme.primaryText.opacity(0.12)))
                         }
+                        if !account.maskedTail.isEmpty {
+                            Text(account.maskedTail)
+                                .font(FinFlowFont.caption)
+                                .monospacedDigit()
+                                .foregroundStyle(theme.secondaryText)
+                        }
                     }
-                    Text(account.maskedTail)
-                        .font(FinFlowFont.caption)
-                        .monospacedDigit()
-                        .foregroundStyle(theme.secondaryText)
                 }
 
                 Spacer(minLength: FinFlowLayout.tightSpacing)
 
-                VStack(alignment: .trailing, spacing: 4) {
-                    HStack(spacing: 4) {
-                        Image(systemName: account.connectionStatus.symbolName)
-                            .font(.system(size: 11, weight: .semibold))
-                        Text(account.connectionStatus.title)
-                            .font(.system(.caption2, design: .default, weight: .medium))
-                    }
-                    .foregroundStyle(statusColor)
-
-                    Text(syncText)
-                        .font(.system(.caption2, design: .default, weight: .regular))
-                        .monospacedDigit()
-                        .foregroundStyle(theme.secondaryText)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
+                HStack(spacing: 4) {
+                    Image(systemName: account.connectionStatus.symbolName)
+                        .font(.system(size: 10, weight: .semibold))
+                    Text(account.connectionStatus.title)
+                        .font(.system(.caption2, design: .default, weight: .medium))
                 }
+                .foregroundStyle(statusColor)
+                .lineLimit(1)
             }
             .padding(.top, FinFlowLayout.groupSpacing)
         }
@@ -153,7 +149,7 @@ struct WalletCardFace<Trailing: View>: View {
             RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
                 .strokeBorder(theme.primaryText.opacity(0.08), lineWidth: 0.6)
         )
-        .shadow(color: Color.black.opacity(0.12), radius: 10, y: 5)
+        .shadow(color: Color.black.opacity(0.08), radius: 8, y: 4)
         .environment(\.finFlowHideAmounts, hideAmounts)
     }
 
@@ -161,33 +157,50 @@ struct WalletCardFace<Trailing: View>: View {
     private var brandMark: some View {
         let background = theme.primaryText.opacity(0.14)
         let foreground = theme.primaryText
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
+        Circle()
             .fill(background)
             .overlay {
                 switch account.type {
                 case .alipay:
                     Text("支")
-                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .font(.system(size: 19, weight: .semibold, design: .rounded))
                         .foregroundStyle(foreground)
                 case .wechat:
                     Image(systemName: "message.fill")
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.system(size: 16, weight: .medium))
                         .foregroundStyle(foreground)
                 case .paypal:
                     Text("P")
-                        .font(.system(size: 21, weight: .heavy, design: .rounded))
+                        .font(.system(size: 20, weight: .semibold, design: .rounded))
                         .foregroundStyle(foreground)
                 default:
                     Image(systemName: account.icon)
-                        .font(.system(size: 17, weight: .medium))
+                        .font(.system(size: 16, weight: .medium))
                         .foregroundStyle(foreground)
                 }
             }
     }
 
-    private var syncText: String {
-        guard let lastSyncedAt = account.lastSyncedAt else { return "尚未同步" }
-        return "更新于\(FinFlowFormat.relativeDay(lastSyncedAt, now: now))"
+    /// Avoids the "微信钱包 / 微信支付" and "支付宝 / 支付宝" echo: the type is
+    /// only shown when the account name does not already say what it is.
+    private var showsTypeSubtitle: Bool {
+        let name = account.name.lowercased()
+        let typeTitle = account.type.title.lowercased()
+        if name == typeTitle { return false }
+        switch account.type {
+        case .wechat: return !name.contains("微信")
+        case .alipay: return !name.contains("支付宝")
+        case .paypal: return !name.contains("paypal")
+        case .debitCard, .bankCard, .creditCard: return !name.contains("卡")
+        case .cash: return !name.contains("现金")
+        case .investment: return !name.contains("基金") && !name.contains("投资")
+        case .custom: return true
+        }
+    }
+
+    private var normalizedNote: String? {
+        let trimmed = account.note.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
     }
 }
 
@@ -269,7 +282,7 @@ struct WalletAccountCard: View {
         Button {
             onSync()
         } label: {
-            Label("Sync Now", systemImage: "arrow.clockwise")
+            Label("立即同步", systemImage: "arrow.clockwise")
         }
         Button {
             onSetDefault()

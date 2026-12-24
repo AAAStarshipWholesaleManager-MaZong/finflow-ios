@@ -31,7 +31,7 @@ struct QuickActionsCard: View {
                 )
             }
             action(
-                title: "Wallet",
+                title: "钱包",
                 symbol: "wallet.pass",
                 tint: FinFlowColor.ink,
                 perform: onShowWallet

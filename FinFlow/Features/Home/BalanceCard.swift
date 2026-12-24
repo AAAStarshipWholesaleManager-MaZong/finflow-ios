@@ -298,14 +298,14 @@ struct SpendingOverviewCard: View {
 
     private var deltaLine: some View {
         HStack(spacing: FinFlowLayout.microSpacing) {
-            Image(systemName: expenseDelta >= 0 ? "arrow.up.right" : "arrow.down.right")
+            Image(systemName: expenseDelta > 0 ? "arrow.up.right" : expenseDelta < 0 ? "arrow.down.right" : "minus")
                 .font(.system(size: 10, weight: .semibold))
-            Text("较上月支出")
+            Text(expenseDelta > 0 ? "比上月多" : expenseDelta < 0 ? "比上月少" : "与上月持平")
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.heroCardSecondary)
             MoneyText(
-                amount: expenseDelta,
-                sign: .automatic,
+                amount: abs(expenseDelta),
+                sign: .none,
                 font: FinFlowFont.caption,
                 color: expenseDelta > 0 ? FinFlowColor.heroCardExpense : FinFlowColor.heroCardIncome
             )

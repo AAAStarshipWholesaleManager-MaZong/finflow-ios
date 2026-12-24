@@ -48,9 +48,11 @@ struct StatisticsView: View {
                                 .ffStaggeredAppear(0)
 
                             summaryCard
+                                .ffCard(radius: FinFlowRadius.card, padding: 18)
                                 .ffStaggeredAppear(1)
 
                             categorySection
+                                .ffCard(radius: FinFlowRadius.card, padding: 18)
                                 .ffStaggeredAppear(2)
 
                             trendSection
@@ -237,20 +239,26 @@ struct StatisticsView: View {
             )
             .accessibilityIdentifier("statistics.monthExpense")
 
-            HStack(spacing: FinFlowLayout.microSpacing) {
-                Image(systemName: delta >= 0 ? "arrow.up.right" : "arrow.down.right")
-                    .font(.system(size: 9, weight: .semibold))
-                Text(previous.expense > 0
-                    ? "较上月支出 \(delta >= 0 ? "+" : "−")\(FinFlowFormat.money(abs(delta)))"
-                    : "上月没有支出记录")
-                    .font(FinFlowFont.caption)
-                    .monospacedDigit()
-                Spacer(minLength: 0)
+            HStack(spacing: FinFlowLayout.tightSpacing) {
+                HStack(spacing: FinFlowLayout.microSpacing) {
+                    Image(systemName: delta > 0 ? "arrow.up.right" : delta < 0 ? "arrow.down.right" : "minus")
+                        .font(.system(size: 9, weight: .semibold))
+                    Text(momExpenseLabel(delta: delta, previousExpense: previous.expense))
+                        .font(FinFlowFont.caption)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                .foregroundStyle(momExpenseTint(delta: delta, previousExpense: previous.expense))
+
+                Spacer(minLength: FinFlowLayout.tightSpacing)
+
                 Text("储蓄率 \(summary.income > 0 ? FinFlowFormat.percent(summary.savingsRate) : "—")")
                     .font(FinFlowFont.caption)
                     .monospacedDigit()
+                    .foregroundStyle(FinFlowColor.textSecondary)
+                    .lineLimit(1)
             }
-            .foregroundStyle(previous.expense > 0 && delta > 0 ? FinFlowColor.expense : FinFlowColor.textSecondary)
 
             FinFlowDivider()
                 .padding(.top, FinFlowLayout.microSpacing)
@@ -261,13 +269,15 @@ struct StatisticsView: View {
                 summaryMetric(label: "净结余", amount: summary.net, tint: summary.net >= 0 ? FinFlowColor.ink : FinFlowColor.expense)
                 summaryDivider
                 VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-                    Text("记账笔数")
+                    Text("日均支出")
                         .font(FinFlowFont.caption)
                         .foregroundStyle(FinFlowColor.textSecondary)
-                    Text("\(summary.transactionCount)")
-                        .font(FinFlowFont.strong)
-                        .monospacedDigit()
-                        .foregroundStyle(FinFlowColor.ink)
+                    MoneyText(
+                        amount: dailyAverageExpense,
+                        sign: .none,
+                        font: FinFlowFont.strong,
+                        color: FinFlowColor.ink
+                    )
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -294,11 +304,38 @@ struct StatisticsView: View {
             .padding(.horizontal, FinFlowLayout.groupSpacing)
     }
 
+    /// Spending less than last month is a positive signal, so the phrasing is
+    /// "比上月少 ¥…" rather than a negative amount that reads like a loss.
+    private func momExpenseLabel(delta: Decimal, previousExpense: Decimal) -> String {
+        guard previousExpense > 0 else { return "上月没有支出记录" }
+        if delta > 0 { return "比上月多 \(FinFlowFormat.money(delta))" }
+        if delta < 0 { return "比上月少 \(FinFlowFormat.money(-delta))" }
+        return "与上月持平"
+    }
+
+    private func momExpenseTint(delta: Decimal, previousExpense: Decimal) -> Color {
+        guard previousExpense > 0 else { return FinFlowColor.textSecondary }
+        if delta > 0 { return FinFlowColor.expense }
+        if delta < 0 { return FinFlowColor.income }
+        return FinFlowColor.textSecondary
+    }
+
+    private var dailyAverageExpense: Decimal {
+        let expense = monthSummary.expense
+        guard expense > 0 else { return 0 }
+        let days: Int
+        if calendar.isDate(anchorMonth, equalTo: now, toGranularity: .month) {
+            days = max(calendar.component(.day, from: now), 1)
+        } else {
+            days = max(calendar.range(of: .day, in: .month, for: anchorMonth)?.count ?? 1, 1)
+        }
+        return expense / Decimal(days)
+    }
+
     // MARK: Category donut
 
     private var categorySection: some View {
         let slices = displaySlices
-        let summary = monthSummary
 
         return VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
             sectionHeader(title: "支出分类", subtitle: "按分类占比")
@@ -331,17 +368,19 @@ struct StatisticsView: View {
                     .chartLegend(.hidden)
                     .frame(height: 180)
 
-                    VStack(spacing: FinFlowLayout.microSpacing) {
-                        Text("本月支出")
-                            .font(FinFlowFont.caption)
-                            .foregroundStyle(FinFlowColor.textSecondary)
-                        MoneyText(
-                            amount: summary.expense,
-                            sign: .none,
-                            font: FinFlowFont.strong,
-                            color: FinFlowColor.ink
-                        )
-                        .frame(maxWidth: 132)
+                    if let top = slices.first {
+                        VStack(spacing: FinFlowLayout.microSpacing) {
+                            Text(top.name)
+                                .font(FinFlowFont.caption)
+                                .foregroundStyle(FinFlowColor.textSecondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                                .frame(maxWidth: 104)
+                            Text(FinFlowFormat.percent(top.share, fractionDigits: 0))
+                                .font(.system(.title3, design: .default, weight: .semibold))
+                                .monospacedDigit()
+                                .foregroundStyle(FinFlowColor.ink)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -650,7 +689,7 @@ struct StatisticsView: View {
 
     private var displaySlices: [ChartSlice] {
         let raw = rawBreakdown
-        guard raw.count > 6 else {
+        guard raw.count > 1 else {
             return raw.map {
                 ChartSlice(
                     id: $0.id,
@@ -663,7 +702,20 @@ struct StatisticsView: View {
             }
         }
 
-        let top = raw.prefix(6).map {
+        // Slices under 4% become hard to tell apart in a donut and its legend.
+        // Keep at most six named categories and roll the small tail into 其他.
+        let total = raw.reduce(Decimal.zero) { $0 + $1.amount }
+        var major: [CategorySpending] = []
+        var minor: [CategorySpending] = []
+        for (index, item) in raw.enumerated() {
+            if index < 6 && item.share >= 0.04 {
+                major.append(item)
+            } else {
+                minor.append(item)
+            }
+        }
+
+        var slices = major.map {
             ChartSlice(
                 id: $0.id,
                 name: $0.name,
@@ -673,22 +725,24 @@ struct StatisticsView: View {
                 share: $0.share
             )
         }
-        let rest = raw.dropFirst(6)
-        let restAmount = rest.reduce(Decimal.zero) { $0 + $1.amount }
-        let total = raw.reduce(Decimal.zero) { $0 + $1.amount }
-        let restShare = total > 0
-            ? NSDecimalNumber(decimal: restAmount / total).doubleValue
-            : 0
-        return top + [
-            ChartSlice(
-                id: "other",
-                name: "其他",
-                icon: "ellipsis.circle.fill",
-                colorHex: "#94A3B8",
-                amount: restAmount,
-                share: restShare
+
+        let minorAmount = minor.reduce(Decimal.zero) { $0 + $1.amount }
+        if minorAmount > 0 {
+            let minorShare = total > 0
+                ? NSDecimalNumber(decimal: minorAmount / total).doubleValue
+                : 0
+            slices.append(
+                ChartSlice(
+                    id: "other",
+                    name: "其他",
+                    icon: "ellipsis.circle.fill",
+                    colorHex: "#8E8172",
+                    amount: minorAmount,
+                    share: minorShare
+                )
             )
-        ]
+        }
+        return slices
     }
 
     private var monthTrend: TrendData {

@@ -295,7 +295,7 @@ struct TransactionsView: View {
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: FinFlowLayout.groupSpacing + FinFlowLayout.tightSpacing) {
+                HStack(spacing: FinFlowLayout.xs) {
                     ForEach(EntryKindFilter.allCases) { option in
                         filterChip(
                             title: option.title,
@@ -328,11 +328,19 @@ struct TransactionsView: View {
             }
         } label: {
             Text(title)
-                .font(FinFlowFont.label)
-                .fontWeight(isSelected ? .semibold : .regular)
-                .foregroundStyle(isSelected ? FinFlowColor.brandInk : FinFlowColor.textSecondary)
-                .frame(minHeight: 34)
-                .contentShape(Rectangle())
+                .font(FinFlowFont.caption.weight(isSelected ? .semibold : .medium))
+                .foregroundStyle(isSelected ? FinFlowColor.onBrand : FinFlowColor.ink)
+                .padding(.horizontal, 14)
+                .frame(height: 34)
+                .background(
+                    Capsule(style: .continuous)
+                        .fill(isSelected ? FinFlowColor.brand : FinFlowColor.surfaceMuted)
+                )
+                .overlay(
+                    Capsule(style: .continuous)
+                        .strokeBorder(FinFlowColor.hairline, lineWidth: isSelected ? 0 : 0.6)
+                )
+                .contentShape(Capsule(style: .continuous))
         }
         .buttonStyle(FFPressableStyle(pressedScale: 0.95))
         .accessibilityIdentifier(identifier)
@@ -357,16 +365,29 @@ struct TransactionsView: View {
             }
         } label: {
             HStack(spacing: FinFlowLayout.microSpacing) {
+                Image(systemName: "line.3.horizontal.decrease")
+                    .font(.system(size: 10, weight: .semibold))
                 Text(selectedCategoryLabel)
                     .lineLimit(1)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 9, weight: .semibold))
             }
-            .font(FinFlowFont.label)
-            .fontWeight(categoryFilterID == nil ? .regular : .semibold)
-            .foregroundStyle(categoryFilterID == nil ? FinFlowColor.textSecondary : FinFlowColor.brandInk)
-            .frame(minHeight: 34)
-            .contentShape(Rectangle())
+            .font(FinFlowFont.caption.weight(categoryFilterID == nil ? .medium : .semibold))
+            .foregroundStyle(categoryFilterID == nil ? FinFlowColor.ink : FinFlowColor.brandInk)
+            .padding(.horizontal, 14)
+            .frame(height: 34)
+            .background(
+                Capsule(style: .continuous)
+                    .fill(FinFlowColor.surfaceMuted)
+            )
+            .overlay(
+                Capsule(style: .continuous)
+                    .strokeBorder(
+                        categoryFilterID == nil ? FinFlowColor.hairline : FinFlowColor.brandInk.opacity(0.55),
+                        lineWidth: 0.8
+                    )
+            )
+            .contentShape(Capsule(style: .continuous))
         }
         .accessibilityLabel("分类筛选，当前：\(selectedCategoryLabel)")
         .accessibilityIdentifier("transactions.categoryFilter")
@@ -592,6 +613,7 @@ struct TransactionsView: View {
             }
             return partial
         }
+        let entryCount = group.entries.count
 
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: FinFlowLayout.tightSpacing) {
@@ -604,17 +626,25 @@ struct TransactionsView: View {
 
                 Spacer(minLength: FinFlowLayout.tightSpacing)
 
-                if expense > 0 {
-                    Text("支 \(FinFlowFormat.money(expense))")
+                // A day's totals are only useful when that day has several
+                // entries; a single row already shows its amount once.
+                if entryCount > 1 {
+                    if expense > 0 {
+                        Text("支 \(FinFlowFormat.money(expense))")
+                            .font(FinFlowFont.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(FinFlowColor.expense)
+                    }
+                    if income > 0 {
+                        Text("收 \(FinFlowFormat.money(income))")
+                            .font(FinFlowFont.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(FinFlowColor.income)
+                    }
+                } else {
+                    Text("1 笔")
                         .font(FinFlowFont.caption)
-                        .monospacedDigit()
-                        .foregroundStyle(FinFlowColor.expense)
-                }
-                if income > 0 {
-                    Text("收 \(FinFlowFormat.money(income))")
-                        .font(FinFlowFont.caption)
-                        .monospacedDigit()
-                        .foregroundStyle(FinFlowColor.income)
+                        .foregroundStyle(FinFlowColor.textTertiary)
                 }
             }
             .padding(.top, FinFlowLayout.moduleSpacing)

@@ -51,7 +51,7 @@ struct AccountConnectionView: View {
                             } else {
                                 Image(systemName: "arrow.clockwise")
                             }
-                            Text(isSyncing ? "正在同步…" : "Sync Now")
+                            Text(isSyncing ? "正在同步…" : "立即同步")
                         }
                         .font(FinFlowFont.strong)
                         .frame(maxWidth: .infinity)
@@ -123,7 +123,9 @@ struct AccountConnectionView: View {
             )
             statusRow(
                 title: "服务提供方",
-                value: account.providerDisplayName,
+                value: account.providerDisplayName == ManualAccountProvider.manualName
+                    ? "手动账户"
+                    : account.providerDisplayName,
                 symbol: "building.columns",
                 tint: FinFlowColor.textSecondary
             )

@@ -1,0 +1,123 @@
+name: FinFlow Device Build
+
+# Fast device-test build: archive the Release app and upload an unsigned IPA
+# for local re-signing with Sideloadly. No simulator boot and no XCTest run, so
+# a UI change can be tested on the real iPhone in a few minutes. The full
+# test-covered Release pipeline stays in ios-release.yml.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: finflow-device-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Archive iPhone Release IPA
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      MARKETING_VERSION: "1.0"
+      CURRENT_PROJECT_VERSION: ${{ github.run_number }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 27
+        shell: bash
+        run: |
+          set -euo pipefail
+          XCODE_APP="$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -z "$XCODE_APP" ]; then
+            echo "::error::Xcode 27 is not installed on this runner."
+            exit 1
+          fi
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+          echo "iphoneos SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
+
+      - name: Archive Release for iPhone (unsigned)
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/FinFlow.xcarchive"
+          xcodebuild \
+            -project FinFlow.xcodeproj \
+            -scheme FinFlow \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/FinFlow.xcarchive" \
+            -derivedDataPath build-archive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \
+            MARKETING_VERSION="$MARKETING_VERSION" \
+            archive
+
+          APP="$RUNNER_TEMP/FinFlow.xcarchive/Products/Applications/FinFlow.app"
+          WIDGET="$APP/PlugIns/FinFlowWidgets.appex"
+          test -d "$APP"
+          test -d "$WIDGET"
+
+          codesign --force --sign - --timestamp=none \
+            --entitlements FinFlowWidgets/FinFlowWidgets.entitlements "$WIDGET"
+          codesign --force --sign - --timestamp=none \
+            --entitlements FinFlow/Resources/FinFlow.entitlements "$APP"
+
+          rm -rf "$RUNNER_TEMP/unsigned-ipa"
+          mkdir -p "$RUNNER_TEMP/unsigned-ipa/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/unsigned-ipa/Payload/"
+          (
+            cd "$RUNNER_TEMP/unsigned-ipa"
+            zip -qry "$RUNNER_TEMP/FinFlow-Device-${MARKETING_VERSION}-${CURRENT_PROJECT_VERSION}.ipa" Payload
+          )
+
+      - name: Verify bundle and write metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          IPA_PATH="$RUNNER_TEMP/FinFlow-Device-${MARKETING_VERSION}-${CURRENT_PROJECT_VERSION}.ipa"
+          test -f "$IPA_PATH"
+          VERIFY_DIR="$RUNNER_TEMP/verify"
+          rm -rf "$VERIFY_DIR"
+          mkdir -p "$VERIFY_DIR"
+          unzip -q "$IPA_PATH" -d "$VERIFY_DIR"
+          APP="$VERIFY_DIR/Payload/FinFlow.app"
+          test -d "$APP"
+          test -d "$APP/PlugIns/FinFlowWidgets.appex"
+          BUNDLE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")"
+          BUILD_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")"
+          SHORT_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")"
+          test "$BUNDLE" = "com.finflow.app"
+          test "$BUILD_VERSION" = "$CURRENT_PROJECT_VERSION"
+          ARCHS="$(lipo -archs "$APP/FinFlow")"
+          test "$ARCHS" = "arm64"
+          {
+            echo "FinFlow Device Build"
+            echo "generated_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "commit=${GITHUB_SHA}"
+            echo "run=https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "file=$(basename "$IPA_PATH")"
+            echo "sha256=$(shasum -a 256 "$IPA_PATH" | awk '{print $1}')"
+            echo "bundle_id=$BUNDLE"
+            echo "short_version=$SHORT_VERSION"
+            echo "build_version=$BUILD_VERSION"
+            echo "architectures=$ARCHS"
+            echo "signing=UNSIGNED for local Sideloadly re-signing"
+          } | tee "$RUNNER_TEMP/device-build-metadata.txt"
+          cp "$IPA_PATH" "$RUNNER_TEMP/FinFlow-Device-UNSIGNED-${SHORT_VERSION}-${BUILD_VERSION}.ipa"
+
+      - name: Upload device IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: finflow-device-ipa-${{ github.run_number }}-${{ github.run_attempt }}
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/FinFlow-Device-UNSIGNED-*.ipa
+            ${{ runner.temp }}/device-build-metadata.txt

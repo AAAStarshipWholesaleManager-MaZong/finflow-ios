@@ -64,7 +64,7 @@ struct HomeView: View {
                 FinFlowBackground()
 
                 ScrollView {
-                    VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
+                    VStack(alignment: .leading, spacing: FinFlowSpacing.lg) {
                         // The balance card is warm-charcoal with its own inner
                         // padding, so the tilt clip follows the card radius.
                         FFTiltPanel(cornerRadius: FinFlowRadius.card, maxTilt: 4) {
@@ -106,6 +106,7 @@ struct HomeView: View {
                             },
                             showsTransfer: hasPersonalAssets
                         )
+                        .ffCard(radius: 20, padding: 6)
                         .ffStaggeredAppear(1)
 
                         HomeBudgetCapsule(
@@ -120,9 +121,8 @@ struct HomeView: View {
                         .ffStaggeredAppear(2)
 
                         SpendingTrendCard(viewModel: viewModel, now: now)
+                            .ffCard(radius: FinFlowRadius.card, padding: 18)
                             .ffStaggeredAppear(3)
-
-                        FinFlowDivider()
 
                         RecentTransactionsSection(
                             entries: snapshot.recentEntries,
@@ -133,8 +133,6 @@ struct HomeView: View {
                             onShowAll: onShowAllTransactions
                         )
                         .ffStaggeredAppear(4)
-
-                        FinFlowDivider()
 
                         HomeGoalSection(
                             goals: goals,

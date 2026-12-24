@@ -142,6 +142,16 @@ struct AddTransactionSheet: View {
         .onAppear {
             configureDefaults(forceCategory: !isEditing)
         }
+        .task {
+            // Focus the amount as soon as a new entry sheet opens so the number
+            // pad is ready without an extra tap. Editing an existing record is
+            // left quiet so the keyboard does not cover its fields.
+            guard !isEditing else { return }
+            try? await Task.sleep(nanoseconds: 420_000_000)
+            if focusedField == nil {
+                focusedField = .amount
+            }
+        }
         .onChange(of: kind) { _, _ in
             configureDefaults(forceCategory: true)
         }
@@ -318,34 +328,22 @@ struct AddTransactionSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             sectionTitle("日期与时间")
 
-            HStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: 7) {
-                    Label("日期", systemImage: "calendar")
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(FinFlowColor.textSecondary)
-                    DatePicker("日期", selection: $date, displayedComponents: .date)
-                        .labelsHidden()
-                        .datePickerStyle(.compact)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: FinFlowLayout.tightSpacing) {
+                Image(systemName: "calendar")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(FinFlowColor.textTertiary)
 
-                Rectangle()
-                    .fill(FinFlowColor.hairline)
-                    .frame(width: 0.5, height: 44)
-                    .padding(.horizontal, 12)
+                DatePicker("日期", selection: $date, displayedComponents: .date)
+                    .labelsHidden()
+                    .datePickerStyle(.compact)
 
-                VStack(alignment: .leading, spacing: 7) {
-                    Label("时间", systemImage: "clock")
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(FinFlowColor.textSecondary)
-                    DatePicker("时间", selection: $date, displayedComponents: .hourAndMinute)
-                        .labelsHidden()
-                        .datePickerStyle(.compact)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                Spacer(minLength: FinFlowLayout.tightSpacing)
+
+                DatePicker("时间", selection: $date, displayedComponents: .hourAndMinute)
+                    .labelsHidden()
+                    .datePickerStyle(.compact)
             }
-            .padding(14)
-            .ffInputCard()
+            .padding(.horizontal, FinFlowLayout.tightSpacing)
         }
     }
 
@@ -490,43 +488,35 @@ struct AddTransactionSheet: View {
         .background(FinFlowColor.background)
     }
 
-    @ViewBuilder
     private var saveButton: some View {
-        if #available(iOS 26.0, *) {
-            Button(action: save) {
-                saveLabel
-            }
-            .buttonStyle(.glassProminent)
-            .buttonBorderShape(.roundedRectangle(radius: FinFlowRadius.control))
-            .controlSize(.large)
-            .tint(FinFlowColor.brand)
-            .disabled(!canSave)
-            .frame(maxWidth: .infinity)
-            .accessibilityLabel(saveTitle)
-            .accessibilityIdentifier("saveButton")
-        } else {
-            Button(action: save) {
-                saveLabel
-            }
-            .buttonStyle(FFPrimaryButtonStyle(tint: FinFlowColor.brand))
-            .disabled(!canSave)
-            .frame(maxWidth: .infinity)
-            .opacity(canSave ? 1 : 0.62)
-            .accessibilityLabel(saveTitle)
-            .accessibilityIdentifier("saveButton")
+        Button(action: save) {
+            saveLabel
+                .foregroundStyle(canSave ? FinFlowColor.onBrand : FinFlowColor.textTertiary)
+                .frame(maxWidth: .infinity)
+                .frame(height: 52)
+                .background(
+                    RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
+                        .fill(canSave ? FinFlowColor.brand : FinFlowColor.surfaceMuted)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
+                        .strokeBorder(canSave ? Color.clear : FinFlowColor.hairline, lineWidth: 0.7)
+                )
         }
+        .buttonStyle(FFPressableStyle(pressedScale: 0.985, pressedOpacity: 0.9))
+        .disabled(!canSave)
+        .animation(reduceMotion ? nil : FinFlowMotion.value, value: canSave)
+        .accessibilityLabel(saveTitle)
+        .accessibilityIdentifier("saveButton")
     }
 
     private var saveLabel: some View {
         HStack(spacing: 8) {
             Image(systemName: isSaving ? "hourglass" : "checkmark")
-                .font(.system(size: 14, weight: .bold))
+                .font(.system(size: 14, weight: .semibold))
             Text(saveTitle)
                 .font(.system(size: 16, weight: .semibold))
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: 50)
-        .foregroundStyle(FinFlowColor.onBrand)
     }
 
     private func inlineError(_ message: String) -> some View {

@@ -36,7 +36,9 @@ struct RootView: View {
                 }
             )
             .background(
-                FinFlowColor.background.opacity(0.97)
+                // Opaque page-coloured dock so scrolled charts and lists never
+                // show through the navigation while the bar stays floating.
+                FinFlowColor.background
                     .ignoresSafeArea(edges: .bottom)
             )
         }

@@ -22,10 +22,9 @@ struct BrandSplashView: View {
                     Text("FinFlow")
                         .font(.system(size: 26, weight: .semibold, design: .default))
                         .foregroundStyle(.white)
-                    Text("YOUR MONEY, BEAUTIFULLY ORGANIZED")
-                        .font(.system(size: 10, weight: .medium, design: .default))
-                        .tracking(1.3)
-                        .foregroundStyle(Color.white.opacity(0.52))
+                    Text("清晰记录每一笔")
+                        .font(.system(size: 12, weight: .medium, design: .default))
+                        .foregroundStyle(Color.white.opacity(0.58))
                 }
             }
             .opacity(appeared ? 1 : 0)
