@@ -44,6 +44,7 @@ struct EntryDetailSheet: View {
                 } label: {
                     Label("编辑这笔记录", systemImage: "pencil")
                         .font(FinFlowFont.strong)
+                        .foregroundStyle(FinFlowColor.onBrand)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)

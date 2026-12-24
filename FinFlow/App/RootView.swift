@@ -10,6 +10,7 @@ struct RootView: View {
     @State private var addRequest: AddRequest?
     @State private var showReceiptScanner = false
     @State private var scannerHostColorScheme: ColorScheme = .light
+    @State private var showBrandSplash = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var hostColorScheme
@@ -34,7 +35,18 @@ struct RootView: View {
                     addRequest = AddRequest(kind: .expense)
                 }
             )
+            .background(
+                FinFlowColor.background.opacity(0.97)
+                    .ignoresSafeArea(edges: .bottom)
+            )
         }
+        .overlay {
+            if showBrandSplash {
+                BrandSplashView()
+                    .transition(.opacity)
+            }
+        }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.45), value: showBrandSplash)
         .sheet(item: $addRequest) { request in
             AddTransactionSheet(initialKind: request.kind)
         }
@@ -45,6 +57,13 @@ struct RootView: View {
             handleIncoming(url)
         }
         .task {
+            if showBrandSplash {
+                try? await Task.sleep(nanoseconds: 650_000_000)
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.4)) {
+                    showBrandSplash = false
+                }
+            }
+
             // Debug-only hooks used by the macOS CI simulator screenshot passes.
             // They never run in Release and are not reachable from normal UI.
             #if DEBUG

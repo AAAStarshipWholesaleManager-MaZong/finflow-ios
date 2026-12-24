@@ -47,7 +47,7 @@ struct HomeTopBar: View {
                         .overlay(alignment: .topTrailing) {
                             if hasUpdates {
                                 Circle()
-                                    .fill(FinFlowColor.brand)
+                                    .fill(FinFlowColor.brandInk)
                                     .frame(width: 7, height: 7)
                                     .overlay(Circle().strokeBorder(FinFlowColor.background, lineWidth: 1.5))
                                     .offset(x: -11, y: 10)

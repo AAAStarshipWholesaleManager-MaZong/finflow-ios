@@ -14,6 +14,21 @@ final class Account {
     var note: String
     var createdAt: Date
 
+    // Additive, optional metadata keeps existing local stores migratable.
+    // Only the last four digits are ever stored; full card numbers, CVV and
+    // banking credentials are deliberately not part of the model.
+    var lastFourDigits: String?
+    var currencyCode: String?
+    var connectionStatusRaw: String?
+    var providerName: String?
+    var lastSyncedAt: Date?
+    var lastBalance: Decimal?
+    var dataFreshnessRaw: String?
+    var creditLimit: Decimal?
+    var isHidden: Bool?
+    var isDefaultAccount: Bool?
+    var sortOrder: Int?
+
     @Relationship(deleteRule: .cascade, inverse: \Transaction.account)
     var transactions: [Transaction] = []
 
@@ -31,7 +46,18 @@ final class Account {
         icon: String,
         colorHex: String,
         note: String = "",
-        createdAt: Date = .now
+        createdAt: Date = .now,
+        lastFourDigits: String? = nil,
+        currencyCode: String? = nil,
+        connectionStatus: FinancialConnectionStatus = .manual,
+        providerName: String? = nil,
+        lastSyncedAt: Date? = nil,
+        lastBalance: Decimal? = nil,
+        dataFreshness: FinancialDataFreshness = .manual,
+        creditLimit: Decimal? = nil,
+        isHidden: Bool = false,
+        isDefaultAccount: Bool = false,
+        sortOrder: Int = 0
     ) {
         self.id = id
         self.name = name
@@ -41,10 +67,61 @@ final class Account {
         self.colorHex = colorHex
         self.note = note
         self.createdAt = createdAt
+        self.lastFourDigits = lastFourDigits
+        self.currencyCode = currencyCode
+        self.connectionStatusRaw = connectionStatus.rawValue
+        self.providerName = providerName
+        self.lastSyncedAt = lastSyncedAt
+        self.lastBalance = lastBalance
+        self.dataFreshnessRaw = dataFreshness.rawValue
+        self.creditLimit = creditLimit
+        self.isHidden = isHidden
+        self.isDefaultAccount = isDefaultAccount
+        self.sortOrder = sortOrder
     }
 
     var type: AccountType {
         get { AccountType(rawValue: typeRaw) ?? .custom }
         set { typeRaw = newValue.rawValue }
     }
+
+    var displayCurrencyCode: String {
+        let value = (currencyCode ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return value.isEmpty ? "CNY" : value.uppercased()
+    }
+
+    var displayAlias: String {
+        let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? type.title : trimmed
+    }
+
+    var maskedTail: String {
+        let digits = (lastFourDigits ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !digits.isEmpty else { return "•••• ----" }
+        return "•••• \(digits.suffix(4))"
+    }
+
+    var connectionStatus: FinancialConnectionStatus {
+        get { FinancialConnectionStatus(rawValue: connectionStatusRaw ?? "") ?? .manual }
+        set { connectionStatusRaw = newValue.rawValue }
+    }
+
+    var dataFreshness: FinancialDataFreshness {
+        get {
+            guard let raw = dataFreshnessRaw else {
+                return connectionStatus == .manual ? .manual : .unknown
+            }
+            return FinancialDataFreshness(rawValue: raw) ?? .unknown
+        }
+        set { dataFreshnessRaw = newValue.rawValue }
+    }
+
+    var providerDisplayName: String {
+        let trimmed = (providerName ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "Manual" : trimmed
+    }
+
+    /// Credit cards are liabilities: a negative derived balance is outstanding
+    /// debt. They never contribute a positive amount to total assets.
+    var isCreditCard: Bool { type == .creditCard }
 }

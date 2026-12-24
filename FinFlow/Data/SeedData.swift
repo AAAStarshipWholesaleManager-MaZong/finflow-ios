@@ -31,7 +31,8 @@ enum SeedData {
             return
         }
 
-        // Accounts: opening balances total ¥23,100.00.
+        // Accounts: opening balances total ¥21,300.00 (including -¥1,800
+        // outstanding credit-card debt). Only the last four digits are stored.
         let bank = Account(
             name: "招行储蓄卡",
             type: .debitCard,
@@ -39,16 +40,31 @@ enum SeedData {
             icon: "creditcard.fill",
             colorHex: "#172554",
             note: "工资卡",
-            createdAt: now.addingTimeInterval(-40)
+            createdAt: now.addingTimeInterval(-40),
+            lastFourDigits: "8821",
+            currencyCode: "CNY",
+            connectionStatus: .manual,
+            providerName: "Manual",
+            lastSyncedAt: now,
+            dataFreshness: .manual,
+            isDefaultAccount: true,
+            sortOrder: 0
         )
         let wechat = Account(
-            name: "微信钱包",
+            name: "微信支付",
             type: .wechat,
             initialBalance: Decimal(1_100),
             icon: "message.fill",
             colorHex: "#10B981",
             note: "日常小额支付",
-            createdAt: now.addingTimeInterval(-30)
+            createdAt: now.addingTimeInterval(-30),
+            lastFourDigits: "1024",
+            currencyCode: "CNY",
+            connectionStatus: .manual,
+            providerName: "Manual",
+            lastSyncedAt: now,
+            dataFreshness: .manual,
+            sortOrder: 0
         )
         let alipay = Account(
             name: "支付宝",
@@ -57,7 +73,14 @@ enum SeedData {
             icon: "yensign.circle.fill",
             colorHex: "#2563EB",
             note: "线上消费与兼职收入",
-            createdAt: now.addingTimeInterval(-20)
+            createdAt: now.addingTimeInterval(-20),
+            lastFourDigits: "7712",
+            currencyCode: "CNY",
+            connectionStatus: .manual,
+            providerName: "Manual",
+            lastSyncedAt: now,
+            dataFreshness: .manual,
+            sortOrder: 1
         )
         let cash = Account(
             name: "现金",
@@ -66,9 +89,32 @@ enum SeedData {
             icon: "banknote.fill",
             colorHex: "#F59E0B",
             note: "备用现金",
-            createdAt: now.addingTimeInterval(-10)
+            createdAt: now.addingTimeInterval(-10),
+            currencyCode: "CNY",
+            connectionStatus: .manual,
+            providerName: "Manual",
+            lastSyncedAt: now,
+            dataFreshness: .manual,
+            sortOrder: 0
         )
-        let accounts = [bank, wechat, alipay, cash]
+        let credit = Account(
+            name: "招行信用卡",
+            type: .creditCard,
+            initialBalance: Decimal(-1_800),
+            icon: "creditcard",
+            colorHex: "#2E3134",
+            note: "日常消费",
+            createdAt: now.addingTimeInterval(-15),
+            lastFourDigits: "6621",
+            currencyCode: "CNY",
+            connectionStatus: .manual,
+            providerName: "Manual",
+            lastSyncedAt: now,
+            dataFreshness: .manual,
+            creditLimit: Decimal(20_000),
+            sortOrder: 1
+        )
+        let accounts = [bank, wechat, alipay, cash, credit]
         for account in accounts {
             context.insert(account)
         }
@@ -351,6 +397,20 @@ enum SeedData {
             createdAt: createdAt()
         )
         context.insert(transfer)
+
+        // Seed accounts declare a manual snapshot. The derived balance remains
+        // the source of truth after any later transaction or transfer.
+        let seededTransactions = (try? context.fetch(FetchDescriptor<Transaction>())) ?? []
+        let seededTransfers = (try? context.fetch(FetchDescriptor<Transfer>())) ?? []
+        let seededBalances = FinanceCalculator.balances(
+            accounts: accounts,
+            transactions: seededTransactions,
+            transfers: seededTransfers
+        )
+        for account in accounts {
+            account.lastBalance = seededBalances[account.id] ?? account.initialBalance
+            account.lastSyncedAt = now
+        }
 
         // Recurring monthly budgets: overall + two category budgets. The seed
         // amounts intentionally leave the overall and shopping budgets close to

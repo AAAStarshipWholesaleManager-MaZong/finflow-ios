@@ -6,13 +6,15 @@ private enum ProfileSheet: String, Identifiable {
     case budgets
     case goals
     case categories
+    case appearance
+    case connections
+    case privacy
 
     var id: String { rawValue }
 }
 
-/// "我的" hub in the system inset-grouped list style. Account, budget and
-/// category management live in one grouped section; local data and privacy are
-/// plain rows rather than decorative cards.
+/// Personal account centre. The local ledger identity is deliberately separate
+/// from a future cloud login; this build shows the local state honestly.
 struct ProfileView: View {
     @Query(sort: \Account.createdAt) private var accounts: [Account]
     @Query(sort: \Transaction.date, order: .reverse) private var transactions: [Transaction]
@@ -23,6 +25,7 @@ struct ProfileView: View {
     @Query(sort: \UserProfile.createdAt) private var profiles: [UserProfile]
 
     @AppStorage("finflow.hideAmounts") private var hideAmounts = false
+    @AppStorage("finflow.appearance") private var appearanceRaw = FinFlowAppearance.system.rawValue
     @State private var activeSheet: ProfileSheet?
     @State private var now = Date()
 
@@ -43,7 +46,7 @@ struct ProfileView: View {
                     Section("管理") {
                         settingsButton(
                             icon: "wallet.pass",
-                            title: "账户管理",
+                            title: "Wallet",
                             subtitle: accountsSubtitle,
                             identifier: "profile.accounts"
                         ) {
@@ -52,7 +55,7 @@ struct ProfileView: View {
 
                         settingsButton(
                             icon: "chart.line.uptrend.xyaxis",
-                            title: "预算管理",
+                            title: "Budget",
                             subtitle: budgetsSubtitle,
                             identifier: "profile.budgets"
                         ) {
@@ -61,7 +64,7 @@ struct ProfileView: View {
 
                         settingsButton(
                             icon: "target",
-                            title: "储蓄目标",
+                            title: "Savings Goals",
                             subtitle: goalsSubtitle,
                             identifier: "profile.goals"
                         ) {
@@ -70,12 +73,49 @@ struct ProfileView: View {
 
                         settingsButton(
                             icon: "tag",
-                            title: "分类管理",
+                            title: "Categories",
                             subtitle: "\(categories.count) 个分类 · 可新增、编辑与删除自定义分类",
                             identifier: "profile.categories"
                         ) {
                             activeSheet = .categories
                         }
+                    }
+
+                    Section("偏好设置") {
+                        infoRow(label: "Language & Region", value: "简体中文 · 中国")
+                        infoRow(label: "Currency", value: "报表币种 \(reportCurrency)")
+
+                        settingsButton(
+                            icon: "circle.lefthalf.filled",
+                            title: "Theme",
+                            subtitle: appearanceTitle,
+                            identifier: "profile.appearance"
+                        ) {
+                            activeSheet = .appearance
+                        }
+
+                        infoRow(label: "Security", value: "本机数据 · 未启用应用锁")
+                        infoRow(label: "Cloud Sync", value: "未配置 · 数据仅保存在本机")
+
+                        settingsButton(
+                            icon: "link",
+                            title: "Financial Connections",
+                            subtitle: "手动账户可用 · 真实银行连接未配置",
+                            identifier: "profile.connections"
+                        ) {
+                            activeSheet = .connections
+                        }
+
+                        settingsButton(
+                            icon: "hand.raised",
+                            title: "Privacy",
+                            subtitle: "本地数据、授权与隐私说明",
+                            identifier: "profile.privacy"
+                        ) {
+                            activeSheet = .privacy
+                        }
+
+                        infoRow(label: "Delete Account", value: "未登录云端账户")
                     }
 
                     Section {
@@ -88,7 +128,7 @@ struct ProfileView: View {
                     } header: {
                         Text("本机数据")
                     } footer: {
-                        Text("收支、账户、预算与统计全部在这台设备上计算，不上传云端，也不连接银行或支付平台。")
+                        Text("收支、账户、预算、目标与统计全部在这台设备上计算。当前没有云端登录、银行连接或支付平台连接。")
                     }
 
                     Section("关于") {
@@ -97,7 +137,7 @@ struct ProfileView: View {
                                 .font(FinFlowFont.label)
                                 .foregroundStyle(FinFlowColor.ink)
                             Spacer()
-                            Text("版本 1.0 · 原生 iOS")
+                            Text("Black Edition · 版本 1.0")
                                 .font(FinFlowFont.caption)
                                 .foregroundStyle(FinFlowColor.textSecondary)
                         }
@@ -119,13 +159,19 @@ struct ProfileView: View {
         .sheet(item: $activeSheet) { sheet in
             switch sheet {
             case .accounts:
-                AccountsView()
+                WalletView()
             case .budgets:
                 BudgetsView()
             case .goals:
                 SavingsGoalsView()
             case .categories:
                 CategoryManagementView()
+            case .appearance:
+                AppearanceSettingsView()
+            case .connections:
+                FinancialConnectionsView()
+            case .privacy:
+                PrivacyInfoView()
             }
         }
         .onAppear {
@@ -151,7 +197,7 @@ struct ProfileView: View {
                     .font(FinFlowFont.title)
                     .foregroundStyle(FinFlowColor.ink)
                     .accessibilityIdentifier("profile.title")
-                Text("账户、预算与本机数据")
+                Text("账户、偏好与本机数据")
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
             }
@@ -167,16 +213,16 @@ struct ProfileView: View {
         HStack(spacing: FinFlowLayout.groupSpacing) {
             Text(avatarInitial)
                 .font(.system(size: 19, weight: .semibold))
-                .foregroundStyle(FinFlowColor.brandInk)
-                .frame(width: 48, height: 48)
+                .foregroundStyle(FinFlowColor.ink)
+                .frame(width: 52, height: 52)
                 .background(Circle().fill(FinFlowColor.surfaceMuted))
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(displayName)
                     .font(FinFlowFont.title)
                     .foregroundStyle(FinFlowColor.ink)
                     .lineLimit(1)
-                Text("本机账本 · 数据只保存在这台设备")
+                Text("本机账本 · 未登录云端")
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
                     .lineLimit(1)
@@ -204,7 +250,7 @@ struct ProfileView: View {
             HStack(spacing: FinFlowLayout.groupSpacing) {
                 Image(systemName: icon)
                     .font(.system(size: 16, weight: .regular))
-                    .foregroundStyle(FinFlowColor.brandInk)
+                    .foregroundStyle(FinFlowColor.ink)
                     .frame(width: 24)
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -229,6 +275,24 @@ struct ProfileView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)
+    }
+
+    private func infoRow(label: String, value: String) -> some View {
+        HStack(spacing: FinFlowLayout.groupSpacing) {
+            Text(label)
+                .font(FinFlowFont.body)
+                .foregroundStyle(FinFlowColor.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: FinFlowLayout.tightSpacing)
+            Text(value)
+                .font(FinFlowFont.caption)
+                .foregroundStyle(FinFlowColor.textSecondary)
+                .multilineTextAlignment(.trailing)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private func dataRow(label: String, value: String) -> some View {
@@ -256,8 +320,17 @@ struct ProfileView: View {
         String(displayName.prefix(1))
     }
 
+    private var reportCurrency: String {
+        let code = profiles.first?.currencyCode.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return code.isEmpty ? "CNY" : code.uppercased()
+    }
+
+    private var appearanceTitle: String {
+        FinFlowAppearance(rawValue: appearanceRaw)?.title ?? "跟随系统"
+    }
+
     private var accountsSubtitle: String {
-        guard !accounts.isEmpty else { return "还没有账户 · 添加后可计算总资产与各账户余额" }
+        guard !accounts.isEmpty else { return "还没有账户 · 添加银行卡、钱包或现金" }
         let total = FinanceCalculator.totalBalance(
             accounts: accounts,
             transactions: transactions,

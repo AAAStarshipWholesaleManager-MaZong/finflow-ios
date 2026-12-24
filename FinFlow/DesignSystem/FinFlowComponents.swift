@@ -54,7 +54,7 @@ struct FFPrimaryButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .foregroundStyle(Color.white)
+            .foregroundStyle(FinFlowColor.onBrand)
             .background(
                 RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
                     .fill(tint)

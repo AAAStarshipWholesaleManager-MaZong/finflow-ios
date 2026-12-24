@@ -3,7 +3,7 @@ import SwiftUI
 
 private enum HomeSheet: Identifiable {
     case pulse
-    case assets
+    case wallet
     case budgets
     case goals
     case entry(LedgerEntry)
@@ -11,7 +11,7 @@ private enum HomeSheet: Identifiable {
     var id: String {
         switch self {
         case .pulse: "pulse"
-        case .assets: "assets"
+        case .wallet: "wallet"
         case .budgets: "budgets"
         case .goals: "goals"
         case .entry(let entry): "entry-\(entry.id.uuidString)"
@@ -76,7 +76,7 @@ struct HomeView: View {
                                     savingsRate: snapshot.savingsRate,
                                     onTap: {
                                         FinFlowHaptics.selection()
-                                        activeSheet = .assets
+                                        activeSheet = .wallet
                                     }
                                 )
                             } else {
@@ -97,7 +97,10 @@ struct HomeView: View {
                             onAddExpense: { onAdd(.expense) },
                             onAddIncome: { onAdd(.income) },
                             onTransfer: { onAdd(.transfer) },
-                            onShowAll: onShowAllTransactions,
+                            onShowWallet: {
+                                FinFlowHaptics.selection()
+                                activeSheet = .wallet
+                            },
                             showsTransfer: hasPersonalAssets
                         )
                         .ffStaggeredAppear(1)
@@ -113,15 +116,8 @@ struct HomeView: View {
                         )
                         .ffStaggeredAppear(2)
 
-                        HomeGoalSection(
-                            goals: goals,
-                            now: now,
-                            onManage: {
-                                FinFlowHaptics.selection()
-                                activeSheet = .goals
-                            }
-                        )
-                        .ffStaggeredAppear(3)
+                        SpendingTrendCard(viewModel: viewModel, now: now)
+                            .ffStaggeredAppear(3)
 
                         FinFlowDivider()
 
@@ -137,8 +133,15 @@ struct HomeView: View {
 
                         FinFlowDivider()
 
-                        SpendingTrendCard(viewModel: viewModel, now: now)
-                            .ffStaggeredAppear(5)
+                        HomeGoalSection(
+                            goals: goals,
+                            now: now,
+                            onManage: {
+                                FinFlowHaptics.selection()
+                                activeSheet = .goals
+                            }
+                        )
+                        .ffStaggeredAppear(5)
 
                         privacyFootnote
                             .ffStaggeredAppear(6)
@@ -186,8 +189,8 @@ struct HomeView: View {
                 switch sheet {
                 case .pulse:
                     FinancePulseSheet(items: snapshot.pulseItems)
-                case .assets:
-                    AssetDetailSheet(viewModel: viewModel)
+                case .wallet:
+                    WalletView()
                 case .budgets:
                     BudgetsView()
                 case .goals:

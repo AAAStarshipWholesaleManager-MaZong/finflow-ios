@@ -4,7 +4,7 @@ struct QuickActionsCard: View {
     let onAddExpense: () -> Void
     let onAddIncome: () -> Void
     let onTransfer: () -> Void
-    let onShowAll: () -> Void
+    let onShowWallet: () -> Void
     /// Transfers need two accounts, so degraded (no-assets) mode hides this action.
     var showsTransfer: Bool = true
 
@@ -31,10 +31,10 @@ struct QuickActionsCard: View {
                 )
             }
             action(
-                title: "全部账单",
-                symbol: "list.bullet.rectangle",
-                tint: FinFlowColor.textSecondary,
-                perform: onShowAll
+                title: "Wallet",
+                symbol: "wallet.pass",
+                tint: FinFlowColor.ink,
+                perform: onShowWallet
             )
         }
         .padding(.vertical, FinFlowLayout.microSpacing)

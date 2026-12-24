@@ -59,12 +59,15 @@ struct StatisticsView: View {
                             comparisonSection
                                 .ffStaggeredAppear(4)
 
-                            insightDrawer
-                                .id("statistics.insightSection")
+                            annualSection
                                 .ffStaggeredAppear(5)
 
-                            privacyFootnote
+                            insightDrawer
+                                .id("statistics.insightSection")
                                 .ffStaggeredAppear(6)
+
+                            privacyFootnote
+                                .ffStaggeredAppear(7)
                         }
                         .padding(.horizontal, FinFlowLayout.pageHorizontal)
                         .padding(.top, FinFlowLayout.tightSpacing)
@@ -131,15 +134,14 @@ struct StatisticsView: View {
             } label: {
                 HStack(spacing: FinFlowLayout.microSpacing) {
                     Image(systemName: "doc.text")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 12, weight: .medium))
                     Text("月报")
                         .font(FinFlowFont.caption)
                         .fontWeight(.semibold)
                 }
-                .foregroundStyle(FinFlowColor.brandInk)
-                .padding(.horizontal, FinFlowLayout.groupSpacing)
-                .frame(height: 36)
-                .background(Capsule(style: .continuous).fill(FinFlowColor.brand.opacity(0.11)))
+                .foregroundStyle(FinFlowColor.ink)
+                .frame(minHeight: 36)
+                .contentShape(Rectangle())
             }
             .buttonStyle(FFPressableStyle(pressedScale: 0.94))
             .accessibilityLabel("查看月度报告")
@@ -461,6 +463,38 @@ struct StatisticsView: View {
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
         }
+    }
+
+    // MARK: Annual totals
+
+    private var annualSection: some View {
+        let totals = trailingYearTotals
+        let income = totals.reduce(Decimal.zero) { $0 + $1.income }
+        let expense = totals.reduce(Decimal.zero) { $0 + $1.expense }
+        let net = income - expense
+
+        return VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
+            sectionHeader(title: "年度统计", subtitle: "近 12 个月累计")
+
+            HStack(alignment: .top, spacing: 0) {
+                summaryMetric(label: "收入", amount: income, tint: FinFlowColor.income)
+                summaryDivider
+                summaryMetric(label: "支出", amount: expense, tint: FinFlowColor.expense)
+                summaryDivider
+                summaryMetric(label: "净结余", amount: net, tint: net >= 0 ? FinFlowColor.ink : FinFlowColor.expense)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityIdentifier("statistics.annualSummary")
+    }
+
+    private var trailingYearTotals: [MonthTotals] {
+        FinanceCalculator.monthlyTotals(
+            transactions: transactions,
+            months: 12,
+            endingAt: anchorMonth,
+            calendar: calendar
+        )
     }
 
     // MARK: Insights drawer

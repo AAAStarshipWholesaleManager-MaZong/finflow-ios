@@ -83,36 +83,77 @@ struct AccountMenuRow: View {
                 }
             }
         } label: {
-            HStack(spacing: FinFlowLayout.groupSpacing) {
-                Image(systemName: account?.icon ?? "wallet.pass")
-                    .font(.system(size: 16, weight: .regular))
-                    .foregroundStyle(FinFlowColor.textSecondary)
-                    .frame(width: 24)
+            if let account {
+                let theme = WalletCardThemePalette.theme(for: account)
+                HStack(spacing: FinFlowLayout.groupSpacing) {
+                    Image(systemName: account.type.symbolName)
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(theme.primaryText)
+                        .frame(width: 24)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(caption)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(caption)
+                            .font(FinFlowFont.caption)
+                            .foregroundStyle(theme.secondaryText)
+                        Text(account.name)
+                            .font(FinFlowFont.label)
+                            .foregroundStyle(theme.primaryText)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("\(account.type.title) · \(account.displayCurrencyCode)")
+                            .font(FinFlowFont.caption)
+                            .foregroundStyle(theme.secondaryText)
+                            .lineLimit(1)
+                    }
+
+                    Spacer(minLength: FinFlowLayout.tightSpacing)
+
+                    Text(account.maskedTail)
                         .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textSecondary)
-                    Text(account?.name ?? "选择账户")
-                        .font(FinFlowFont.label)
-                        .foregroundStyle(FinFlowColor.ink)
+                        .monospacedDigit()
+                        .foregroundStyle(theme.secondaryText)
                         .lineLimit(1)
+
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(theme.secondaryText)
                 }
-
-                Spacer(minLength: FinFlowLayout.tightSpacing)
-
-                Text(account?.type.title ?? "")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
-                    .lineLimit(1)
-
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(FinFlowColor.textTertiary)
+                .padding(FinFlowLayout.groupSpacing)
+                .background(
+                    theme.background,
+                    in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .strokeBorder(theme.primaryText.opacity(0.08), lineWidth: 0.6)
+                )
+                .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            } else {
+                HStack(spacing: FinFlowLayout.groupSpacing) {
+                    Image(systemName: "wallet.pass")
+                        .font(.system(size: 16, weight: .regular))
+                        .foregroundStyle(FinFlowColor.textSecondary)
+                        .frame(width: 24)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(caption)
+                            .font(FinFlowFont.caption)
+                            .foregroundStyle(FinFlowColor.textSecondary)
+                        Text("选择账户")
+                            .font(FinFlowFont.label)
+                            .foregroundStyle(FinFlowColor.ink)
+                    }
+                    Spacer(minLength: FinFlowLayout.tightSpacing)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(FinFlowColor.textTertiary)
+                }
+                .padding(FinFlowLayout.groupSpacing)
+                .background(
+                    FinFlowColor.surfaceMuted,
+                    in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+                )
+                .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             }
-            .padding(.horizontal, FinFlowLayout.groupSpacing)
-            .padding(.vertical, FinFlowLayout.groupSpacing)
-            .contentShape(Rectangle())
         }
         .buttonStyle(FFPressableStyle(pressedScale: 0.995, pressedOpacity: 0.8))
         .accessibilityLabel("\(caption)，\(account?.name ?? "未选择")")

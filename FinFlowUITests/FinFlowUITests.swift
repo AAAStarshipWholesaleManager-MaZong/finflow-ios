@@ -27,12 +27,12 @@ final class FinFlowUITests: XCTestCase {
 
         let balanceCard = app.buttons["home.balanceCard"]
         XCTAssertTrue(balanceCard.waitForExistence(timeout: 10), "Home should be visible after saving")
-        let updatedBalance = NSPredicate(format: "label CONTAINS %@", "28,525.00")
+        let updatedBalance = NSPredicate(format: "label CONTAINS %@", "26,725.00")
         let expectation = XCTNSPredicateExpectation(predicate: updatedBalance, object: balanceCard)
         XCTAssertEqual(
             XCTWaiter().wait(for: [expectation], timeout: 10),
             .completed,
-            "Saving a ¥35 expense should lower total assets from ¥28,560.00 to ¥28,525.00. Balance label: \(balanceCard.label)"
+            "Saving a ¥35 expense should lower total assets from ¥26,760.00 to ¥26,725.00. Balance label: \(balanceCard.label)"
         )
     }
 
@@ -96,7 +96,7 @@ final class FinFlowUITests: XCTestCase {
 
         XCTAssertTrue(app.buttons["记支出"].exists)
         XCTAssertTrue(app.buttons["记收入"].exists)
-        XCTAssertTrue(app.buttons["全部账单"].exists)
+        XCTAssertTrue(app.buttons["Wallet"].exists)
         XCTAssertTrue(app.staticTexts["收入"].firstMatch.exists)
         XCTAssertTrue(app.staticTexts["支出"].firstMatch.exists)
         XCTAssertTrue(app.staticTexts["净结余"].firstMatch.exists)
@@ -109,7 +109,6 @@ final class FinFlowUITests: XCTestCase {
 
         let tabBar = app.tabBars.firstMatch
         XCTAssertTrue(tabBar.waitForExistence(timeout: 15))
-        XCTAssertTrue(app.buttons["home.goals.manage"].waitForExistence(timeout: 10), "Home should surface the savings-goal section")
 
         tabBar.buttons["tab.profile"].tap()
         XCTAssertTrue(app.staticTexts["profile.title"].waitForExistence(timeout: 8))
@@ -146,6 +145,28 @@ final class FinFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["TestGoal"].waitForExistence(timeout: 8), "The new goal should appear in the local goals list")
         app.buttons["完成"].tap()
         XCTAssertTrue(app.staticTexts["profile.title"].waitForExistence(timeout: 8))
+    }
+
+    func testWalletShowsAccountCardsAndOpensBalanceDetail() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let walletAction = app.buttons["Wallet"]
+        XCTAssertTrue(walletAction.waitForExistence(timeout: 15), "Home should offer the Wallet quick action")
+        walletAction.tap()
+
+        XCTAssertTrue(app.buttons["wallet.add"].waitForExistence(timeout: 8), "Wallet should show its own add-account action")
+        XCTAssertTrue(app.staticTexts["BANK CARDS"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["招行信用卡"].waitForExistence(timeout: 5), "A credit-card card should show its own liability balance")
+
+        let accountCard = app.descendants(matching: .any)["wallet.card.招行储蓄卡"]
+        XCTAssertTrue(accountCard.waitForExistence(timeout: 5))
+        accountCard.tap()
+
+        XCTAssertTrue(app.staticTexts["累计流水"].waitForExistence(timeout: 8), "Tapping a Wallet card should open account detail")
+        XCTAssertTrue(app.staticTexts["余额变化"].exists)
+        XCTAssertTrue(app.buttons["accountDetail.connection"].exists)
+        XCTAssertTrue(app.buttons["accountDetail.menu"].exists)
     }
 
     func testReceiptScannerOpensFromDeepLinkEntryAndAllowsManualFallback() throws {
@@ -230,7 +251,7 @@ final class FinFlowUITests: XCTestCase {
         // Accounts and category management are reachable from the same hub.
         XCTAssertTrue(app.buttons["profile.accounts"].waitForExistence(timeout: 5))
         app.buttons["profile.accounts"].tap()
-        XCTAssertTrue(app.staticTexts["账户管理"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["wallet.add"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.staticTexts["总资产"].firstMatch.exists)
         app.buttons["完成"].tap()
     }

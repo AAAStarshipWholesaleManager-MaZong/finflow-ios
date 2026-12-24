@@ -175,6 +175,7 @@ struct ReceiptScannerView: View {
                 PhotosPicker(selection: $photoItem, matching: .images) {
                     Label("选择照片", systemImage: "photo")
                         .font(FinFlowFont.strong)
+                        .foregroundStyle(FinFlowColor.onBrand)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -243,6 +244,7 @@ struct ReceiptScannerView: View {
                 } label: {
                     Label("填入记账", systemImage: "arrow.right")
                         .font(FinFlowFont.strong)
+                        .foregroundStyle(FinFlowColor.onBrand)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -316,6 +318,7 @@ struct ReceiptScannerView: View {
                 }
             }
             .font(FinFlowFont.strong)
+            .foregroundStyle(FinFlowColor.onBrand)
             .buttonStyle(.borderedProminent)
             .tint(FinFlowColor.brand)
         }

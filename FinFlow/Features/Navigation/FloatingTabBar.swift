@@ -64,7 +64,7 @@ struct FloatingTabBar: View {
         } label: {
             Image(systemName: "plus")
                 .font(.system(size: 21, weight: .semibold))
-                .foregroundStyle(FinFlowColor.brandInk)
+                .foregroundStyle(FinFlowColor.ink)
                 .frame(
                     width: FinFlowLayout.addButtonDiameter,
                     height: FinFlowLayout.addButtonDiameter
@@ -107,13 +107,13 @@ private struct NativeTabBar: UIViewRepresentable {
         // iOS 26's native Liquid Glass rendering intact.
         tabBar.tintColor = UIColor { traits in
             traits.userInterfaceStyle == .dark
-                ? UIColor(hex: 0x8AD3C2)
-                : UIColor(hex: 0x1A6154)
+                ? UIColor(hex: 0xF3F3F0)
+                : UIColor(hex: 0x101112)
         }
         tabBar.unselectedItemTintColor = UIColor { traits in
             traits.userInterfaceStyle == .dark
-                ? UIColor(hex: 0x94A3B8)
-                : UIColor(hex: 0x6B7280)
+                ? UIColor(hex: 0x8E9194)
+                : UIColor(hex: 0x85888B)
         }
         // Keep the system Liquid Glass bar but ask UIKit not to draw an extra
         // opaque selection-indicator image; the selected icon/text colour is

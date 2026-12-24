@@ -138,6 +138,34 @@ struct BudgetHistoryPoint: Identifiable, Equatable {
     var id: Date { monthStart }
 }
 
+struct BalanceOverview: Equatable {
+    /// Net balance (assets minus liabilities). Credit-card debt always reduces
+    /// this figure and is never treated as a positive asset.
+    let total: Decimal
+    let assets: Decimal
+    /// Positive magnitude of negative balances.
+    let liabilities: Decimal
+}
+
+struct CreditCardSnapshot: Equatable {
+    let limit: Decimal?
+    let used: Decimal
+    let available: Decimal?
+    let due: Decimal
+
+    var utilization: Double? {
+        guard let limit, limit > 0 else { return nil }
+        return NSDecimalNumber(decimal: used / limit).doubleValue
+    }
+}
+
+struct AccountBalancePoint: Identifiable, Equatable {
+    let date: Date
+    let balance: Decimal
+
+    var id: Date { date }
+}
+
 struct SavingsGoalSnapshot: Equatable {
     let target: Decimal
     let saved: Decimal
@@ -237,9 +265,142 @@ enum FinanceCalculator {
         transactions: [Transaction],
         transfers: [Transfer]
     ) -> Decimal {
-        balances(accounts: accounts, transactions: transactions, transfers: transfers)
-            .values
-            .reduce(Decimal.zero, +)
+        balanceOverview(
+            accounts: accounts,
+            transactions: transactions,
+            transfers: transfers
+        ).total
+    }
+
+    static func balanceOverview(
+        accounts: [Account],
+        transactions: [Transaction],
+        transfers: [Transfer]
+    ) -> BalanceOverview {
+        let balances = balances(
+            accounts: accounts,
+            transactions: transactions,
+            transfers: transfers
+        )
+        var assets: Decimal = .zero
+        var liabilities: Decimal = .zero
+        for account in accounts {
+            let value = balances[account.id] ?? account.initialBalance
+            if value > 0 {
+                assets += value
+            } else if value < 0 {
+                liabilities += -value
+            }
+        }
+        return BalanceOverview(
+            total: assets - liabilities,
+            assets: assets,
+            liabilities: liabilities
+        )
+    }
+
+    static func accountSummary(
+        transactions: [Transaction],
+        accountID: UUID
+    ) -> PeriodSummary {
+        var summary = PeriodSummary()
+        for transaction in transactions where transaction.account?.id == accountID {
+            switch transaction.kind {
+            case .income:
+                summary.income += transaction.amount
+                summary.transactionCount += 1
+            case .expense:
+                summary.expense += transaction.amount
+                summary.transactionCount += 1
+            case .transfer:
+                break
+            }
+        }
+        return summary
+    }
+
+    static func creditCardSnapshot(balance: Decimal, limit: Decimal?) -> CreditCardSnapshot {
+        let used = max(-balance, 0)
+        let available = limit.map { max($0 - used, 0) }
+        return CreditCardSnapshot(
+            limit: limit,
+            used: used,
+            available: available,
+            due: used
+        )
+    }
+
+    static func accountBalanceTrend(
+        account: Account,
+        transactions: [Transaction],
+        transfers: [Transfer],
+        days: Int = 30,
+        endingAt date: Date,
+        calendar: Calendar = .current
+    ) -> [AccountBalancePoint] {
+        guard days > 0 else { return [] }
+        let today = calendar.startOfDay(for: date)
+        guard let start = calendar.date(byAdding: .day, value: -(days - 1), to: today) else {
+            return []
+        }
+        let accountID = account.id
+        var balance = account.initialBalance
+
+        for transaction in transactions where transaction.account?.id == accountID {
+            guard transaction.date < start else { continue }
+            apply(transaction: transaction, to: &balance)
+        }
+        for transfer in transfers {
+            guard transfer.date < start else { continue }
+            apply(transfer: transfer, accountID: accountID, to: &balance)
+        }
+
+        var points: [AccountBalancePoint] = []
+        for offset in 0..<days {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: start),
+                  let nextDay = calendar.date(byAdding: .day, value: 1, to: day) else {
+                continue
+            }
+            for transaction in transactions
+            where transaction.account?.id == accountID
+                && transaction.date >= day
+                && transaction.date < nextDay {
+                apply(transaction: transaction, to: &balance)
+            }
+            for transfer in transfers
+            where transfer.date >= day && transfer.date < nextDay {
+                apply(transfer: transfer, accountID: accountID, to: &balance)
+            }
+            points.append(AccountBalancePoint(date: day, balance: balance))
+        }
+        return points
+    }
+
+    private static func apply(transaction: Transaction, to balance: inout Decimal) {
+        switch transaction.kind {
+        case .income:
+            balance += transaction.amount
+        case .expense:
+            balance -= transaction.amount
+        case .transfer:
+            break
+        }
+    }
+
+    private static func apply(
+        transfer: Transfer,
+        accountID: UUID,
+        to balance: inout Decimal
+    ) {
+        let fromID = transfer.fromAccount?.id
+        let toID = transfer.toAccount?.id
+        guard fromID != toID else { return }
+        if fromID == accountID {
+            balance -= transfer.amount
+        }
+        if toID == accountID {
+            balance += transfer.amount
+        }
     }
 
     // MARK: Period summaries

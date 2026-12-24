@@ -4,6 +4,7 @@ import SwiftUI
 @main
 struct FinFlowApp: App {
     private let container: ModelContainer
+    @AppStorage("finflow.appearance") private var appearanceRaw = FinFlowAppearance.system.rawValue
 
     init() {
         let schema = Schema([
@@ -31,6 +32,7 @@ struct FinFlowApp: App {
         WindowGroup {
             RootView()
                 .environment(\.locale, Locale(identifier: "zh_CN"))
+                .preferredColorScheme(FinFlowAppearance(rawValue: appearanceRaw)?.colorScheme)
         }
         .modelContainer(container)
     }

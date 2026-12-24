@@ -279,18 +279,13 @@ struct AddTransactionSheet: View {
             sectionTitle(kind == .transfer ? "转出与转入账户" : "账户")
 
             if kind == .transfer {
-                VStack(spacing: 0) {
+                VStack(spacing: FinFlowLayout.tightSpacing) {
                     AccountMenuRow(
                         caption: "转出账户",
                         account: fromAccount,
                         accounts: accounts,
                         selection: $fromAccountID
                     )
-
-                    Rectangle()
-                        .fill(FinFlowColor.hairline)
-                        .frame(height: 0.8)
-                        .padding(.leading, 64)
 
                     AccountMenuRow(
                         caption: "转入账户",
@@ -299,7 +294,6 @@ struct AddTransactionSheet: View {
                         selection: $toAccountID
                     )
                 }
-                .ffInputCard()
 
                 if hasSameTransferAccounts {
                     Label("转出和转入账户不能相同", systemImage: "exclamationmark.circle.fill")
@@ -314,7 +308,6 @@ struct AddTransactionSheet: View {
                     accounts: accounts,
                     selection: $selectedAccountID
                 )
-                .ffInputCard()
             }
         }
     }
@@ -533,6 +526,7 @@ struct AddTransactionSheet: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: 50)
+        .foregroundStyle(FinFlowColor.onBrand)
     }
 
     private func inlineError(_ message: String) -> some View {

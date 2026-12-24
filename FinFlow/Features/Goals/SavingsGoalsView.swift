@@ -311,6 +311,7 @@ struct SavingsGoalsView: View {
         } label: {
             Label("新建目标", systemImage: "plus")
                 .font(FinFlowFont.strong)
+                .foregroundStyle(FinFlowColor.onBrand)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)

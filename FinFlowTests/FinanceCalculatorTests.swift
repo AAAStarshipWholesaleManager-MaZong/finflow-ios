@@ -64,7 +64,7 @@ final class FinanceCalculatorTests: XCTestCase {
         let budgets = try context.fetch(FetchDescriptor<Budget>())
         let goals = try context.fetch(FetchDescriptor<SavingsGoal>())
 
-        XCTAssertEqual(accounts.count, 4)
+        XCTAssertEqual(accounts.count, 5)
         XCTAssertEqual(categories.count, 19)
         XCTAssertEqual(profiles.count, 1)
         XCTAssertEqual(transfers.count, 1)
@@ -81,7 +81,7 @@ final class FinanceCalculatorTests: XCTestCase {
             transactions: transactions,
             transfers: transfers
         )
-        XCTAssertEqual(total, Decimal(28_560))
+        XCTAssertEqual(total, Decimal(26_760))
 
         let current = FinanceCalculator.monthSummary(
             transactions: transactions,
@@ -109,10 +109,12 @@ final class FinanceCalculatorTests: XCTestCase {
             transfers: transfers
         )
         XCTAssertEqual(balances[accountID("招行储蓄卡", in: accounts)], Decimal(25_500))
-        XCTAssertEqual(balances[accountID("微信钱包", in: accounts)], Decimal(1_188))
+        XCTAssertEqual(balances[accountID("微信支付", in: accounts)], Decimal(1_188))
         XCTAssertEqual(balances[accountID("支付宝", in: accounts)], Decimal(1_372))
         XCTAssertEqual(balances[accountID("现金", in: accounts)], Decimal(500))
-        XCTAssertTrue(balances.values.allSatisfy { $0 > 0 })
+        XCTAssertEqual(balances[accountID("招行信用卡", in: accounts)], Decimal(-1_800))
+        XCTAssertEqual(balances.values.filter { $0 > 0 }.reduce(Decimal.zero, +), Decimal(28_560))
+        XCTAssertEqual(balances.values.filter { $0 < 0 }.reduce(Decimal.zero, +), Decimal(-1_800))
 
         let recent = FinanceCalculator.recentEntries(
             transactions: transactions,
@@ -274,6 +276,103 @@ final class FinanceCalculatorTests: XCTestCase {
             FinanceCalculator.totalBalance(accounts: accounts, transactions: transactions, transfers: transfers),
             Decimal(100)
         )
+    }
+
+    func testWalletBalanceOverviewAndCreditCardSnapshotTreatDebtAsLiability() {
+        let cash = Account(
+            name: "Cash",
+            type: .cash,
+            initialBalance: Decimal(1_000),
+            icon: "banknote.fill",
+            colorHex: "#F59E0B"
+        )
+        let card = Account(
+            name: "Credit",
+            type: .creditCard,
+            initialBalance: Decimal(-200),
+            icon: "creditcard",
+            colorHex: "#2E3134",
+            creditLimit: Decimal(5_000)
+        )
+        let expense = Transaction(
+            amount: Decimal(100),
+            kind: .expense,
+            date: .now,
+            note: "Cash expense",
+            account: cash
+        )
+
+        let overview = FinanceCalculator.balanceOverview(
+            accounts: [cash, card],
+            transactions: [expense],
+            transfers: []
+        )
+        XCTAssertEqual(overview.assets, Decimal(900))
+        XCTAssertEqual(overview.liabilities, Decimal(200))
+        XCTAssertEqual(overview.total, Decimal(700))
+
+        let credit = FinanceCalculator.creditCardSnapshot(balance: Decimal(-200), limit: card.creditLimit)
+        XCTAssertEqual(credit.used, Decimal(200))
+        XCTAssertEqual(credit.available, Decimal(4_800))
+        XCTAssertEqual(credit.due, Decimal(200))
+        XCTAssertEqual(credit.utilization ?? -1, 0.04, accuracy: 0.000_001)
+
+        let unlimited = FinanceCalculator.creditCardSnapshot(balance: Decimal(-200), limit: nil)
+        XCTAssertNil(unlimited.available)
+        XCTAssertNil(unlimited.utilization)
+    }
+
+    func testAccountBalanceTrendIncludesEarlierBalanceAndTransferMovement() {
+        let calendar = utcCalendar
+        let account = Account(
+            name: "Trend Account",
+            type: .debitCard,
+            initialBalance: Decimal(1_000),
+            icon: "creditcard.fill",
+            colorHex: "#172554"
+        )
+        let other = Account(
+            name: "Other",
+            type: .bankCard,
+            initialBalance: Decimal(100),
+            icon: "wallet.pass",
+            colorHex: "#2E3134"
+        )
+        let now = makeDate(2026, 12, 15, 12, calendar: calendar)
+        let beforeStart = Transaction(
+            amount: Decimal(100),
+            kind: .expense,
+            date: makeDate(2026, 12, 12, 12, calendar: calendar),
+            note: "before start",
+            account: account
+        )
+        let income = Transaction(
+            amount: Decimal(50),
+            kind: .income,
+            date: makeDate(2026, 12, 14, 12, calendar: calendar),
+            note: "income",
+            account: account
+        )
+        let transfer = Transfer(
+            amount: Decimal(100),
+            date: makeDate(2026, 12, 15, 9, calendar: calendar),
+            note: "transfer",
+            fromAccount: account,
+            toAccount: other
+        )
+
+        let trend = FinanceCalculator.accountBalanceTrend(
+            account: account,
+            transactions: [beforeStart, income],
+            transfers: [transfer],
+            days: 3,
+            endingAt: now,
+            calendar: calendar
+        )
+        XCTAssertEqual(trend.count, 3)
+        XCTAssertEqual(trend[0].balance, Decimal(900))
+        XCTAssertEqual(trend[1].balance, Decimal(950))
+        XCTAssertEqual(trend[2].balance, Decimal(850))
     }
 
     // MARK: Trend

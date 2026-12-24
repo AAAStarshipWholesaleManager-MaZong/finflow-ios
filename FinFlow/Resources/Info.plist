@@ -17,5 +17,12 @@
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>用于拍摄小票并识别金额，识别结果只保存在本机。</string>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+		<key>UIImageName</key>
+		<string>LaunchMark</string>
+	</dict>
 </dict>
 </plist>
