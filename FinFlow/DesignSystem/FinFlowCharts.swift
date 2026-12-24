@@ -99,32 +99,28 @@ struct FFScrubTrendChart: View {
                 Rectangle()
                     .fill(Color.clear)
                     .contentShape(Rectangle())
-                    .simultaneousGesture(
-                        DragGesture(minimumDistance: 0)
-                            .onChanged { value in
-                                // Let vertical swipes through to the enclosing
-                                // ScrollView; only horizontal drags scrub the
-                                // chart so the chart never traps page scrolling.
-                                guard abs(value.translation.width) >= abs(value.translation.height) else { return }
-                                guard let plotFrame = proxy.plotFrame else { return }
-                                let frame = geo[plotFrame]
-                                let x = value.location.x - frame.origin.x
-                                guard x >= 0, x <= frame.width else { return }
-                                guard let date: Date = proxy.value(atX: x) else { return }
-                                guard let nearest = data.points.min(by: {
-                                    abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date))
-                                }) else { return }
+                    // Tap-to-select instead of a drag gesture: vertical swipes
+                    // always reach the enclosing ScrollView, so the chart can
+                    // never trap page scrolling while scrolling over it.
+                    .onTapGesture(coordinateSpace: .local) { location in
+                        guard let plotFrame = proxy.plotFrame else { return }
+                        let frame = geo[plotFrame]
+                        let x = location.x - frame.origin.x
+                        guard x >= 0, x <= frame.width else { return }
+                        guard let date: Date = proxy.value(atX: x) else { return }
+                        guard let nearest = data.points.min(by: {
+                            abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date))
+                        }) else { return }
 
-                                if nearest.date != selectedDate {
-                                    if !reduceMotion {
-                                        FinFlowHaptics.selection()
-                                    }
-                                    withAnimation(reduceMotion ? nil : FinFlowMotion.value) {
-                                        selectedDate = nearest.date
-                                    }
-                                }
+                        if nearest.date != selectedDate {
+                            if !reduceMotion {
+                                FinFlowHaptics.selection()
                             }
-                    )
+                            withAnimation(reduceMotion ? nil : FinFlowMotion.value) {
+                                selectedDate = nearest.date
+                            }
+                        }
+                    }
             }
         }
         .animation(reduceMotion ? nil : FinFlowMotion.value, value: data.points)
@@ -136,6 +132,6 @@ struct FFScrubTrendChart: View {
                     ? "最近 7 天支出合计 \(FinFlowFormat.money(data.total))"
                     : "\(data.range.subtitle)合计 \(FinFlowFormat.money(data.total))")
         )
-        .accessibilityHint("在图表上左右拖动可吸附到每天的支出金额")
+        .accessibilityHint("轻点图表中的任意一天可查看当天支出金额")
     }
 }

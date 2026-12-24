@@ -437,7 +437,7 @@ struct StatisticsView: View {
 
     private var trendSection: some View {
         VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
-            sectionHeader(title: "每日支出趋势", subtitle: "在图表上滑动，游标会吸附到最近一天")
+            sectionHeader(title: "每日支出趋势", subtitle: "轻点某一天，查看当天支出")
             FFScrubTrendChart(data: monthTrend)
         }
     }
