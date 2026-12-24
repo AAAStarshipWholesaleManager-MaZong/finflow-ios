@@ -24,9 +24,8 @@ concurrency:
 jobs:
   quick:
     name: Build and run unit tests
-    # macos-15 (arm64) provides Xcode 26.3 and iOS 26 simulators without the
-    # heavier queue pressure of the macos-26 pool. Release validation still
-    # runs on the dedicated Xcode 27 runner.
+    # Standard free macos-15 (arm64) pool: Xcode 26.3 + iOS 26.2 simulators.
+    # Release validation still runs on the dedicated Xcode 27 runner.
     runs-on: macos-15
     timeout-minutes: 25
 
