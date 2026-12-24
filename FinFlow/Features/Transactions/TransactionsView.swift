@@ -295,7 +295,7 @@ struct TransactionsView: View {
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: FinFlowLayout.xs) {
+                HStack(spacing: FinFlowLayout.tightSpacing) {
                     ForEach(EntryKindFilter.allCases) { option in
                         filterChip(
                             title: option.title,

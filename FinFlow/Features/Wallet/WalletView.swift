@@ -85,34 +85,7 @@ struct WalletView: View {
         NavigationStack(path: $navigationPath) {
             ZStack {
                 FinFlowColor.background.ignoresSafeArea()
-
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
-                        summary
-                            .ffCard(radius: FinFlowRadius.card, padding: FinFlowSpacing.lg)
-                            .padding(.top, FinFlowSpacing.tightSpacing)
-
-                        if !visibleAccounts.isEmpty {
-                            ForEach(WalletSection.allCases) { section in
-                                let accountsInSection = accounts(for: section)
-                                if !accountsInSection.isEmpty {
-                                    walletSection(section, accounts: accountsInSection)
-                                }
-                            }
-                        } else {
-                            emptyState
-                        }
-
-                        if !hiddenAccounts.isEmpty {
-                            hiddenAccountsControl
-                        }
-
-                        connectionsFooter
-                    }
-                    .padding(.horizontal, FinFlowLayout.pageHorizontal)
-                    .padding(.bottom, FinFlowLayout.moduleSpacing * 2)
-                }
-                .scrollIndicators(.hidden)
+                walletList
             }
             .navigationTitle("钱包")
             .navigationBarTitleDisplayMode(.large)
@@ -196,6 +169,38 @@ struct WalletView: View {
             }
             #endif
         }
+    }
+
+    // MARK: List
+
+    private var walletList: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
+                summary
+                    .ffCard(radius: FinFlowRadius.card, padding: FinFlowSpacing.lg)
+                    .padding(.top, FinFlowSpacing.tightSpacing)
+
+                if !visibleAccounts.isEmpty {
+                    ForEach(WalletSection.allCases) { section in
+                        let accountsInSection = accounts(for: section)
+                        if !accountsInSection.isEmpty {
+                            walletSection(section, accounts: accountsInSection)
+                        }
+                    }
+                } else {
+                    emptyState
+                }
+
+                if !hiddenAccounts.isEmpty {
+                    hiddenAccountsControl
+                }
+
+                connectionsFooter
+            }
+            .padding(.horizontal, FinFlowLayout.pageHorizontal)
+            .padding(.bottom, FinFlowLayout.moduleSpacing * 2)
+        }
+        .scrollIndicators(.hidden)
     }
 
     // MARK: Summary
