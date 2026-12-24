@@ -24,7 +24,10 @@ concurrency:
 jobs:
   quick:
     name: Build and run unit tests
-    runs-on: macos-26
+    # macos-15 (arm64) provides Xcode 26.3 and iOS 26 simulators without the
+    # heavier queue pressure of the macos-26 pool. Release validation still
+    # runs on the dedicated Xcode 27 runner.
+    runs-on: macos-15
     timeout-minutes: 25
 
     steps:
@@ -36,8 +39,12 @@ jobs:
         run: |
           set -euo pipefail
           XCODE_APP="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)"
-          if [ -z "$XCODE_APP" ]; then
+          if [ -z "$XCODE_APP" ] && xcodebuild -version 2>/dev/null | grep -q '^Xcode 26'; then
             XCODE_APP="/Applications/Xcode.app"
+          fi
+          if [ -z "$XCODE_APP" ]; then
+            echo "::error::Xcode 26 is required on this runner."
+            exit 1
           fi
           sudo xcode-select -s "$XCODE_APP"
           echo "Selected: $XCODE_APP"
@@ -48,21 +55,24 @@ jobs:
         run: |
           set -euo pipefail
           UDID="$(python3 - <<'PY'
-          import json, subprocess, sys
+          import json, re, subprocess, sys
           data = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))
+          candidates = []
           for runtime, devices in data.get("devices", {}).items():
-              if "iOS-26" not in runtime:
+              match = re.search(r"iOS-([0-9][0-9-]*)$", runtime)
+              if not match:
                   continue
+              version = tuple(int(part) for part in match.group(1).split("-") if part)
               for device in devices:
                   if device.get("isAvailable", True) and device.get("name", "").startswith("iPhone"):
-                      print(device["udid"])
-                      sys.exit(0)
-          for runtime, devices in data.get("devices", {}).items():
-              for device in devices:
-                  if device.get("isAvailable", True) and device.get("name", "").startswith("iPhone"):
-                      print(device["udid"])
-                      sys.exit(0)
-          sys.exit(1)
+                      candidates.append((version, device))
+          if not candidates:
+              sys.exit("No available iPhone simulator runtime")
+          newest = max(version for version, _ in candidates)
+          newest_devices = [device for version, device in candidates if version == newest]
+          preferred = next((device for device in newest_devices if device["name"] == "iPhone 17 Pro"), newest_devices[0])
+          print("iOS " + ".".join(str(part) for part in newest) + " / " + preferred["name"], file=sys.stderr)
+          print(preferred["udid"])
           PY
           )"
           echo "Selected simulator: $UDID"
