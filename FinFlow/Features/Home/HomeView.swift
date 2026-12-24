@@ -5,6 +5,7 @@ private enum HomeSheet: Identifiable {
     case pulse
     case assets
     case budgets
+    case goals
     case entry(LedgerEntry)
 
     var id: String {
@@ -12,6 +13,7 @@ private enum HomeSheet: Identifiable {
         case .pulse: "pulse"
         case .assets: "assets"
         case .budgets: "budgets"
+        case .goals: "goals"
         case .entry(let entry): "entry-\(entry.id.uuidString)"
         }
     }
@@ -27,6 +29,7 @@ struct HomeView: View {
     @Query(sort: \Transfer.date, order: .reverse) private var transfers: [Transfer]
     @Query(sort: \UserProfile.createdAt) private var profiles: [UserProfile]
     @Query(sort: \Budget.createdAt) private var budgets: [Budget]
+    @Query(sort: \SavingsGoal.createdAt, order: .reverse) private var goals: [SavingsGoal]
 
     @AppStorage("finflow.hideAmounts") private var hideAmounts = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -110,6 +113,16 @@ struct HomeView: View {
                         )
                         .ffStaggeredAppear(2)
 
+                        HomeGoalSection(
+                            goals: goals,
+                            now: now,
+                            onManage: {
+                                FinFlowHaptics.selection()
+                                activeSheet = .goals
+                            }
+                        )
+                        .ffStaggeredAppear(3)
+
                         FinFlowDivider()
 
                         RecentTransactionsSection(
@@ -120,15 +133,15 @@ struct HomeView: View {
                             },
                             onShowAll: onShowAllTransactions
                         )
-                        .ffStaggeredAppear(3)
+                        .ffStaggeredAppear(4)
 
                         FinFlowDivider()
 
                         SpendingTrendCard(viewModel: viewModel, now: now)
-                            .ffStaggeredAppear(4)
+                            .ffStaggeredAppear(5)
 
                         privacyFootnote
-                            .ffStaggeredAppear(5)
+                            .ffStaggeredAppear(6)
                     }
                     .padding(.horizontal, FinFlowLayout.pageHorizontal)
                     .padding(.top, FinFlowLayout.tightSpacing)
@@ -177,6 +190,8 @@ struct HomeView: View {
                     AssetDetailSheet(viewModel: viewModel)
                 case .budgets:
                     BudgetsView()
+                case .goals:
+                    SavingsGoalsView()
                 case .entry(let entry):
                     EntryDetailSheet(entry: entry)
                 }

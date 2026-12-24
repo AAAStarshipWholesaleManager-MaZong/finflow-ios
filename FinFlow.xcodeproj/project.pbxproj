@@ -22,6 +22,8 @@
 		2C52E8AE47CB378497550648 /* AddTransactionComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DC215FF93E3AEA71398457D; };
 		A0A155FE91158C9D03B90F39 /* AddTransactionSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95ACF2284ADBFE9CD3EBFA82; };
 		B4F79C15259C4C80528DF8AE /* BudgetsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8DBAB680EDD16A913484F5B; };
+		8F536342B0185A8DA5E101B8 /* HomeGoalSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95238F232AC3FC3B886A1D82; };
+		7CC9ED8A9EB2E9D5D074F174 /* SavingsGoalsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF857C2942FF902124782799; };
 		EFE24211808A9789C5318D11 /* BalanceCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7415F66A4014049EAFAA0CBA; };
 		927460330F20C6BD7D1BAC67 /* HomeBudgetCapsule.swift in Sources */ = {isa = PBXBuildFile; fileRef = E42FEE29127CABBEE258B95B; };
 		AB68DDD878418C0908181D67 /* HomeTopBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1553FBA7AEDEC12784C9CB5; };
@@ -50,6 +52,7 @@
 		23780F1A443491E9E8FE5651 /* Budget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D6D73D077036B5D80D179EB; };
 		653D7FA7BA8FF458FEFBF497 /* Category.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1986EB983E11AD3205538D8; };
 		80B5940377062D62985364AA /* LedgerEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0514AED3B94D87F232C0A233; };
+		6046AB0B22239C799D77A3EA /* SavingsGoal.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9CC92DAD3DDFB8A221F1249; };
 		F7146390A76DFB9AB0FF4229 /* Transaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CC82C2608A5D6E36184DF81; };
 		51718D1ED981DB7141C5551A /* TransactionKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69A19AC690D5748C28F7D285; };
 		975C05CED981FCE91656B757 /* Transfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B033F079D604AD2F339FFC7; };
@@ -163,6 +166,16 @@
 		B8DBAB680EDD16A913484F5B /* BudgetsView.swift */ = {isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = BudgetsView.swift;
+			sourceTree = "<group>";
+		};
+		95238F232AC3FC3B886A1D82 /* HomeGoalSection.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = HomeGoalSection.swift;
+			sourceTree = "<group>";
+		};
+		DF857C2942FF902124782799 /* SavingsGoalsView.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = SavingsGoalsView.swift;
 			sourceTree = "<group>";
 		};
 		7415F66A4014049EAFAA0CBA /* BalanceCard.swift */ = {isa = PBXFileReference;
@@ -303,6 +316,11 @@
 		0514AED3B94D87F232C0A233 /* LedgerEntry.swift */ = {isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = LedgerEntry.swift;
+			sourceTree = "<group>";
+		};
+		E9CC92DAD3DDFB8A221F1249 /* SavingsGoal.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = SavingsGoal.swift;
 			sourceTree = "<group>";
 		};
 		4CC82C2608A5D6E36184DF81 /* Transaction.swift */ = {isa = PBXFileReference;
@@ -485,6 +503,15 @@
 			path = Budgets;
 			sourceTree = "<group>";
 		};
+		361ECFB2D4051D9541EA6AFA /* Goals */ = {
+			isa = PBXGroup;
+			children = (
+				95238F232AC3FC3B886A1D82 /* HomeGoalSection.swift */,
+				DF857C2942FF902124782799 /* SavingsGoalsView.swift */,
+			);
+			path = Goals;
+			sourceTree = "<group>";
+		};
 		14D7C1579F81256123F37BF4 /* Home */ = {
 			isa = PBXGroup;
 			children = (
@@ -570,6 +597,7 @@
 				EB083C15DF3897712F7D71EA /* Accounts */,
 				C69AA75C5A98D379BE992C3F /* AddTransaction */,
 				EC2D915D96C33931EF5558D6 /* Budgets */,
+				361ECFB2D4051D9541EA6AFA /* Goals */,
 				14D7C1579F81256123F37BF4 /* Home */,
 				0C1669C81F64B6ED4FFBB640 /* Navigation */,
 				499D4F30C104295F46A434B0 /* Placeholder */,
@@ -590,6 +618,7 @@
 				6D6D73D077036B5D80D179EB /* Budget.swift */,
 				E1986EB983E11AD3205538D8 /* Category.swift */,
 				0514AED3B94D87F232C0A233 /* LedgerEntry.swift */,
+				E9CC92DAD3DDFB8A221F1249 /* SavingsGoal.swift */,
 				4CC82C2608A5D6E36184DF81 /* Transaction.swift */,
 				69A19AC690D5748C28F7D285 /* TransactionKind.swift */,
 				9B033F079D604AD2F339FFC7 /* Transfer.swift */,
@@ -854,6 +883,8 @@
 				2C52E8AE47CB378497550648 /* AddTransactionComponents.swift in Sources */,
 				A0A155FE91158C9D03B90F39 /* AddTransactionSheet.swift in Sources */,
 				B4F79C15259C4C80528DF8AE /* BudgetsView.swift in Sources */,
+				8F536342B0185A8DA5E101B8 /* HomeGoalSection.swift in Sources */,
+				7CC9ED8A9EB2E9D5D074F174 /* SavingsGoalsView.swift in Sources */,
 				EFE24211808A9789C5318D11 /* BalanceCard.swift in Sources */,
 				927460330F20C6BD7D1BAC67 /* HomeBudgetCapsule.swift in Sources */,
 				AB68DDD878418C0908181D67 /* HomeTopBar.swift in Sources */,
@@ -882,6 +913,7 @@
 				23780F1A443491E9E8FE5651 /* Budget.swift in Sources */,
 				653D7FA7BA8FF458FEFBF497 /* Category.swift in Sources */,
 				80B5940377062D62985364AA /* LedgerEntry.swift in Sources */,
+				6046AB0B22239C799D77A3EA /* SavingsGoal.swift in Sources */,
 				F7146390A76DFB9AB0FF4229 /* Transaction.swift in Sources */,
 				51718D1ED981DB7141C5551A /* TransactionKind.swift in Sources */,
 				975C05CED981FCE91656B757 /* Transfer.swift in Sources */,

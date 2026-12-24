@@ -72,6 +72,7 @@ final class FinFlowUITests: XCTestCase {
         )
         XCTAssertTrue(app.buttons["profile.accounts"].exists)
         XCTAssertTrue(app.buttons["profile.budgets"].exists)
+        XCTAssertTrue(app.buttons["profile.goals"].exists)
         XCTAssertTrue(app.buttons["profile.categories"].exists)
 
         tabBar.buttons["tab.home"].tap()
@@ -100,6 +101,51 @@ final class FinFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["支出"].firstMatch.exists)
         XCTAssertTrue(app.staticTexts["净结余"].firstMatch.exists)
         XCTAssertTrue(app.staticTexts["储蓄率"].firstMatch.exists)
+    }
+
+    func testSavingsGoalCanBeAddedFromProfile() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let tabBar = app.tabBars.firstMatch
+        XCTAssertTrue(tabBar.waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["home.goals.manage"].waitForExistence(timeout: 10), "Home should surface the savings-goal section")
+
+        tabBar.buttons["tab.profile"].tap()
+        XCTAssertTrue(app.staticTexts["profile.title"].waitForExistence(timeout: 8))
+
+        let goalsButton = app.buttons["profile.goals"]
+        XCTAssertTrue(goalsButton.waitForExistence(timeout: 8), "Savings goals should open from the profile hub")
+        goalsButton.tap()
+        XCTAssertTrue(app.staticTexts["储蓄目标"].waitForExistence(timeout: 8))
+
+        let addButton = app.buttons["goals.add"]
+        XCTAssertTrue(addButton.waitForExistence(timeout: 5))
+        addButton.tap()
+
+        let nameField = app.textFields["goal.name"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 8))
+        nameField.tap()
+        nameField.typeText("测试目标")
+
+        let targetField = app.textFields["goal.target"]
+        XCTAssertTrue(targetField.waitForExistence(timeout: 5))
+        targetField.tap()
+        targetField.typeText("1000")
+
+        let savedField = app.textFields["goal.saved"]
+        XCTAssertTrue(savedField.waitForExistence(timeout: 5))
+        savedField.tap()
+        savedField.typeText("200")
+
+        let saveButton = app.buttons["goal.save"]
+        XCTAssertTrue(saveButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(saveButton.isEnabled, "A name and a positive target amount should enable saving")
+        saveButton.tap()
+
+        XCTAssertTrue(app.staticTexts["测试目标"].waitForExistence(timeout: 8), "The new goal should appear in the local goals list")
+        app.buttons["完成"].tap()
+        XCTAssertTrue(app.staticTexts["profile.title"].waitForExistence(timeout: 8))
     }
 
     func testReceiptScannerOpensFromDeepLinkEntryAndAllowsManualFallback() throws {

@@ -138,6 +138,42 @@ struct BudgetHistoryPoint: Identifiable, Equatable {
     var id: Date { monthStart }
 }
 
+struct SavingsGoalSnapshot: Equatable {
+    let target: Decimal
+    let saved: Decimal
+    /// Unclamped saved / target ratio.
+    let ratio: Double
+    let remaining: Decimal
+    let isCompleted: Bool
+    /// `nil` when no target date was chosen. Zero means the target date has passed.
+    let monthsRemaining: Int?
+    let monthlyNeeded: Decimal?
+
+    var progress: Double {
+        min(max(ratio, 0), 1)
+    }
+}
+
+struct SavingsGoalSummary: Equatable {
+    let count: Int
+    let completedCount: Int
+    let totalTarget: Decimal
+    let totalSaved: Decimal
+
+    var ratio: Double {
+        guard totalTarget > 0 else { return totalSaved > 0 ? 1 : 0 }
+        return NSDecimalNumber(decimal: totalSaved / totalTarget).doubleValue
+    }
+
+    var progress: Double {
+        min(max(ratio, 0), 1)
+    }
+
+    var remaining: Decimal {
+        max(totalTarget - totalSaved, 0)
+    }
+}
+
 /// Identifies a budget scope: `nil` category is the overall monthly budget.
 struct BudgetScope: Hashable {
     let categoryID: UUID?
@@ -473,6 +509,79 @@ enum FinanceCalculator {
                 budget: overall?.amount
             )
         }
+    }
+
+    // MARK: Savings goals
+
+    static func savingsGoalSnapshot(
+        target: Decimal,
+        saved: Decimal,
+        targetDate: Date?,
+        now: Date,
+        calendar: Calendar = .current
+    ) -> SavingsGoalSnapshot {
+        let isCompleted = target > 0 && saved >= target
+        let ratio: Double
+        if target > 0 {
+            ratio = NSDecimalNumber(decimal: saved / target).doubleValue
+        } else {
+            ratio = 0
+        }
+        let remaining = max(target - saved, 0)
+
+        var monthsRemaining: Int?
+        if let targetDate {
+            let today = calendar.startOfDay(for: now)
+            let targetDay = calendar.startOfDay(for: targetDate)
+            if targetDay < today {
+                monthsRemaining = 0
+            } else {
+                let nowMonth = monthBounds(containing: now, calendar: calendar).start
+                let targetMonth = monthBounds(containing: targetDate, calendar: calendar).start
+                let diff = calendar.dateComponents([.month], from: nowMonth, to: targetMonth).month ?? 0
+                monthsRemaining = max(diff, 1)
+            }
+        }
+
+        var monthlyNeeded: Decimal?
+        if !isCompleted, target > 0, let monthsRemaining {
+            if monthsRemaining == 0 {
+                monthlyNeeded = remaining
+            } else {
+                monthlyNeeded = remaining / Decimal(monthsRemaining)
+            }
+        }
+
+        return SavingsGoalSnapshot(
+            target: target,
+            saved: saved,
+            ratio: ratio,
+            remaining: remaining,
+            isCompleted: isCompleted,
+            monthsRemaining: monthsRemaining,
+            monthlyNeeded: monthlyNeeded
+        )
+    }
+
+    static func savingsGoalSummary(_ goals: [SavingsGoal]) -> SavingsGoalSummary {
+        var totalTarget: Decimal = .zero
+        var totalSaved: Decimal = .zero
+        var completedCount = 0
+
+        for goal in goals {
+            totalTarget += goal.targetAmount
+            totalSaved += goal.savedAmount
+            if goal.targetAmount > 0, goal.savedAmount >= goal.targetAmount {
+                completedCount += 1
+            }
+        }
+
+        return SavingsGoalSummary(
+            count: goals.count,
+            completedCount: completedCount,
+            totalTarget: totalTarget,
+            totalSaved: totalSaved
+        )
     }
 
     // MARK: Spending trend

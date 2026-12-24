@@ -371,6 +371,29 @@ enum SeedData {
             context.insert(budget)
         }
 
+        // Sample savings goals. `savedAmount` is a manual planning figure and
+        // does not alter any account balance or ledger total.
+        let goalSeeds: [(name: String, target: Decimal, saved: Decimal, monthsAhead: Int?, icon: String, note: String)] = [
+            ("旅行基金", Decimal(8_000), Decimal(3_200), 5, "airplane", "计划一次长途旅行"),
+            ("应急储备金", Decimal(30_000), Decimal(12_500), nil, "shield.lefthalf.filled", "覆盖约 6 个月的基本开销"),
+            ("新电脑", Decimal(12_000), Decimal(4_800), 8, "laptopcomputer", "替换使用多年的旧电脑")
+        ]
+        for seed in goalSeeds {
+            let targetDate = seed.monthsAhead.flatMap {
+                calendar.date(byAdding: .month, value: $0, to: now)
+            }
+            let goal = SavingsGoal(
+                name: seed.name,
+                targetAmount: seed.target,
+                savedAmount: seed.saved,
+                targetDate: targetDate,
+                icon: seed.icon,
+                note: seed.note,
+                createdAt: createdAt()
+            )
+            context.insert(goal)
+        }
+
         do {
             try context.save()
         } catch {

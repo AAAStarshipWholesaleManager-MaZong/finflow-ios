@@ -17,7 +17,8 @@ final class FinanceCalculatorTests: XCTestCase {
             Transaction.self,
             Transfer.self,
             UserProfile.self,
-            Budget.self
+            Budget.self,
+            SavingsGoal.self
         ])
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         return try ModelContainer(for: schema, configurations: [configuration])
@@ -61,6 +62,7 @@ final class FinanceCalculatorTests: XCTestCase {
         let categories = try context.fetch(FetchDescriptor<FinFlow.Category>())
         let profiles = try context.fetch(FetchDescriptor<UserProfile>())
         let budgets = try context.fetch(FetchDescriptor<Budget>())
+        let goals = try context.fetch(FetchDescriptor<SavingsGoal>())
 
         XCTAssertEqual(accounts.count, 4)
         XCTAssertEqual(categories.count, 19)
@@ -68,6 +70,11 @@ final class FinanceCalculatorTests: XCTestCase {
         XCTAssertEqual(transfers.count, 1)
         XCTAssertEqual(budgets.count, 3)
         XCTAssertEqual(budgets.filter { $0.category == nil }.count, 1)
+        XCTAssertEqual(goals.count, 3)
+        let goalSummary = FinanceCalculator.savingsGoalSummary(goals)
+        XCTAssertEqual(goalSummary.totalSaved, Decimal(20_500))
+        XCTAssertEqual(goalSummary.totalTarget, Decimal(50_000))
+        XCTAssertEqual(goalSummary.completedCount, 0)
 
         let total = FinanceCalculator.totalBalance(
             accounts: accounts,
@@ -415,6 +422,83 @@ final class FinanceCalculatorTests: XCTestCase {
         XCTAssertEqual(totals[1].income, Decimal(1_000))
         XCTAssertEqual(totals[1].expense, Decimal(200))
         XCTAssertEqual(totals[1].net, Decimal(800))
+    }
+
+    // MARK: Savings goals
+
+    func testSavingsGoalSnapshotHandlesMonthlyPlanCompletionAndOverdueTargets() {
+        let calendar = utcCalendar
+        let now = makeDate(2026, 12, 15, 12, calendar: calendar)
+        let june = makeDate(2027, 6, 1, 12, calendar: calendar)
+
+        let inProgress = FinanceCalculator.savingsGoalSnapshot(
+            target: Decimal(6_000),
+            saved: Decimal(1_500),
+            targetDate: june,
+            now: now,
+            calendar: calendar
+        )
+        XCTAssertEqual(inProgress.ratio, 0.25, accuracy: 0.000_001)
+        XCTAssertEqual(inProgress.progress, 0.25, accuracy: 0.000_001)
+        XCTAssertEqual(inProgress.remaining, Decimal(4_500))
+        XCTAssertEqual(inProgress.monthsRemaining, 6)
+        XCTAssertEqual(inProgress.monthlyNeeded, Decimal(750))
+        XCTAssertFalse(inProgress.isCompleted)
+
+        let completed = FinanceCalculator.savingsGoalSnapshot(
+            target: Decimal(6_000),
+            saved: Decimal(6_000),
+            targetDate: june,
+            now: now,
+            calendar: calendar
+        )
+        XCTAssertTrue(completed.isCompleted)
+        XCTAssertNil(completed.monthlyNeeded)
+        XCTAssertEqual(completed.remaining, .zero)
+        XCTAssertEqual(completed.progress, 1)
+
+        let pastDate = makeDate(2026, 11, 1, 12, calendar: calendar)
+        let overdue = FinanceCalculator.savingsGoalSnapshot(
+            target: Decimal(1_000),
+            saved: Decimal(100),
+            targetDate: pastDate,
+            now: now,
+            calendar: calendar
+        )
+        XCTAssertEqual(overdue.monthsRemaining, 0)
+        XCTAssertEqual(overdue.monthlyNeeded, Decimal(900))
+        XCTAssertEqual(overdue.remaining, Decimal(900))
+
+        let noDate = FinanceCalculator.savingsGoalSnapshot(
+            target: Decimal(1_000),
+            saved: Decimal(100),
+            targetDate: nil,
+            now: now,
+            calendar: calendar
+        )
+        XCTAssertNil(noDate.monthlyNeeded)
+        XCTAssertNil(noDate.monthsRemaining)
+        XCTAssertEqual(noDate.remaining, Decimal(900))
+    }
+
+    func testSavingsGoalSummaryCountsCompletedGoalsAndClampsProgress() {
+        let goals = [
+            SavingsGoal(name: "A", targetAmount: Decimal(1_000), savedAmount: Decimal(1_200)),
+            SavingsGoal(name: "B", targetAmount: Decimal(2_000), savedAmount: Decimal(500))
+        ]
+        let summary = FinanceCalculator.savingsGoalSummary(goals)
+        XCTAssertEqual(summary.count, 2)
+        XCTAssertEqual(summary.completedCount, 1)
+        XCTAssertEqual(summary.totalTarget, Decimal(3_000))
+        XCTAssertEqual(summary.totalSaved, Decimal(1_700))
+        XCTAssertEqual(summary.remaining, Decimal(1_300))
+        XCTAssertEqual(summary.ratio, 1_700.0 / 3_000.0, accuracy: 0.000_001)
+        XCTAssertEqual(summary.progress, 1_700.0 / 3_000.0, accuracy: 0.000_001)
+
+        let over = [
+            SavingsGoal(name: "Over", targetAmount: Decimal(100), savedAmount: Decimal(150))
+        ]
+        XCTAssertEqual(FinanceCalculator.savingsGoalSummary(over).progress, 1)
     }
 
     // MARK: Receipt recognition parser

@@ -192,7 +192,7 @@ jobs:
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
           # Profile hub sheets: accounts, budgets and category management.
-          for SHEET in accounts budgets categories; do
+          for SHEET in accounts budgets goals categories; do
             SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=profile SIMCTL_CHILD_FINFLOW_DEBUG_PROFILE_SHEET="$SHEET" xcrun simctl launch "$UDID" com.finflow.app
             sleep 8
             capture "native-${SHEET}-light.png"
@@ -219,7 +219,7 @@ jobs:
 
           mkdir -p artifacts
           cp native-home-light.png native-home-dark.png native-add-expense-light.png native-add-filled-light.png native-add-transfer-light.png native-add-expense-dark.png native-home-spending-light.png native-home-spending-dark.png artifacts/
-          cp native-transactions-light.png native-transactions-dark.png native-transactions-calendar-light.png native-statistics-light.png native-statistics-dark.png native-statistics-drawer-light.png native-report-light.png native-profile-light.png native-profile-dark.png native-scan-light.png native-accounts-light.png native-budgets-light.png native-categories-light.png artifacts/
+          cp native-transactions-light.png native-transactions-dark.png native-transactions-calendar-light.png native-statistics-light.png native-statistics-dark.png native-statistics-drawer-light.png native-report-light.png native-profile-light.png native-profile-dark.png native-scan-light.png native-accounts-light.png native-budgets-light.png native-goals-light.png native-categories-light.png artifacts/
           ls -la artifacts
 
       - name: Record native add-expense demo on iOS Simulator
@@ -284,6 +284,7 @@ jobs:
             native-scan-light.png
             native-accounts-light.png
             native-budgets-light.png
+            native-goals-light.png
             native-categories-light.png
             native-add-flow.mp4
             ~/Library/Logs/DiagnosticReports/**
