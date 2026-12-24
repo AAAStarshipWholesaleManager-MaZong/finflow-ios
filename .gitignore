@@ -1,12 +1,16 @@
 # Xcode
 build/
 DerivedData/
+.derived-data/
 *.xcuserstate
 xcuserdata/
 *.xcresult
 
 # macOS
 .DS_Store
+
+# Remote Mac build configuration (host/user/key path, never secrets)
+scripts/remote.env.local
 
 # Local QA tooling (not part of the iOS target)
 preview/.tools/
