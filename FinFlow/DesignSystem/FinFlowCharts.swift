@@ -99,9 +99,13 @@ struct FFScrubTrendChart: View {
                 Rectangle()
                     .fill(Color.clear)
                     .contentShape(Rectangle())
-                    .gesture(
+                    .simultaneousGesture(
                         DragGesture(minimumDistance: 0)
                             .onChanged { value in
+                                // Let vertical swipes through to the enclosing
+                                // ScrollView; only horizontal drags scrub the
+                                // chart so the chart never traps page scrolling.
+                                guard abs(value.translation.width) >= abs(value.translation.height) else { return }
                                 guard let plotFrame = proxy.plotFrame else { return }
                                 let frame = geo[plotFrame]
                                 let x = value.location.x - frame.origin.x

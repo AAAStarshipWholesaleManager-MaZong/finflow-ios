@@ -263,7 +263,7 @@ struct ReceiptScannerView: View {
         .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
-    // MARK: Simulator / permission fallbacks
+    // MARK: Photo / permission fallbacks
 
     private var photoFallback: some View {
         VStack(spacing: FinFlowLayout.groupSpacing) {
@@ -275,7 +275,7 @@ struct ReceiptScannerView: View {
                 .font(FinFlowFont.title)
                 .foregroundStyle(.white)
 
-            Text("在 iPhone 上轻点背面两下即可打开这里；实时识别小票金额并填入记账。\n模拟器没有相机，请从相册选择一张小票照片。")
+            Text("在 iPhone 上轻点背面两下即可打开这里；实时识别小票金额并填入记账。\n也可以从相册选择一张小票照片。")
                 .font(FinFlowFont.caption)
                 .foregroundStyle(.white.opacity(0.68))
                 .multilineTextAlignment(.center)
