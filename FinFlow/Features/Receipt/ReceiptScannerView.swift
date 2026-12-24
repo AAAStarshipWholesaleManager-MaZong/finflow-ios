@@ -11,6 +11,8 @@ import VisionKit
 /// to recognizing a receipt photo with Vision. The result only pre-fills the
 /// existing add-entry sheet and never saves without confirmation.
 struct ReceiptScannerView: View {
+    let hostColorScheme: ColorScheme
+
     @Environment(\.dismiss) private var dismiss
 
     @State private var recognizedLines: [String] = []
@@ -53,9 +55,7 @@ struct ReceiptScannerView: View {
                 }
             }
         }
-        // The camera overlay is dark, but the add-entry sheet it presents must
-        // follow the app/system appearance like every other FinFlow form.
-        .preferredColorScheme(showAddSheet ? nil : .dark)
+        .preferredColorScheme(.dark)
         .task {
             await prepareCameraIfNeeded()
         }
@@ -73,6 +73,9 @@ struct ReceiptScannerView: View {
                     }
                 }
             )
+            // The scanner presentation is dark for the camera overlay; the
+            // form it opens still follows the app's system appearance.
+            .preferredColorScheme(hostColorScheme)
         }
     }
 

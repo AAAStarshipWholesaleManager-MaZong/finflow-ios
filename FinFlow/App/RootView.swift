@@ -9,8 +9,10 @@ struct RootView: View {
     @State private var selectedTab: AppTab = .home
     @State private var addRequest: AddRequest?
     @State private var showReceiptScanner = false
+    @State private var scannerHostColorScheme: ColorScheme = .light
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var hostColorScheme
 
     var body: some View {
         ZStack {
@@ -37,7 +39,7 @@ struct RootView: View {
             AddTransactionSheet(initialKind: request.kind)
         }
         .fullScreenCover(isPresented: $showReceiptScanner) {
-            ReceiptScannerView()
+            ReceiptScannerView(hostColorScheme: scannerHostColorScheme)
         }
         .onOpenURL { url in
             handleIncoming(url)
@@ -52,6 +54,7 @@ struct RootView: View {
             }
             if ProcessInfo.processInfo.environment["FINFLOW_DEBUG_OPEN_SCAN"] == "1" {
                 try? await Task.sleep(nanoseconds: 300_000_000)
+                scannerHostColorScheme = hostColorScheme
                 showReceiptScanner = true
                 return
             }
@@ -78,6 +81,7 @@ struct RootView: View {
 
         switch host {
         case "scan":
+            scannerHostColorScheme = hostColorScheme
             showReceiptScanner = true
         case "add":
             let kindValue = components?.queryItems?.first(where: { $0.name == "kind" })?.value
