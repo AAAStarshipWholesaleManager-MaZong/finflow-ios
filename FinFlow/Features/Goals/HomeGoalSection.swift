@@ -42,14 +42,9 @@ struct HomeGoalSection: View {
                             .foregroundStyle(FinFlowColor.textSecondary)
                             .frame(width: 22)
 
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("还没有储蓄目标")
-                                .font(FinFlowFont.label)
-                                .foregroundStyle(FinFlowColor.ink)
-                            Text("设定一个金额，开始积累")
-                                .font(FinFlowFont.caption)
-                                .foregroundStyle(FinFlowColor.textSecondary)
-                        }
+                        Text("还没有储蓄目标")
+                            .font(FinFlowFont.label)
+                            .foregroundStyle(FinFlowColor.ink)
 
                         Spacer(minLength: FinFlowLayout.tightSpacing)
 
@@ -106,7 +101,7 @@ struct HomeGoalSection: View {
                 )
 
                 HStack(alignment: .firstTextBaseline, spacing: FinFlowLayout.microSpacing) {
-                    Text("已存 \(FinFlowFormat.money(goalSnapshot.saved, masked: hideAmounts)) / \(FinFlowFormat.money(goalSnapshot.target, masked: hideAmounts))")
+                    Text(L10n.format("已存 %@ / %@", FinFlowFormat.money(goalSnapshot.saved, masked: hideAmounts), FinFlowFormat.money(goalSnapshot.target, masked: hideAmounts)))
                         .font(FinFlowFont.caption)
                         .monospacedDigit()
                         .foregroundStyle(FinFlowColor.textSecondary)
@@ -115,7 +110,7 @@ struct HomeGoalSection: View {
 
                     Spacer(minLength: FinFlowLayout.tightSpacing)
 
-                    Text(detail)
+                    Text(LocalizedStringKey(detail))
                         .font(FinFlowFont.caption)
                         .monospacedDigit()
                         .foregroundStyle(FinFlowColor.textSecondary)
@@ -140,14 +135,14 @@ struct HomeGoalSection: View {
 
     private func detailLabel(for goal: SavingsGoal, snapshot: SavingsGoalSnapshot) -> String {
         if snapshot.isCompleted {
-            return "完成"
+            return L10n.string("完成")
         }
         if let monthly = snapshot.monthlyNeeded,
            let targetDate = goal.targetDate,
            Calendar.current.startOfDay(for: targetDate) >= Calendar.current.startOfDay(for: now) {
-            return "每月约 \(FinFlowFormat.money(monthly, masked: hideAmounts))"
+            return L10n.format("每月约 %@", FinFlowFormat.money(monthly, masked: hideAmounts))
         }
-        return "还差 \(FinFlowFormat.money(snapshot.remaining, masked: hideAmounts))"
+        return L10n.format("还差 %@", FinFlowFormat.money(snapshot.remaining, masked: hideAmounts))
     }
 }
 
@@ -157,6 +152,6 @@ private extension SavingsGoalSummary {
         if completedCount == count {
             return "\(count) 个目标 · 已全部达成"
         }
-        return "已完成 \(completedCount) / \(count) · 已存 \(FinFlowFormat.money(totalSaved, masked: masked))"
+        return L10n.format("已完成 %lld / %lld · 已存 %@", completedCount, count, FinFlowFormat.money(totalSaved, masked: masked))
     }
 }

@@ -221,7 +221,7 @@ struct AccountEditorSheet: View {
             .scrollContentBackground(.hidden)
             .background(FinFlowColor.groupedBackground.ignoresSafeArea())
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(isEditing ? "编辑账户" : "新增账户")
+            .navigationTitle(LocalizedStringKey(isEditing ? "编辑账户" : "新增账户"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -304,7 +304,8 @@ struct AccountEditorSheet: View {
 
     private var nameSection: some View {
         Section("账户名称") {
-            TextField("例如：招商银行储蓄卡", text: $name)
+            TextField("", text: $name)
+                .accessibilityLabel("账户名称")
                 .font(FinFlowFont.body)
                 .foregroundStyle(FinFlowColor.ink)
                 .textInputAutocapitalization(.never)
@@ -317,7 +318,7 @@ struct AccountEditorSheet: View {
         Section("账户类型") {
             Picker("账户类型", selection: $type) {
                 ForEach(AccountType.allCases) { option in
-                    Label(option.title, systemImage: option.symbolName).tag(option)
+                    Label(LocalizedStringKey(option.title), systemImage: option.symbolName).tag(option)
                 }
             }
             .accessibilityIdentifier("account.type")
@@ -354,11 +355,7 @@ struct AccountEditorSheet: View {
                 }
             }
         } header: {
-            Text(type == .creditCard ? "当前欠款与信用额度" : "初始余额")
-        } footer: {
-            Text(type == .creditCard
-                ? "信用卡欠款填负数，例如 -1200。已用额度与待还款金额会按负债计算，不会增加总资产。"
-                : "记录第一笔账单之前的余额。之后的所有收支会自动更新当前余额。")
+            Text(LocalizedStringKey(type == .creditCard ? "当前欠款与信用额度" : "初始余额"))
         }
     }
 
@@ -390,7 +387,7 @@ struct AccountEditorSheet: View {
                 .accessibilityIdentifier("account.issuer")
 
                 if issuerID == nil {
-                    TextField("自定义机构名称（可选）", text: $customIssuerName)
+                    TextField("自定义机构", text: $customIssuerName)
                         .font(FinFlowFont.body)
                         .foregroundStyle(FinFlowColor.ink)
                         .textInputAutocapitalization(.never)
@@ -401,7 +398,7 @@ struct AccountEditorSheet: View {
                 Picker("卡组织", selection: $network) {
                     Text("未设置").tag(CardNetwork.unknown)
                     ForEach(CardNetwork.selectable) { option in
-                        Text(option.title).tag(option)
+                        Text(LocalizedStringKey(option.title)).tag(option)
                     }
                 }
                 .accessibilityIdentifier("account.network")
@@ -415,7 +412,7 @@ struct AccountEditorSheet: View {
                         .font(FinFlowFont.body)
                         .foregroundStyle(FinFlowColor.ink)
                     Spacer(minLength: 8)
-                    Text(themeID.title)
+                    Text(LocalizedStringKey(themeID.title))
                         .font(FinFlowFont.body)
                         .foregroundStyle(FinFlowColor.textSecondary)
                     Image(systemName: "chevron.right")
@@ -429,7 +426,7 @@ struct AccountEditorSheet: View {
 
             Picker("账户币种", selection: $currencyCode) {
                 ForEach(Self.currencyChoices) { option in
-                    Text("\(option.name) \(option.code)").tag(option.code)
+                    Text(verbatim: "\(L10n.string(option.name)) \(option.code)").tag(option.code)
                 }
             }
             .accessibilityIdentifier("account.currency")
@@ -448,8 +445,6 @@ struct AccountEditorSheet: View {
             }
         } header: {
             Text("卡片")
-        } footer: {
-            Text("卡组织仅在你手动选择后显示。只保存脱敏尾号，最多 4 位数字；不要填写完整卡号、有效期、CVV、PIN、网银或支付密码。银行、卡组织与电子钱包标志来自公开矢量资料，仅用于识别对应机构，商标归各自权利人所有。")
         }
     }
 
@@ -464,8 +459,8 @@ struct AccountEditorSheet: View {
     }
 
     private var aliasSection: some View {
-        Section("别名（可选）") {
-            TextField("例如：工资卡、日常小额支付", text: $note)
+        Section("别名") {
+            TextField("", text: $note)
                 .font(FinFlowFont.body)
                 .foregroundStyle(FinFlowColor.ink)
                 .accessibilityIdentifier("account.note")
@@ -481,8 +476,6 @@ struct AccountEditorSheet: View {
             }
         } header: {
             Text("连接状态")
-        } footer: {
-            Text("手动账户的余额来自本机账本。真实银行或钱包连接需要在服务端授权配置后才能使用，当前不会伪造连接。")
         }
     }
 

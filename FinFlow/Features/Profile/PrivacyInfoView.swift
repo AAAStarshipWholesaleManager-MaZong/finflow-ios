@@ -51,7 +51,7 @@ struct PrivacyInfoView: View {
 
     private func privacySection(title: String, text: String) -> some View {
         VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(FinFlowFont.strong)
                 .foregroundStyle(FinFlowColor.ink)
             Text(text)

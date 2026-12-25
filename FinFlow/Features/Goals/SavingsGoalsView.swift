@@ -68,7 +68,7 @@ struct SavingsGoalsView: View {
                                 HStack(alignment: .firstTextBaseline) {
                                     Text("进行中")
                                     Spacer()
-                                    Text("\(activeGoals.count) 个")
+                                    Text(L10n.format("%lld 个", activeGoals.count))
                                         .font(FinFlowFont.caption)
                                         .foregroundStyle(FinFlowColor.textSecondary)
                                 }
@@ -84,7 +84,7 @@ struct SavingsGoalsView: View {
                                 HStack(alignment: .firstTextBaseline) {
                                     Text("已达成")
                                     Spacer()
-                                    Text("\(completedGoals.count) 个")
+                                    Text(L10n.format("%lld 个", completedGoals.count))
                                         .font(FinFlowFont.caption)
                                         .foregroundStyle(FinFlowColor.textSecondary)
                                 }
@@ -92,10 +92,6 @@ struct SavingsGoalsView: View {
                         }
                     }
 
-                    Section {
-                        privacyFootnote
-                            .listRowBackground(Color.clear)
-                    }
                 }
                 .listStyle(.insetGrouped)
                 .scrollContentBackground(.hidden)
@@ -131,8 +127,6 @@ struct SavingsGoalsView: View {
                     }
                 }
                 Button("取消", role: .cancel) { pendingDelete = nil }
-            } message: {
-                Text("只会删除这条目标记录，不影响账单、账户和预算。")
             }
             .alert("操作失败", isPresented: Binding(
                 get: { errorMessage != nil },
@@ -158,7 +152,7 @@ struct SavingsGoalsView: View {
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
                 Spacer()
-                Text("已完成 \(summary.completedCount) / \(summary.count)")
+                Text(L10n.format("已完成 %lld / %lld", summary.completedCount, summary.count))
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
             }
@@ -170,7 +164,7 @@ struct SavingsGoalsView: View {
                 color: FinFlowColor.ink
             )
 
-            Text("目标总额 \(FinFlowFormat.money(summary.totalTarget, masked: hideAmounts))")
+            Text(L10n.format("目标总额 %@", FinFlowFormat.money(summary.totalTarget, masked: hideAmounts)))
                 .font(FinFlowFont.caption)
                 .monospacedDigit()
                 .foregroundStyle(FinFlowColor.textSecondary)
@@ -178,7 +172,7 @@ struct SavingsGoalsView: View {
             FFProgressBar(progress: summary.progress, tint: FinFlowColor.brand, height: 6)
 
             if summary.remaining > 0 {
-                Text("还差 \(FinFlowFormat.money(summary.remaining, masked: hideAmounts))")
+                Text(L10n.format("还差 %@", FinFlowFormat.money(summary.remaining, masked: hideAmounts)))
                     .font(FinFlowFont.caption)
                     .monospacedDigit()
                     .foregroundStyle(FinFlowColor.textSecondary)
@@ -194,16 +188,10 @@ struct SavingsGoalsView: View {
     }
 
     private var emptyState: some View {
-        VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
-            Text("还没有储蓄目标")
-                .font(FinFlowFont.label)
-                .foregroundStyle(FinFlowColor.ink)
-            Text("为目标设定金额和时间，把想攒的钱变成看得见的进度。")
-                .font(FinFlowFont.caption)
-                .foregroundStyle(FinFlowColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.vertical, FinFlowLayout.tightSpacing)
+        Text("还没有储蓄目标")
+            .font(FinFlowFont.label)
+            .foregroundStyle(FinFlowColor.ink)
+            .padding(.vertical, FinFlowLayout.tightSpacing)
     }
 
     // MARK: Goal rows
@@ -291,19 +279,6 @@ struct SavingsGoalsView: View {
         .accessibilityIdentifier("goals.row")
     }
 
-    private var privacyFootnote: some View {
-        HStack(spacing: FinFlowLayout.tightSpacing) {
-            Image(systemName: "lock")
-                .font(.system(size: 11, weight: .regular))
-            Text("目标金额只保存在本机，不会移动账户资金，也不连接银行。")
-                .font(FinFlowFont.caption)
-        }
-        .foregroundStyle(FinFlowColor.textTertiary)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, FinFlowLayout.tightSpacing)
-        .accessibilityElement(children: .combine)
-    }
-
     private var addButton: some View {
         Button {
             FinFlowHaptics.selection()
@@ -334,27 +309,27 @@ struct SavingsGoalsView: View {
 
     private func subtitle(for goal: SavingsGoal, snapshot: SavingsGoalSnapshot) -> String {
         if snapshot.isCompleted {
-            return "已达成目标"
+            return L10n.string("已达成目标")
         }
         guard let targetDate = goal.targetDate else {
-            return "未设目标日期"
+            return L10n.string("未设目标日期")
         }
         if calendar.startOfDay(for: targetDate) < calendar.startOfDay(for: now) {
-            return "已到期 · \(FinFlowFormat.monthYearTitle(targetDate, calendar: calendar))"
+            return L10n.format("已到期 · %@", FinFlowFormat.monthYearTitle(targetDate, calendar: calendar))
         }
-        return "目标日期 \(FinFlowFormat.monthYearTitle(targetDate, calendar: calendar))"
+        return L10n.format("目标日期 %@", FinFlowFormat.monthYearTitle(targetDate, calendar: calendar))
     }
 
     private func monthlyLabel(for goal: SavingsGoal, snapshot: SavingsGoalSnapshot) -> String {
         if snapshot.isCompleted {
-            return "完成"
+            return L10n.string("完成")
         }
         if let monthly = snapshot.monthlyNeeded,
            let targetDate = goal.targetDate,
            calendar.startOfDay(for: targetDate) >= calendar.startOfDay(for: now) {
-            return "每月约 \(FinFlowFormat.money(monthly, masked: hideAmounts))"
+            return L10n.format("每月约 %@", FinFlowFormat.money(monthly, masked: hideAmounts))
         }
-        return "还差 \(FinFlowFormat.money(snapshot.remaining, masked: hideAmounts))"
+        return L10n.format("还差 %@", FinFlowFormat.money(snapshot.remaining, masked: hideAmounts))
     }
 
     // MARK: Actions
@@ -479,7 +454,7 @@ private struct SavingsGoalEditorSheet: View {
                         Text("¥")
                             .font(.system(size: 17, weight: .medium))
                             .foregroundStyle(FinFlowColor.textSecondary)
-                        TextField("已存金额（可留空）", text: $savedText)
+                        TextField("已存金额", text: $savedText)
                             .font(FinFlowFont.label)
                             .monospacedDigit()
                             .foregroundStyle(FinFlowColor.ink)
@@ -490,8 +465,6 @@ private struct SavingsGoalEditorSheet: View {
                     }
                 } header: {
                     Text("金额")
-                } footer: {
-                    Text("已存金额是手动记录的规划数字，不会改变账户余额或账单。")
                 }
 
                 Section {
@@ -503,14 +476,10 @@ private struct SavingsGoalEditorSheet: View {
                     }
                 } header: {
                     Text("时间")
-                } footer: {
-                    Text(hasTargetDate
-                        ? "会按剩余月份估算每月需要存下的金额。"
-                        : "不设日期也可以，进度仍会按已存金额计算。")
                 }
 
                 Section("备注") {
-                    TextField("可选", text: $note, axis: .vertical)
+                    TextField("", text: $note, axis: .vertical)
                         .lineLimit(1...4)
                         .accessibilityIdentifier("goal.note")
                 }
@@ -526,7 +495,7 @@ private struct SavingsGoalEditorSheet: View {
             .scrollContentBackground(.hidden)
             .background(FinFlowColor.groupedBackground.ignoresSafeArea())
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(isEditing ? "编辑目标" : "新建目标")
+            .navigationTitle(LocalizedStringKey(isEditing ? "编辑目标" : "新建目标"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

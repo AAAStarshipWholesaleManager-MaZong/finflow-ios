@@ -19,7 +19,6 @@ struct MonthlyReportSheet: View {
             VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
                 FinFlowSheetHeader(
                     title: "月度报告",
-                    subtitle: "\(FinFlowFormat.monthYearTitle(monthAnchor, calendar: calendar)) · 基于本机真实账单",
                     closeAccessibilityLabel: "关闭月度报告",
                     onClose: { dismiss() }
                 )
@@ -28,7 +27,6 @@ struct MonthlyReportSheet: View {
                 categorySection
                 topExpensesSection
                 budgetSection
-                privacyFootnote
             }
             .padding(.horizontal, FinFlowLayout.pageHorizontal)
             .padding(.top, FinFlowSpacing.lg)
@@ -53,7 +51,7 @@ struct MonthlyReportSheet: View {
 
         return VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
             HStack(alignment: .firstTextBaseline) {
-                Text("\(FinFlowFormat.monthTitle(monthAnchor, calendar: calendar))支出")
+                Text(L10n.format("%@支出", FinFlowFormat.monthTitle(monthAnchor, calendar: calendar)))
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
                 Spacer()
@@ -71,8 +69,8 @@ struct MonthlyReportSheet: View {
 
             Text(
                 previous.expense > 0
-                    ? "较上月支出 \(delta >= 0 ? "+" : "−")\(FinFlowFormat.money(abs(delta)))"
-                    : "上月没有支出记录"
+                    ? L10n.format("较上月支出 %@", (delta >= 0 ? "+" : "−") + FinFlowFormat.money(abs(delta)))
+                    : L10n.string("上月没有支出记录")
             )
             .font(FinFlowFont.caption)
             .monospacedDigit()
@@ -97,9 +95,6 @@ struct MonthlyReportSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            Text("本月共记录 \(summary.transactionCount) 笔收支")
-                .font(FinFlowFont.caption)
-                .foregroundStyle(FinFlowColor.textTertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
@@ -108,7 +103,7 @@ struct MonthlyReportSheet: View {
 
     private func heroMetric(label: String, amount: Decimal, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
             MoneyText(amount: amount, sign: .none, font: FinFlowFont.strong, color: tint)
@@ -134,12 +129,7 @@ struct MonthlyReportSheet: View {
                 .foregroundStyle(FinFlowColor.ink)
 
             if breakdown.isEmpty {
-                Text("这个月还没有支出记录。")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
-                    .padding(FinFlowLayout.groupSpacing)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .ffInputCard()
+                EmptyView()
             } else {
                 let items = Array(breakdown.prefix(8))
                 VStack(spacing: FinFlowLayout.groupSpacing) {
@@ -205,12 +195,7 @@ struct MonthlyReportSheet: View {
                 .foregroundStyle(FinFlowColor.ink)
 
             if largest.isEmpty {
-                Text("这个月还没有支出记录。")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
-                    .padding(FinFlowLayout.groupSpacing)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .ffInputCard()
+                EmptyView()
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(largest), id: \.id) { transaction in
@@ -260,7 +245,7 @@ struct MonthlyReportSheet: View {
                         Spacer()
                         budgetStatusChip(snapshot.status)
                     }
-                    Text("已用 \(FinFlowFormat.money(snapshot.spent)) / \(FinFlowFormat.money(snapshot.limit))")
+                    Text(L10n.format("已用 %@ / %@", FinFlowFormat.money(snapshot.spent), FinFlowFormat.money(snapshot.limit)))
                         .font(FinFlowFont.caption)
                         .monospacedDigit()
                         .foregroundStyle(FinFlowColor.textSecondary)
@@ -275,20 +260,15 @@ struct MonthlyReportSheet: View {
                     }
                     .frame(height: 9)
                     Text(snapshot.remaining >= 0
-                        ? "剩余 \(FinFlowFormat.money(snapshot.remaining))"
-                        : "超支 \(FinFlowFormat.money(-snapshot.remaining))")
+                        ? L10n.format("剩余 %@", FinFlowFormat.money(snapshot.remaining))
+                        : L10n.format("超支 %@", FinFlowFormat.money(-snapshot.remaining)))
                         .font(FinFlowFont.caption)
                         .foregroundStyle(snapshot.remaining >= 0 ? FinFlowColor.textSecondary : FinFlowColor.expense)
                 }
                 .padding(FinFlowLayout.groupSpacing)
                 .ffInputCard()
             } else {
-                Text("这个月没有生效的总预算。")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
-                    .padding(FinFlowLayout.groupSpacing)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .ffInputCard()
+                EmptyView()
             }
 
             if !categoryBudgets.isEmpty {
@@ -338,7 +318,7 @@ struct MonthlyReportSheet: View {
     }
 
     private func budgetStatusChip(_ status: BudgetStatus) -> some View {
-        Text(status.title)
+        Text(LocalizedStringKey(status.title))
             .font(FinFlowFont.caption)
             .fontWeight(.semibold)
             .foregroundStyle(budgetTint(status))
@@ -353,19 +333,6 @@ struct MonthlyReportSheet: View {
         case .nearLimit: FinFlowColor.warning
         case .exceeded: FinFlowColor.expense
         }
-    }
-
-    private var privacyFootnote: some View {
-        HStack(spacing: FinFlowLayout.tightSpacing) {
-            Image(systemName: "lock.fill")
-                .font(.system(size: 9, weight: .semibold))
-            Text("报告完全由本机账单生成，不会上传任何数据。")
-                .font(FinFlowFont.caption)
-        }
-        .foregroundStyle(FinFlowColor.textTertiary)
-        .frame(maxWidth: .infinity)
-        .padding(.top, FinFlowSpacing.xs)
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: Derived data

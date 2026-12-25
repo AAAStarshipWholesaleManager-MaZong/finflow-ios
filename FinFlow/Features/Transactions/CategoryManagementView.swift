@@ -51,8 +51,6 @@ struct CategoryManagementView: View {
                     }
                 }
                 Button("取消", role: .cancel) { pendingDelete = nil }
-            } message: {
-                Text("使用该分类的账单会变成“未分类”，账单本身不会被删除。")
             }
             .alert("操作失败", isPresented: Binding(
                 get: { errorMessage != nil },
@@ -72,7 +70,7 @@ struct CategoryManagementView: View {
                 categoryRow(category)
             }
         } header: {
-            Text("\(kind.title)分类")
+            Text(L10n.format("%@分类", L10n.string(kind.title)))
                 .font(FinFlowFont.caption)
         }
     }
@@ -204,7 +202,8 @@ private struct CategoryEditorSheet: View {
         NavigationStack {
             Form {
                 Section("名称") {
-                    TextField("分类名称", text: $name)
+                    TextField("", text: $name)
+                        .accessibilityLabel("名称")
                         .font(FinFlowFont.body)
                         .foregroundStyle(FinFlowColor.ink)
                 }
@@ -213,7 +212,7 @@ private struct CategoryEditorSheet: View {
                     Section("类型") {
                         Picker("类型", selection: $kind) {
                             ForEach([TransactionKind.expense, .income]) { option in
-                                Text(option.title).tag(option)
+                                Text(LocalizedStringKey(option.title)).tag(option)
                             }
                         }
                         .pickerStyle(.segmented)
@@ -286,7 +285,7 @@ private struct CategoryEditorSheet: View {
             }
             .scrollContentBackground(.hidden)
             .background(FinFlowColor.groupedBackground.ignoresSafeArea())
-            .navigationTitle(isEditing ? "编辑分类" : "新增分类")
+            .navigationTitle(LocalizedStringKey(isEditing ? "编辑分类" : "新增分类"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

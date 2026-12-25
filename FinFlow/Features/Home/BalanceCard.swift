@@ -486,7 +486,7 @@ struct HomeAssetCardFace: View {
             Spacer(minLength: 8)
 
             HStack(spacing: 4) {
-                Text("\(snapshot.accountCount) 个账户")
+                Text(L10n.format("%lld 个账户", snapshot.accountCount))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
@@ -549,7 +549,7 @@ struct HomeAssetCardFace: View {
 
     private func metric(title: String, amount: Decimal, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(.system(.caption2, design: .default, weight: .medium))
                 .foregroundStyle(FinFlowColor.heroCardSecondary)
             MoneyText(
@@ -750,9 +750,9 @@ struct HomeSpendingCardFace: View {
     }
 
     private var deltaLabel: String {
-        if expenseDelta > 0 { return "比上月多" }
-        if expenseDelta < 0 { return "比上月少" }
-        return "与上月持平"
+        if expenseDelta > 0 { return L10n.string("比上月多") }
+        if expenseDelta < 0 { return L10n.string("比上月少") }
+        return L10n.string("与上月持平")
     }
 
     private var metricsRow: some View {
@@ -787,7 +787,7 @@ struct HomeSpendingCardFace: View {
 
     private func metric(title: String, amount: Decimal, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(.system(.caption2, design: .default, weight: .medium))
                 .foregroundStyle(FinFlowColor.heroCardSecondary)
             MoneyText(
@@ -957,11 +957,11 @@ struct HomeAssetCardSection: View {
     ) -> some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
                 if let detail {
-                    Text(detail)
+                    Text(LocalizedStringKey(detail))
                         .font(FinFlowFont.caption)
                         .foregroundStyle(FinFlowColor.textTertiary)
                         .lineLimit(1)
@@ -1032,18 +1032,18 @@ struct HomeAssetCardSection: View {
     }
 
     private var expenseChangeLabel: String {
-        guard snapshot.previousMonthExpense > 0 else { return "上月没有支出记录" }
+        guard snapshot.previousMonthExpense > 0 else { return L10n.string("上月没有支出记录") }
         let delta = snapshot.monthExpense - snapshot.previousMonthExpense
-        if delta > 0 { return "比上月多 \(FinFlowFormat.money(delta, masked: hideAmounts))" }
-        if delta < 0 { return "比上月少 \(FinFlowFormat.money(-delta, masked: hideAmounts))" }
-        return "与上月持平"
+        if delta > 0 { return L10n.format("比上月多 %@", FinFlowFormat.money(delta, masked: hideAmounts)) }
+        if delta < 0 { return L10n.format("比上月少 %@", FinFlowFormat.money(-delta, masked: hideAmounts)) }
+        return L10n.string("与上月持平")
     }
 
     private var netChangeLabel: String {
         let delta = snapshot.monthNet - snapshot.previousMonthNet
-        if delta > 0 { return "比上月增加 \(FinFlowFormat.money(delta, masked: hideAmounts))" }
-        if delta < 0 { return "比上月减少 \(FinFlowFormat.money(-delta, masked: hideAmounts))" }
-        return "与上月持平"
+        if delta > 0 { return L10n.format("比上月增加 %@", FinFlowFormat.money(delta, masked: hideAmounts)) }
+        if delta < 0 { return L10n.format("比上月减少 %@", FinFlowFormat.money(-delta, masked: hideAmounts)) }
+        return L10n.string("与上月持平")
     }
 
     /// A short-distance drag lets the card tilt and slide its refraction with

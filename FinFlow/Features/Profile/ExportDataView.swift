@@ -21,7 +21,6 @@ struct ExportDataView: View {
             VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
                 FinFlowSheetHeader(
                     title: "导出数据",
-                    subtitle: "导出一份本机账本备份，便于你自己保存或迁移。",
                     closeAccessibilityLabel: "关闭数据导出",
                     onClose: { dismiss() }
                 )
@@ -71,7 +70,7 @@ struct ExportDataView: View {
                         } else {
                             Image(systemName: "doc.badge.arrow.up")
                         }
-                        Text(isExporting ? "正在生成…" : "生成导出文件")
+                        Text(LocalizedStringKey(isExporting ? "正在生成…" : "生成导出文件"))
                     }
                     .font(FinFlowFont.strong)
                     .foregroundStyle(FinFlowColor.onBrand)
@@ -90,10 +89,6 @@ struct ExportDataView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                Text("导出为 JSON 备份，包含账户、账单、转账、分类、预算和储蓄目标。账户尾号与备注会原样包含在文件中，请妥善保管。当前版本仅支持导出，导入/恢复功能尚未启用。")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, FinFlowLayout.pageHorizontal)
             .padding(.top, FinFlowSpacing.lg)
@@ -108,7 +103,7 @@ struct ExportDataView: View {
 
     private func exportMetric(title: String, value: String) -> some View {
         HStack {
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(FinFlowFont.body)
                 .foregroundStyle(FinFlowColor.textSecondary)
             Spacer()

@@ -21,17 +21,9 @@ struct FinFlowSheetHeader: View {
     var body: some View {
         HStack(alignment: .top, spacing: FinFlowLayout.groupSpacing) {
             VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(FinFlowFont.title)
                     .foregroundStyle(FinFlowColor.ink)
-
-                if let subtitle {
-                    Text(subtitle)
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textSecondary)
-                        .lineSpacing(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
             }
 
             Spacer(minLength: 8)

@@ -117,9 +117,6 @@ struct StatisticsView: View {
             insightDrawer
                 .id("statistics.insightSection")
                 .ffStaggeredAppear(6)
-
-            privacyFootnote
-                .ffStaggeredAppear(7)
         }
     }
 
@@ -190,7 +187,7 @@ struct StatisticsView: View {
 
         return VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
             HStack(alignment: .firstTextBaseline) {
-                Text("\(FinFlowFormat.monthTitle(anchorMonth, calendar: calendar))支出")
+                Text(L10n.format("%@支出", FinFlowFormat.monthTitle(anchorMonth, calendar: calendar)))
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
 
@@ -223,7 +220,7 @@ struct StatisticsView: View {
 
                 Spacer(minLength: FinFlowLayout.tightSpacing)
 
-                Text("储蓄率 \(summary.income > 0 ? FinFlowFormat.percent(summary.savingsRate) : "—")")
+                Text(L10n.format("储蓄率 %@", summary.income > 0 ? FinFlowFormat.percent(summary.savingsRate) : "—"))
                     .font(FinFlowFont.caption)
                     .monospacedDigit()
                     .foregroundStyle(FinFlowColor.textSecondary)
@@ -259,7 +256,7 @@ struct StatisticsView: View {
 
     private func summaryMetric(label: String, amount: Decimal, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
             MoneyText(amount: amount, sign: .none, font: FinFlowFont.strong, color: tint)
@@ -277,10 +274,10 @@ struct StatisticsView: View {
     /// Spending less than last month is a positive signal, so the phrasing is
     /// "比上月少 ¥…" rather than a negative amount that reads like a loss.
     private func momExpenseLabel(delta: Decimal, previousExpense: Decimal) -> String {
-        guard previousExpense > 0 else { return "上月没有支出记录" }
-        if delta > 0 { return "比上月多 \(FinFlowFormat.money(delta))" }
-        if delta < 0 { return "比上月少 \(FinFlowFormat.money(-delta))" }
-        return "与上月持平"
+        guard previousExpense > 0 else { return L10n.string("上月没有支出记录") }
+        if delta > 0 { return L10n.format("比上月多 %@", FinFlowFormat.money(delta)) }
+        if delta < 0 { return L10n.format("比上月少 %@", FinFlowFormat.money(-delta)) }
+        return L10n.string("与上月持平")
     }
 
     private func momExpenseTint(delta: Decimal, previousExpense: Decimal) -> Color {
@@ -318,9 +315,6 @@ struct StatisticsView: View {
                     Text("这个月还没有支出记录")
                         .font(FinFlowFont.caption)
                         .foregroundStyle(FinFlowColor.textSecondary)
-                    Text("记录支出后，这里会按分类展示占比。")
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textTertiary)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, FinFlowSpacing.lg)
@@ -442,7 +436,7 @@ struct StatisticsView: View {
                 AxisMarks { value in
                     AxisValueLabel {
                         if let label = value.as(String.self) {
-                            Text(label)
+                            Text(LocalizedStringKey(label))
                                 .font(FinFlowFont.micro)
                                 .foregroundStyle(FinFlowColor.textTertiary)
                         }
@@ -465,7 +459,7 @@ struct StatisticsView: View {
     private func legendDot(color: Color, label: String) -> some View {
         HStack(spacing: FinFlowLayout.microSpacing) {
             Circle().fill(color).frame(width: 7, height: 7)
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
         }
@@ -524,12 +518,9 @@ struct StatisticsView: View {
 
                     HStack(alignment: .center) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("\(FinFlowFormat.monthTitle(anchorMonth, calendar: calendar))财务洞察")
+                            Text(L10n.format("%@财务洞察", FinFlowFormat.monthTitle(anchorMonth, calendar: calendar)))
                                 .font(FinFlowFont.label)
                                 .foregroundStyle(FinFlowColor.ink)
-                            Text(drawerExpanded ? "点按或向下拖动收起" : "点按或向上拖动展开全部")
-                                .font(FinFlowFont.caption)
-                                .foregroundStyle(FinFlowColor.textSecondary)
                         }
                         Spacer(minLength: FinFlowLayout.tightSpacing)
                         Image(systemName: drawerExpanded ? "chevron.down" : "chevron.up")
@@ -572,10 +563,10 @@ struct StatisticsView: View {
                 .frame(width: 24, height: 24)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(row.title)
+                Text(LocalizedStringKey(row.title))
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
-                Text(row.detail)
+                Text(LocalizedStringKey(row.detail))
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textTertiary)
                     .lineLimit(1)
@@ -584,7 +575,7 @@ struct StatisticsView: View {
 
             Spacer(minLength: FinFlowLayout.tightSpacing)
 
-            Text(row.value)
+            Text(LocalizedStringKey(row.value))
                 .font(FinFlowFont.strong)
                 .monospacedDigit()
                 .foregroundStyle(FinFlowColor.ink)
@@ -596,30 +587,10 @@ struct StatisticsView: View {
 
     // MARK: Shared header/footer
 
-    private func sectionHeader(title: String, subtitle: String?) -> some View {
-        VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-            Text(title)
-                .font(FinFlowFont.title)
-                .foregroundStyle(FinFlowColor.ink)
-            if let subtitle {
-                Text(subtitle)
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
-            }
-        }
-    }
-
-    private var privacyFootnote: some View {
-        HStack(spacing: FinFlowLayout.tightSpacing) {
-            Image(systemName: "lock.fill")
-                .font(.system(size: 9, weight: .semibold))
-            Text("统计由本机真实账单实时计算 · 不读取银行或支付平台数据")
-                .font(FinFlowFont.caption)
-        }
-        .foregroundStyle(FinFlowColor.textTertiary)
-        .frame(maxWidth: .infinity)
-        .padding(.top, FinFlowSpacing.xs)
-        .accessibilityElement(children: .combine)
+    private func sectionHeader(title: String, subtitle: String? = nil) -> some View {
+        Text(LocalizedStringKey(title))
+            .font(FinFlowFont.title)
+            .foregroundStyle(FinFlowColor.ink)
     }
 
     // MARK: Derived data
@@ -748,7 +719,7 @@ struct StatisticsView: View {
                     symbol: top.icon,
                     title: "最大支出类别",
                     value: top.name,
-                    detail: "\(FinFlowFormat.money(top.amount)) · 占本月支出 \(FinFlowFormat.percent(top.share, fractionDigits: 0))",
+                    detail: L10n.format("%@ · 占本月支出 %@", FinFlowFormat.money(top.amount), FinFlowFormat.percent(top.share, fractionDigits: 0)),
                     tint: FinFlowColor.chartColor(at: 0)
                 )
             )
@@ -793,7 +764,7 @@ struct StatisticsView: View {
                 symbol: "calendar",
                 title: "日均支出",
                 value: FinFlowFormat.money(average),
-                detail: "按 \(dayCount) 天计算",
+                detail: L10n.format("按 %lld 天计算", dayCount),
                 tint: FinFlowColor.brandInk
             )
         )
@@ -812,7 +783,7 @@ struct StatisticsView: View {
                 symbol: "arrow.left.arrow.right",
                 title: "较上月支出",
                 value: deltaText,
-                detail: "上月支出 \(FinFlowFormat.money(previous.expense))",
+                detail: L10n.format("上月支出 %@", FinFlowFormat.money(previous.expense)),
                 tint: delta > 0 ? FinFlowColor.expense : FinFlowColor.income
             )
         )
@@ -831,8 +802,8 @@ struct StatisticsView: View {
                     title: "总预算",
                     value: snapshot.status.title,
                     detail: snapshot.remaining >= 0
-                        ? "剩余 \(FinFlowFormat.money(snapshot.remaining))"
-                        : "超支 \(FinFlowFormat.money(-snapshot.remaining))",
+                        ? L10n.format("剩余 %@", FinFlowFormat.money(snapshot.remaining))
+                        : L10n.format("超支 %@", FinFlowFormat.money(-snapshot.remaining)),
                     tint: snapshot.status == .onTrack
                         ? FinFlowColor.brand
                         : (snapshot.status == .nearLimit ? FinFlowColor.warning : FinFlowColor.expense)

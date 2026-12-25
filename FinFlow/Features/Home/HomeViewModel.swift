@@ -193,8 +193,8 @@ struct HomeViewModel {
                 PulseItem(
                     kind: .spending,
                     symbol: isDown ? "arrow.down.right.circle.fill" : "arrow.up.right.circle.fill",
-                    title: isDown ? "支出较上月下降" : "支出较上月上升",
-                    detail: "本月支出 \(formatted(current.expense))，较上月\(isDown ? "减少" : "增加") \(FinFlowFormat.percent(abs(changePercent) / 100))。",
+                    title: isDown ? L10n.string("支出较上月下降") : L10n.string("支出较上月上升"),
+                    detail: L10n.format("本月支出 %@，较上月%@ %@。", formatted(current.expense), isDown ? L10n.string("减少") : L10n.string("增加"), FinFlowFormat.percent(abs(changePercent) / 100)),
                     tone: isDown ? .positive : .caution
                 )
             )
@@ -204,13 +204,13 @@ struct HomeViewModel {
         if current.income > 0 {
             let rate = masked ? "•••" : FinFlowFormat.percent(current.savingsRate)
             let detail = masked
-                ? "收入与净结余金额已隐藏。"
-                : "本月收入 \(formatted(current.income))，净结余 \(formatted(current.net))。"
+                ? L10n.string("收入与净结余金额已隐藏。")
+                : L10n.format("本月收入 %@，净结余 %@。", formatted(current.income), formatted(current.net))
             items.append(
                 PulseItem(
                     kind: .savings,
                     symbol: current.savingsRate >= 0.2 ? "leaf.fill" : "chart.bar.fill",
-                    title: "储蓄率 \(rate)",
+                    title: L10n.format("储蓄率 %@", rate),
                     detail: detail,
                     tone: current.net >= 0 ? .positive : .caution
                 )
@@ -221,7 +221,7 @@ struct HomeViewModel {
                     kind: .savings,
                     symbol: "chart.bar.fill",
                     title: "本月还没有收入记录",
-                    detail: "记录收入后，这里会按真实数据计算储蓄率。",
+                    detail: L10n.string("记录收入后，这里会按真实数据计算储蓄率。"),
                     tone: .neutral
                 )
             )
@@ -246,8 +246,8 @@ struct HomeViewModel {
                 PulseItem(
                     kind: .topCategory,
                     symbol: "chart.pie.fill",
-                    title: "\(top.key)是本月最大支出类别",
-                    detail: "共 \(formatted(top.value))，占本月支出的 \(shareText)。",
+                    title: L10n.format("%@是本月最大支出类别", top.key),
+                    detail: L10n.format("共 %@，占本月支出的 %@。", formatted(top.value), shareText),
                     tone: .neutral
                 )
             )

@@ -61,10 +61,7 @@ struct BudgetsView: View {
 
                     Section {
                         if categoryBudgets.isEmpty {
-                            Text("还没有分类预算。可以为餐饮、购物等单独设定上限。")
-                                .font(FinFlowFont.caption)
-                                .foregroundStyle(FinFlowColor.textSecondary)
-                                .padding(.vertical, FinFlowLayout.tightSpacing)
+                            EmptyView()
                         } else {
                             ForEach(categoryBudgets) { budget in
                                 categoryBudgetRow(budget, bounds: monthBounds)
@@ -96,13 +93,6 @@ struct BudgetsView: View {
                         historySection
                     } header: {
                         Text("近 6 个月")
-                    } footer: {
-                        Text("柱形为实际支出，虚线为当月生效的总预算。")
-                    }
-
-                    Section {
-                        privacyFootnote
-                            .listRowBackground(Color.clear)
                     }
                 }
                 .listStyle(.insetGrouped)
@@ -139,8 +129,6 @@ struct BudgetsView: View {
                     }
                 }
                 Button("取消", role: .cancel) { pendingDelete = nil }
-            } message: {
-                Text("删除后不再追踪该预算，历史账单不会受影响。")
             }
             .alert("操作失败", isPresented: Binding(
                 get: { errorMessage != nil },
@@ -227,7 +215,7 @@ struct BudgetsView: View {
                         .font(FinFlowFont.caption)
                         .foregroundStyle(FinFlowColor.textSecondary)
                     Spacer()
-                    Text(snapshot.status.title)
+                    Text(LocalizedStringKey(snapshot.status.title))
                         .font(FinFlowFont.caption)
                         .foregroundStyle(statusTint(snapshot.status))
                         .accessibilityLabel("预算状态：\(snapshot.status.title)")
@@ -244,18 +232,18 @@ struct BudgetsView: View {
                 FFProgressBar(progress: snapshot.progress, tint: statusTint(snapshot.status), height: 6)
 
                 HStack(alignment: .firstTextBaseline) {
-                    Text("预算 \(FinFlowFormat.money(snapshot.limit))")
+                    Text(L10n.format("预算 %@", FinFlowFormat.money(snapshot.limit)))
                     Spacer()
                     Text(snapshot.remaining >= 0
-                        ? "剩余 \(FinFlowFormat.money(snapshot.remaining))"
-                        : "超支 \(FinFlowFormat.money(-snapshot.remaining))")
+                        ? L10n.format("剩余 %@", FinFlowFormat.money(snapshot.remaining))
+                        : L10n.format("超支 %@", FinFlowFormat.money(-snapshot.remaining)))
                         .foregroundStyle(snapshot.remaining >= 0 ? FinFlowColor.textSecondary : FinFlowColor.expense)
                 }
                 .font(FinFlowFont.caption)
                 .monospacedDigit()
                 .foregroundStyle(FinFlowColor.textSecondary)
 
-                Text("已使用 \(FinFlowFormat.percent(max(snapshot.ratio, 0), fractionDigits: 0))")
+                Text(L10n.format("已使用 %@", FinFlowFormat.percent(max(snapshot.ratio, 0), fractionDigits: 0)))
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
             }
@@ -267,10 +255,6 @@ struct BudgetsView: View {
                 Text("还没有总预算")
                     .font(FinFlowFont.label)
                     .foregroundStyle(FinFlowColor.ink)
-                Text("设定每月总支出上限后，接近或超过上限时会在这里提示。")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
                 Button("设置总预算") {
                     FinFlowHaptics.selection()
                     editorTarget = .new
@@ -314,7 +298,7 @@ struct BudgetsView: View {
                         Text(category?.name ?? "已删除的分类")
                             .font(FinFlowFont.label)
                             .foregroundStyle(FinFlowColor.ink)
-                        Text("已用 \(FinFlowFormat.money(snapshot.spent)) / \(FinFlowFormat.money(snapshot.limit))")
+                        Text(L10n.format("已用 %@ / %@", FinFlowFormat.money(snapshot.spent), FinFlowFormat.money(snapshot.limit)))
                             .font(FinFlowFont.caption)
                             .monospacedDigit()
                             .foregroundStyle(FinFlowColor.textSecondary)
@@ -324,7 +308,7 @@ struct BudgetsView: View {
 
                     Spacer(minLength: FinFlowLayout.tightSpacing)
 
-                    Text(snapshot.status.title)
+                    Text(LocalizedStringKey(snapshot.status.title))
                         .font(FinFlowFont.caption)
                         .foregroundStyle(statusTint(snapshot.status))
                 }
@@ -332,11 +316,11 @@ struct BudgetsView: View {
                 FFProgressBar(progress: snapshot.progress, tint: statusTint(snapshot.status))
 
                 HStack(alignment: .firstTextBaseline) {
-                    Text("已使用 \(FinFlowFormat.percent(max(snapshot.ratio, 0), fractionDigits: 0))")
+                    Text(L10n.format("已使用 %@", FinFlowFormat.percent(max(snapshot.ratio, 0), fractionDigits: 0)))
                     Spacer()
                     Text(snapshot.remaining >= 0
-                        ? "剩余 \(FinFlowFormat.money(snapshot.remaining))"
-                        : "超支 \(FinFlowFormat.money(-snapshot.remaining))")
+                        ? L10n.format("剩余 %@", FinFlowFormat.money(snapshot.remaining))
+                        : L10n.format("超支 %@", FinFlowFormat.money(-snapshot.remaining)))
                         .foregroundStyle(snapshot.remaining >= 0 ? FinFlowColor.textSecondary : FinFlowColor.expense)
                 }
                 .font(FinFlowFont.caption)
@@ -385,7 +369,7 @@ struct BudgetsView: View {
                 AxisMarks { value in
                     AxisValueLabel {
                         if let label = value.as(String.self) {
-                            Text(label)
+                            Text(LocalizedStringKey(label))
                                 .font(FinFlowFont.micro)
                                 .foregroundStyle(FinFlowColor.textTertiary)
                         }
@@ -396,11 +380,7 @@ struct BudgetsView: View {
             .frame(height: 140)
             .accessibilityLabel("近 6 个月预算与支出对比图")
         } else {
-            Text("还没有生效的总预算。设置后这里会显示每月支出与预算的对比。")
-                .font(FinFlowFont.caption)
-                .foregroundStyle(FinFlowColor.textSecondary)
-                .lineSpacing(2)
-                .fixedSize(horizontal: false, vertical: true)
+            EmptyView()
         }
 
         if !history.isEmpty {
@@ -430,7 +410,7 @@ struct BudgetsView: View {
         }
 
         return HStack(alignment: .firstTextBaseline, spacing: FinFlowLayout.groupSpacing) {
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
                 .frame(width: 86, alignment: .leading)
@@ -603,10 +583,6 @@ private struct BudgetEditorSheet: View {
                     }
                 } header: {
                     Text("预算范围")
-                } footer: {
-                    Text(isEditing
-                        ? "范围在创建后不可更改。"
-                        : "预算从 \(FinFlowFormat.monthYearTitle(targetMonthStart, calendar: calendar)) 起生效，之后每月沿用。")
                 }
 
                 Section {
@@ -625,10 +601,6 @@ private struct BudgetEditorSheet: View {
                     }
                 } header: {
                     Text("每月上限")
-                } footer: {
-                    Text(isEditing
-                        ? "修改金额会立即影响该预算的进度与历史。"
-                        : "预算从 \(FinFlowFormat.monthYearTitle(targetMonthStart, calendar: calendar)) 起生效。")
                 }
 
                 if let errorMessage {
@@ -641,7 +613,7 @@ private struct BudgetEditorSheet: View {
             }
             .scrollContentBackground(.hidden)
             .background(FinFlowColor.groupedBackground.ignoresSafeArea())
-            .navigationTitle(isEditing ? "编辑预算" : "设置预算")
+            .navigationTitle(LocalizedStringKey(isEditing ? "编辑预算" : "设置预算"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

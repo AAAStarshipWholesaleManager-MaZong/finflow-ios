@@ -72,10 +72,6 @@ struct RecentTransactionsSection: View {
             Text("还没有账单")
                 .font(FinFlowFont.label)
                 .foregroundStyle(FinFlowColor.ink)
-            Text("点击下方 + 记录第一笔收支。")
-                .font(FinFlowFont.caption)
-                .foregroundStyle(FinFlowColor.textSecondary)
-                .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, FinFlowLayout.moduleSpacing)

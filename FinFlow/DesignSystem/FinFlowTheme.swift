@@ -330,11 +330,23 @@ enum L10n {
         if languageCode == "zh-Hans" {
             return key
         }
-        guard let path = Bundle.main.path(forResource: languageCode, ofType: "lproj"),
-              let bundle = Bundle(path: path) else {
-            return key
+        if let path = Bundle.main.path(forResource: languageCode, ofType: "lproj"),
+           let bundle = Bundle(path: path) {
+            let value = bundle.localizedString(forKey: key, value: nil, table: nil)
+            if value != key { return value }
         }
-        return bundle.localizedString(forKey: key, value: nil, table: nil)
+        let locale = Locale(identifier: languageCode)
+        return String(localized: String.LocalizationValue(key), bundle: .main, locale: locale)
+    }
+
+    /// Localizes a format key and substitutes positional arguments.
+    static func format(_ key: String, _ arguments: CVarArg..., locale: Locale? = nil) -> String {
+        let targetLocale = locale ?? FinFlowLanguage.activeLocale
+        return String(
+            format: string(key, locale: targetLocale),
+            locale: targetLocale,
+            arguments: arguments
+        )
     }
 
     private static func normalizedLanguageCode(for locale: Locale) -> String {

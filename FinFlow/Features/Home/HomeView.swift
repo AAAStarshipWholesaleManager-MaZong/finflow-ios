@@ -203,22 +203,6 @@ struct HomeView: View {
                 }
             )
             .ffStaggeredAppear(4)
-
-            privacyFootnote
-                .ffStaggeredAppear(5)
         }
-    }
-
-    private var privacyFootnote: some View {
-        HStack(spacing: FinFlowLayout.tightSpacing) {
-            Image(systemName: "lock.fill")
-                .font(.system(size: 9, weight: .semibold))
-            Text("数据仅保存在本机 · 统计由真实账单实时计算")
-                .font(FinFlowFont.caption)
-        }
-        .foregroundStyle(FinFlowColor.textTertiary)
-        .frame(maxWidth: .infinity)
-        .padding(.top, FinFlowSpacing.xs)
-        .accessibilityElement(children: .combine)
     }
 }

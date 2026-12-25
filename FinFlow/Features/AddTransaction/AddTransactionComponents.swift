@@ -19,7 +19,7 @@ struct EntryTypePicker: View {
     var body: some View {
         Picker("类型", selection: selection) {
             ForEach(TransactionKind.allCases) { option in
-                Text(option.title).tag(option)
+                Text(LocalizedStringKey(option.title)).tag(option)
             }
         }
         .pickerStyle(.segmented)
@@ -107,7 +107,7 @@ struct AccountMenuRow: View {
 
                     Spacer(minLength: FinFlowLayout.tightSpacing)
 
-                    Text(account.type.title)
+                    Text(LocalizedStringKey(account.type.title))
                         .font(FinFlowFont.caption)
                         .foregroundStyle(FinFlowColor.textTertiary)
                         .lineLimit(1)

@@ -102,7 +102,7 @@ struct MonthlyOverviewCard: View {
                 Circle()
                     .fill(dotTint)
                     .frame(width: 6, height: 6)
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
             }

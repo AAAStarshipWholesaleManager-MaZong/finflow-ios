@@ -193,14 +193,9 @@ struct AddTransactionSheet: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: FinFlowLayout.groupSpacing) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(isEditing ? "编辑账单" : "记一笔")
-                    .font(FinFlowFont.title)
-                    .foregroundStyle(FinFlowColor.ink)
-                Text(isEditing ? "修改后会同步更新余额与统计" : "几秒钟，记下这一笔")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
-            }
+            Text(LocalizedStringKey(isEditing ? "编辑账单" : "记一笔"))
+                .font(FinFlowFont.title)
+                .foregroundStyle(FinFlowColor.ink)
 
             Spacer()
 
@@ -214,7 +209,7 @@ struct AddTransactionSheet: View {
 
     private var amountBlock: some View {
         VStack(spacing: FinFlowLayout.tightSpacing) {
-            Text(kind == .transfer ? "转账金额" : "金额")
+            Text(LocalizedStringKey(kind == .transfer ? "转账金额" : "金额"))
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
 
@@ -245,10 +240,6 @@ struct AddTransactionSheet: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, FinFlowLayout.microSpacing)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                focusedField = .amount
-            }
 
             Rectangle()
                 .fill(focusedField == .amount ? FinFlowColor.brand : FinFlowColor.hairline)
@@ -266,12 +257,7 @@ struct AddTransactionSheet: View {
             sectionTitle("分类")
 
             if filteredCategories.isEmpty {
-                Text("还没有可用的分类，请先在分类管理中创建。")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
-                    .padding(FinFlowLayout.groupSpacing)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .ffInputCard()
+                EmptyView()
             } else {
                 LazyVGrid(
                     columns: Array(repeating: GridItem(.flexible(), spacing: FinFlowLayout.microSpacing), count: 4),
@@ -363,7 +349,7 @@ struct AddTransactionSheet: View {
             sectionTitle("备注")
 
             HStack(alignment: .top, spacing: FinFlowLayout.tightSpacing) {
-                TextField("写点什么，方便以后想起来", text: $note, axis: .vertical)
+                TextField("", text: $note, axis: .vertical)
                     .font(FinFlowFont.body)
                     .foregroundStyle(FinFlowColor.ink)
                     .lineLimit(1...3)
@@ -395,10 +381,11 @@ struct AddTransactionSheet: View {
                 }
 
                 HStack(spacing: 8) {
-                    TextField("添加标签，如：午餐", text: $tagDraft)
+                    TextField("", text: $tagDraft)
                         .font(.system(size: 14, weight: .regular))
                         .foregroundStyle(FinFlowColor.ink)
                         .focused($focusedField, equals: .tag)
+                        .accessibilityLabel("标签")
                         .submitLabel(.done)
                         .onSubmit(addTag)
 
@@ -467,11 +454,6 @@ struct AddTransactionSheet: View {
                         .offset(x: 6, y: -6)
                         .accessibilityLabel("移除附件")
                     }
-                } else {
-                    Text("最多添加 1 张图片\n仅保存在本机")
-                        .font(.system(size: 11.5, weight: .medium))
-                        .foregroundStyle(FinFlowColor.textTertiary)
-                        .lineSpacing(2)
                 }
 
                 Spacer(minLength: 0)
@@ -523,7 +505,7 @@ struct AddTransactionSheet: View {
         HStack(spacing: 8) {
             Image(systemName: isSaving ? "hourglass" : "checkmark")
                 .font(.system(size: 14, weight: .semibold))
-            Text(saveTitle)
+            Text(LocalizedStringKey(saveTitle))
                 .font(.system(size: 16, weight: .semibold))
         }
     }
@@ -542,7 +524,7 @@ struct AddTransactionSheet: View {
     }
 
     private func sectionTitle(_ title: String) -> some View {
-        Text(title)
+        Text(LocalizedStringKey(title))
             .font(FinFlowFont.caption)
             .foregroundStyle(FinFlowColor.textSecondary)
             .padding(.leading, 2)
@@ -559,14 +541,9 @@ struct AddTransactionSheet: View {
                     .foregroundStyle(FinFlowColor.textSecondary)
                     .frame(width: 24)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("日常记账")
-                        .font(FinFlowFont.label)
-                        .foregroundStyle(FinFlowColor.ink)
-                    Text("未配置个人资产，本次仅记录收支。")
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textSecondary)
-                }
+                Text("日常记账")
+                    .font(FinFlowFont.label)
+                    .foregroundStyle(FinFlowColor.ink)
                 Spacer(minLength: 0)
             }
             .padding(FinFlowLayout.groupSpacing)

@@ -138,8 +138,6 @@ struct WalletView: View {
                     }
                 }
                 Button("取消", role: .cancel) { pendingDelete = nil }
-            } message: {
-                Text("关联的账单会保留为“日常记账”，涉及该账户的转账会被删除。此操作无法撤销。")
             }
             .alert("提示", isPresented: Binding(
                 get: { syncMessage != nil },
@@ -222,7 +220,7 @@ struct WalletView: View {
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
                 Spacer()
-                Text("报表币种 \(reportCurrency)")
+                Text(L10n.format("报表币种 %@", reportCurrency))
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
             }
@@ -249,7 +247,7 @@ struct WalletView: View {
                         hideAmounts.toggle()
                     }
                 } label: {
-                    Label(hideAmounts ? "显示余额" : "隐藏余额", systemImage: hideAmounts ? "eye" : "eye.slash")
+                    Label(LocalizedStringKey(hideAmounts ? "显示余额" : "隐藏余额"), systemImage: hideAmounts ? "eye" : "eye.slash")
                         .font(FinFlowFont.caption)
                         .foregroundStyle(FinFlowColor.textSecondary)
                         .frame(minHeight: 36)
@@ -259,12 +257,12 @@ struct WalletView: View {
             }
 
             HStack(alignment: .firstTextBaseline, spacing: FinFlowLayout.groupSpacing) {
-                Text("\(reportAccounts.count) 个账户")
+                Text(L10n.format("%lld 个账户", reportAccounts.count))
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
                 Spacer()
                 if !otherCurrencyAccounts.isEmpty {
-                    Text("另有 \(otherCurrencyAccounts.count) 个其他币种账户未计入")
+                    Text(L10n.format("另有 %lld 个其他币种账户未计入", otherCurrencyAccounts.count))
                         .font(FinFlowFont.caption)
                         .foregroundStyle(FinFlowColor.textTertiary)
                         .multilineTextAlignment(.trailing)
@@ -277,7 +275,7 @@ struct WalletView: View {
 
     private func summaryMetric(title: String, amount: Decimal, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
             MoneyText(amount: amount, sign: .none, font: FinFlowFont.strong, color: tint)
@@ -292,7 +290,7 @@ struct WalletView: View {
 
     private func walletSection(_ section: WalletSection, accounts: [Account]) -> some View {
         VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
-            Text(section.title)
+            Text(LocalizedStringKey(section.title))
                 .font(FinFlowFont.label)
                 .foregroundStyle(FinFlowColor.ink)
 
@@ -331,16 +329,10 @@ struct WalletView: View {
     }
 
     private var emptyState: some View {
-        VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
-            Text("还没有账户")
-                .font(FinFlowFont.title)
-                .foregroundStyle(FinFlowColor.ink)
-            Text("添加银行卡、支付宝、微信支付或现金账户，开始查看你的完整财务全貌。")
-                .font(FinFlowFont.body)
-                .foregroundStyle(FinFlowColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.vertical, FinFlowLayout.moduleSpacing)
+        Text("还没有账户")
+            .font(FinFlowFont.title)
+            .foregroundStyle(FinFlowColor.ink)
+            .padding(.vertical, FinFlowLayout.moduleSpacing)
     }
 
     private var hiddenAccountsControl: some View {
@@ -352,7 +344,7 @@ struct WalletView: View {
         } label: {
             HStack {
                 Label(
-                    showHiddenAccounts ? "隐藏已隐藏账户" : "显示 \(hiddenAccounts.count) 个隐藏账户",
+                    showHiddenAccounts ? L10n.string("隐藏已隐藏账户") : L10n.format("显示 %lld 个隐藏账户", hiddenAccounts.count),
                     systemImage: showHiddenAccounts ? "eye.slash" : "eye"
                 )
                 .font(FinFlowFont.caption)
@@ -380,14 +372,9 @@ struct WalletView: View {
                         .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(FinFlowColor.textSecondary)
                         .frame(width: 22)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("金融连接")
-                            .font(FinFlowFont.label)
-                            .foregroundStyle(FinFlowColor.ink)
-                        Text("手动账户可用 · 真实银行连接尚未配置")
-                            .font(FinFlowFont.caption)
-                            .foregroundStyle(FinFlowColor.textSecondary)
-                    }
+                    Text("金融连接")
+                        .font(FinFlowFont.label)
+                        .foregroundStyle(FinFlowColor.ink)
                     Spacer()
                     Image(systemName: "chevron.right")
                         .font(.system(size: 11, weight: .semibold))
@@ -397,11 +384,6 @@ struct WalletView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("wallet.connections")
-
-            Text("账户信息仅用于展示与本地账本计算；不会保存完整卡号、CVV 或支付密码。")
-                .font(FinFlowFont.caption)
-                .foregroundStyle(FinFlowColor.textTertiary)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, FinFlowLayout.tightSpacing)
     }

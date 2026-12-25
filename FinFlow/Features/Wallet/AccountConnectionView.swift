@@ -26,7 +26,6 @@ struct AccountConnectionView: View {
             VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
                 FinFlowSheetHeader(
                     title: "连接状态",
-                    subtitle: "所有账户的数据来源都必须可追踪；当前构建只启用本地手动账户。",
                     closeAccessibilityLabel: "关闭连接状态",
                     onClose: { dismiss() }
                 )
@@ -40,7 +39,6 @@ struct AccountConnectionView: View {
                 )
 
                 statusSection
-                providerSection
 
                 VStack(spacing: FinFlowLayout.groupSpacing) {
                     Button {
@@ -53,7 +51,7 @@ struct AccountConnectionView: View {
                             } else {
                                 Image(systemName: "arrow.clockwise")
                             }
-                            Text(isSyncing ? "正在同步…" : "立即同步")
+                            Text(LocalizedStringKey(isSyncing ? "正在同步…" : "立即同步"))
                         }
                         .font(FinFlowFont.strong)
                         .frame(maxWidth: .infinity)
@@ -95,10 +93,6 @@ struct AccountConnectionView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                Text("支付宝、微信支付和银行账户的个人余额自动获取需要官方接口授权或持牌合作渠道。本项目不会模拟登录、输入密码或短信验证码，也不会把未配置的服务显示为已连接。")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, FinFlowLayout.pageHorizontal)
             .padding(.top, FinFlowSpacing.lg)
@@ -151,29 +145,9 @@ struct AccountConnectionView: View {
                     tint: FinFlowColor.textSecondary
                 )
             }
-            Divider().overlay(FinFlowColor.hairline)
-            Text(account.connectionStatus.detail)
-                .font(FinFlowFont.caption)
-                .foregroundStyle(FinFlowColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(FinFlowLayout.groupSpacing)
         .ffInputCard()
-    }
-
-    private var providerSection: some View {
-        VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
-            Text("服务详情")
-                .font(FinFlowFont.caption.weight(.semibold))
-                .foregroundStyle(FinFlowColor.textSecondary)
-            Text("当前构建没有启用银行或钱包余额自动读取。每个账户都从手动账户开始；只有在配置了服务端代理或 Apple entitlement，并且用户明确授权之后，才会进入真实连接流程。")
-                .font(FinFlowFont.caption)
-                .foregroundStyle(FinFlowColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(FinFlowLayout.groupSpacing)
-        .ffInputCard()
-        .accessibilityIdentifier("connection.providerDetails")
     }
 
     private func statusRow(title: String, value: String, symbol: String, tint: Color) -> some View {
@@ -182,11 +156,11 @@ struct AccountConnectionView: View {
                 .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(tint)
                 .frame(width: 22)
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
             Spacer(minLength: FinFlowLayout.tightSpacing)
-            Text(value)
+            Text(LocalizedStringKey(value))
                 .font(FinFlowFont.label)
                 .foregroundStyle(FinFlowColor.ink)
                 .multilineTextAlignment(.trailing)

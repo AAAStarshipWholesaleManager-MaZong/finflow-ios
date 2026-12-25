@@ -175,13 +175,14 @@ struct TransactionsView: View {
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(FinFlowColor.textTertiary)
 
-            TextField("搜索备注、分类、账户或标签", text: $searchText)
+            TextField("", text: $searchText)
                 .font(FinFlowFont.body)
                 .foregroundStyle(FinFlowColor.ink)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
                 .focused($searchFieldFocused)
+                .accessibilityLabel("搜索")
                 .onSubmit {
                     searchFieldFocused = false
                 }
@@ -228,7 +229,7 @@ struct TransactionsView: View {
                             HStack(spacing: FinFlowLayout.microSpacing) {
                                 Image(systemName: option.symbolName)
                                     .font(.system(size: 12, weight: .medium))
-                                Text(option.title)
+                                Text(LocalizedStringKey(option.title))
                                     .font(FinFlowFont.label)
                             }
                             .foregroundStyle(isSelected ? FinFlowColor.ink : FinFlowColor.textSecondary)
@@ -291,7 +292,7 @@ struct TransactionsView: View {
                         selectKindFilter(option)
                     }
                 } label: {
-                    Text(option.title)
+                    Text(LocalizedStringKey(option.title))
                         .font(FinFlowFont.caption.weight(isSelected ? .semibold : .medium))
                         .foregroundStyle(isSelected ? FinFlowColor.onBrand : FinFlowColor.textSecondary)
                         .frame(maxWidth: .infinity)
@@ -338,7 +339,7 @@ struct TransactionsView: View {
             HStack(spacing: 4) {
                 Image(systemName: "line.3.horizontal.decrease")
                     .font(.system(size: 10, weight: .semibold))
-                Text(selectedCategoryLabel)
+                Text(LocalizedStringKey(selectedCategoryLabel))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Image(systemName: "chevron.down")
@@ -418,7 +419,7 @@ struct TransactionsView: View {
 
     private func summaryItem(label: String, amount: Decimal, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
             MoneyText(amount: amount, sign: .none, font: FinFlowFont.label, color: tint)
@@ -590,13 +591,13 @@ struct TransactionsView: View {
                 // entries; a single row already shows its amount once.
                 if entryCount > 1 {
                     if expense > 0 {
-                        Text("支 \(FinFlowFormat.money(expense))")
+                        Text(L10n.format("支 %@", FinFlowFormat.money(expense)))
                             .font(FinFlowFont.caption)
                             .monospacedDigit()
                             .foregroundStyle(FinFlowColor.expense)
                     }
                     if income > 0 {
-                        Text("收 \(FinFlowFormat.money(income))")
+                        Text(L10n.format("收 %@", FinFlowFormat.money(income)))
                             .font(FinFlowFont.caption)
                             .monospacedDigit()
                             .foregroundStyle(FinFlowColor.income)
@@ -659,14 +660,9 @@ struct TransactionsView: View {
             Image(systemName: hasActiveFilters ? "line.3.horizontal.decrease.circle" : "tray")
                 .font(.system(size: 26, weight: .medium))
                 .foregroundStyle(FinFlowColor.textTertiary)
-            Text(hasActiveFilters ? "没有匹配的账单" : "这个月还没有账单")
+            Text(LocalizedStringKey(hasActiveFilters ? "没有匹配的账单" : "这个月还没有账单"))
                 .font(FinFlowFont.label)
                 .foregroundStyle(FinFlowColor.ink)
-            Text(hasActiveFilters ? "换个关键词或重置筛选再看看。" : "点击下方 + 记录一笔收支，或切换到日历查看每日分布。")
-                .font(FinFlowFont.caption)
-                .foregroundStyle(FinFlowColor.textSecondary)
-                .multilineTextAlignment(.center)
-                .lineSpacing(2)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, FinFlowSpacing.xl)

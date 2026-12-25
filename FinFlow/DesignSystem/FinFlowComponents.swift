@@ -213,14 +213,9 @@ struct FFSectionHeader<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: FinFlowLayout.groupSpacing) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(FinFlowFont.title)
                     .foregroundStyle(FinFlowColor.ink)
-                if let subtitle {
-                    Text(subtitle)
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textSecondary)
-                }
             }
             Spacer(minLength: FinFlowLayout.tightSpacing)
             trailing

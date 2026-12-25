@@ -29,14 +29,9 @@ struct CardIssuerPickerView: View {
                                 .frame(width: 34, height: 34)
                                 .background(Circle().fill(FinFlowColor.surfaceMuted))
 
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("其他 / 自定义机构")
-                                    .font(FinFlowFont.label)
-                                    .foregroundStyle(FinFlowColor.ink)
-                                Text("列表里没有时可手动填写银行或机构名称")
-                                    .font(FinFlowFont.caption)
-                                    .foregroundStyle(FinFlowColor.textSecondary)
-                            }
+                            Text("其他 / 自定义机构")
+                                .font(FinFlowFont.label)
+                                .foregroundStyle(FinFlowColor.ink)
 
                             Spacer(minLength: 8)
                             if selectedIssuerID == nil {
@@ -65,7 +60,7 @@ struct CardIssuerPickerView: View {
             .searchable(
                 text: $query,
                 placement: .navigationBarDrawer(displayMode: .always),
-                prompt: "搜索银行名称、缩写或地区"
+                prompt: "搜索"
             )
             .navigationTitle("选择银行")
             .navigationBarTitleDisplayMode(.inline)
@@ -220,7 +215,7 @@ struct CardThemePickerView: View {
                     .shadow(color: Color.black.opacity(0.08), radius: 6, y: 3)
 
                 HStack(spacing: 6) {
-                    Text(theme.title)
+                    Text(LocalizedStringKey(theme.title))
                         .font(FinFlowFont.caption.weight(isSelected ? .semibold : .medium))
                         .foregroundStyle(FinFlowColor.ink)
                         .lineLimit(1)
@@ -299,11 +294,6 @@ struct CardThemePickerView: View {
                     .font(FinFlowFont.caption)
                 }
             }
-
-            Text("图片会压缩后仅保存在本机设备。建议使用横向图片，卡面会按 1.585:1 裁切显示。")
-                .font(FinFlowFont.caption)
-                .foregroundStyle(FinFlowColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
 
             if let errorMessage {
                 Text(errorMessage)

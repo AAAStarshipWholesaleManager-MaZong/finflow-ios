@@ -10,9 +10,7 @@ private enum ProfileSheet: String, Identifiable {
     case language
     case faceID
     case localAccount
-    case connections
     case export
-    case privacy
 
     var id: String { rawValue }
 }
@@ -63,12 +61,8 @@ struct ProfileView: View {
                 FaceIDSettingsView(session: session, biometric: biometric)
             case .localAccount:
                 LocalAccountSheet(session: session, biometric: biometric)
-            case .connections:
-                FinancialConnectionsView()
             case .export:
                 ExportDataView()
-            case .privacy:
-                PrivacyInfoView()
             }
         }
         .onAppear {
@@ -246,53 +240,33 @@ struct ProfileView: View {
         rowDivider
 
         settingsButton(
-            icon: "link",
-            title: "金融连接",
-            identifier: "profile.connections"
-        ) {
-            activeSheet = .connections
-        }
-
-        rowDivider
-
-        settingsButton(
             icon: "square.and.arrow.up",
             title: "导出数据",
             identifier: "profile.export"
         ) {
             activeSheet = .export
         }
-
-        rowDivider
-
-        settingsButton(
-            icon: "hand.raised",
-            title: "隐私",
-            identifier: "profile.privacy"
-        ) {
-            activeSheet = .privacy
-        }
     }
 
     @ViewBuilder
     private var dataRows: some View {
-        dataRow(label: "账单记录", value: "\(transactions.count + transfers.count) 笔")
+        dataRow(label: "账单记录", value: L10n.format("%lld 笔", transactions.count + transfers.count))
 
         rowDivider
 
-        dataRow(label: "账户", value: "\(accounts.count) 个")
+        dataRow(label: "账户", value: L10n.format("%lld 个", accounts.count))
 
         rowDivider
 
-        dataRow(label: "分类", value: "\(categories.count) 个")
+        dataRow(label: "分类", value: L10n.format("%lld 个", categories.count))
 
         rowDivider
 
-        dataRow(label: "预算规则", value: "\(budgets.count) 条")
+        dataRow(label: "预算规则", value: L10n.format("%lld 条", budgets.count))
 
         rowDivider
 
-        dataRow(label: "储蓄目标", value: "\(goals.count) 个")
+        dataRow(label: "储蓄目标", value: L10n.format("%lld 个", goals.count))
 
         rowDivider
 

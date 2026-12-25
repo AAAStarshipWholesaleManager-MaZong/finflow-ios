@@ -58,7 +58,7 @@ struct HomeBudgetCapsule: View {
                     Spacer(minLength: FinFlowLayout.tightSpacing)
 
                     if let snapshot {
-                        Text("已用 \(FinFlowFormat.percent(max(snapshot.ratio, 0), fractionDigits: 0))")
+                        Text(L10n.format("已用 %@", FinFlowFormat.percent(max(snapshot.ratio, 0), fractionDigits: 0)))
                             .font(FinFlowFont.caption)
                             .monospacedDigit()
                             .foregroundStyle(statusColor(snapshot.status))
@@ -77,19 +77,17 @@ struct HomeBudgetCapsule: View {
                     FFProgressBar(progress: snapshot.progress, tint: statusColor(snapshot.status))
                     HStack(alignment: .firstTextBaseline) {
                         Text(snapshot.remaining >= 0
-                            ? "剩余 \(FinFlowFormat.money(snapshot.remaining))"
-                            : "超支 \(FinFlowFormat.money(-snapshot.remaining))")
+                            ? L10n.format("剩余 %@", FinFlowFormat.money(snapshot.remaining))
+                            : L10n.format("超支 %@", FinFlowFormat.money(-snapshot.remaining)))
                             .foregroundStyle(snapshot.remaining >= 0 ? FinFlowColor.textSecondary : FinFlowColor.expense)
                         Spacer()
-                        Text("预算 \(FinFlowFormat.money(snapshot.limit))")
+                        Text(L10n.format("预算 %@", FinFlowFormat.money(snapshot.limit)))
                             .foregroundStyle(FinFlowColor.textSecondary)
                     }
                     .font(FinFlowFont.caption)
                     .monospacedDigit()
                 } else {
-                    Text("设置月度上限后，这里会显示使用进度和剩余额度")
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textSecondary)
+                    EmptyView()
                 }
             }
             .padding(.horizontal, FinFlowLayout.pageHorizontal)
@@ -111,19 +109,14 @@ struct HomeBudgetCapsule: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
             HStack(alignment: .center, spacing: FinFlowLayout.groupSpacing) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("本月预算")
-                        .font(FinFlowFont.strong)
-                        .foregroundStyle(FinFlowColor.ink)
-                    Text("实际支出与预算上限")
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textSecondary)
-                }
+                Text("本月预算")
+                    .font(FinFlowFont.strong)
+                    .foregroundStyle(FinFlowColor.ink)
 
                 Spacer(minLength: FinFlowLayout.tightSpacing)
 
                 if let snapshot {
-                    Text(snapshot.status.title)
+                    Text(LocalizedStringKey(snapshot.status.title))
                         .font(FinFlowFont.caption)
                         .foregroundStyle(statusColor(snapshot.status))
                 }
@@ -156,7 +149,7 @@ struct HomeBudgetCapsule: View {
                         .font(FinFlowFont.caption)
                         .foregroundStyle(FinFlowColor.textSecondary)
                     Spacer(minLength: FinFlowLayout.tightSpacing)
-                    Text("已用 \(FinFlowFormat.percent(max(snapshot.ratio, 0), fractionDigits: 0))")
+                    Text(L10n.format("已用 %@", FinFlowFormat.percent(max(snapshot.ratio, 0), fractionDigits: 0)))
                         .font(FinFlowFont.caption)
                         .foregroundStyle(FinFlowColor.textSecondary)
                 }
@@ -164,18 +157,13 @@ struct HomeBudgetCapsule: View {
                 FFProgressBar(progress: snapshot.progress, tint: statusColor(snapshot.status))
 
                 Text(snapshot.remaining >= 0
-                    ? "本月还可使用 \(FinFlowFormat.money(snapshot.remaining))"
-                    : "已超出预算 \(FinFlowFormat.money(-snapshot.remaining))")
+                    ? L10n.format("本月还可使用 %@", FinFlowFormat.money(snapshot.remaining))
+                    : L10n.format("已超出预算 %@", FinFlowFormat.money(-snapshot.remaining)))
                     .font(FinFlowFont.caption)
                     .foregroundStyle(snapshot.remaining >= 0 ? FinFlowColor.textSecondary : FinFlowColor.expense)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("还没有设置预算。设置后可以查看总预算、分类提醒和剩余额度。")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
-                    .lineSpacing(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("本月已支出 \(FinFlowFormat.money(totalExpense))")
+                Text(L10n.format("本月已支出 %@", FinFlowFormat.money(totalExpense)))
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
             }
@@ -194,7 +182,7 @@ struct HomeBudgetCapsule: View {
                                 .font(FinFlowFont.caption)
                                 .foregroundStyle(FinFlowColor.ink)
 
-                            Text(alert.status.title)
+                            Text(LocalizedStringKey(alert.status.title))
                                 .font(FinFlowFont.caption)
                                 .foregroundStyle(statusColor(alert.status))
 

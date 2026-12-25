@@ -31,7 +31,7 @@ struct FFScrubTrendChart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
             HStack(alignment: .firstTextBaseline, spacing: FinFlowLayout.tightSpacing) {
-                Text(selectedPoint.map { FinFlowFormat.dayTitle($0.date) } ?? "合计")
+                Text(selectedPoint.map { FinFlowFormat.dayTitle($0.date) } ?? L10n.string("合计"))
                     .font(FinFlowFont.caption)
                     .foregroundStyle(selectedPoint == nil ? FinFlowColor.textSecondary : FinFlowColor.ink)
                     .contentTransition(.opacity)

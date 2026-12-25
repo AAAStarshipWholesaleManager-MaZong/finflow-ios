@@ -66,10 +66,6 @@ struct EntryDetailSheet: View {
                 .disabled(isDeleting)
                 .accessibilityHint("删除前会再次确认")
 
-                Text("删除后，相关账户余额会自动恢复")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
-                    .frame(maxWidth: .infinity)
             }
             .padding(.horizontal, FinFlowLayout.pageHorizontal)
             .padding(.top, FinFlowSpacing.lg)
@@ -92,8 +88,6 @@ struct EntryDetailSheet: View {
                 deleteEntry()
             }
             Button("取消", role: .cancel) {}
-        } message: {
-            Text("删除后，相关账户余额会自动恢复。此操作无法撤销。")
         }
     }
 
@@ -118,7 +112,7 @@ struct EntryDetailSheet: View {
                 color: entry.amountTint
             )
 
-            Text(entry.kind.title)
+            Text(LocalizedStringKey(entry.kind.title))
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
         }
@@ -177,7 +171,7 @@ struct EntryDetailSheet: View {
         alignment: VerticalAlignment = .firstTextBaseline
     ) -> some View {
         HStack(alignment: alignment, spacing: FinFlowLayout.groupSpacing) {
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
                 .frame(width: 72, alignment: .leading)

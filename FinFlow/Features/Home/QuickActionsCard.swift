@@ -58,7 +58,7 @@ struct QuickActionsCard: View {
                     .foregroundStyle(tint)
                     .frame(height: 22)
 
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.ink)
                     .lineLimit(1)

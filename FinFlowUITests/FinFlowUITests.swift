@@ -6,8 +6,17 @@ final class FinFlowUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    func testAddExpenseFromCentreButtonUpdatesHomeBalance() throws {
+    /// Debug-only gate bypass: UI tests exercise the unlocked app and keep
+    /// deterministic Simplified Chinese labels regardless of simulator locale.
+    private func makeApp() -> XCUIApplication {
         let app = XCUIApplication()
+        app.launchEnvironment["FINFLOW_DEBUG_SKIP_LOGIN"] = "1"
+        app.launchArguments += ["-finflow.language", "zh-Hans"]
+        return app
+    }
+
+    func testAddExpenseFromCentreButtonUpdatesHomeBalance() throws {
+        let app = makeApp()
         app.launch()
 
         let addButton = app.buttons["addButton"]
@@ -25,7 +34,7 @@ final class FinFlowUITests: XCTestCase {
         XCTAssertTrue(saveButton.isEnabled, "The default category and account should make the form valid after entering an amount")
         saveButton.tap()
 
-        let balanceCard = app.buttons["home.balanceCard"]
+        let balanceCard = app.descendants(matching: .any)["home.balanceCard"]
         XCTAssertTrue(balanceCard.waitForExistence(timeout: 10), "Home should be visible after saving")
         let updatedBalance = NSPredicate(format: "label CONTAINS %@", "31,725.00")
         let expectation = XCTNSPredicateExpectation(predicate: updatedBalance, object: balanceCard)
@@ -37,7 +46,7 @@ final class FinFlowUITests: XCTestCase {
     }
 
     func testNativeTabBarSwitchesTabsAndKeepsAddButtonAvailable() throws {
-        let app = XCUIApplication()
+        let app = makeApp()
         app.launch()
 
         let tabBar = app.tabBars.firstMatch
@@ -49,41 +58,29 @@ final class FinFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["addButton"].exists, "The add button must stay independent of the four UITabBar items")
 
         tabBar.buttons["tab.transactions"].tap()
-        XCTAssertTrue(
-            app.staticTexts["transactions.title"].waitForExistence(timeout: 8),
-            "The transactions tab should show the real ledger screen"
-        )
         XCTAssertTrue(app.textFields["transactions.search"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["transactions.mode.calendar"].exists)
         XCTAssertTrue(app.buttons["transactions.categories"].exists)
         XCTAssertTrue(app.buttons["addButton"].exists)
 
         tabBar.buttons["tab.statistics"].tap()
-        XCTAssertTrue(
-            app.staticTexts["statistics.title"].waitForExistence(timeout: 8),
-            "The statistics tab should show the real statistics hub"
-        )
         XCTAssertTrue(app.buttons["statistics.openReport"].exists)
 
         tabBar.buttons["tab.profile"].tap()
-        XCTAssertTrue(
-            app.staticTexts["profile.title"].waitForExistence(timeout: 8),
-            "The profile tab should show the account/budget/category hub"
-        )
-        XCTAssertTrue(app.buttons["profile.accounts"].exists)
+        XCTAssertTrue(app.buttons["profile.accounts"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["profile.budgets"].exists)
         XCTAssertTrue(app.buttons["profile.goals"].exists)
         XCTAssertTrue(app.buttons["profile.categories"].exists)
 
         tabBar.buttons["tab.home"].tap()
-        XCTAssertTrue(app.buttons["home.balanceCard"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.descendants(matching: .any)["home.balanceCard"].waitForExistence(timeout: 8))
 
         app.buttons["addButton"].tap()
         XCTAssertTrue(app.textFields["amountField"].waitForExistence(timeout: 8), "The independent plus button should open the add-entry sheet")
     }
 
     func testDegradedEverydaySpendingModeHidesAssetsAndTransfer() throws {
-        let app = XCUIApplication()
+        let app = makeApp()
         // Debug-only presentation hook: no Account records are presented to Home.
         app.launchEnvironment["FINFLOW_DEBUG_NO_ASSETS"] = "1"
         app.launch()
@@ -104,14 +101,13 @@ final class FinFlowUITests: XCTestCase {
     }
 
     func testSavingsGoalCanBeAddedFromProfile() throws {
-        let app = XCUIApplication()
+        let app = makeApp()
         app.launch()
 
         let tabBar = app.tabBars.firstMatch
         XCTAssertTrue(tabBar.waitForExistence(timeout: 15))
 
         tabBar.buttons["tab.profile"].tap()
-        XCTAssertTrue(app.staticTexts["profile.title"].waitForExistence(timeout: 8))
 
         let goalsButton = app.buttons["profile.goals"]
         XCTAssertTrue(goalsButton.waitForExistence(timeout: 8), "Savings goals should open from the profile hub")
@@ -144,11 +140,10 @@ final class FinFlowUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["TestGoal"].waitForExistence(timeout: 8), "The new goal should appear in the local goals list")
         app.buttons["完成"].tap()
-        XCTAssertTrue(app.staticTexts["profile.title"].waitForExistence(timeout: 8))
     }
 
     func testWalletShowsAccountCardsAndOpensBalanceDetail() throws {
-        let app = XCUIApplication()
+        let app = makeApp()
         app.launch()
 
         let walletAction = app.buttons["钱包"]
@@ -170,7 +165,7 @@ final class FinFlowUITests: XCTestCase {
     }
 
     func testReceiptScannerOpensFromDeepLinkEntryAndAllowsManualFallback() throws {
-        let app = XCUIApplication()
+        let app = makeApp()
         // DEBUG-only hook that presents the same screen as finflow://scan.
         app.launchEnvironment["FINFLOW_DEBUG_OPEN_SCAN"] = "1"
         app.launch()
@@ -187,7 +182,7 @@ final class FinFlowUITests: XCTestCase {
     }
 
     func testTransactionsSearchCalendarStatisticsReportAndBudgetHub() throws {
-        let app = XCUIApplication()
+        let app = makeApp()
         app.launch()
 
         let tabBar = app.tabBars.firstMatch
@@ -206,7 +201,6 @@ final class FinFlowUITests: XCTestCase {
 
         // Phase 2: calendar mode, list mode, search and kind filtering.
         tabBar.buttons["tab.transactions"].tap()
-        XCTAssertTrue(app.staticTexts["transactions.title"].waitForExistence(timeout: 8))
 
         app.buttons["transactions.mode.calendar"].tap()
         XCTAssertTrue(app.staticTexts["transactions.monthTitle"].waitForExistence(timeout: 5))
@@ -234,14 +228,14 @@ final class FinFlowUITests: XCTestCase {
 
         // Phase 3: statistics hub and monthly report sheet.
         tabBar.buttons["tab.statistics"].tap()
-        XCTAssertTrue(app.staticTexts["statistics.title"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["statistics.openReport"].waitForExistence(timeout: 5))
         app.buttons["statistics.openReport"].tap()
         XCTAssertTrue(app.staticTexts["月度报告"].waitForExistence(timeout: 8), "The monthly report sheet should present")
         app.buttons["关闭月度报告"].tap()
 
         // Phase 3: profile hub opens budget management.
         tabBar.buttons["tab.profile"].tap()
-        XCTAssertTrue(app.staticTexts["profile.title"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["profile.budgets"].waitForExistence(timeout: 5))
         app.buttons["profile.budgets"].tap()
         XCTAssertTrue(app.staticTexts["预算管理"].waitForExistence(timeout: 8), "Budget management should open from the profile hub")
         XCTAssertTrue(app.staticTexts["总预算"].firstMatch.waitForExistence(timeout: 5))

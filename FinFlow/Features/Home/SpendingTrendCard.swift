@@ -16,7 +16,7 @@ struct SpendingTrendCard: View {
                 Text("消费趋势")
                     .font(FinFlowFont.title)
                     .foregroundStyle(FinFlowColor.ink)
-                Text(data.range == .sevenDays ? "近 7 天每天支出" : "按天查看支出节奏")
+                Text(LocalizedStringKey(data.range == .sevenDays ? "近 7 天每天支出" : "按天查看支出节奏"))
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
             }
@@ -43,7 +43,7 @@ struct SpendingTrendCard: View {
                         range = option
                     }
                 } label: {
-                    Text(option.title)
+                    Text(LocalizedStringKey(option.title))
                         .font(FinFlowFont.caption.weight(isSelected ? .semibold : .medium))
                         .foregroundStyle(isSelected ? FinFlowColor.onBrand : FinFlowColor.textSecondary)
                         .frame(maxWidth: .infinity)

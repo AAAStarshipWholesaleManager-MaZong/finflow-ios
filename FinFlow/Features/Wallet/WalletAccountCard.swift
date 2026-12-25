@@ -100,7 +100,7 @@ struct WalletAccountCard: View {
         Button {
             onToggleHidden()
         } label: {
-            Label(account.isHidden == true ? "取消隐藏账户" : "隐藏账户", systemImage: "eye.slash")
+            Label(LocalizedStringKey(account.isHidden == true ? "取消隐藏账户" : "隐藏账户"), systemImage: "eye.slash")
         }
         Button {
             onTransactions()

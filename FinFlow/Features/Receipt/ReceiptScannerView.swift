@@ -130,29 +130,6 @@ struct ReceiptScannerView: View {
     @ViewBuilder
     private var guidancePanel: some View {
         VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
-            if cameraSupported && cameraAuthorized {
-                Text("将小票放入取景框")
-                    .font(FinFlowFont.strong)
-                    .foregroundStyle(.white)
-                Text("金额识别后会自动出现在这里；也可以从相册选择照片。")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(.white.opacity(0.7))
-            } else if cameraSupported {
-                Text("相机权限未开启")
-                    .font(FinFlowFont.strong)
-                    .foregroundStyle(.white)
-                Text("请在系统设置中允许 FinFlow 使用相机，或从相册选择小票照片。")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(.white.opacity(0.7))
-            } else {
-                Text("从相册选择小票照片")
-                    .font(FinFlowFont.strong)
-                    .foregroundStyle(.white)
-                Text("当前设备没有可用的实时相机，选择一张小票照片即可自动识别金额。")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(.white.opacity(0.7))
-            }
-
             if let errorMessage {
                 Label(errorMessage, systemImage: "exclamationmark.circle")
                     .font(FinFlowFont.caption)
@@ -271,18 +248,6 @@ struct ReceiptScannerView: View {
                 .font(.system(size: 42, weight: .light))
                 .foregroundStyle(.white.opacity(0.8))
 
-            Text("拍摄或选择小票")
-                .font(FinFlowFont.title)
-                .foregroundStyle(.white)
-
-            Text("在 iPhone 上轻点背面两下即可打开这里；实时识别小票金额并填入记账。\n也可以从相册选择一张小票照片。")
-                .font(FinFlowFont.caption)
-                .foregroundStyle(.white.opacity(0.68))
-                .multilineTextAlignment(.center)
-                .lineSpacing(3)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, FinFlowSpacing.lg)
-
             if let errorMessage {
                 Text(errorMessage)
                     .font(FinFlowFont.caption)
@@ -308,10 +273,6 @@ struct ReceiptScannerView: View {
             Text("需要相机权限")
                 .font(FinFlowFont.title)
                 .foregroundStyle(.white)
-            Text("允许 FinFlow 使用相机后，才能实时识别小票文字。")
-                .font(FinFlowFont.caption)
-                .foregroundStyle(.white.opacity(0.7))
-                .multilineTextAlignment(.center)
             Button("打开系统设置") {
                 if let url = URL(string: UIApplication.openSettingsURLString) {
                     UIApplication.shared.open(url)

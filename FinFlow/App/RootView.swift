@@ -64,12 +64,16 @@ final class FinFlowSession {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        let loadedAccount: FinFlowLocalAccountRecord?
         if let data = defaults.data(forKey: Self.accountDefaultsKey),
            let record = try? JSONDecoder().decode(FinFlowLocalAccountRecord.self, from: data) {
-            account = record
+            loadedAccount = record
+        } else {
+            loadedAccount = nil
         }
-        self.isSignedIn = account != nil && defaults.bool(forKey: Self.signedInDefaultsKey)
-        self.hasChosenGuest = account == nil && defaults.bool(forKey: Self.guestDefaultsKey)
+        self.account = loadedAccount
+        self.isSignedIn = loadedAccount != nil && defaults.bool(forKey: Self.signedInDefaultsKey)
+        self.hasChosenGuest = loadedAccount == nil && defaults.bool(forKey: Self.guestDefaultsKey)
     }
 
     func register(email: String, password: String, confirmPassword: String) throws {
@@ -262,6 +266,7 @@ struct RootView: View {
     @State private var showReceiptScanner = false
     @State private var scannerHostColorScheme: ColorScheme = .light
     @State private var showBrandSplash = true
+    @AppStorage(FinFlowLanguage.storageKey) private var languageRaw = FinFlowLanguage.system.rawValue
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var hostColorScheme
@@ -304,7 +309,12 @@ struct RootView: View {
             case .locked:
                 lockGate
             case .unlocked:
+                // Rebuild the unlocked hierarchy when the language changes so
+                // dates, computed labels and every tab adopt the new locale at
+                // once. Auth phase and selected tab live in RootView state and
+                // are deliberately preserved.
                 unlockedShell
+                    .id(languageRaw)
             }
 
             if showBrandSplash {
@@ -637,7 +647,7 @@ private struct LocalAccountForm: View {
                 title: "邮箱",
                 symbol: "envelope"
             ) {
-                TextField("name@example.com", text: $email)
+                TextField("", text: $email)
                     .textContentType(.emailAddress)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
@@ -687,7 +697,7 @@ private struct LocalAccountForm: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "faceid")
-                        Text("使用 \(biometric.label) 登录")
+                        Text(L10n.format("使用 %@ 登录", biometric.label))
                     }
                     .font(FinFlowFont.strong)
                     .foregroundStyle(FinFlowColor.ink)
@@ -753,7 +763,7 @@ private struct LocalAccountForm: View {
         @ViewBuilder content: () -> Content
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(FinFlowFont.caption.weight(.medium))
                 .foregroundStyle(FinFlowColor.textSecondary)
 
@@ -783,7 +793,7 @@ private struct LocalAccountForm: View {
                     ProgressView()
                         .tint(FinFlowColor.onBrand)
                 }
-                Text(isRegistering ? "创建本机账户" : "登录")
+                Text(LocalizedStringKey(isRegistering ? "创建本机账户" : "登录"))
                     .font(FinFlowFont.strong)
             }
             .foregroundStyle(FinFlowColor.onBrand)
@@ -876,6 +886,7 @@ private struct FinFlowLockView: View {
     @State private var isAuthenticating = false
     @State private var didAttempt = false
     @State private var failedAttempt = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ZStack {
@@ -921,7 +932,7 @@ private struct FinFlowLockView: View {
                             } else {
                                 Image(systemName: biometric.biometryType == .touchID ? "touchid" : "faceid")
                             }
-                            Text("使用 \(biometric.label) 解锁")
+                            Text(L10n.format("使用 %@ 解锁", biometric.label))
                                 .font(FinFlowFont.strong)
                         }
                         .foregroundStyle(FinFlowColor.onBrand)
@@ -955,9 +966,14 @@ private struct FinFlowLockView: View {
             }
         }
         .task {
-            guard !didAttempt else { return }
+            guard scenePhase == .active, !didAttempt else { return }
             didAttempt = true
             await unlock()
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            guard newPhase == .active, !didAttempt else { return }
+            didAttempt = true
+            Task { await unlock() }
         }
     }
 
@@ -1090,7 +1106,7 @@ struct FaceIDSettingsView: View {
             Form {
                 Section {
                     Toggle(
-                        "使用 Face ID 解锁",
+                        LocalizedStringKey("使用 Face ID 解锁"),
                         isOn: Binding(
                             get: { biometric.isEnabled },
                             set: { toggle($0) }

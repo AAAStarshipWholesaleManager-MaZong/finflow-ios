@@ -76,11 +76,6 @@ struct AccountDetailView: View {
                 flowSection
                 trendSection
                 recentTransactionsSection
-
-                Text("账户余额与趋势由本机账本实时计算。真实金融连接尚未配置，页面不会显示或伪造已同步的银行数据。")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, FinFlowLayout.pageHorizontal)
             .padding(.top, FinFlowLayout.tightSpacing)
@@ -141,8 +136,6 @@ struct AccountDetailView: View {
                 deleteAccount()
             }
             Button("取消", role: .cancel) {}
-        } message: {
-            Text("关联账单会保留为“日常记账”，涉及该账户的转账会被删除。")
         }
         .alert("提示", isPresented: Binding(
             get: { message != nil },
@@ -170,16 +163,9 @@ struct AccountDetailView: View {
                     .foregroundStyle(account.connectionStatus.isConnected ? FinFlowColor.income : FinFlowColor.textSecondary)
                     .frame(width: 22)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(account.connectionStatus.title)
-                        .font(FinFlowFont.label)
-                        .foregroundStyle(FinFlowColor.ink)
-                    Text(syncDetail)
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textSecondary)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                Text(LocalizedStringKey(account.connectionStatus.title))
+                    .font(FinFlowFont.label)
+                    .foregroundStyle(FinFlowColor.ink)
 
                 Spacer(minLength: FinFlowLayout.tightSpacing)
 
@@ -256,10 +242,6 @@ struct AccountDetailView: View {
                             color: credit.used > 0 ? FinFlowColor.expense : FinFlowColor.ink
                         )
                     }
-                    Text("添加信用额度后，可查看已用额度、可用额度和待还款金额。")
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
                     Button("设置信用额度") {
                         showEditor = true
                     }
@@ -337,7 +319,7 @@ struct AccountDetailView: View {
 
     private var recentTransactionsSection: some View {
         VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
-            sectionTitle("最近交易", detail: "\(entries.count) 笔")
+            sectionTitle("最近交易", detail: L10n.format("%lld 笔", entries.count))
             if entries.isEmpty {
                 Text("这个账户还没有账单或转账记录。")
                     .font(FinFlowFont.body)
@@ -368,12 +350,12 @@ struct AccountDetailView: View {
 
     private func sectionTitle(_ title: String, detail: String? = nil) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(FinFlowFont.strong)
                 .foregroundStyle(FinFlowColor.ink)
             Spacer(minLength: FinFlowLayout.tightSpacing)
             if let detail {
-                Text(detail)
+                Text(LocalizedStringKey(detail))
                     .font(FinFlowFont.caption)
                     .foregroundStyle(FinFlowColor.textSecondary)
             }
@@ -382,7 +364,7 @@ struct AccountDetailView: View {
 
     private func metric(title: String, amount: Decimal, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
                 .lineLimit(1)
