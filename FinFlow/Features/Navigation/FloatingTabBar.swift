@@ -1,70 +1,60 @@
 import SwiftUI
+import UIKit
 
-/// Bottom navigation drawn as one Liquid Glass capsule.
+/// Bottom navigation built on UIKit's native `UITabBar`, exposed to SwiftUI
+/// through `UIViewRepresentable`.
 ///
-/// The four destinations and the add action share a single material surface:
-/// there is no nested selection pill, no second floating button and one
-/// consistent SF Symbols weight. The bar is placed by `RootView` through
-/// `safeAreaInset`, so scroll views reserve its height. The root also paints an
-/// opaque page-coloured band behind it, so content never shows through the bar
-/// while scrolling.
+/// On iOS 26 (linked against the iOS 26+ SDK) a standalone `UITabBar` renders
+/// Apple's Liquid Glass bar with the system selection lens, press lift and
+/// spring/inertia behavior. The app deliberately does not fake that lens with a
+/// SwiftUI `TabView` + `.glassEffect()`.
+///
+/// Layout: one HStack with a 12 pt gap and 16 pt page margins. The 64 pt tab bar
+/// capsule and the independent 60 pt glass add button share the same vertical
+/// centre line; because UIKit draws the glass capsule above its frame centre,
+/// the add button carries an optical lift token. The row is placed by `RootView`
+/// through `safeAreaInset`, so scrolled content always clears the navigation.
 struct FloatingTabBar: View {
     @Binding var selectedTab: AppTab
     let onAdd: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(AppTab.allCases) { tab in
-                tabButton(tab)
+        GeometryReader { proxy in
+            let slotWidth = max(
+                0,
+                proxy.size.width
+                    - (FinFlowLayout.pageHorizontal * 2)
+                    - FinFlowLayout.navigationSpacing
+                    - FinFlowLayout.addButtonDiameter
+            )
+
+            HStack(spacing: FinFlowLayout.navigationSpacing) {
+                // Keep the HStack slot narrow enough for the add button, but let
+                // UIKit draw its glass capsule wider than the slot to compensate
+                // for UITabBar's internal horizontal insets. The visible capsule
+                // gets the width while the add button keeps its 60 pt slot.
+                ZStack {
+                    NativeTabBar(selectedTab: $selectedTab)
+                        .frame(
+                            width: slotWidth + (FinFlowLayout.tabBarGlassOverflow * 2),
+                            height: FinFlowLayout.navigationHeight
+                        )
+                }
+                .frame(width: slotWidth, height: FinFlowLayout.navigationHeight)
+
+                addButton
+                    .frame(
+                        width: FinFlowLayout.addButtonDiameter,
+                        height: FinFlowLayout.addButtonDiameter
+                    )
+                    .frame(height: FinFlowLayout.navigationHeight, alignment: .center)
+                    .offset(y: -FinFlowLayout.addButtonOpticalLift)
             }
-
-            Rectangle()
-                .fill(FinFlowColor.hairline)
-                .frame(width: 1, height: 26)
-                .padding(.horizontal, FinFlowLayout.microSpacing)
-
-            addButton
+            .padding(.horizontal, FinFlowLayout.pageHorizontal)
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .center)
         }
-        .padding(.horizontal, FinFlowLayout.tightSpacing)
-        .frame(height: 60)
-        .ffGlassCapsule()
-        .padding(.horizontal, FinFlowLayout.pageHorizontal)
-        .padding(.top, FinFlowLayout.microSpacing + 2)
-        .padding(.bottom, FinFlowLayout.tightSpacing)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("mainTabBar")
-    }
-
-    private func tabButton(_ tab: AppTab) -> some View {
-        let isSelected = selectedTab == tab
-
-        return Button {
-            guard selectedTab != tab else { return }
-            FinFlowHaptics.selection()
-            withAnimation(reduceMotion ? nil : FinFlowMotion.selection) {
-                selectedTab = tab
-            }
-        } label: {
-            VStack(spacing: 3) {
-                Image(systemName: isSelected ? tab.selectedSymbolName : tab.symbolName)
-                    .font(.system(size: 17, weight: .medium))
-                    .frame(height: 20)
-                Text(tab.title)
-                    .font(.system(size: 10, weight: isSelected ? .semibold : .medium))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-            }
-            .foregroundStyle(isSelected ? FinFlowColor.ink : FinFlowColor.textSecondary)
-            .frame(maxWidth: .infinity)
-            .frame(height: 56)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(FFPressableStyle(pressedScale: 0.94))
-        .accessibilityLabel(tab.title)
-        .accessibilityIdentifier("tab.\(tab.rawValue)")
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .frame(height: FinFlowLayout.navigationHeight)
+        .padding(.bottom, FinFlowLayout.navigationBottomGap)
     }
 
     private var addButton: some View {
@@ -73,16 +63,106 @@ struct FloatingTabBar: View {
             onAdd()
         } label: {
             Image(systemName: "plus")
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(FinFlowColor.onBrand)
-                .frame(width: 38, height: 38)
-                .background(Circle().fill(FinFlowColor.brand))
-                .frame(width: 46, height: 56)
-                .contentShape(Rectangle())
+                .font(.system(size: 21, weight: .semibold))
+                .foregroundStyle(FinFlowColor.ink)
+                .frame(
+                    width: FinFlowLayout.addButtonDiameter,
+                    height: FinFlowLayout.addButtonDiameter
+                )
+                .contentShape(Circle())
         }
-        .buttonStyle(FFPressableStyle(pressedScale: 0.92))
+        .buttonStyle(FFPressableStyle(pressedScale: 0.94))
+        .ffGlassCircle(interactive: true)
         .accessibilityLabel("记一笔")
         .accessibilityHint("打开新增账单面板")
         .accessibilityIdentifier("addButton")
+    }
+}
+
+// MARK: - Native UITabBar bridge
+
+/// A four-item native `UITabBar`. No custom background or `UITabBarAppearance`
+/// is applied, so the system owns the Liquid Glass material, selection lens and
+/// motion on iOS 26.
+private struct NativeTabBar: UIViewRepresentable {
+    @Binding var selectedTab: AppTab
+
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(self)
+    }
+
+    func makeUIView(context: Context) -> UITabBar {
+        let tabBar = UITabBar()
+        tabBar.translatesAutoresizingMaskIntoConstraints = true
+        tabBar.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        tabBar.delegate = context.coordinator
+        tabBar.accessibilityIdentifier = "mainTabBar"
+
+        // System tab bar tinting only; leaving the appearance untouched keeps
+        // iOS 26's native Liquid Glass rendering intact.
+        tabBar.tintColor = UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(hex: 0xEFEAE0)
+                : UIColor(hex: 0x22211F)
+        }
+        tabBar.unselectedItemTintColor = UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(hex: 0xABA59B)
+                : UIColor(hex: 0x7C7872)
+        }
+        // Keep the system Liquid Glass bar but ask UIKit not to draw an extra
+        // opaque selection-indicator image; the selected icon/text colour is
+        // the only selection cue needed in the redesigned navigation.
+        tabBar.selectionIndicatorImage = UIImage()
+
+        let items = AppTab.allCases.enumerated().map { index, tab -> UITabBarItem in
+            let item = UITabBarItem(
+                title: tab.title,
+                image: UIImage(systemName: tab.symbolName),
+                selectedImage: UIImage(systemName: tab.selectedSymbolName)
+            )
+            item.tag = index
+            item.accessibilityIdentifier = "tab.\(tab.rawValue)"
+            return item
+        }
+
+        tabBar.items = items
+        tabBar.selectedItem = items[AppTab.allCases.firstIndex(of: selectedTab) ?? 0]
+        return tabBar
+    }
+
+    func updateUIView(_ tabBar: UITabBar, context: Context) {
+        context.coordinator.parent = self
+
+        guard let items = tabBar.items else { return }
+        for (index, item) in items.enumerated() where index < AppTab.allCases.count {
+            let tab = AppTab.allCases[index]
+            item.badgeValue = nil
+            item.accessibilityIdentifier = "tab.\(tab.rawValue)"
+        }
+
+        let selectedIndex = AppTab.allCases.firstIndex(of: selectedTab) ?? 0
+        guard items.indices.contains(selectedIndex) else { return }
+        if tabBar.selectedItem !== items[selectedIndex] {
+            tabBar.selectedItem = items[selectedIndex]
+        }
+    }
+
+    final class Coordinator: NSObject, UITabBarDelegate {
+        var parent: NativeTabBar
+
+        init(_ parent: NativeTabBar) {
+            self.parent = parent
+        }
+
+        func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
+            let tabs = AppTab.allCases
+            guard tabs.indices.contains(item.tag) else { return }
+            let selected = tabs[item.tag]
+            if parent.selectedTab != selected {
+                parent.selectedTab = selected
+            }
+        }
     }
 }
