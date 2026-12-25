@@ -59,17 +59,14 @@ struct HomeView: View {
         let hasPersonalAssets = snapshot.assetMode == .personalAssets
 
         NavigationStack {
-            FFCollapsiblePage(
-                title: "首页",
-                subtitle: homeSubtitle(name: viewModel.displayName),
-                contentSpacing: FinFlowSpacing.lg,
-                leading: {
+            FFHeaderlessPage(contentSpacing: FinFlowSpacing.lg) {
+                HStack(alignment: .center, spacing: 0) {
                     profileButton(initial: viewModel.avatarInitial)
-                },
-                trailing: {
+                    Spacer(minLength: FinFlowLayout.tightSpacing)
                     topActions(snapshot: snapshot)
                 }
-            ) {
+                .frame(maxWidth: .infinity)
+
                 homeContent(
                     viewModel: viewModel,
                     snapshot: snapshot,
@@ -96,10 +93,6 @@ struct HomeView: View {
                 now = .now
             }
         }
-    }
-
-    private func homeSubtitle(name: String) -> String {
-        "\(FinFlowFormat.greeting(for: now))，\(name) · \(FinFlowFormat.topBarDate(now))"
     }
 
     private func profileButton(initial: String) -> some View {

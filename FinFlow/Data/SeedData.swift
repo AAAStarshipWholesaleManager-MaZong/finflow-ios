@@ -59,7 +59,7 @@ enum SeedData {
             type: .wechat,
             initialBalance: Decimal(1_100),
             icon: "message.fill",
-            colorHex: "#10B981",
+            colorHex: "#25C8ED",
             note: "日常小额支付",
             createdAt: now.addingTimeInterval(-30),
             lastFourDigits: "1024",
@@ -129,7 +129,7 @@ enum SeedData {
             type: .investment,
             initialBalance: Decimal(5_000),
             icon: "chart.line.uptrend.xyaxis",
-            colorHex: "#1F6F60",
+            colorHex: "#2A57D6",
             note: "长期定投",
             createdAt: now.addingTimeInterval(-12),
             currencyCode: "CNY",
@@ -150,20 +150,20 @@ enum SeedData {
             .init(name: "餐饮美食", icon: "fork.knife", colorHex: "#FFAD42", isDefault: true),
             .init(name: "交通出行", icon: "tram.fill", colorHex: "#3478F6", isDefault: false),
             .init(name: "购物消费", icon: "bag.fill", colorHex: "#FF5C9A", isDefault: false),
-            .init(name: "日常生活", icon: "basket.fill", colorHex: "#00C995", isDefault: false),
+            .init(name: "日常生活", icon: "basket.fill", colorHex: "#5AC8FA", isDefault: false),
             .init(name: "娱乐休闲", icon: "gamecontroller.fill", colorHex: "#9A70FF", isDefault: false),
             .init(name: "住房缴费", icon: "house.fill", colorHex: "#6C7BFF", isDefault: false),
             .init(name: "医疗健康", icon: "cross.case.fill", colorHex: "#25C8ED", isDefault: false),
             .init(name: "教育学习", icon: "book.fill", colorHex: "#2A57D6", isDefault: false),
             .init(name: "数码电子", icon: "laptopcomputer", colorHex: "#4FA3FF", isDefault: false),
-            .init(name: "旅游旅行", icon: "airplane", colorHex: "#00B8A9", isDefault: false),
+            .init(name: "旅游旅行", icon: "airplane", colorHex: "#6C7BFF", isDefault: false),
             .init(name: "人情往来", icon: "gift.fill", colorHex: "#FF8F6B", isDefault: false),
             .init(name: "其他支出", icon: "ellipsis.circle.fill", colorHex: "#8A97A8", isDefault: false)
         ]
 
         // Income categories.
         let incomeSeeds: [CategorySeed] = [
-            .init(name: "工资收入", icon: "banknote.fill", colorHex: "#00C995", isDefault: true),
+            .init(name: "工资收入", icon: "banknote.fill", colorHex: "#0E8BD8", isDefault: true),
             .init(name: "奖金补贴", icon: "rosette", colorHex: "#FFAD42", isDefault: false),
             .init(name: "兼职收入", icon: "briefcase.fill", colorHex: "#3478F6", isDefault: false),
             .init(name: "投资收益", icon: "chart.line.uptrend.xyaxis", colorHex: "#25C8ED", isDefault: false),
@@ -485,6 +485,83 @@ enum SeedData {
         } catch {
             assertionFailure("FinFlow seed data could not be saved.")
         }
+    }
+
+    // MARK: Colour migration
+
+    /// Rewrites legacy emerald/teal colours stored in SwiftData to the current
+    /// non-green palette. Only `colorHex` changes; balances, notes and
+    /// relationships are untouched. The migration is idempotent and runs on
+    /// every launch so older stores are cleaned without wiping user data.
+    static func migrateGreenColors(in context: ModelContext) {
+        let categoryNames: [String: String] = [
+            "日常生活": "#5AC8FA",
+            "旅游旅行": "#6C7BFF",
+            "工资收入": "#0E8BD8"
+        ]
+        var changed = false
+
+        do {
+            let categories = try context.fetch(FetchDescriptor<Category>())
+            for category in categories where isGreenHex(category.colorHex) {
+                category.colorHex = categoryNames[category.name]
+                    ?? fallbackColorHex(for: category.name)
+                changed = true
+            }
+
+            let accounts = try context.fetch(FetchDescriptor<Account>())
+            for account in accounts where isGreenHex(account.colorHex) {
+                switch account.type {
+                case .wechat: account.colorHex = "#25C8ED"
+                case .investment: account.colorHex = "#2A57D6"
+                default: account.colorHex = fallbackColorHex(for: account.name)
+                }
+                changed = true
+            }
+        } catch {
+            return
+        }
+
+        if changed {
+            try? context.save()
+        }
+    }
+
+    private static let nonGreenFallbackColors = [
+        "#4F6BFF", "#5AC8FA", "#6C7BFF", "#FF8F6B", "#9A70FF", "#8A97A8"
+    ]
+
+    private static func fallbackColorHex(for key: String) -> String {
+        var accumulator = 0
+        for scalar in key.unicodeScalars {
+            accumulator = (accumulator &* 31 &+ Int(scalar.value)) & 0x7FFF_FFFF
+        }
+        return nonGreenFallbackColors[accumulator % nonGreenFallbackColors.count]
+    }
+
+    private static func isGreenHex(_ raw: String) -> Bool {
+        let cleaned = raw.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        guard cleaned.count == 6, let value = UInt32(cleaned, radix: 16) else { return false }
+
+        let red = Double((value >> 16) & 0xFF) / 255
+        let green = Double((value >> 8) & 0xFF) / 255
+        let blue = Double(value & 0xFF) / 255
+        let maximum = max(red, green, blue)
+        let minimum = min(red, green, blue)
+        let delta = maximum - minimum
+        guard delta > 0.035 else { return false }
+
+        var hue: Double
+        if maximum == red {
+            hue = (green - blue) / delta
+        } else if maximum == green {
+            hue = 2 + (blue - red) / delta
+        } else {
+            hue = 4 + (red - green) / delta
+        }
+        hue *= 60
+        if hue < 0 { hue += 360 }
+        return hue >= 65 && hue <= 178
     }
 
     // MARK: Date helpers

@@ -4,8 +4,9 @@ import UIKit
 // MARK: - Colour
 
 /// FinFlow Global 2.0 — BLACK EDITION.
-/// Cold graphite neutrals, vivid emerald/electric blue/glacier cyan accents and
-/// separately designed light/dark surfaces. All colour decisions live here.
+/// Cold graphite neutrals with electric blue / glacier cyan accents and
+/// separately designed light/dark surfaces. Green has been removed from every
+/// app-controlled surface; the Home card is black and gold only.
 enum FinFlowColor {
     static let background = Color.dynamic(light: 0xF4F6F8, dark: 0x090C10)
     static let groupedBackground = Color.dynamic(light: 0xF4F6F8, dark: 0x090C10)
@@ -22,30 +23,35 @@ enum FinFlowColor {
     /// Obsidian brand black in light mode; warm-free ivory action in dark mode.
     static let brand = Color.dynamic(light: 0x0B0D12, dark: 0xF5F7FA)
     static let onBrand = Color.dynamic(light: 0xFFFFFF, dark: 0x0B0D12)
-    static let brandSecondary = Color.dynamic(light: 0x00A98B, dark: 0x3BC8AA)
-    /// Vivid emerald tuned for readable links and positive figures.
-    static let brandInk = Color.dynamic(light: 0x07876A, dark: 0x00DCA7)
+    static let brandSecondary = Color.dynamic(light: 0x25C8ED, dark: 0x5AD9F5)
+    /// Electric-blue ink tuned for readable links, controls and positive figures.
+    static let brandInk = Color.dynamic(light: 0x2563EB, dark: 0x7AA7FF)
     static let navy = brand
     static let neutralAccent = Color.dynamic(light: 0x4D5864, dark: 0xC6D0DA)
 
-    // Vivid semantic data colours shared by text and charts.
-    static let income = Color.dynamic(light: 0x0B8A6B, dark: 0x00DCA7)
+    // Semantic data colours shared by text and charts. Positive figures use a
+    // cool ocean blue so no green remains anywhere in the interface.
+    static let income = Color.dynamic(light: 0x0B7DB8, dark: 0x5AD9F5)
     static let expense = Color.dynamic(light: 0xC9465A, dark: 0xFF8697)
     static let transfer = Color.dynamic(light: 0x2463D4, dark: 0x6FA8FF)
     static let warning = Color.dynamic(light: 0xB87912, dark: 0xFFB85C)
 
-    // Obsidian metallic card art for the Home asset card. It stays dark in both
-    // appearances; the vivid accents come from emerald / cyan / electric blue.
-    static let heroCardTop = Color.dynamic(light: 0x1B2430, dark: 0x1C2733)
-    static let heroCardBottom = Color.dynamic(light: 0x0B0D12, dark: 0x090C10)
-    static let heroCardInk = Color(hex: 0xF5F7FA)
-    static let heroCardSecondary = Color(hex: 0xB7C2CE)
-    static let heroCardIncome = Color(hex: 0x00E3B0)
-    static let heroCardExpense = Color(hex: 0xFF8A99)
-    static let heroCardAccent = Color(hex: 0x25C8ED)
+    // Home asset card: black and gold only. The card stays dark in both
+    // appearances; champagne is an ivory-gold reading colour on obsidian.
+    static let heroCardTop = Color(hex: 0x1A150D)
+    static let heroCardBottom = Color(hex: 0x060504)
+    static let heroCardInk = Color(hex: 0xF7EBD0)
+    static let heroCardSecondary = Color(hex: 0xBFAE8A)
+    static let heroCardIncome = Color(hex: 0xE8C877)
+    static let heroCardExpense = Color(hex: 0xC9A15A)
+    static let heroCardAccent = Color(hex: 0xD4AF37)
+    static let heroCardGoldDeep = Color(hex: 0x8C6A2F)
+    static let heroCardGoldBright = Color(hex: 0xFFE39B)
+    static let heroCardGoldPale = Color(hex: 0xF3E3C3)
+    static let heroCardBlack = Color(hex: 0x050506)
 
     // Vivid brand palette tokens for graphics (not body text on white).
-    static let vividEmerald = Color.dynamic(light: 0x00C995, dark: 0x00DCA7)
+    static let vividBlue = Color.dynamic(light: 0x4F6BFF, dark: 0x8B9DFF)
     static let electricBlue = Color.dynamic(light: 0x3478F6, dark: 0x6C9FFF)
     static let glacierCyan = Color.dynamic(light: 0x25C8ED, dark: 0x5AD9F5)
     static let coralRed = Color.dynamic(light: 0xFF657A, dark: 0xFF8798)
@@ -63,7 +69,7 @@ enum FinFlowColor {
     static let heroHairline = Color(uiColor: .separator).opacity(0.55)
     static let heroTextMuted = Color(uiColor: .secondaryLabel)
     static let heroTextFaint = Color(uiColor: .tertiaryLabel)
-    static let heroIncome = Color.dynamic(light: 0x0B8A6B, dark: 0x00DCA7)
+    static let heroIncome = Color.dynamic(light: 0x0B7DB8, dark: 0x5AD9F5)
     static let heroExpense = Color.dynamic(light: 0xC9465A, dark: 0xFF8697)
 
     /// Shadows are intentionally absent from light content surfaces.
@@ -79,8 +85,8 @@ enum FinFlowColor {
         endPoint: .bottomTrailing
     )
 
-    /// Data chart accents: emerald / coral / electric blue / cyan / violet / orange.
-    static let chartPrimary = Color.dynamic(light: 0x00B889, dark: 0x00E0AB)
+    /// Data chart accents: electric blue / coral / cyan / violet / orange.
+    static let chartPrimary = Color.dynamic(light: 0x2563EB, dark: 0x7AA7FF)
     static let chartExpense = Color.dynamic(light: 0xFF657A, dark: 0xFF8E9E)
     static let chartNeutral = Color.dynamic(light: 0x5E6B7A, dark: 0x9BAABD)
     static let chartSecondary = crystalViolet
@@ -91,7 +97,7 @@ enum FinFlowColor {
     /// resolved globally from category names elsewhere; this is the fallback
     /// scale for unlabelled series.
     static let chartColors: [Color] = [
-        vividEmerald,
+        vividBlue,
         coralRed,
         energyOrange,
         electricBlue,
@@ -250,6 +256,93 @@ enum FinFlowAppearance: String, CaseIterable, Identifiable {
         case .system: nil
         case .light: .light
         case .dark: .dark
+        }
+    }
+
+    var userInterfaceStyle: UIUserInterfaceStyle {
+        switch self {
+        case .system: .unspecified
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+}
+
+enum FinFlowLanguage: String, CaseIterable, Identifiable {
+    case system
+    case simplifiedChinese = "zh-Hans"
+    case english = "en"
+    case russian = "ru"
+    case japanese = "ja"
+
+    static let storageKey = "finflow.language"
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .system: "跟随系统"
+        case .simplifiedChinese: "简体中文"
+        case .english: "English"
+        case .russian: "Русский"
+        case .japanese: "日本語"
+        }
+    }
+
+    /// Language code used for this selection. The system option resolves to one
+    /// of the four shipped languages; unsupported system languages fall back to
+    /// English rather than showing untranslated Chinese source keys.
+    var resolvedLanguageCode: String {
+        switch self {
+        case .simplifiedChinese: return "zh-Hans"
+        case .english: return "en"
+        case .russian: return "ru"
+        case .japanese: return "ja"
+        case .system:
+            let code = Locale.current.language.languageCode?.identifier ?? "en"
+            if code == "zh" { return "zh-Hans" }
+            if code == "en" || code == "ru" || code == "ja" { return code }
+            return "en"
+        }
+    }
+
+    var resolvedLocale: Locale {
+        Locale(identifier: resolvedLanguageCode)
+    }
+
+    static var stored: FinFlowLanguage {
+        FinFlowLanguage(rawValue: UserDefaults.standard.string(forKey: storageKey) ?? "") ?? .system
+    }
+
+    static var activeLocale: Locale {
+        stored.resolvedLocale
+    }
+}
+
+/// Lightweight lookup for Chinese source keys that are passed as plain `String`
+/// values (enum titles, UIKit tab bar items, model labels). SwiftUI string
+/// literals are localized automatically by the String Catalog; this helper
+/// covers the places where a literal key has already been converted to String.
+enum L10n {
+    static func string(_ key: String, locale: Locale? = nil) -> String {
+        let targetLocale = locale ?? FinFlowLanguage.activeLocale
+        let languageCode = normalizedLanguageCode(for: targetLocale)
+        if languageCode == "zh-Hans" {
+            return key
+        }
+        guard let path = Bundle.main.path(forResource: languageCode, ofType: "lproj"),
+              let bundle = Bundle(path: path) else {
+            return key
+        }
+        return bundle.localizedString(forKey: key, value: nil, table: nil)
+    }
+
+    private static func normalizedLanguageCode(for locale: Locale) -> String {
+        let code = locale.language.languageCode?.identifier ?? "en"
+        switch code {
+        case "zh": return "zh-Hans"
+        case "en", "ru", "ja": return code
+        default: return "en"
         }
     }
 }

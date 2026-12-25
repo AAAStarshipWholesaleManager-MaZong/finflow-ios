@@ -15,6 +15,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Face ID / 面容 ID 用于解锁 FinFlow 并保护本机账本。</string>
 	<key>NSCameraUsageDescription</key>
 	<string>用于拍摄小票并识别金额，识别结果只保存在本机。</string>
 	<key>UILaunchScreen</key>

@@ -4,7 +4,7 @@ import SwiftUI
 @main
 struct FinFlowApp: App {
     private let container: ModelContainer
-    @AppStorage("finflow.appearance") private var appearanceRaw = FinFlowAppearance.system.rawValue
+    @AppStorage(FinFlowLanguage.storageKey) private var languageRaw = FinFlowLanguage.system.rawValue
 
     init() {
         let schema = Schema([
@@ -22,6 +22,7 @@ struct FinFlowApp: App {
             let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
             container = try ModelContainer(for: schema, configurations: [configuration])
             SeedData.seedIfNeeded(in: container.mainContext)
+            SeedData.migrateGreenColors(in: container.mainContext)
         } catch {
             fatalError("FinFlow could not open its local data store.")
         }
@@ -31,8 +32,10 @@ struct FinFlowApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environment(\.locale, Locale(identifier: "zh_CN"))
-                .preferredColorScheme(FinFlowAppearance(rawValue: appearanceRaw)?.colorScheme)
+                .environment(
+                    \.locale,
+                    (FinFlowLanguage(rawValue: languageRaw) ?? .system).resolvedLocale
+                )
                 .tint(FinFlowColor.brandInk)
         }
         .modelContainer(container)

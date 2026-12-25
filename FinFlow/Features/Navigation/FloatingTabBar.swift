@@ -18,6 +18,8 @@ struct FloatingTabBar: View {
     @Binding var selectedTab: AppTab
     let onAdd: () -> Void
 
+    @Environment(\.locale) private var locale
+
     var body: some View {
         GeometryReader { proxy in
             let slotWidth = max(
@@ -34,7 +36,7 @@ struct FloatingTabBar: View {
                 // for UITabBar's internal horizontal insets. The visible capsule
                 // gets the width while the add button keeps its 60 pt slot.
                 ZStack {
-                    NativeTabBar(selectedTab: $selectedTab)
+                    NativeTabBar(selectedTab: $selectedTab, locale: locale)
                         .frame(
                             width: slotWidth + (FinFlowLayout.tabBarGlassOverflow * 2),
                             height: FinFlowLayout.navigationHeight
@@ -86,6 +88,7 @@ struct FloatingTabBar: View {
 /// motion on iOS 26.
 private struct NativeTabBar: UIViewRepresentable {
     @Binding var selectedTab: AppTab
+    let locale: Locale
 
 
     func makeCoordinator() -> Coordinator {
@@ -118,7 +121,7 @@ private struct NativeTabBar: UIViewRepresentable {
 
         let items = AppTab.allCases.enumerated().map { index, tab -> UITabBarItem in
             let item = UITabBarItem(
-                title: tab.title,
+                title: L10n.string(tab.title, locale: locale),
                 image: UIImage(systemName: tab.symbolName),
                 selectedImage: UIImage(systemName: tab.selectedSymbolName)
             )
@@ -139,6 +142,7 @@ private struct NativeTabBar: UIViewRepresentable {
         for (index, item) in items.enumerated() where index < AppTab.allCases.count {
             let tab = AppTab.allCases[index]
             item.badgeValue = nil
+            item.title = L10n.string(tab.title, locale: locale)
             item.accessibilityIdentifier = "tab.\(tab.rawValue)"
         }
 

@@ -180,8 +180,8 @@ private struct CategoryEditorSheet: View {
     ]
 
     private static let colorChoices = [
-        "#1F6F60", "#4E7A72", "#6F8F86", "#8B7B69",
-        "#A65555", "#586A86", "#6B6F8A", "#6F7680"
+        "#2563EB", "#5AC8FA", "#8B5CF6", "#8B7B69",
+        "#A65555", "#586A86", "#D97706", "#6F7680"
     ]
 
     init(target: CategoryEditorTarget) {
@@ -191,7 +191,7 @@ private struct CategoryEditorSheet: View {
             _name = State(initialValue: "")
             _kind = State(initialValue: kind)
             _icon = State(initialValue: "tag")
-            _colorHex = State(initialValue: "#1F6F60")
+            _colorHex = State(initialValue: "#2563EB")
         case .edit(let category):
             _name = State(initialValue: category.name)
             _kind = State(initialValue: category.kind)

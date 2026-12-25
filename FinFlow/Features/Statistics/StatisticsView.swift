@@ -39,14 +39,7 @@ struct StatisticsView: View {
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
-                FFCollapsiblePage(
-                    title: "统计",
-                    subtitle: "看懂每一笔钱的去向",
-                    titleAccessibilityID: "statistics.title",
-                    trailing: {
-                        reportButton
-                    }
-                ) {
+                FFHeaderlessPage {
                     statisticsContent
                 }
                 .task {
@@ -81,32 +74,18 @@ struct StatisticsView: View {
         }
     }
 
-    // MARK: Header action
+    // MARK: Utility action
 
     private var reportButton: some View {
         Button {
             FinFlowHaptics.selection()
             showReport = true
         } label: {
-            HStack(spacing: FinFlowLayout.microSpacing) {
-                Image(systemName: "doc.text")
-                    .font(.system(size: 12, weight: .medium))
-                Text("月报")
-                    .font(FinFlowFont.caption)
-                    .fontWeight(.semibold)
-            }
-            .foregroundStyle(FinFlowColor.ink)
-            .padding(.horizontal, 12)
-            .frame(height: 36)
-            .background(
-                FinFlowColor.surface,
-                in: Capsule(style: .continuous)
-            )
-            .overlay(
-                Capsule(style: .continuous)
-                    .strokeBorder(FinFlowColor.hairline, lineWidth: 0.6)
-            )
-            .contentShape(Capsule(style: .continuous))
+            Image(systemName: "doc.text")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(FinFlowColor.ink)
+                .frame(width: 38, height: 38)
+                .ffGlassCircle(interactive: true)
         }
         .buttonStyle(FFPressableStyle(pressedScale: 0.94))
         .accessibilityLabel("查看月度报告")
@@ -181,6 +160,8 @@ struct StatisticsView: View {
             .accessibilityIdentifier("statistics.nextMonth")
 
             Spacer(minLength: FinFlowLayout.tightSpacing)
+
+            reportButton
 
             if !calendar.isDate(anchorMonth, equalTo: now, toGranularity: .month) {
                 Button {

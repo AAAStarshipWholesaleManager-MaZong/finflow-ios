@@ -30,7 +30,7 @@ enum CardThemeID: String, CaseIterable, Identifiable {
         case .deepOcean: "深海几何"
         case .cobaltOrbit: "钴蓝轨道"
         case .titanium: "钛金"
-        case .emerald: "翡翠建筑"
+        case .emerald: "极光建筑"
         case .pearl: "珍珠线稿"
         case .polyhedral: "多面体"
         case .graphite: "石墨"

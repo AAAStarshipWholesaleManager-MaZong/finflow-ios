@@ -2,10 +2,10 @@ import SwiftUI
 
 // MARK: - Fluid metallic card backdrop
 
-/// Obsidian card art with slowly flowing emerald / cyan / electric-blue ribbons
-/// and a cold metallic foil thread. Animation is a low-frequency 7 s loop built
-/// on TimelineView + Canvas, pauses when the app is inactive and is replaced by
-/// a static frame when Reduce Motion is on.
+/// Black-lacquer card art with gold guilloché engraving, a ghosted serif
+/// monogram and slowly drifting champagne-gold foil threads. Animation is a
+/// low-frequency 7 s loop built on TimelineView + Canvas, pauses when the app is
+/// inactive and is replaced by a static frame when Reduce Motion is on.
 struct HomeAssetCardBackdrop: View {
     /// Normalised finger offset (-0.5...0.5). Drives subtle parallax of the
     /// reflections and the position of the refraction highlight.
@@ -38,7 +38,7 @@ struct HomeAssetCardBackdrop: View {
         let phase = motionPhase(for: date)
 
         drawBase(&context, width: w, height: h)
-        drawFacets(&context, width: w, height: h, tilt: tilt)
+        drawEngraving(&context, width: w, height: h, phase: phase, tilt: tilt)
         drawGlows(&context, width: w, height: h, phase: phase, tilt: tilt)
         drawSheen(&context, width: w, height: h, phase: phase, tilt: tilt)
         drawRibbons(&context, size: size, phase: phase, tilt: tilt)
@@ -46,31 +46,64 @@ struct HomeAssetCardBackdrop: View {
         drawBottomShade(&context, width: w, height: h)
     }
 
-    /// Brushed-metal facets, echoing the polygonal premium card reference.
-    private func drawFacets(
+    /// Fine gold guilloché arcs, engraved rays and a ghosted serif "F" seal.
+    /// The whole engraving drifts a few points with tilt to give the lacquer
+    /// depth without moving any financial text.
+    private func drawEngraving(
         _ context: inout GraphicsContext,
         width: CGFloat,
         height: CGFloat,
+        phase: Double,
         tilt: CGSize
     ) {
-        let dx = CGFloat(tilt.width) * width * 0.035
-        let dy = CGFloat(tilt.height) * height * 0.035
-        let facets: [([CGPoint], Color)] = [
-            ([CGPoint(x: width * 0.50, y: 0), CGPoint(x: width * 0.82, y: 0), CGPoint(x: width * 0.67, y: height * 0.56)], Color.white.opacity(0.045)),
-            ([CGPoint(x: width * 0.82, y: 0), CGPoint(x: width, y: 0), CGPoint(x: width * 0.67, y: height * 0.56)], Color.white.opacity(0.022)),
-            ([CGPoint(x: width * 0.67, y: height * 0.56), CGPoint(x: width, y: height * 0.34), CGPoint(x: width, y: height * 0.78)], FinFlowColor.glacierCyan.opacity(0.035)),
-            ([CGPoint(x: width * 0.67, y: height * 0.56), CGPoint(x: width * 0.86, y: height), CGPoint(x: width * 0.48, y: height)], Color.white.opacity(0.025)),
-            ([CGPoint(x: 0, y: height * 0.12), CGPoint(x: width * 0.30, y: 0), CGPoint(x: width * 0.18, y: height * 0.50)], FinFlowColor.vividEmerald.opacity(0.035))
-        ]
-        for (points, color) in facets {
-            var path = Path()
-            let shifted = points.map { CGPoint(x: $0.x + dx, y: $0.y + dy) }
-            path.move(to: shifted[0])
-            path.addLine(to: shifted[1])
-            path.addLine(to: shifted[2])
-            path.closeSubpath()
-            context.fill(path, with: .color(color))
+        let dx = CGFloat(tilt.width) * width * 0.025
+        let dy = CGFloat(tilt.height) * height * 0.025
+        let center = CGPoint(x: width * 0.86 + dx, y: height * 0.50 + dy)
+        let baseRadius = min(width, height) * 0.30
+
+        for index in 0..<9 {
+            let radius = baseRadius + CGFloat(index) * min(width, height) * 0.085
+            let rect = CGRect(
+                x: center.x - radius,
+                y: center.y - radius,
+                width: radius * 2,
+                height: radius * 2
+            )
+            context.stroke(
+                Path(ellipseIn: rect),
+                with: .color(FinFlowColor.heroCardAccent.opacity(0.055)),
+                lineWidth: 0.7
+            )
         }
+
+        var rays = Path()
+        let rayOrigin = CGPoint(x: width * 0.96 + dx, y: height * 0.05 + dy)
+        for index in 0..<15 {
+            let angle = Double(index) * (Double.pi / 14) - 0.18 + phase * 0.012
+            let length = width * (0.52 + CGFloat(index % 3) * 0.045)
+            rays.move(to: rayOrigin)
+            rays.addLine(
+                to: CGPoint(
+                    x: rayOrigin.x - CGFloat(cos(angle)) * length,
+                    y: rayOrigin.y + CGFloat(sin(angle)) * length
+                )
+            )
+        }
+        context.stroke(
+            rays,
+            with: .color(FinFlowColor.heroCardGoldBright.opacity(0.045)),
+            lineWidth: 0.5
+        )
+
+        // A private-bank style serif monogram, ghosted into the black lacquer.
+        let monogram = Text("F")
+            .font(.system(size: height * 0.62, weight: .bold, design: .serif))
+            .foregroundColor(FinFlowColor.heroCardAccent.opacity(0.065))
+        context.draw(
+            monogram,
+            at: CGPoint(x: width * 0.82 + dx, y: height * 0.50 + dy),
+            anchor: .center
+        )
     }
 
     /// Refraction bloom that tracks the finger / light position.
@@ -88,9 +121,9 @@ struct HomeAssetCardBackdrop: View {
         let radius = width * 0.52
         let rect = CGRect(x: lightX - radius, y: lightY - radius, width: radius * 2, height: radius * 2)
         let gradient = Gradient(colors: [
-            Color.white.opacity(0.16),
-            FinFlowColor.glacierCyan.opacity(0.09),
-            FinFlowColor.crystalViolet.opacity(0.04),
+            FinFlowColor.heroCardGoldPale.opacity(0.20),
+            FinFlowColor.heroCardAccent.opacity(0.12),
+            FinFlowColor.heroCardGoldDeep.opacity(0.06),
             .clear
         ])
         context.fill(
@@ -127,54 +160,54 @@ struct HomeAssetCardBackdrop: View {
         phase: Double,
         tilt: CGSize
     ) {
-        // Cyan glow, drifting slightly around the top-right corner.
-        let blueX = width * 0.84 + CGFloat(sin(phase)) * width * 0.03 + CGFloat(tilt.width) * width * 0.08
-        let blueY = height * 0.18 + CGFloat(cos(phase)) * height * 0.04 + CGFloat(tilt.height) * height * 0.08
-        let blueCenter = CGPoint(x: blueX, y: blueY)
-        let blueRadius = width * 0.46
-        let blueRect = CGRect(
-            x: blueX - blueRadius,
-            y: blueY - blueRadius,
-            width: blueRadius * 2,
-            height: blueRadius * 2
+        // Champagne-gold bloom drifting around the top-right corner.
+        let topX = width * 0.84 + CGFloat(sin(phase)) * width * 0.03 + CGFloat(tilt.width) * width * 0.08
+        let topY = height * 0.18 + CGFloat(cos(phase)) * height * 0.04 + CGFloat(tilt.height) * height * 0.08
+        let topCenter = CGPoint(x: topX, y: topY)
+        let topRadius = width * 0.46
+        let topRect = CGRect(
+            x: topX - topRadius,
+            y: topY - topRadius,
+            width: topRadius * 2,
+            height: topRadius * 2
         )
-        let blueGradient = Gradient(colors: [
-            FinFlowColor.electricBlue.opacity(0.30),
-            FinFlowColor.glacierCyan.opacity(0.12),
+        let topGradient = Gradient(colors: [
+            FinFlowColor.heroCardAccent.opacity(0.24),
+            FinFlowColor.heroCardGoldBright.opacity(0.08),
             .clear
         ])
         context.fill(
-            Path(ellipseIn: blueRect),
+            Path(ellipseIn: topRect),
             with: .radialGradient(
-                blueGradient,
-                center: blueCenter,
+                topGradient,
+                center: topCenter,
                 startRadius: 0,
-                endRadius: blueRadius
+                endRadius: topRadius
             )
         )
 
-        // Emerald glow, drifting around the bottom-left corner.
-        let greenX = width * 0.10 + CGFloat(cos(phase + 1.1)) * width * 0.03 + CGFloat(tilt.width) * width * 0.06
-        let greenY = height * 0.88 + CGFloat(sin(phase + 1.1)) * height * 0.03 + CGFloat(tilt.height) * height * 0.06
-        let greenCenter = CGPoint(x: greenX, y: greenY)
-        let greenRadius = width * 0.38
-        let greenRect = CGRect(
-            x: greenX - greenRadius,
-            y: greenY - greenRadius,
-            width: greenRadius * 2,
-            height: greenRadius * 2
+        // Deep amber-gold glow drifting around the bottom-left corner.
+        let bottomX = width * 0.10 + CGFloat(cos(phase + 1.1)) * width * 0.03 + CGFloat(tilt.width) * width * 0.06
+        let bottomY = height * 0.88 + CGFloat(sin(phase + 1.1)) * height * 0.03 + CGFloat(tilt.height) * height * 0.06
+        let bottomCenter = CGPoint(x: bottomX, y: bottomY)
+        let bottomRadius = width * 0.38
+        let bottomRect = CGRect(
+            x: bottomX - bottomRadius,
+            y: bottomY - bottomRadius,
+            width: bottomRadius * 2,
+            height: bottomRadius * 2
         )
-        let greenGradient = Gradient(colors: [
-            FinFlowColor.vividEmerald.opacity(0.26),
+        let bottomGradient = Gradient(colors: [
+            FinFlowColor.heroCardGoldDeep.opacity(0.36),
             .clear
         ])
         context.fill(
-            Path(ellipseIn: greenRect),
+            Path(ellipseIn: bottomRect),
             with: .radialGradient(
-                greenGradient,
-                center: greenCenter,
+                bottomGradient,
+                center: bottomCenter,
                 startRadius: 0,
-                endRadius: greenRadius
+                endRadius: bottomRadius
             )
         )
     }
@@ -198,9 +231,9 @@ struct HomeAssetCardBackdrop: View {
             path.addRect(sweepRect)
         }
         let gradient = Gradient(colors: [
-            Color.white.opacity(0.0),
-            Color.white.opacity(0.07),
-            Color.white.opacity(0.0)
+            FinFlowColor.heroCardGoldPale.opacity(0.0),
+            FinFlowColor.heroCardGoldPale.opacity(0.09),
+            FinFlowColor.heroCardGoldPale.opacity(0.0)
         ])
         context.fill(
             sweepPath,
@@ -220,9 +253,9 @@ struct HomeAssetCardBackdrop: View {
     ) {
         let width = max(size.width, 1)
         let ribbonColors: [Color] = [
-            FinFlowColor.vividEmerald,
-            FinFlowColor.glacierCyan,
-            FinFlowColor.electricBlue
+            FinFlowColor.heroCardGoldBright,
+            FinFlowColor.heroCardAccent,
+            FinFlowColor.heroCardGoldDeep
         ]
 
         for index in ribbonColors.indices {
@@ -235,8 +268,8 @@ struct HomeAssetCardBackdrop: View {
             glow.opacity = 0.40 - Double(index) * 0.05
             let glowGradient = Gradient(colors: [
                 color.opacity(0.0),
-                color.opacity(0.60),
-                FinFlowColor.glacierCyan.opacity(0.35),
+                color.opacity(0.55),
+                FinFlowColor.heroCardAccent.opacity(0.32),
                 color.opacity(0.0)
             ])
             let glowStyle = StrokeStyle(lineWidth: 19, lineCap: .round, lineJoin: .round)
@@ -253,10 +286,10 @@ struct HomeAssetCardBackdrop: View {
             var thread = context
             thread.opacity = 0.58
             let threadGradient = Gradient(colors: [
-                Color.white.opacity(0.0),
-                Color.white.opacity(0.55),
-                color.opacity(0.50),
-                Color.white.opacity(0.0)
+                FinFlowColor.heroCardGoldPale.opacity(0.0),
+                FinFlowColor.heroCardGoldPale.opacity(0.58),
+                color.opacity(0.52),
+                FinFlowColor.heroCardGoldPale.opacity(0.0)
             ])
             let threadStyle = StrokeStyle(lineWidth: 1.1, lineCap: .round, lineJoin: .round)
             thread.stroke(
@@ -353,15 +386,31 @@ struct HomeAssetCardFace: View {
                         .strokeBorder(
                             LinearGradient(
                                 colors: [
-                                    Color.white.opacity(0.34),
-                                    Color.white.opacity(0.05),
-                                    FinFlowColor.heroCardAccent.opacity(0.30)
+                                    FinFlowColor.heroCardGoldBright.opacity(0.82),
+                                    FinFlowColor.heroCardAccent.opacity(0.30),
+                                    FinFlowColor.heroCardGoldDeep.opacity(0.78)
                                 ],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             ),
-                            lineWidth: 0.8
+                            lineWidth: 0.9
                         )
+                        .allowsHitTesting(false)
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: FinFlowRadius.card - 6, style: .continuous)
+                        .strokeBorder(
+                            LinearGradient(
+                                colors: [
+                                    FinFlowColor.heroCardGoldPale.opacity(0.18),
+                                    FinFlowColor.heroCardGoldDeep.opacity(0.04)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 0.5
+                        )
+                        .padding(6)
                         .allowsHitTesting(false)
                 }
                 .shadow(color: Color.black.opacity(0.22), radius: 18, x: 0, y: 10)
@@ -379,15 +428,15 @@ struct HomeAssetCardFace: View {
             .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous))
     }
 
-    /// Cold prismatic refraction band that shifts with the finger instead of
-    /// moving the financial text. Rendered above the metal art and below text.
+    /// Champagne-gold refraction band that shifts with the finger instead of
+    /// moving the financial text. Rendered above the lacquer art and below text.
     private var refractionSheen: some View {
         LinearGradient(
             stops: [
                 .init(color: .clear, location: 0.00),
-                .init(color: FinFlowColor.glacierCyan.opacity(0.10), location: 0.30),
-                .init(color: Color.white.opacity(0.16), location: 0.50),
-                .init(color: FinFlowColor.crystalViolet.opacity(0.08), location: 0.68),
+                .init(color: FinFlowColor.heroCardGoldBright.opacity(0.09), location: 0.30),
+                .init(color: FinFlowColor.heroCardGoldPale.opacity(0.15), location: 0.50),
+                .init(color: FinFlowColor.heroCardGoldDeep.opacity(0.08), location: 0.68),
                 .init(color: .clear, location: 1.00)
             ],
             startPoint: UnitPoint(x: 0.05 + tilt.width * 0.8, y: -0.25 + tilt.height * 0.55),
@@ -543,7 +592,7 @@ struct HomeAssetCardFace: View {
                     Capsule(style: .continuous)
                         .fill(
                             LinearGradient(
-                                colors: [FinFlowColor.vividEmerald, FinFlowColor.glacierCyan],
+                                colors: [FinFlowColor.heroCardGoldDeep, FinFlowColor.heroCardGoldBright],
                                 startPoint: .leading,
                                 endPoint: .trailing
                             )
@@ -602,15 +651,30 @@ struct HomeSpendingCardFace: View {
                     .strokeBorder(
                         LinearGradient(
                             colors: [
-                                Color.white.opacity(0.34),
-                                Color.white.opacity(0.05),
-                                FinFlowColor.heroCardAccent.opacity(0.30)
+                                FinFlowColor.heroCardGoldBright.opacity(0.82),
+                                FinFlowColor.heroCardAccent.opacity(0.30),
+                                FinFlowColor.heroCardGoldDeep.opacity(0.78)
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         ),
-                        lineWidth: 0.8
+                        lineWidth: 0.9
                     )
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: FinFlowRadius.card - 6, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [
+                                FinFlowColor.heroCardGoldPale.opacity(0.18),
+                                FinFlowColor.heroCardGoldDeep.opacity(0.04)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 0.5
+                    )
+                    .padding(6)
             }
             .shadow(color: Color.black.opacity(0.22), radius: 18, x: 0, y: 10)
             .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous))
@@ -791,21 +855,30 @@ struct HomeAssetCardSection: View {
 
     private var personalAssetsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Button(action: toggleExpansion) {
-                HomeAssetCardFace(
-                    snapshot: snapshot,
-                    isExpanded: isExpanded,
-                    tilt: touchTilt
-                )
+            HomeAssetCardFace(
+                snapshot: snapshot,
+                isExpanded: isExpanded,
+                tilt: touchTilt
+            )
+            .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous))
+            // Tap and swipe are deliberately separate handlers. A tap toggles
+            // the detail panel; a drag beyond 12 pt only tilts the card and
+            // never toggles expansion.
+            .onTapGesture {
+                toggleExpansion()
             }
-            .buttonStyle(FFPressableStyle(pressedScale: 0.995, pressedOpacity: 0.96))
             .simultaneousGesture(tiltGesture)
             .animation(
                 reduceMotion ? nil : .interactiveSpring(response: 0.24, dampingFraction: 0.84),
                 value: touchTilt
             )
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("home.balanceCard")
             .accessibilityHint(isExpanded ? "收起本月现金流与近期交易" : "展开本月现金流与近期交易")
+            .accessibilityAction {
+                toggleExpansion()
+            }
 
             if isExpanded {
                 detailPanel

@@ -7,6 +7,9 @@ private enum ProfileSheet: String, Identifiable {
     case goals
     case categories
     case appearance
+    case language
+    case faceID
+    case localAccount
     case connections
     case export
     case privacy
@@ -27,6 +30,9 @@ struct ProfileView: View {
 
     @AppStorage("finflow.hideAmounts") private var hideAmounts = false
     @AppStorage("finflow.appearance") private var appearanceRaw = FinFlowAppearance.system.rawValue
+    @Environment(FinFlowSession.self) private var session
+    @Environment(FinFlowBiometricAuth.self) private var biometric
+    @Environment(\.locale) private var locale
     @State private var activeSheet: ProfileSheet?
     @State private var now = Date()
 
@@ -34,12 +40,7 @@ struct ProfileView: View {
 
     var body: some View {
         NavigationStack {
-            FFCollapsiblePage(
-                title: "我的",
-                subtitle: "账户、偏好与本机数据",
-                titleAccessibilityID: "profile.title",
-                contentSpacing: 24
-            ) {
+            FFHeaderlessPage(contentSpacing: 24) {
                 profileContent
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -56,6 +57,12 @@ struct ProfileView: View {
                 CategoryManagementView()
             case .appearance:
                 AppearanceSettingsView()
+            case .language:
+                LanguageSettingsView()
+            case .faceID:
+                FaceIDSettingsView(session: session, biometric: biometric)
+            case .localAccount:
+                LocalAccountSheet(session: session, biometric: biometric)
             case .connections:
                 FinancialConnectionsView()
             case .export:
@@ -92,16 +99,8 @@ struct ProfileView: View {
                 preferenceRows
             }
 
-            VStack(alignment: .leading, spacing: 10) {
-                profileSection("本机数据") {
-                    dataRows
-                }
-
-                Text("收支、账户、预算、目标与统计全部在这台设备上计算。当前没有云端登录、银行连接或支付平台连接。")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 4)
+            profileSection("本机数据") {
+                dataRows
             }
 
             profileSection("关于") {
@@ -123,11 +122,6 @@ struct ProfileView: View {
                     .font(FinFlowFont.title)
                     .foregroundStyle(FinFlowColor.ink)
                     .lineLimit(1)
-                Text("本机账本 · 未登录云端")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
             }
 
             Spacer(minLength: FinFlowLayout.tightSpacing)
@@ -143,7 +137,7 @@ struct ProfileView: View {
         @ViewBuilder content: () -> Content
     ) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(FinFlowFont.caption.weight(.semibold))
                 .foregroundStyle(FinFlowColor.textSecondary)
                 .padding(.horizontal, 4)
@@ -163,7 +157,6 @@ struct ProfileView: View {
         settingsButton(
             icon: "wallet.pass",
             title: "钱包",
-            subtitle: accountsSubtitle,
             identifier: "profile.accounts"
         ) {
             activeSheet = .accounts
@@ -174,7 +167,6 @@ struct ProfileView: View {
         settingsButton(
             icon: "chart.line.uptrend.xyaxis",
             title: "预算",
-            subtitle: budgetsSubtitle,
             identifier: "profile.budgets"
         ) {
             activeSheet = .budgets
@@ -185,7 +177,6 @@ struct ProfileView: View {
         settingsButton(
             icon: "target",
             title: "储蓄目标",
-            subtitle: goalsSubtitle,
             identifier: "profile.goals"
         ) {
             activeSheet = .goals
@@ -196,7 +187,6 @@ struct ProfileView: View {
         settingsButton(
             icon: "tag",
             title: "分类",
-            subtitle: "\(categories.count) 个分类 · 可新增、编辑与删除自定义分类",
             identifier: "profile.categories"
         ) {
             activeSheet = .categories
@@ -205,11 +195,25 @@ struct ProfileView: View {
 
     @ViewBuilder
     private var preferenceRows: some View {
-        infoRow(label: "语言与地区", value: "简体中文 · 中国")
+        settingsButton(
+            icon: "person.crop.circle",
+            title: "本机账户",
+            subtitle: localAccountSubtitle,
+            identifier: "profile.account"
+        ) {
+            activeSheet = .localAccount
+        }
 
         rowDivider
 
-        infoRow(label: "报表币种", value: "人民币 · \(reportCurrency)")
+        settingsButton(
+            icon: "globe",
+            title: "语言",
+            subtitle: languageTitle,
+            identifier: "profile.language"
+        ) {
+            activeSheet = .language
+        }
 
         rowDivider
 
@@ -224,18 +228,26 @@ struct ProfileView: View {
 
         rowDivider
 
-        infoRow(label: "安全", value: "本机数据 · 未启用应用锁")
+        if session.hasLocalAccount {
+            settingsButton(
+                icon: "faceid",
+                title: "Face ID",
+                subtitle: biometric.isEnabled ? "已开启" : "未开启",
+                identifier: "profile.faceID"
+            ) {
+                activeSheet = .faceID
+            }
 
-        rowDivider
+            rowDivider
+        }
 
-        infoRow(label: "云同步", value: "未配置 · 数据仅保存在本机")
+        infoRow(label: "报表币种", value: reportCurrency)
 
         rowDivider
 
         settingsButton(
             icon: "link",
             title: "金融连接",
-            subtitle: "手动账户可用 · 真实银行连接未配置",
             identifier: "profile.connections"
         ) {
             activeSheet = .connections
@@ -246,7 +258,6 @@ struct ProfileView: View {
         settingsButton(
             icon: "square.and.arrow.up",
             title: "导出数据",
-            subtitle: "导出本机账本 JSON 备份",
             identifier: "profile.export"
         ) {
             activeSheet = .export
@@ -257,15 +268,10 @@ struct ProfileView: View {
         settingsButton(
             icon: "hand.raised",
             title: "隐私",
-            subtitle: "本地数据、授权与隐私说明",
             identifier: "profile.privacy"
         ) {
             activeSheet = .privacy
         }
-
-        rowDivider
-
-        infoRow(label: "删除账户", value: "未登录云端账户")
     }
 
     @ViewBuilder
@@ -321,7 +327,7 @@ struct ProfileView: View {
     private func settingsButton(
         icon: String,
         title: String,
-        subtitle: String,
+        subtitle: String? = nil,
         identifier: String,
         action: @escaping () -> Void
     ) -> some View {
@@ -336,15 +342,17 @@ struct ProfileView: View {
                     .frame(width: 24)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
+                    Text(LocalizedStringKey(title))
                         .font(FinFlowFont.label)
                         .foregroundStyle(FinFlowColor.ink)
-                    Text(subtitle)
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textSecondary)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if let subtitle {
+                        Text(LocalizedStringKey(subtitle))
+                            .font(FinFlowFont.caption)
+                            .foregroundStyle(FinFlowColor.textSecondary)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
 
                 Spacer(minLength: FinFlowLayout.tightSpacing)
@@ -363,13 +371,13 @@ struct ProfileView: View {
 
     private func infoRow(label: String, value: String) -> some View {
         HStack(spacing: FinFlowLayout.groupSpacing) {
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(FinFlowFont.body)
                 .foregroundStyle(FinFlowColor.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Spacer(minLength: FinFlowLayout.tightSpacing)
-            Text(value)
+            Text(LocalizedStringKey(value))
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.textSecondary)
                 .multilineTextAlignment(.trailing)
@@ -383,7 +391,7 @@ struct ProfileView: View {
 
     private func dataRow(label: String, value: String) -> some View {
         HStack {
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(FinFlowFont.body)
                 .foregroundStyle(FinFlowColor.ink)
             Spacer()
@@ -417,46 +425,16 @@ struct ProfileView: View {
         FinFlowAppearance(rawValue: appearanceRaw)?.title ?? "跟随系统"
     }
 
-    private var accountsSubtitle: String {
-        guard !accounts.isEmpty else { return "还没有账户 · 添加银行卡、钱包或现金" }
-        let total = FinanceCalculator.totalBalance(
-            accounts: accounts,
-            transactions: transactions,
-            transfers: transfers
-        )
-        let amount = FinFlowFormat.money(total, masked: hideAmounts)
-        return "\(accounts.count) 个账户 · 总资产 \(amount)"
+    private var languageTitle: String {
+        let language = FinFlowLanguage.stored
+        return L10n.string(language.displayName, locale: locale)
     }
 
-    private var budgetsSubtitle: String {
-        let active = FinanceCalculator.activeBudgets(
-            budgets,
-            forMonthContaining: now,
-            calendar: calendar
-        )
-        guard let overall = active.first(where: { $0.category == nil }) else {
-            return active.isEmpty ? "还没有预算 · 设置总预算与分类上限" : "已设置 \(active.count) 条分类预算 · 可补充总预算"
+    private var localAccountSubtitle: String {
+        if session.isSignedIn, let email = session.email {
+            return email
         }
-        let bounds = FinanceCalculator.monthBounds(containing: now, calendar: calendar)
-        let spent = FinanceCalculator.expenseTotal(
-            transactions: transactions,
-            start: bounds.start,
-            end: bounds.end
-        )
-        let snapshot = FinanceCalculator.budgetSnapshot(limit: overall.amount, spent: spent)
-        let percent = FinFlowFormat.percent(max(snapshot.ratio, 0), fractionDigits: 0)
-        return "本月总预算已用 \(percent) · \(snapshot.status.title)"
-    }
-
-    private var goalsSubtitle: String {
-        guard !goals.isEmpty else { return "还没有目标 · 设定金额与日期，逐步积累" }
-        let summary = FinanceCalculator.savingsGoalSummary(goals)
-        if summary.completedCount == summary.count {
-            return "\(summary.count) 个目标 · 已全部达成"
-        }
-        let saved = FinFlowFormat.money(summary.totalSaved, masked: hideAmounts)
-        let target = FinFlowFormat.money(summary.totalTarget, masked: hideAmounts)
-        return "\(summary.count) 个目标 · 已存 \(saved) / \(target)"
+        return "未登录"
     }
 
     private var earliestEntryLabel: String {

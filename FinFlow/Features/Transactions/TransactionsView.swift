@@ -81,14 +81,7 @@ struct TransactionsView: View {
 
     var body: some View {
         NavigationStack {
-            FFCollapsiblePage(
-                title: "账单",
-                subtitle: "按日期整理每一笔收支",
-                titleAccessibilityID: "transactions.title",
-                trailing: {
-                    categoryManagementButton
-                }
-            ) {
+            FFHeaderlessPage {
                 transactionsContent
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -142,8 +135,11 @@ struct TransactionsView: View {
 
     private var transactionsContent: some View {
         VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
-            searchField
-                .ffStaggeredAppear(0)
+            HStack(spacing: FinFlowLayout.tightSpacing) {
+                searchField
+                categoryManagementButton
+            }
+            .ffStaggeredAppear(0)
 
             modeAndFilters
                 .ffStaggeredAppear(1)

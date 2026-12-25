@@ -528,11 +528,11 @@ struct AccountEditorSheet: View {
     private func defaultColorHex(for type: AccountType) -> String {
         switch type {
         case .alipay: "#2563EB"
-        case .wechat: "#10B981"
+        case .wechat: "#25C8ED"
         case .paypal: "#1E4FA8"
         case .cash: "#F59E0B"
         case .creditCard: "#2E3134"
-        case .investment: "#1F6F60"
+        case .investment: "#2A57D6"
         case .debitCard, .bankCard, .custom: "#2E3134"
         }
     }

@@ -235,6 +235,13 @@ struct AddTransactionSheet: View {
                     .focused($focusedField, equals: .amount)
                     .accessibilityLabel("金额")
                     .accessibilityIdentifier("amountField")
+
+                // Mirrors the leading currency symbol invisibly so the amount
+                // digits and the underline share the exact same centre line.
+                Text("¥")
+                    .font(.system(size: 26, weight: .regular))
+                    .hidden()
+                    .accessibilityHidden(true)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, FinFlowLayout.microSpacing)

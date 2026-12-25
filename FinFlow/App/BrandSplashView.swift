@@ -18,14 +18,9 @@ struct BrandSplashView: View {
                     .frame(width: 88, height: 88)
                     .accessibilityHidden(true)
 
-                VStack(spacing: 6) {
-                    Text("FinFlow")
-                        .font(.system(size: 26, weight: .semibold, design: .default))
-                        .foregroundStyle(.white)
-                    Text("清晰记录每一笔")
-                        .font(.system(size: 12, weight: .medium, design: .default))
-                        .foregroundStyle(Color.white.opacity(0.58))
-                }
+                Text("FinFlow")
+                    .font(.system(size: 26, weight: .semibold, design: .default))
+                    .foregroundStyle(.white)
             }
             .opacity(appeared ? 1 : 0)
             .scaleEffect(appeared ? 1 : 0.97)

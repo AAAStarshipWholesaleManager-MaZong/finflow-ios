@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // MARK: - 3D tilt light panel
 
@@ -331,5 +332,85 @@ struct FFElasticDrawer<Content: View>: View {
                     }
             )
             .animation(reduceMotion ? nil : FinFlowMotion.drawer, value: isExpanded)
+    }
+}
+
+// MARK: - Tap blank space to dismiss the keyboard
+
+/// Installs one window-level tap recognizer so every current and future input
+/// screen (pages, sheets and full-screen covers) dismisses the keyboard when
+/// the user taps outside a text input. The recognizer never cancels touches,
+/// so buttons, scrolling and link taps continue to work normally.
+@MainActor
+final class FinFlowKeyboardDismisser: NSObject, UIGestureRecognizerDelegate {
+    static let shared = FinFlowKeyboardDismisser()
+
+    private var installed = false
+    private var observers: [NSObjectProtocol] = []
+    private let recognizerName = "FinFlowKeyboardDismiss"
+
+    func install() {
+        guard !installed else {
+            attachToConnectedWindows()
+            return
+        }
+        installed = true
+
+        let center = NotificationCenter.default
+        let observer = center.addObserver(
+            forName: UIWindow.didBecomeKeyNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            guard let window = notification.object as? UIWindow else { return }
+            Task { @MainActor [weak self] in
+                self?.attach(to: window)
+            }
+        }
+        observers.append(observer)
+        attachToConnectedWindows()
+    }
+
+    private func attachToConnectedWindows() {
+        for scene in UIApplication.shared.connectedScenes {
+            guard let windowScene = scene as? UIWindowScene else { continue }
+            for window in windowScene.windows {
+                attach(to: window)
+            }
+        }
+    }
+
+    private func attach(to window: UIWindow) {
+        guard window.gestureRecognizers?.contains(where: { $0.name == recognizerName }) != true else {
+            return
+        }
+        let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap))
+        tap.name = recognizerName
+        tap.cancelsTouchesInView = false
+        tap.delegate = self
+        window.addGestureRecognizer(tap)
+    }
+
+    @objc private func handleTap() {
+        UIApplication.shared.sendAction(
+            #selector(UIResponder.resignFirstResponder),
+            to: nil,
+            from: nil,
+            for: nil
+        )
+    }
+
+    func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldReceive touch: UITouch
+    ) -> Bool {
+        var candidate = touch.view
+        while let view = candidate {
+            if view is UITextField || view is UITextView || view is UISearchBar || view is UITextInput {
+                return false
+            }
+            candidate = view.superview
+        }
+        return true
     }
 }
