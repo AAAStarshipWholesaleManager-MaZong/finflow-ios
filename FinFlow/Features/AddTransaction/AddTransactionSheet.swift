@@ -37,6 +37,7 @@ struct AddTransactionSheet: View {
     @State private var appliedReceiptCategory = false
 
     @FocusState private var focusedField: Field?
+    @Namespace private var categorySelectionNamespace
 
     private enum Field: Hashable {
         case amount
@@ -272,7 +273,8 @@ struct AddTransactionSheet: View {
                     ForEach(filteredCategories) { category in
                         CategoryTile(
                             category: category,
-                            isSelected: selectedCategoryID == category.id
+                            isSelected: selectedCategoryID == category.id,
+                            selectionNamespace: categorySelectionNamespace
                         ) {
                             selectCategory(category)
                         }
@@ -679,7 +681,9 @@ struct AddTransactionSheet: View {
     private func selectCategory(_ category: Category) {
         guard selectedCategoryID != category.id else { return }
         FinFlowHaptics.selection()
-        selectedCategoryID = category.id
+        withAnimation(reduceMotion ? nil : FinFlowMotion.elasticSpring) {
+            selectedCategoryID = category.id
+        }
     }
 
     private func addTag() {

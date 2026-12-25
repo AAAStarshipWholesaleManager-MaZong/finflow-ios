@@ -33,6 +33,7 @@ struct EntryTypePicker: View {
 struct CategoryTile: View {
     let category: Category
     let isSelected: Bool
+    let selectionNamespace: Namespace.ID
     let onSelect: () -> Void
 
     var body: some View {
@@ -52,10 +53,15 @@ struct CategoryTile: View {
             }
             .frame(maxWidth: .infinity)
             .frame(height: 58)
-            .background(
-                RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                    .fill(isSelected ? FinFlowColor.brand.opacity(0.11) : Color.clear)
-            )
+            .background {
+                if isSelected {
+                    // A single selected "droplet" travels between tiles with an
+                    // elastic morph instead of every tile popping on its own.
+                    RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
+                        .fill(FinFlowColor.brand.opacity(0.11))
+                        .matchedGeometryEffect(id: "category.selection", in: selectionNamespace)
+                }
+            }
             .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous))
         }
         .buttonStyle(FFPressableStyle(pressedScale: 0.95))

@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import UniformTypeIdentifiers
 
 enum WalletSection: String, CaseIterable, Identifiable {
     case bankCards
@@ -295,32 +296,36 @@ struct WalletView: View {
                 .font(FinFlowFont.label)
                 .foregroundStyle(FinFlowColor.ink)
 
-            VStack(spacing: FinFlowLayout.groupSpacing + 2) {
-                ForEach(accounts) { account in
-                    let sectionAccounts = self.accounts(for: section)
-                    let index = sectionAccounts.firstIndex(where: { $0.id == account.id }) ?? 0
-                    WalletAccountCard(
-                        account: account,
-                        balance: balanceMap[account.id] ?? account.initialBalance,
-                        isDefault: account.isDefaultAccount == true,
-                        now: now,
-                        canMoveUp: index > 0,
-                        canMoveDown: index < sectionAccounts.count - 1,
-                        onTap: { navigationPath.append(account.id) },
-                        onEdit: { editorTarget = .edit(account) },
-                        onSync: { sync(account) },
-                        onToggleHidden: {
-                            account.isHidden = !(account.isHidden ?? false)
-                            try? modelContext.save()
-                        },
-                        onSetDefault: { setDefault(account) },
-                        onConnection: { connectionAccount = account },
-                        onTransactions: { navigationPath.append(account.id) },
-                        onDelete: { pendingDelete = account },
-                        onMoveUp: { move(account, by: -1) },
-                        onMoveDown: { move(account, by: 1) }
-                    )
+            WalletCardStack(
+                accounts: accounts,
+                spacing: FinFlowLayout.groupSpacing + 2,
+                onCommit: { reordered in
+                    commitOrder(reordered)
                 }
+            ) { account in
+                let sectionAccounts = self.accounts(for: section)
+                let index = sectionAccounts.firstIndex(where: { $0.id == account.id }) ?? 0
+                WalletAccountCard(
+                    account: account,
+                    balance: balanceMap[account.id] ?? account.initialBalance,
+                    isDefault: account.isDefaultAccount == true,
+                    now: now,
+                    canMoveUp: index > 0,
+                    canMoveDown: index < sectionAccounts.count - 1,
+                    onTap: { navigationPath.append(account.id) },
+                    onEdit: { editorTarget = .edit(account) },
+                    onSync: { sync(account) },
+                    onToggleHidden: {
+                        account.isHidden = !(account.isHidden ?? false)
+                        try? modelContext.save()
+                    },
+                    onSetDefault: { setDefault(account) },
+                    onConnection: { connectionAccount = account },
+                    onTransactions: { navigationPath.append(account.id) },
+                    onDelete: { pendingDelete = account },
+                    onMoveUp: { move(account, by: -1) },
+                    onMoveDown: { move(account, by: 1) }
+                )
             }
         }
     }
@@ -403,6 +408,21 @@ struct WalletView: View {
 
     // MARK: Ordering and actions
 
+    /// Persists the visual order produced by long-press drag sorting. Called as
+    /// the dragged card snaps past a neighbour, so the order is already durable
+    /// if the drag session ends outside a drop target.
+    private func commitOrder(_ reordered: [Account]) {
+        for (index, account) in reordered.enumerated() {
+            account.sortOrder = index
+        }
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            syncMessage = "调整顺序失败，请稍后重试"
+        }
+    }
+
     private func ordered(_ source: [Account]) -> [Account] {
         source.sorted { lhs, rhs in
             let left = lhs.sortOrder ?? 0
@@ -478,5 +498,104 @@ struct WalletView: View {
             modelContext.rollback()
             syncMessage = "删除账户失败，请稍后重试"
         }
+    }
+}
+
+// MARK: - Magnetic drag sorting
+
+/// Vertical stack that lets cards be reordered with a long-press drag while
+/// keeping normal ScrollView scrolling intact. Crossing a neighbouring card
+/// reorders immediately with an elastic spring (the "magnetic" snap) and
+/// persists the new sort order; the system lift preview provides the slight
+/// scale-up while dragging.
+private struct WalletCardStack<Card: View>: View {
+    let accounts: [Account]
+    let spacing: CGFloat
+    let onCommit: ([Account]) -> Void
+    let card: (Account) -> Card
+
+    @State private var ordered: [Account] = []
+    @State private var draggingID: UUID?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(
+        accounts: [Account],
+        spacing: CGFloat,
+        onCommit: @escaping ([Account]) -> Void,
+        @ViewBuilder card: @escaping (Account) -> Card
+    ) {
+        self.accounts = accounts
+        self.spacing = spacing
+        self.onCommit = onCommit
+        self.card = card
+    }
+
+    var body: some View {
+        VStack(spacing: spacing) {
+            ForEach(ordered) { account in
+                card(account)
+                    .onDrag {
+                        draggingID = account.id
+                        FinFlowHaptics.light()
+                        return NSItemProvider(object: account.id.uuidString as NSString)
+                    } preview: {
+                        card(account)
+                            .scaleEffect(1.02)
+                    }
+                    .onDrop(
+                        of: [UTType.text.identifier],
+                        delegate: WalletCardDropDelegate(
+                            item: account,
+                            ordered: $ordered,
+                            draggingID: $draggingID,
+                            reduceMotion: reduceMotion,
+                            onCommit: { onCommit(ordered) }
+                        )
+                    )
+            }
+        }
+        .onAppear {
+            if ordered.isEmpty {
+                ordered = accounts
+            }
+        }
+        .onChange(of: accounts.map(\.id)) { _, _ in
+            ordered = accounts
+        }
+    }
+}
+
+private struct WalletCardDropDelegate: DropDelegate {
+    let item: Account
+    @Binding var ordered: [Account]
+    @Binding var draggingID: UUID?
+    let reduceMotion: Bool
+    let onCommit: () -> Void
+
+    func dropEntered(info: DropInfo) {
+        guard let draggingID,
+              draggingID != item.id,
+              let from = ordered.firstIndex(where: { $0.id == draggingID }),
+              let to = ordered.firstIndex(where: { $0.id == item.id }) else {
+            return
+        }
+        withAnimation(reduceMotion ? nil : FinFlowMotion.elasticSpring) {
+            ordered.move(
+                fromOffsets: IndexSet(integer: from),
+                toOffset: to > from ? to + 1 : to
+            )
+        }
+        FinFlowHaptics.selection()
+        onCommit()
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: .move)
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        draggingID = nil
+        onCommit()
+        return true
     }
 }
