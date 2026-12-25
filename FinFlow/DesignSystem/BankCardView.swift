@@ -182,13 +182,22 @@ struct BankCardView<Trailing: View>: View {
 
     private var bottomRow: some View {
         HStack(alignment: .bottom, spacing: 10) {
-            Text(bottomPrimary)
-                .font(.system(size: 17, weight: .semibold))
-                .tracking(presentation.maskedTail == nil ? 0 : 2.0)
-                .monospacedDigit()
-                .foregroundStyle(primaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.65)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(bottomPrimary)
+                    .font(.system(size: 17, weight: .semibold))
+                    .tracking(presentation.maskedTail == nil ? 0 : 2.0)
+                    .monospacedDigit()
+                    .foregroundStyle(primaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+                if presentation.maskedTail != nil {
+                    Text(presentation.accountName)
+                        .font(.system(.caption2, design: .default, weight: .medium))
+                        .foregroundStyle(secondaryText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
 
             Spacer(minLength: 6)
 
