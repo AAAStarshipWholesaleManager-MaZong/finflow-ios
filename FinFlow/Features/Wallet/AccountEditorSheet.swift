@@ -34,18 +34,49 @@ struct AccountEditorSheet: View {
     @State private var note: String
     @State private var tailDigits: String
     @State private var creditLimitText: String
+    @State private var currencyCode: String
+    @State private var issuerID: String?
+    @State private var customIssuerName: String
+    @State private var network: CardNetwork
+    @State private var themeID: CardThemeID
+    @State private var artworkData: Data?
     @State private var errorMessage: String?
+    @State private var showIssuerPicker = false
+    @State private var showThemePicker = false
 
-    private static let colorChoices: [(name: String, hex: String)] = [
-        ("石墨黑", "#2E3134"),
-        ("深海蓝", "#172554"),
-        ("墨绿色", "#1F6F60"),
-        ("银灰色", "#94A3B8")
+    private struct CurrencyOption: Identifiable {
+        let code: String
+        let name: String
+        var id: String { code }
+    }
+
+    private static let currencyChoices: [CurrencyOption] = [
+        CurrencyOption(code: "CNY", name: "人民币"),
+        CurrencyOption(code: "USD", name: "美元"),
+        CurrencyOption(code: "HKD", name: "港币"),
+        CurrencyOption(code: "TWD", name: "新台币"),
+        CurrencyOption(code: "EUR", name: "欧元"),
+        CurrencyOption(code: "GBP", name: "英镑"),
+        CurrencyOption(code: "JPY", name: "日元"),
+        CurrencyOption(code: "SGD", name: "新加坡元"),
+        CurrencyOption(code: "KRW", name: "韩元"),
+        CurrencyOption(code: "AUD", name: "澳元"),
+        CurrencyOption(code: "CAD", name: "加元"),
+        CurrencyOption(code: "THB", name: "泰铢"),
+        CurrencyOption(code: "MYR", name: "马来西亚林吉特"),
+        CurrencyOption(code: "PHP", name: "菲律宾比索"),
+        CurrencyOption(code: "IDR", name: "印尼盾"),
+        CurrencyOption(code: "INR", name: "印度卢比")
     ]
 
     init(target: AccountEditorTarget) {
         self.target = target
         if let account = target.account {
+            let existingCustom = account.customIssuerName ?? ""
+            let issuer = CardIssuerRegistry.issuer(id: account.cardIssuerID)
+                ?? (existingCustom.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    ? CardIssuerRegistry.match(name: account.name)
+                    : nil)
             _name = State(initialValue: account.name)
             _type = State(initialValue: account.type)
             _balanceText = State(initialValue: Self.editableAmountText(account.initialBalance))
@@ -53,6 +84,15 @@ struct AccountEditorSheet: View {
             _note = State(initialValue: account.note)
             _tailDigits = State(initialValue: account.lastFourDigits ?? "")
             _creditLimitText = State(initialValue: account.creditLimit.map(Self.editableAmountText) ?? "")
+            _currencyCode = State(initialValue: account.displayCurrencyCode)
+            _issuerID = State(initialValue: account.cardIssuerID ?? issuer?.id)
+            _customIssuerName = State(initialValue: existingCustom)
+            _network = State(initialValue: CardNetwork(rawValue: account.cardNetworkRaw ?? "") ?? .unknown)
+            _themeID = State(
+                initialValue: account.cardThemeID.flatMap(CardThemeID.init(rawValue:))
+                    ?? CardThemeID.defaultTheme(for: account.type, issuer: issuer)
+            )
+            _artworkData = State(initialValue: account.cardArtworkData)
         } else {
             _name = State(initialValue: "")
             _type = State(initialValue: .debitCard)
@@ -61,6 +101,14 @@ struct AccountEditorSheet: View {
             _note = State(initialValue: "")
             _tailDigits = State(initialValue: "")
             _creditLimitText = State(initialValue: "")
+            _currencyCode = State(initialValue: "CNY")
+            _issuerID = State(initialValue: nil)
+            _customIssuerName = State(initialValue: "")
+            _network = State(initialValue: .unknown)
+            _themeID = State(
+                initialValue: CardThemeID.defaultTheme(for: .debitCard, issuer: nil)
+            )
+            _artworkData = State(initialValue: nil)
         }
     }
 
@@ -77,8 +125,33 @@ struct AccountEditorSheet: View {
         return code.isEmpty ? "CNY" : code.uppercased()
     }
 
-    private var currencyCode: String {
-        account?.displayCurrencyCode ?? reportCurrencyCode
+    private var selectedIssuer: CardIssuer? {
+        CardIssuerRegistry.issuer(id: issuerID)
+    }
+
+    private var isBankCardStyle: Bool {
+        type.isBankCardStyle
+    }
+
+    private var currencySymbol: String {
+        switch currencyCode {
+        case "CNY", "JPY": return "¥"
+        case "USD": return "$"
+        case "HKD": return "HK$"
+        case "TWD": return "NT$"
+        case "EUR": return "€"
+        case "GBP": return "£"
+        case "SGD": return "S$"
+        case "KRW": return "₩"
+        case "AUD": return "A$"
+        case "CAD": return "C$"
+        case "THB": return "฿"
+        case "MYR": return "RM"
+        case "PHP": return "₱"
+        case "IDR": return "Rp"
+        case "INR": return "₹"
+        default: return currencyCode
+        }
     }
 
     private var parsedBalance: Decimal? {
@@ -100,17 +173,49 @@ struct AccountEditorSheet: View {
             && (type != .creditCard || creditLimitText.isEmpty || parsedCreditLimit != nil)
     }
 
-    private var supportsThemePicker: Bool {
-        guard WalletCardThemePalette.bankTheme(forName: name) == nil else { return false }
-        switch type {
-        case .debitCard, .bankCard, .custom: return true
-        default: return false
-        }
+    private var trimmedCustomIssuer: String? {
+        let value = customIssuerName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return value.isEmpty ? nil : value
+    }
+
+    /// Transient model used only to render the live card preview; it is never
+    /// inserted into the SwiftData context.
+    private var previewPresentation: BankCardPresentation {
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let preview = Account(
+            name: trimmedName.isEmpty ? "FinFlow" : trimmedName,
+            type: type,
+            initialBalance: parsedBalance ?? 0,
+            icon: type.symbolName,
+            colorHex: colorHex,
+            note: note,
+            lastFourDigits: tailDigits.isEmpty ? nil : tailDigits,
+            currencyCode: currencyCode,
+            connectionStatus: account?.connectionStatus ?? .manual,
+            providerName: account?.providerName,
+            lastSyncedAt: account?.lastSyncedAt,
+            lastBalance: account?.lastBalance,
+            dataFreshness: account?.dataFreshness ?? .manual,
+            creditLimit: parsedCreditLimit,
+            isHidden: account?.isHidden ?? false,
+            isDefaultAccount: account?.isDefaultAccount ?? true,
+            cardIssuerID: issuerID,
+            customIssuerName: trimmedCustomIssuer,
+            cardNetworkRaw: network == .unknown ? nil : network.rawValue,
+            cardThemeID: themeID.rawValue,
+            cardArtworkData: artworkData
+        )
+        return BankCardPresentation(
+            account: preview,
+            balance: parsedBalance ?? 0,
+            isDefault: true
+        )
     }
 
     var body: some View {
         NavigationStack {
             Form {
+                previewSection
                 formSections
             }
             .scrollContentBackground(.hidden)
@@ -127,6 +232,11 @@ struct AccountEditorSheet: View {
                     Button("保存") { save() }
                         .disabled(!canSave)
                         .accessibilityIdentifier("account.save")
+                }
+            }
+            .onAppear {
+                if target.account == nil {
+                    currencyCode = reportCurrencyCode
                 }
             }
             .onChange(of: balanceText) { _, newValue in
@@ -152,6 +262,14 @@ struct AccountEditorSheet: View {
                     note = String(newValue.prefix(40))
                 }
             }
+            .sheet(isPresented: $showIssuerPicker) {
+                CardIssuerPickerView(selectedIssuerID: issuerID) { issuer in
+                    applyIssuer(issuer)
+                }
+            }
+            .sheet(isPresented: $showThemePicker) {
+                CardThemePickerView(selection: $themeID, artworkData: $artworkData)
+            }
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(24)
@@ -164,16 +282,23 @@ struct AccountEditorSheet: View {
         nameSection
         typeSection
         amountSection
-        cardInfoSection
-        if supportsThemePicker {
-            themeSection
-        }
+        cardSection
         aliasSection
         if let account {
             connectionSection(account)
         }
         if let errorMessage {
             errorSection(errorMessage)
+        }
+    }
+
+    private var previewSection: some View {
+        Section {
+            BankCardView(presentation: previewPresentation)
+                .listRowInsets(EdgeInsets(top: 12, leading: 0, bottom: 12, trailing: 0))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .accessibilityIdentifier("account.preview")
         }
     }
 
@@ -202,7 +327,7 @@ struct AccountEditorSheet: View {
     private var amountSection: some View {
         Section {
             HStack(spacing: FinFlowLayout.tightSpacing) {
-                Text("¥")
+                Text(currencySymbol)
                     .font(FinFlowFont.body)
                     .foregroundStyle(FinFlowColor.textSecondary)
                 TextField("0", text: $balanceText)
@@ -217,7 +342,7 @@ struct AccountEditorSheet: View {
 
             if type == .creditCard {
                 HStack(spacing: FinFlowLayout.tightSpacing) {
-                    Text("¥")
+                    Text(currencySymbol)
                         .font(FinFlowFont.body)
                         .foregroundStyle(FinFlowColor.textSecondary)
                     TextField("信用额度", text: $creditLimitText)
@@ -237,12 +362,78 @@ struct AccountEditorSheet: View {
         }
     }
 
-    private var cardInfoSection: some View {
+    private var cardSection: some View {
         Section {
-            LabeledContent("账户币种", value: currencyCode)
-            if WalletCardThemePalette.bankTheme(forName: name) != nil {
-                LabeledContent("卡片配色", value: "银行识别主题")
+            if isBankCardStyle {
+                Button {
+                    showIssuerPicker = true
+                } label: {
+                    HStack(spacing: 12) {
+                        Label("银行 / 机构", systemImage: "building.columns")
+                            .font(FinFlowFont.body)
+                            .foregroundStyle(FinFlowColor.ink)
+                        Spacer(minLength: 8)
+                        Text(issuerRowTitle)
+                            .font(FinFlowFont.body)
+                            .foregroundStyle(selectedIssuer == nil && trimmedCustomIssuer == nil
+                                ? FinFlowColor.textSecondary
+                                : FinFlowColor.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(FinFlowColor.textTertiary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("account.issuer")
+
+                if issuerID == nil {
+                    TextField("自定义机构名称（可选）", text: $customIssuerName)
+                        .font(FinFlowFont.body)
+                        .foregroundStyle(FinFlowColor.ink)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .accessibilityIdentifier("account.customIssuer")
+                }
+
+                Picker("卡组织", selection: $network) {
+                    Text("未设置").tag(CardNetwork.unknown)
+                    ForEach(CardNetwork.selectable) { option in
+                        Text(option.title).tag(option)
+                    }
+                }
+                .accessibilityIdentifier("account.network")
             }
+
+            Button {
+                showThemePicker = true
+            } label: {
+                HStack(spacing: 12) {
+                    Label("卡面主题", systemImage: "rectangle.on.rectangle")
+                        .font(FinFlowFont.body)
+                        .foregroundStyle(FinFlowColor.ink)
+                    Spacer(minLength: 8)
+                    Text(themeID.title)
+                        .font(FinFlowFont.body)
+                        .foregroundStyle(FinFlowColor.textSecondary)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(FinFlowColor.textTertiary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("account.theme")
+
+            Picker("账户币种", selection: $currencyCode) {
+                ForEach(Self.currencyChoices) { option in
+                    Text("\(option.name) \(option.code)").tag(option.code)
+                }
+            }
+            .accessibilityIdentifier("account.currency")
+
             HStack(spacing: FinFlowLayout.tightSpacing) {
                 Text("尾号")
                     .font(FinFlowFont.body)
@@ -256,42 +447,20 @@ struct AccountEditorSheet: View {
                     .accessibilityIdentifier("account.tail")
             }
         } header: {
-            Text("卡片信息")
+            Text("卡片")
         } footer: {
-            Text("只保存必要的脱敏尾号，最多 4 位数字。不要填写完整卡号、有效期、CVV、网银或支付密码。多币种汇率服务尚未配置，当前账本以报表币种记账。")
+            Text("卡组织仅在你手动选择后显示。只保存脱敏尾号，最多 4 位数字；不要填写完整卡号、有效期、CVV、PIN、网银或支付密码。官方银行与卡组织 Logo 需获得授权素材后才会接入，目前使用中性占位图标与文字。")
         }
     }
 
-    private var themeSection: some View {
-        Section("卡片主题") {
-            HStack(spacing: FinFlowLayout.groupSpacing) {
-                ForEach(Self.colorChoices.indices, id: \.self) { index in
-                    let choice = Self.colorChoices[index]
-                    Button {
-                        colorHex = choice.hex
-                        FinFlowHaptics.selection()
-                    } label: {
-                        VStack(spacing: 6) {
-                            Circle()
-                                .fill(Color(hexString: choice.hex))
-                                .frame(width: 30, height: 30)
-                                .overlay(
-                                    Circle()
-                                        .strokeBorder(FinFlowColor.ink, lineWidth: colorHex == choice.hex ? 2 : 0)
-                                        .padding(-4)
-                                )
-                                .frame(width: 40, height: 40)
-                            Text(choice.name)
-                                .font(.caption2)
-                                .foregroundStyle(FinFlowColor.textSecondary)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("卡片主题 \(choice.name)")
-                    .accessibilityAddTraits(colorHex == choice.hex ? .isSelected : [])
-                }
-            }
+    private var issuerRowTitle: String {
+        if let issuer = selectedIssuer {
+            return issuer.localizedName
         }
+        if let custom = trimmedCustomIssuer {
+            return custom
+        }
+        return "选择银行或自定义机构"
     }
 
     private var aliasSection: some View {
@@ -305,7 +474,7 @@ struct AccountEditorSheet: View {
 
     private func connectionSection(_ account: Account) -> some View {
         Section {
-            LabeledContent("服务", value: account.providerDisplayName)
+            LabeledContent("服务", value: account.providerDisplayName == ManualAccountProvider.manualName ? "手动账户" : account.providerDisplayName)
             LabeledContent("状态", value: account.connectionStatus.title)
             if let synced = account.lastSyncedAt {
                 LabeledContent("上次同步", value: FinFlowFormat.relativeDay(synced))
@@ -322,6 +491,18 @@ struct AccountEditorSheet: View {
             Label(message, systemImage: "exclamationmark.circle.fill")
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.expense)
+        }
+    }
+
+    private func applyIssuer(_ issuer: CardIssuer?) {
+        issuerID = issuer?.id
+        guard let issuer else { return }
+        customIssuerName = ""
+        if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            name = issuer.localizedName
+        }
+        if themeID != .custom, let preferred = CardThemeID(rawValue: issuer.defaultThemeID) {
+            themeID = preferred
         }
     }
 
@@ -363,13 +544,13 @@ struct AccountEditorSheet: View {
         let trimmedTail = tailDigits.isEmpty ? nil : tailDigits
         let limit = type == .creditCard ? parsedCreditLimit : nil
         let color: String
-        if supportsThemePicker {
-            color = colorHex
-        } else if let existing = account {
+        if let existing = account {
             color = existing.type == type ? existing.colorHex : defaultColorHex(for: type)
         } else {
             color = defaultColorHex(for: type)
         }
+        let networkRaw = network == .unknown ? nil : network.rawValue
+        let resolvedIssuerID: String? = isBankCardStyle ? issuerID : nil
 
         if let account {
             account.name = trimmedName
@@ -380,6 +561,12 @@ struct AccountEditorSheet: View {
             account.note = trimmedNote
             account.lastFourDigits = trimmedTail
             account.creditLimit = limit
+            account.currencyCode = currencyCode
+            account.cardIssuerID = resolvedIssuerID
+            account.customIssuerName = resolvedIssuerID == nil && isBankCardStyle ? trimmedCustomIssuer : nil
+            account.cardNetworkRaw = isBankCardStyle ? networkRaw : nil
+            account.cardThemeID = themeID.rawValue
+            account.cardArtworkData = artworkData
         } else {
             let nextSortOrder = (accounts.map { $0.sortOrder ?? 0 }.max() ?? -1) + 1
             let newAccount = Account(
@@ -390,7 +577,7 @@ struct AccountEditorSheet: View {
                 colorHex: color,
                 note: trimmedNote,
                 lastFourDigits: trimmedTail,
-                currencyCode: reportCurrencyCode,
+                currencyCode: currencyCode,
                 connectionStatus: .manual,
                 providerName: "Manual",
                 lastSyncedAt: nil,
@@ -399,7 +586,12 @@ struct AccountEditorSheet: View {
                 creditLimit: limit,
                 isHidden: false,
                 isDefaultAccount: accounts.isEmpty,
-                sortOrder: nextSortOrder
+                sortOrder: nextSortOrder,
+                cardIssuerID: resolvedIssuerID,
+                customIssuerName: resolvedIssuerID == nil && isBankCardStyle ? trimmedCustomIssuer : nil,
+                cardNetworkRaw: isBankCardStyle ? networkRaw : nil,
+                cardThemeID: themeID.rawValue,
+                cardArtworkData: artworkData
             )
             modelContext.insert(newAccount)
         }

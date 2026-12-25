@@ -1,164 +1,377 @@
 import SwiftUI
 
-/// The Home balance/overview card. It is deliberately a card now: a deep warm
-/// charcoal surface with an ivory hairline, never pure black and never a stack
-/// of nested containers. Content is padded so the rounded clip never cuts text.
-private struct HomeCardSurface<Content: View>: View {
-    private let content: Content
+// MARK: - Fluid metallic card backdrop
 
-    init(@ViewBuilder content: () -> Content) {
-        self.content = content()
+/// Obsidian card art with slowly flowing emerald / cyan / electric-blue ribbons
+/// and a cold metallic foil thread. Animation is a low-frequency 7 s loop built
+/// on TimelineView + Canvas, pauses when the app is inactive and is replaced by
+/// a static frame when Reduce Motion is on.
+struct HomeAssetCardBackdrop: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+
+    private var paused: Bool {
+        reduceMotion || scenePhase != .active
     }
 
     var body: some View {
-        content
-            .padding(FinFlowLayout.pageHorizontal)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                ZStack {
-                    RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [FinFlowColor.heroCardTop, FinFlowColor.heroCardBottom],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                    RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [
-                                    Color.white.opacity(0.08),
-                                    Color.clear,
-                                    Color.black.opacity(0.18)
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                    RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
-                        .strokeBorder(FinFlowColor.heroCardInk.opacity(0.10), lineWidth: 0.7)
-                }
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: paused)) { timeline in
+            Canvas { context, size in
+                draw(&context, size: size, date: timeline.date)
             }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func draw(_ context: inout GraphicsContext, size: CGSize, date: Date) {
+        let w = max(size.width, 1)
+        let h = max(size.height, 1)
+        let rect = CGRect(x: 0, y: 0, width: w, height: h)
+        let rectPath = Path { path in
+            path.addRect(rect)
+        }
+        let phase = motionPhase(for: date)
+
+        // Base obsidian metal gradient.
+        context.fill(
+            rectPath,
+            with: .linearGradient(
+                Gradient(colors: [FinFlowColor.heroCardTop, FinFlowColor.heroCardBottom]),
+                startPoint: .zero,
+                endPoint: CGPoint(x: w, y: h)
+            )
+        )
+
+        // Two restrained moving glows: cyan top-right, emerald bottom-left.
+        let blueCenter = CGPoint(
+            x: w * 0.84 + sin(phase) * w * 0.03,
+            y: h * 0.18 + cos(phase) * h * 0.04
+        )
+        let blueRadius = w * 0.46
+        context.fill(
+            Path(ellipseIn: CGRect(
+                x: blueCenter.x - blueRadius,
+                y: blueCenter.y - blueRadius,
+                width: blueRadius * 2,
+                height: blueRadius * 2
+            )),
+            with: .radialGradient(
+                Gradient(colors: [
+                    FinFlowColor.electricBlue.opacity(0.30),
+                    FinFlowColor.glacierCyan.opacity(0.12),
+                    .clear
+                ]),
+                center: blueCenter,
+                startRadius: 0,
+                endRadius: blueRadius
+            )
+        )
+
+        let greenCenter = CGPoint(
+            x: w * 0.10 + cos(phase + 1.1) * w * 0.03,
+            y: h * 0.88 + sin(phase + 1.1) * h * 0.03
+        )
+        let greenRadius = w * 0.38
+        context.fill(
+            Path(ellipseIn: CGRect(
+                x: greenCenter.x - greenRadius,
+                y: greenCenter.y - greenRadius,
+                width: greenRadius * 2,
+                height: greenRadius * 2
+            )),
+            with: .radialGradient(
+                Gradient(colors: [FinFlowColor.vividEmerald.opacity(0.26), .clear]),
+                center: greenCenter,
+                startRadius: 0,
+                endRadius: greenRadius
+            )
+        )
+
+        // Slow moving cold sheen.
+        let normalized = phase / (2 * Double.pi)
+        let sweepX = w * (CGFloat(normalized) * 1.55 - 0.35)
+        let sweepRect = CGRect(x: sweepX, y: -h * 0.25, width: w * 0.26, height: h * 1.5)
+        let sweepPath = Path { path in
+            path.addRect(sweepRect)
+        }
+        context.fill(
+            sweepPath,
+            with: .linearGradient(
+                Gradient(colors: [
+                    Color.white.opacity(0.0),
+                    Color.white.opacity(0.07),
+                    Color.white.opacity(0.0)
+                ]),
+                startPoint: CGPoint(x: sweepX, y: 0),
+                endPoint: CGPoint(x: sweepX + w * 0.26, y: 0)
+            )
+        )
+
+        // Flowing ribbons.
+        let ribbonColors: [Color] = [
+            FinFlowColor.vividEmerald,
+            FinFlowColor.glacierCyan,
+            FinFlowColor.electricBlue
+        ]
+        for index in ribbonColors.indices {
+            let color = ribbonColors[index]
+            let path = ribbonPath(size: size, index: index, phase: phase)
+
+            var glow = context
+            glow.addFilter(.blur(radius: 14 + CGFloat(index) * 4))
+            glow.opacity = 0.40 - Double(index) * 0.05
+            glow.stroke(
+                path,
+                with: .linearGradient(
+                    Gradient(colors: [
+                        color.opacity(0.0),
+                        color.opacity(0.60),
+                        FinFlowColor.glacierCyan.opacity(0.35),
+                        color.opacity(0.0)
+                    ]),
+                    startPoint: CGPoint(x: 0, y: 0),
+                    endPoint: CGPoint(x: w, y: 0)
+                ),
+                style: StrokeStyle(lineWidth: 19, lineCap: .round, lineJoin: .round)
+            )
+
+            var thread = context
+            thread.opacity = 0.58
+            thread.stroke(
+                path,
+                with: .linearGradient(
+                    Gradient(colors: [
+                        Color.white.opacity(0.0),
+                        Color.white.opacity(0.55),
+                        color.opacity(0.50),
+                        Color.white.opacity(0.0)
+                    ]),
+                    startPoint: CGPoint(x: 0, y: 0),
+                    endPoint: CGPoint(x: w, y: 0)
+                ),
+                style: StrokeStyle(lineWidth: 1.1, lineCap: .round, lineJoin: .round)
+            )
+        }
+
+        // Keep the lower text zone calm.
+        context.fill(
+            rectPath,
+            with: .linearGradient(
+                Gradient(colors: [
+                    Color.black.opacity(0.0),
+                    Color.black.opacity(0.0),
+                    Color.black.opacity(0.20)
+                ]),
+                startPoint: CGPoint(x: 0, y: 0),
+                endPoint: CGPoint(x: 0, y: h)
+            )
+        )
+    }
+
+    private func motionPhase(for date: Date) -> Double {
+        guard !reduceMotion else { return 0 }
+        let period = 7.0
+        let seconds = date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: period)
+        let normalized = (seconds < 0 ? seconds + period : seconds) / period
+        return normalized * 2 * Double.pi
+    }
+
+    private func ribbonPath(size: CGSize, index: Int, phase: Double) -> Path {
+        let w = max(size.width, 1)
+        let h = max(size.height, 1)
+        let indexValue = Double(index)
+        let baseY = h * (0.78 + CGFloat(index) * 0.075)
+        let amplitude = h * (0.055 + CGFloat(index) * 0.015)
+        let shift = CGFloat(sin(phase + indexValue * 1.4)) * amplitude
+        let shift2 = CGFloat(cos(phase + indexValue * 1.1)) * amplitude
+
+        var path = Path()
+        path.move(to: CGPoint(x: -w * 0.15, y: baseY + shift))
+        path.addCurve(
+            to: CGPoint(x: w * 1.15, y: baseY - shift2),
+            control1: CGPoint(x: w * 0.30, y: baseY - h * 0.16 - shift2),
+            control2: CGPoint(x: w * 0.66, y: baseY + h * 0.14 + shift)
+        )
+        return path
     }
 }
 
-/// Personal-assets mode: the total figure is the first visual anchor, followed
-/// by a plain-language month delta and three tabular metrics.
-struct BalanceCard: View {
-    let totalBalance: Decimal
-    let monthIncome: Decimal
-    let monthExpense: Decimal
-    let monthNet: Decimal
-    let assetChange: Decimal
-    let accountCount: Int
-    let savingsRate: Double
-    let onTap: () -> Void
+// MARK: - Personal assets card face
+
+/// Fixed 1.585:1 obsidian asset card. Keeps every financial value from the
+/// previous dashboard (total, account count, month delta, income, expense, net,
+/// savings rate and progress bar) and never stretches vertically when expanded.
+struct HomeAssetCardFace: View {
+    let snapshot: HomeSnapshot
+    let isExpanded: Bool
 
     @Environment(\.finFlowHideAmounts) private var hideAmounts
+    @ScaledMetric(relativeTo: .largeTitle) private var amountSize: CGFloat = 30
 
     var body: some View {
-        Button(action: onTap) {
-            content
-        }
-        .buttonStyle(FFPressableStyle(pressedScale: 0.99, pressedOpacity: 0.92))
-        .accessibilityHint("查看各账户余额")
-        .accessibilityIdentifier("home.balanceCard")
+        Color.clear
+            .aspectRatio(1.585, contentMode: .fit)
+            .frame(maxWidth: .infinity)
+            .overlay {
+                ZStack {
+                    HomeAssetCardBackdrop()
+                    cardContent
+                        .dynamicTypeSize(.medium ... .xLarge)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [
+                                Color.white.opacity(0.34),
+                                Color.white.opacity(0.05),
+                                FinFlowColor.heroCardAccent.opacity(0.30)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 0.8
+                    )
+                    .allowsHitTesting(false)
+            }
+            .shadow(color: Color.black.opacity(0.22), radius: 18, x: 0, y: 10)
     }
 
-    private var content: some View {
-        HomeCardSurface {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline, spacing: FinFlowLayout.tightSpacing) {
-                    Text("总资产")
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.heroCardSecondary)
+    private var cardContent: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            headerRow
+                .padding(.top, 2)
 
-                    Spacer(minLength: FinFlowLayout.tightSpacing)
+            MoneyText(
+                amount: snapshot.totalBalance,
+                sign: .none,
+                font: .system(size: amountSize, weight: .semibold),
+                color: FinFlowColor.heroCardInk
+            )
+            .lineLimit(1)
+            .minimumScaleFactor(0.50)
+            .padding(.top, 4)
 
-                    HStack(spacing: FinFlowLayout.microSpacing) {
-                        Text("\(accountCount) 个账户")
-                            .lineLimit(1)
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 9, weight: .semibold))
-                    }
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.heroCardSecondary)
-                    .minimumScaleFactor(0.8)
-                }
+            deltaLine
+                .padding(.top, 3)
 
-                MoneyText(
-                    amount: totalBalance,
-                    sign: .none,
-                    font: .system(.largeTitle, design: .default, weight: .semibold),
-                    color: FinFlowColor.heroCardInk
-                )
-                .lineLimit(1)
-                .minimumScaleFactor(0.55)
-                .padding(.top, FinFlowLayout.tightSpacing)
+            Spacer(minLength: 6)
 
-                deltaLine
-                    .padding(.top, FinFlowLayout.tightSpacing)
+            metricsRow
 
-                Rectangle()
-                    .fill(FinFlowColor.heroCardInk.opacity(0.14))
-                    .frame(height: 0.7)
-                    .padding(.top, FinFlowLayout.moduleSpacing)
+            Spacer(minLength: 6)
 
-                HStack(alignment: .top, spacing: 0) {
-                    metric(title: "收入", amount: monthIncome, tint: FinFlowColor.heroCardIncome)
-                    metricDivider
-                    metric(title: "支出", amount: monthExpense, tint: FinFlowColor.heroCardExpense)
-                    metricDivider
-                    metric(
-                        title: "净结余",
-                        amount: monthNet,
-                        tint: monthNet >= 0 ? FinFlowColor.heroCardInk : FinFlowColor.heroCardExpense
-                    )
-                }
-                .padding(.top, FinFlowLayout.groupSpacing)
-
-                savingsLine
-                    .padding(.top, FinFlowLayout.moduleSpacing)
-            }
+            savingsBlock
         }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 15)
+    }
+
+    private var headerRow: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text("总资产")
+                .font(FinFlowFont.caption.weight(.medium))
+                .foregroundStyle(FinFlowColor.heroCardSecondary)
+
+            Spacer(minLength: 8)
+
+            HStack(spacing: 4) {
+                Text("\(snapshot.accountCount) 个账户")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                    .font(.system(size: 9, weight: .semibold))
+            }
+            .font(FinFlowFont.caption)
+            .foregroundStyle(FinFlowColor.heroCardSecondary)
+        }
+        .accessibilityHidden(true)
     }
 
     private var deltaLine: some View {
-        HStack(spacing: FinFlowLayout.microSpacing) {
-            Image(systemName: assetChange >= 0 ? "arrow.up.right" : "arrow.down.right")
+        HStack(spacing: 4) {
+            Image(systemName: snapshot.assetChange > 0
+                  ? "arrow.up.right"
+                  : (snapshot.assetChange < 0 ? "arrow.down.right" : "minus"))
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(deltaTint)
             Text("较上月")
                 .font(FinFlowFont.caption)
                 .foregroundStyle(FinFlowColor.heroCardSecondary)
             MoneyText(
-                amount: assetChange,
+                amount: snapshot.assetChange,
                 sign: .automatic,
-                font: FinFlowFont.caption,
+                font: FinFlowFont.caption.weight(.semibold),
                 color: deltaTint
             )
             .lineLimit(1)
-            .minimumScaleFactor(0.75)
+            .minimumScaleFactor(0.72)
         }
-        .accessibilityElement(children: .combine)
     }
 
     private var deltaTint: Color {
-        if assetChange > 0 { return FinFlowColor.heroCardIncome }
-        if assetChange < 0 { return FinFlowColor.heroCardExpense }
+        if snapshot.assetChange > 0 { return FinFlowColor.heroCardIncome }
+        if snapshot.assetChange < 0 { return FinFlowColor.heroCardExpense }
         return FinFlowColor.heroCardSecondary
     }
 
-    private var savingsLine: some View {
-        VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
+    private var metricsRow: some View {
+        HStack(alignment: .top, spacing: 0) {
+            metric(
+                title: "收入",
+                amount: snapshot.monthIncome,
+                tint: FinFlowColor.heroCardIncome
+            )
+            metricDivider
+            metric(
+                title: "支出",
+                amount: snapshot.monthExpense,
+                tint: FinFlowColor.heroCardExpense
+            )
+            metricDivider
+            metric(
+                title: "净结余",
+                amount: snapshot.monthNet,
+                tint: snapshot.monthNet >= 0 ? FinFlowColor.heroCardInk : FinFlowColor.heroCardExpense
+            )
+        }
+    }
+
+    private func metric(title: String, amount: Decimal, tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+                .font(.system(.caption2, design: .default, weight: .medium))
+                .foregroundStyle(FinFlowColor.heroCardSecondary)
+            MoneyText(
+                amount: amount,
+                sign: .none,
+                font: .system(.subheadline, design: .default, weight: .semibold),
+                color: tint
+            )
+            .lineLimit(1)
+            .minimumScaleFactor(0.50)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var metricDivider: some View {
+        Rectangle()
+            .fill(FinFlowColor.heroCardInk.opacity(0.14))
+            .frame(width: 0.5, height: 30)
+            .padding(.horizontal, 10)
+    }
+
+    private var savingsBlock: some View {
+        VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .firstTextBaseline) {
                 Text("本月储蓄率")
-                    .font(FinFlowFont.caption)
+                    .font(.system(.caption2, design: .default, weight: .medium))
                     .foregroundStyle(FinFlowColor.heroCardSecondary)
-                Spacer()
+                Spacer(minLength: 8)
                 Text(savingsRateLabel)
-                    .font(FinFlowFont.label)
+                    .font(FinFlowFont.label.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(FinFlowColor.heroCardInk)
             }
@@ -169,7 +382,13 @@ struct BalanceCard: View {
                     Capsule(style: .continuous)
                         .fill(FinFlowColor.heroCardInk.opacity(0.14))
                     Capsule(style: .continuous)
-                        .fill(FinFlowColor.heroCardAccent)
+                        .fill(
+                            LinearGradient(
+                                colors: [FinFlowColor.vividEmerald, FinFlowColor.glacierCyan],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
                         .frame(width: max(5, width * savingsProgress))
                 }
             }
@@ -182,28 +401,179 @@ struct BalanceCard: View {
 
     private var savingsRateLabel: String {
         guard !hideAmounts else { return "••••" }
-        guard monthIncome > 0 else { return "—" }
-        return FinFlowFormat.percent(savingsRate)
+        guard snapshot.monthIncome > 0 else { return "—" }
+        return FinFlowFormat.percent(snapshot.savingsRate)
     }
 
     private var savingsProgress: Double {
-        guard !hideAmounts, monthIncome > 0 else { return 0 }
-        return min(max(savingsRate, 0), 1)
+        guard !hideAmounts, snapshot.monthIncome > 0 else { return 0 }
+        return min(max(snapshot.savingsRate, 0), 1)
+    }
+}
+
+// MARK: - Degraded everyday-spending card face
+
+/// Degraded (no-account) mode stays on the same 1.585:1 obsidian card and keeps
+/// all existing labels from the previous monthly overview.
+struct HomeSpendingCardFace: View {
+    let snapshot: HomeSnapshot
+    let isExpanded: Bool
+
+    @Environment(\.finFlowHideAmounts) private var hideAmounts
+    @ScaledMetric(relativeTo: .largeTitle) private var amountSize: CGFloat = 30
+
+    private var expenseDelta: Decimal {
+        snapshot.monthExpense - snapshot.previousMonthExpense
+    }
+
+    var body: some View {
+        Color.clear
+            .aspectRatio(1.585, contentMode: .fit)
+            .frame(maxWidth: .infinity)
+            .overlay {
+                ZStack {
+                    HomeAssetCardBackdrop()
+                    cardContent
+                        .dynamicTypeSize(.medium ... .xLarge)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [
+                                Color.white.opacity(0.34),
+                                Color.white.opacity(0.05),
+                                FinFlowColor.heroCardAccent.opacity(0.30)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 0.8
+                    )
+            }
+            .shadow(color: Color.black.opacity(0.22), radius: 18, x: 0, y: 10)
+    }
+
+    private var cardContent: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            headerRow
+
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("本月花销")
+                    .font(FinFlowFont.title)
+                    .foregroundStyle(FinFlowColor.heroCardInk)
+                Spacer(minLength: 8)
+                Text("支出")
+                    .font(.system(.caption2, design: .default, weight: .medium))
+                    .foregroundStyle(FinFlowColor.heroCardSecondary)
+            }
+            .padding(.top, 6)
+
+            MoneyText(
+                amount: snapshot.monthExpense,
+                sign: .none,
+                font: .system(size: amountSize, weight: .semibold),
+                color: FinFlowColor.heroCardInk
+            )
+            .lineLimit(1)
+            .minimumScaleFactor(0.50)
+            .padding(.top, 2)
+
+            deltaLine
+                .padding(.top, 2)
+
+            Spacer(minLength: 6)
+
+            metricsRow
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 15)
+    }
+
+    private var headerRow: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text("本月日常花销概览")
+                .font(FinFlowFont.caption.weight(.medium))
+                .foregroundStyle(FinFlowColor.heroCardSecondary)
+            Spacer(minLength: 8)
+            Text(snapshot.monthTitle)
+                .font(FinFlowFont.caption)
+                .foregroundStyle(FinFlowColor.heroCardSecondary)
+                .lineLimit(1)
+        }
+    }
+
+    private var deltaLine: some View {
+        HStack(spacing: 4) {
+            Image(systemName: expenseDelta > 0
+                  ? "arrow.up.right"
+                  : (expenseDelta < 0 ? "arrow.down.right" : "minus"))
+                .font(.system(size: 10, weight: .semibold))
+            Text(deltaLabel)
+                .font(FinFlowFont.caption)
+            MoneyText(
+                amount: abs(expenseDelta),
+                sign: .none,
+                font: FinFlowFont.caption.weight(.semibold),
+                color: expenseDelta > 0 ? FinFlowColor.heroCardExpense : FinFlowColor.heroCardIncome
+            )
+            .lineLimit(1)
+            .minimumScaleFactor(0.72)
+        }
+        .foregroundStyle(FinFlowColor.heroCardSecondary)
+    }
+
+    private var deltaLabel: String {
+        if expenseDelta > 0 { return "比上月多" }
+        if expenseDelta < 0 { return "比上月少" }
+        return "与上月持平"
+    }
+
+    private var metricsRow: some View {
+        HStack(alignment: .top, spacing: 0) {
+            metric(
+                title: "收入",
+                amount: snapshot.monthIncome,
+                tint: FinFlowColor.heroCardIncome
+            )
+            metricDivider
+            metric(
+                title: "净结余",
+                amount: snapshot.monthNet,
+                tint: snapshot.monthNet >= 0 ? FinFlowColor.heroCardInk : FinFlowColor.heroCardExpense
+            )
+            metricDivider
+            VStack(alignment: .leading, spacing: 2) {
+                Text("储蓄率")
+                    .font(.system(.caption2, design: .default, weight: .medium))
+                    .foregroundStyle(FinFlowColor.heroCardSecondary)
+                Text(savingsRateLabel)
+                    .font(.system(.subheadline, design: .default, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(FinFlowColor.heroCardInk)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.bottom, 4)
     }
 
     private func metric(title: String, amount: Decimal, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(title)
-                .font(FinFlowFont.caption)
+                .font(.system(.caption2, design: .default, weight: .medium))
                 .foregroundStyle(FinFlowColor.heroCardSecondary)
             MoneyText(
                 amount: amount,
                 sign: .none,
-                font: FinFlowFont.strong,
+                font: .system(.subheadline, design: .default, weight: .semibold),
                 color: tint
             )
             .lineLimit(1)
-            .minimumScaleFactor(0.55)
+            .minimumScaleFactor(0.50)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -211,153 +581,260 @@ struct BalanceCard: View {
     private var metricDivider: some View {
         Rectangle()
             .fill(FinFlowColor.heroCardInk.opacity(0.14))
-            .frame(width: 0.5, height: 34)
-            .padding(.horizontal, FinFlowLayout.groupSpacing)
-    }
-}
-
-/// Degraded mode used when no personal accounts are configured. It uses the
-/// same warm-charcoal card and ivory typography, replacing total assets with
-/// month spending while preserving income, net and savings rate.
-struct SpendingOverviewCard: View {
-    let monthTitle: String
-    let monthIncome: Decimal
-    let monthExpense: Decimal
-    let monthNet: Decimal
-    let savingsRate: Double
-    let previousMonthExpense: Decimal
-
-    @Environment(\.finFlowHideAmounts) private var hideAmounts
-
-    private var expenseDelta: Decimal {
-        monthExpense - previousMonthExpense
-    }
-
-    var body: some View {
-        HomeCardSurface {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("本月日常花销概览")
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.heroCardSecondary)
-                    Spacer(minLength: FinFlowLayout.tightSpacing)
-                    Text(monthTitle)
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.heroCardSecondary)
-                }
-
-                HStack(alignment: .firstTextBaseline) {
-                    Text("本月花销")
-                        .font(FinFlowFont.title)
-                        .foregroundStyle(FinFlowColor.heroCardInk)
-                    Spacer(minLength: FinFlowLayout.tightSpacing)
-                    Text("支出")
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.heroCardSecondary)
-                }
-                .padding(.top, FinFlowLayout.groupSpacing)
-
-                MoneyText(
-                    amount: monthExpense,
-                    sign: .none,
-                    font: .system(.largeTitle, design: .default, weight: .semibold),
-                    color: FinFlowColor.heroCardInk
-                )
-                .lineLimit(1)
-                .minimumScaleFactor(0.55)
-                .padding(.top, FinFlowLayout.microSpacing)
-
-                deltaLine
-                    .padding(.top, FinFlowLayout.tightSpacing)
-
-                Rectangle()
-                    .fill(FinFlowColor.heroCardInk.opacity(0.14))
-                    .frame(height: 0.7)
-                    .padding(.top, FinFlowLayout.moduleSpacing)
-
-                HStack(alignment: .top, spacing: 0) {
-                    metric(
-                        title: "收入",
-                        amount: monthIncome,
-                        tint: FinFlowColor.heroCardIncome
-                    )
-                    metricDivider
-                    metric(
-                        title: "净结余",
-                        amount: monthNet,
-                        tint: monthNet >= 0 ? FinFlowColor.heroCardInk : FinFlowColor.heroCardExpense
-                    )
-                    metricDivider
-                    savingsRateMetric
-                }
-                .padding(.top, FinFlowLayout.groupSpacing)
-            }
-        }
-        .accessibilityIdentifier("home.spendingOverview")
-    }
-
-    private var deltaLine: some View {
-        HStack(spacing: FinFlowLayout.microSpacing) {
-            Image(systemName: expenseDelta > 0 ? "arrow.up.right" : expenseDelta < 0 ? "arrow.down.right" : "minus")
-                .font(.system(size: 10, weight: .semibold))
-            Text(expenseDelta > 0 ? "比上月多" : expenseDelta < 0 ? "比上月少" : "与上月持平")
-                .font(FinFlowFont.caption)
-                .foregroundStyle(FinFlowColor.heroCardSecondary)
-            MoneyText(
-                amount: abs(expenseDelta),
-                sign: .none,
-                font: FinFlowFont.caption,
-                color: expenseDelta > 0 ? FinFlowColor.heroCardExpense : FinFlowColor.heroCardIncome
-            )
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
-        }
-        .foregroundStyle(FinFlowColor.heroCardSecondary)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func metric(title: String, amount: Decimal, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-            Text(title)
-                .font(FinFlowFont.caption)
-                .foregroundStyle(FinFlowColor.heroCardSecondary)
-            MoneyText(
-                amount: amount,
-                sign: .none,
-                font: FinFlowFont.strong,
-                color: tint
-            )
-            .lineLimit(1)
-            .minimumScaleFactor(0.55)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var savingsRateMetric: some View {
-        VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-            Text("储蓄率")
-                .font(FinFlowFont.caption)
-                .foregroundStyle(FinFlowColor.heroCardSecondary)
-            Text(savingsRateLabel)
-                .font(FinFlowFont.strong)
-                .monospacedDigit()
-                .foregroundStyle(FinFlowColor.heroCardInk)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(width: 0.5, height: 30)
+            .padding(.horizontal, 10)
     }
 
     private var savingsRateLabel: String {
         guard !hideAmounts else { return "•••" }
-        guard monthIncome > 0 else { return "—" }
-        return FinFlowFormat.percent(savingsRate)
+        guard snapshot.monthIncome > 0 else { return "—" }
+        return FinFlowFormat.percent(snapshot.savingsRate)
+    }
+}
+
+// MARK: - Expandable section
+
+/// Tapping the personal-assets card expands real cash-flow details and recent
+/// transactions underneath while the card face keeps its 1.585:1 ratio. Tapping
+/// again collapses in reverse. Degraded mode stays a static card so its labels
+/// remain directly accessible.
+struct HomeAssetCardSection: View {
+    let snapshot: HomeSnapshot
+    let now: Date
+    let onOpenEntry: (LedgerEntry) -> Void
+    let onShowAll: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.finFlowHideAmounts) private var hideAmounts
+    @State private var isExpanded = false
+    @State private var revealSummary = false
+    @State private var revealEntries = false
+
+    private var hasPersonalAssets: Bool {
+        snapshot.assetMode == .personalAssets
     }
 
-    private var metricDivider: some View {
-        Rectangle()
-            .fill(FinFlowColor.heroCardInk.opacity(0.14))
-            .frame(width: 0.5, height: 34)
-            .padding(.horizontal, FinFlowLayout.groupSpacing)
+    private var recentEntries: [LedgerEntry] {
+        Array(snapshot.recentEntries.prefix(5))
+    }
+
+    var body: some View {
+        Group {
+            if hasPersonalAssets {
+                personalAssetsSection
+            } else {
+                spendingSection
+            }
+        }
+    }
+
+    private var personalAssetsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button(action: toggleExpansion) {
+                HomeAssetCardFace(snapshot: snapshot, isExpanded: isExpanded)
+            }
+            .buttonStyle(FFPressableStyle(pressedScale: 0.995, pressedOpacity: 0.96))
+            .accessibilityIdentifier("home.balanceCard")
+            .accessibilityHint(isExpanded ? "收起本月现金流与近期交易" : "展开本月现金流与近期交易")
+
+            if isExpanded {
+                detailPanel
+                    .transition(.asymmetric(
+                        insertion: .opacity.combined(with: .move(edge: .top)),
+                        removal: .opacity
+                    ))
+            }
+        }
+    }
+
+    private var spendingSection: some View {
+        HomeSpendingCardFace(snapshot: snapshot, isExpanded: false)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("home.spendingOverview")
+    }
+
+    private var detailPanel: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            summaryBlock
+                .opacity(revealSummary ? 1 : 0)
+
+            transactionsBlock
+                .opacity(revealEntries ? 1 : 0)
+        }
+        .padding(18)
+        .background(
+            FinFlowColor.surface,
+            in: RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
+                .strokeBorder(FinFlowColor.hairline, lineWidth: 0.7)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.assetDetail")
+    }
+
+    private var summaryBlock: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("本月现金流")
+                    .font(FinFlowFont.label)
+                    .foregroundStyle(FinFlowColor.ink)
+                Spacer(minLength: 8)
+                Text(snapshot.monthTitle)
+                    .font(FinFlowFont.caption)
+                    .foregroundStyle(FinFlowColor.textSecondary)
+            }
+
+            cashflowRow(
+                title: "收入",
+                amount: snapshot.monthIncome,
+                tint: FinFlowColor.income
+            )
+            cashflowRow(
+                title: "支出",
+                amount: snapshot.monthExpense,
+                tint: FinFlowColor.expense,
+                detail: expenseChangeLabel
+            )
+            cashflowRow(
+                title: "净结余",
+                amount: snapshot.monthNet,
+                tint: snapshot.monthNet >= 0 ? FinFlowColor.ink : FinFlowColor.expense,
+                detail: netChangeLabel
+            )
+        }
+    }
+
+    private func cashflowRow(
+        title: String,
+        amount: Decimal,
+        tint: Color,
+        detail: String? = nil
+    ) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(FinFlowFont.caption)
+                    .foregroundStyle(FinFlowColor.textSecondary)
+                if let detail {
+                    Text(detail)
+                        .font(FinFlowFont.caption)
+                        .foregroundStyle(FinFlowColor.textTertiary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.78)
+                }
+            }
+            Spacer(minLength: 8)
+            MoneyText(
+                amount: amount,
+                sign: .none,
+                font: .system(.subheadline, design: .default, weight: .semibold),
+                color: tint
+            )
+            .lineLimit(1)
+            .minimumScaleFactor(0.65)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var transactionsBlock: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center) {
+                Text("近期交易")
+                    .font(FinFlowFont.label)
+                    .foregroundStyle(FinFlowColor.ink)
+                Spacer(minLength: 8)
+                Button {
+                    FinFlowHaptics.selection()
+                    onShowAll()
+                } label: {
+                    Text("全部账单")
+                        .font(FinFlowFont.caption)
+                        .foregroundStyle(FinFlowColor.brandInk)
+                        .frame(minHeight: 36)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(FFPressableStyle(pressedScale: 0.95))
+                .accessibilityIdentifier("home.assetDetail.all")
+            }
+
+            if recentEntries.isEmpty {
+                Text("还没有交易记录")
+                    .font(FinFlowFont.caption)
+                    .foregroundStyle(FinFlowColor.textSecondary)
+                    .padding(.vertical, 16)
+            } else {
+                ForEach(recentEntries) { entry in
+                    Button {
+                        FinFlowHaptics.selection()
+                        onOpenEntry(entry)
+                    } label: {
+                        LedgerRow(entry: entry, now: now)
+                            .padding(.vertical, 11)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(FFPressableStyle(pressedScale: 0.995, pressedOpacity: 0.76))
+                    .accessibilityHint("查看账单详情")
+
+                    if entry.id != recentEntries.last?.id {
+                        Rectangle()
+                            .fill(FinFlowColor.hairline)
+                            .frame(height: 0.5)
+                            .padding(.leading, FinFlowLayout.rowIconSize + FinFlowLayout.groupSpacing)
+                    }
+                }
+            }
+        }
+    }
+
+    private var expenseChangeLabel: String {
+        guard snapshot.previousMonthExpense > 0 else { return "上月没有支出记录" }
+        let delta = snapshot.monthExpense - snapshot.previousMonthExpense
+        if delta > 0 { return "比上月多 \(FinFlowFormat.money(delta, masked: hideAmounts))" }
+        if delta < 0 { return "比上月少 \(FinFlowFormat.money(-delta, masked: hideAmounts))" }
+        return "与上月持平"
+    }
+
+    private var netChangeLabel: String {
+        let delta = snapshot.monthNet - snapshot.previousMonthNet
+        if delta > 0 { return "比上月增加 \(FinFlowFormat.money(delta, masked: hideAmounts))" }
+        if delta < 0 { return "比上月减少 \(FinFlowFormat.money(-delta, masked: hideAmounts))" }
+        return "与上月持平"
+    }
+
+    private func toggleExpansion() {
+        FinFlowHaptics.light()
+        if isExpanded {
+            revealSummary = false
+            revealEntries = false
+            withAnimation(reduceMotion ? nil : FinFlowMotion.cardExpandSpring) {
+                isExpanded = false
+            }
+            return
+        }
+
+        revealSummary = false
+        revealEntries = false
+        withAnimation(reduceMotion ? nil : FinFlowMotion.cardExpandSpring) {
+            isExpanded = true
+        }
+
+        if reduceMotion {
+            revealSummary = true
+            revealEntries = true
+            return
+        }
+
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 110_000_000)
+            withAnimation(.easeOut(duration: 0.2)) {
+                revealSummary = true
+            }
+            try? await Task.sleep(nanoseconds: 90_000_000)
+            withAnimation(.easeOut(duration: 0.2)) {
+                revealEntries = true
+            }
+        }
     }
 }

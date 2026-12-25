@@ -31,10 +31,12 @@ struct AccountConnectionView: View {
                     onClose: { dismiss() }
                 )
 
-                WalletCardFace(
-                    account: account,
-                    balance: derivedBalance,
-                    isDefault: account.isDefaultAccount == true
+                BankCardView(
+                    presentation: BankCardPresentation(
+                        account: account,
+                        balance: derivedBalance,
+                        isDefault: account.isDefaultAccount == true
+                    )
                 )
 
                 statusSection

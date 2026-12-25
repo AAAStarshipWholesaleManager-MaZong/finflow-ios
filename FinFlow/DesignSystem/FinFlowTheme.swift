@@ -3,97 +3,102 @@ import UIKit
 
 // MARK: - Colour
 
-/// One neutral ramp, three text roles and a single low-saturation emerald accent.
-/// Surfaces defer to the system semantic colours so light and dark mode are each
-/// designed by iOS rather than being inverted copies.
+/// FinFlow Global 2.0 — BLACK EDITION.
+/// Cold graphite neutrals, vivid emerald/electric blue/glacier cyan accents and
+/// separately designed light/dark surfaces. All colour decisions live here.
 enum FinFlowColor {
-    // FinFlow Elegant Black: warm paper in light mode, soft charcoal (never pure
-    // black) in dark mode. Warm ivory replaces stark white for a calmer material.
-    static let background = Color.dynamic(light: 0xF6F4EF, dark: 0x171512)
-    static let groupedBackground = Color.dynamic(light: 0xF6F4EF, dark: 0x171512)
-    static let surface = Color.dynamic(light: 0xFFFDF8, dark: 0x211E1A)
-    static let groupedSurface = Color.dynamic(light: 0xFFFDF8, dark: 0x211E1A)
-    static let surfaceElevated = Color.dynamic(light: 0xFFFFFF, dark: 0x2A2621)
-    static let surfaceMuted = Color.dynamic(light: 0xECE8DF, dark: 0x2E2A24)
+    static let background = Color.dynamic(light: 0xF4F6F8, dark: 0x090C10)
+    static let groupedBackground = Color.dynamic(light: 0xF4F6F8, dark: 0x090C10)
+    static let surface = Color.dynamic(light: 0xFFFFFF, dark: 0x14191F)
+    static let groupedSurface = Color.dynamic(light: 0xFFFFFF, dark: 0x14191F)
+    static let surfaceElevated = Color.dynamic(light: 0xFFFFFF, dark: 0x1D242C)
+    static let surfaceMuted = Color.dynamic(light: 0xEEF2F6, dark: 0x1D242C)
 
-    static let ink = Color.dynamic(light: 0x22211F, dark: 0xF1ECE2)
-    static let textSecondary = Color.dynamic(light: 0x7C7872, dark: 0xABA59B)
-    static let textTertiary = Color.dynamic(light: 0xA6A29A, dark: 0x777168)
-    static let hairline = Color.dynamic(light: 0xE6E1D8, dark: 0x34302A)
+    static let ink = Color.dynamic(light: 0x11151A, dark: 0xF5F7FA)
+    static let textSecondary = Color.dynamic(light: 0x6F7984, dark: 0xAAB4C0)
+    static let textTertiary = Color.dynamic(light: 0x9AA4AE, dark: 0x76818D)
+    static let hairline = Color.dynamic(light: 0xE3E8ED, dark: 0x2A323C)
 
-    /// Primary control fill. In dark mode the primary action flips to warm ivory,
-    /// keeping the elegant black/ivory contrast without pure-black surfaces.
-    static let brand = Color.dynamic(light: 0x22211F, dark: 0xEFEAE0)
-    static let onBrand = Color.dynamic(light: 0xFDFBF6, dark: 0x22211F)
-    static let brandSecondary = Color.dynamic(light: 0x2F8B78, dark: 0x47A18F)
-    /// Vivid emerald used for links, positive accents and selection.
-    static let brandInk = Color.dynamic(light: 0x0A7A63, dark: 0x4FDBB3)
+    /// Obsidian brand black in light mode; warm-free ivory action in dark mode.
+    static let brand = Color.dynamic(light: 0x0B0D12, dark: 0xF5F7FA)
+    static let onBrand = Color.dynamic(light: 0xFFFFFF, dark: 0x0B0D12)
+    static let brandSecondary = Color.dynamic(light: 0x00A98B, dark: 0x3BC8AA)
+    /// Vivid emerald tuned for readable links and positive figures.
+    static let brandInk = Color.dynamic(light: 0x07876A, dark: 0x00DCA7)
     static let navy = brand
-    static let neutralAccent = Color.dynamic(light: 0x5A554E, dark: 0xC4BDB2)
+    static let neutralAccent = Color.dynamic(light: 0x4D5864, dark: 0xC6D0DA)
 
-    // Unified, more vivid data palette: income/expense are shared by text and
-    // charts so every screen reads from the same emerald/vermilion/blue scale.
-    static let income = Color.dynamic(light: 0x0B7A4E, dark: 0x4CDDA1)
-    static let expense = Color.dynamic(light: 0xC4493C, dark: 0xFF8E7F)
-    static let transfer = Color.dynamic(light: 0x2F6BC0, dark: 0x73AEFF)
-    static let warning = Color.dynamic(light: 0xA86F09, dark: 0xF0BC5A)
+    // Vivid semantic data colours shared by text and charts.
+    static let income = Color.dynamic(light: 0x0B8A6B, dark: 0x00DCA7)
+    static let expense = Color.dynamic(light: 0xC9465A, dark: 0xFF8697)
+    static let transfer = Color.dynamic(light: 0x2463D4, dark: 0x6FA8FF)
+    static let warning = Color.dynamic(light: 0xB87912, dark: 0xFFB85C)
 
-    // Deep warm-charcoal card used for the Home balance hero. It stays dark in
-    // both appearances, but is lifted from the canvas with an ivory hairline.
-    static let heroCardTop = Color.dynamic(light: 0x2F2A25, dark: 0x332E27)
-    static let heroCardBottom = Color.dynamic(light: 0x171512, dark: 0x1D1A16)
-    static let heroCardInk = Color.dynamic(light: 0xF4EFE5, dark: 0xF4EFE5)
-    static let heroCardSecondary = Color.dynamic(light: 0xBBB3A6, dark: 0xC9C1B3)
-    static let heroCardIncome = Color.dynamic(light: 0x86E3C2, dark: 0x86E3C2)
-    static let heroCardExpense = Color.dynamic(light: 0xFFA095, dark: 0xFFA095)
-    static let heroCardAccent = Color.dynamic(light: 0x7DE3C6, dark: 0x7DE3C6)
+    // Obsidian metallic card art for the Home asset card. It stays dark in both
+    // appearances; the vivid accents come from emerald / cyan / electric blue.
+    static let heroCardTop = Color.dynamic(light: 0x1B2430, dark: 0x1C2733)
+    static let heroCardBottom = Color.dynamic(light: 0x0B0D12, dark: 0x090C10)
+    static let heroCardInk = Color(hex: 0xF5F7FA)
+    static let heroCardSecondary = Color(hex: 0xB7C2CE)
+    static let heroCardIncome = Color(hex: 0x00E3B0)
+    static let heroCardExpense = Color(hex: 0xFF8A99)
+    static let heroCardAccent = Color(hex: 0x25C8ED)
 
-    static let segmentedTrack = Color.dynamic(light: 0xECE8DF, dark: 0x2E2A24)
-    static let segmentedThumb = Color.dynamic(light: 0xFFFDF8, dark: 0x3A3631)
+    // Vivid brand palette tokens for graphics (not body text on white).
+    static let vividEmerald = Color.dynamic(light: 0x00C995, dark: 0x00DCA7)
+    static let electricBlue = Color.dynamic(light: 0x3478F6, dark: 0x6C9FFF)
+    static let glacierCyan = Color.dynamic(light: 0x25C8ED, dark: 0x5AD9F5)
+    static let coralRed = Color.dynamic(light: 0xFF657A, dark: 0xFF8798)
+    static let crystalViolet = Color.dynamic(light: 0x9A70FF, dark: 0xB597FF)
+    static let energyOrange = Color.dynamic(light: 0xFFAD42, dark: 0xFFC069)
+    static let deepBlue = Color.dynamic(light: 0x2A57D6, dark: 0x7EA6FF)
+    static let rose = Color.dynamic(light: 0xFF5C9A, dark: 0xFF8CBF)
 
-    // Content placed on the old navy hero: kept for source compatibility, now
-    // mapped to the neutral text roles so no screen depends on the gradient.
+    static let segmentedTrack = Color.dynamic(light: 0xE8EDF2, dark: 0x1D242C)
+    static let segmentedThumb = Color.dynamic(light: 0xFFFFFF, dark: 0x2A333D)
+
+    // Content placed on older navy hero surfaces: source-compatible neutral roles.
     static let heroPill = Color(uiColor: .tertiarySystemFill)
     static let heroPillEdge = Color(uiColor: .separator).opacity(0.4)
     static let heroHairline = Color(uiColor: .separator).opacity(0.55)
     static let heroTextMuted = Color(uiColor: .secondaryLabel)
     static let heroTextFaint = Color(uiColor: .tertiaryLabel)
-    static let heroIncome = Color.dynamic(light: 0x2C755B, dark: 0x83C4A5)
-    static let heroExpense = Color.dynamic(light: 0xA65555, dark: 0xDAA0A0)
+    static let heroIncome = Color.dynamic(light: 0x0B8A6B, dark: 0x00DCA7)
+    static let heroExpense = Color.dynamic(light: 0xC9465A, dark: 0xFF8697)
 
-    /// Shadows are intentionally absent from content surfaces in the new system.
+    /// Shadows are intentionally absent from light content surfaces.
     static let cardShadow = Color.clear
 
     static let glassEdge = LinearGradient(
         colors: [
-            Color.white.opacity(0.76),
-            Color.white.opacity(0.10),
-            Color.white.opacity(0.34)
+            Color.white.opacity(0.72),
+            Color.white.opacity(0.08),
+            Color(hex: 0x8FD8FF).opacity(0.30)
         ],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
 
-    /// One chart palette for the whole app: emerald (income), clay (expense),
-    /// graphite (neutral) and warm greys. No chart uses a raw category rainbow.
-    static let chartPrimary = income
-    static let chartExpense = expense
-    static let chartNeutral = Color.dynamic(light: 0x55708C, dark: 0x91B4D8)
-    static let chartSecondary = Color.dynamic(light: 0x8E4FA8, dark: 0xCB9AE4)
-    static let chartTertiary = Color.dynamic(light: 0xB57C12, dark: 0xE9B45A)
-    static let chartSlate = Color.dynamic(light: 0x2F6BC0, dark: 0x73AEFF)
+    /// Data chart accents: emerald / coral / electric blue / cyan / violet / orange.
+    static let chartPrimary = Color.dynamic(light: 0x00B889, dark: 0x00E0AB)
+    static let chartExpense = Color.dynamic(light: 0xFF657A, dark: 0xFF8E9E)
+    static let chartNeutral = Color.dynamic(light: 0x5E6B7A, dark: 0x9BAABD)
+    static let chartSecondary = crystalViolet
+    static let chartTertiary = energyOrange
+    static let chartSlate = electricBlue
 
-    /// Vivid but cohesive categorical scale for donut/legend slices. Every tone
-    /// keeps enough separation from its neighbours without becoming a raw rainbow.
+    /// Vivid categorical scale for donut/legend slices. Category colours are
+    /// resolved globally from category names elsewhere; this is the fallback
+    /// scale for unlabelled series.
     static let chartColors: [Color] = [
-        Color.dynamic(light: 0x0E8A6C, dark: 0x4FDDB6), // emerald
-        Color.dynamic(light: 0xD1503E, dark: 0xFF8C76), // vermilion
-        Color.dynamic(light: 0xC1861C, dark: 0xEAB45A), // amber
-        Color.dynamic(light: 0x2F6FC2, dark: 0x7FB1EF), // blue
-        Color.dynamic(light: 0x8B4FAF, dark: 0xC99BE2), // violet
-        Color.dynamic(light: 0x6C8F22, dark: 0xACD166), // olive
-        Color.dynamic(light: 0xC24F7E, dark: 0xF591BA), // rose
-        Color.dynamic(light: 0x1E8589, dark: 0x61CDD0)  // teal
+        vividEmerald,
+        coralRed,
+        energyOrange,
+        electricBlue,
+        crystalViolet,
+        rose,
+        deepBlue,
+        glacierCyan
     ]
 
     static func chartColor(at index: Int) -> Color {
@@ -213,6 +218,12 @@ enum FinFlowMotion {
     static let bouncy = Animation.spring(response: 0.28, dampingFraction: 0.68)
     /// Collapsing header compact bar fade: 200 ms, cubic-bezier(0.2, 0, 0, 1).
     static let header = Animation.timingCurve(0.2, 0, 0, 1, duration: 0.2)
+    /// FinFlow Black Edition elastic motion tokens.
+    static let gentleSpring = Animation.spring(response: 0.42, dampingFraction: 0.78, blendDuration: 0.10)
+    static let responsiveSpring = Animation.spring(response: 0.30, dampingFraction: 0.82, blendDuration: 0.08)
+    static let elasticSpring = Animation.spring(response: 0.42, dampingFraction: 0.70, blendDuration: 0.10)
+    static let cardExpandSpring = Animation.spring(response: 0.46, dampingFraction: 0.82, blendDuration: 0.10)
+    static let quickPress = Animation.spring(response: 0.22, dampingFraction: 0.84, blendDuration: 0.06)
     /// High-damping morph for a compact budget row that expands into a panel.
     static let fluid = Animation.spring(response: 0.52, dampingFraction: 0.88)
     /// Drawer release: springy anchor with a little inertia.

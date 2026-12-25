@@ -163,34 +163,14 @@ struct HomeView: View {
         hasPersonalAssets: Bool
     ) -> some View {
         VStack(alignment: .leading, spacing: FinFlowSpacing.lg) {
-            // The balance card is warm-charcoal with its own inner padding, so
-            // the tilt clip follows the card radius.
-            FFTiltPanel(cornerRadius: FinFlowRadius.card, maxTilt: 4) {
-                if hasPersonalAssets {
-                    BalanceCard(
-                        totalBalance: snapshot.totalBalance,
-                        monthIncome: snapshot.monthIncome,
-                        monthExpense: snapshot.monthExpense,
-                        monthNet: snapshot.monthNet,
-                        assetChange: snapshot.assetChange,
-                        accountCount: snapshot.accountCount,
-                        savingsRate: snapshot.savingsRate,
-                        onTap: {
-                            FinFlowHaptics.selection()
-                            activeSheet = .wallet
-                        }
-                    )
-                } else {
-                    SpendingOverviewCard(
-                        monthTitle: snapshot.monthTitle,
-                        monthIncome: snapshot.monthIncome,
-                        monthExpense: snapshot.monthExpense,
-                        monthNet: snapshot.monthNet,
-                        savingsRate: snapshot.savingsRate,
-                        previousMonthExpense: snapshot.previousMonthExpense
-                    )
-                }
-            }
+            HomeAssetCardSection(
+                snapshot: snapshot,
+                now: now,
+                onOpenEntry: { entry in
+                    activeSheet = .entry(entry)
+                },
+                onShowAll: onShowAllTransactions
+            )
             .ffStaggeredAppear(0)
 
             QuickActionsCard(
@@ -221,16 +201,6 @@ struct HomeView: View {
                 .ffCard(radius: FinFlowRadius.card, padding: 18)
                 .ffStaggeredAppear(3)
 
-            RecentTransactionsSection(
-                entries: snapshot.recentEntries,
-                now: now,
-                onSelect: { entry in
-                    activeSheet = .entry(entry)
-                },
-                onShowAll: onShowAllTransactions
-            )
-            .ffStaggeredAppear(4)
-
             HomeGoalSection(
                 goals: goals,
                 now: now,
@@ -239,10 +209,10 @@ struct HomeView: View {
                     activeSheet = .goals
                 }
             )
-            .ffStaggeredAppear(5)
+            .ffStaggeredAppear(4)
 
             privacyFootnote
-                .ffStaggeredAppear(6)
+                .ffStaggeredAppear(5)
         }
     }
 

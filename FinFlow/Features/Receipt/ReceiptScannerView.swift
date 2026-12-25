@@ -156,7 +156,7 @@ struct ReceiptScannerView: View {
             if let errorMessage {
                 Label(errorMessage, systemImage: "exclamationmark.circle")
                     .font(FinFlowFont.caption)
-                    .foregroundStyle(Color(hex: 0xF2B8B8))
+                    .foregroundStyle(Color(hex: 0xFF8F9E))
                     .padding(.top, FinFlowLayout.microSpacing)
             }
 
@@ -286,7 +286,7 @@ struct ReceiptScannerView: View {
             if let errorMessage {
                 Text(errorMessage)
                     .font(FinFlowFont.caption)
-                    .foregroundStyle(Color(hex: 0xF2B8B8))
+                    .foregroundStyle(Color(hex: 0xFF8F9E))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, FinFlowSpacing.lg)
             }

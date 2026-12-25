@@ -74,6 +74,7 @@ struct TransactionsView: View {
     @FocusState private var searchFieldFocused: Bool
 
     @Namespace private var modeNamespace
+    @Namespace private var kindNamespace
     @Namespace private var zoomNamespace
 
     private var calendar: Calendar { .current }
@@ -273,57 +274,52 @@ struct TransactionsView: View {
                 }
             }
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: FinFlowLayout.tightSpacing) {
-                    ForEach(EntryKindFilter.allCases) { option in
-                        filterChip(
-                            title: option.title,
-                            isSelected: kindFilter == option,
-                            identifier: "transactions.kind.\(option.rawValue)"
-                        ) {
-                            selectKindFilter(option)
-                        }
-                    }
-
-                    if kindFilter != .transfer {
-                        categoryFilterMenu
-                    }
+            HStack(spacing: 10) {
+                kindFilterTrack
+                if kindFilter != .transfer {
+                    categoryFilterMenu
                 }
-                .padding(.vertical, 2)
             }
         }
     }
 
-    private func filterChip(
-        title: String,
-        isSelected: Bool,
-        identifier: String,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button {
-            FinFlowHaptics.selection()
-            withAnimation(reduceMotion ? nil : FinFlowMotion.selection) {
-                action()
+    /// One quiet segmented track with a single sliding thumb instead of a row
+    /// of separate capsules. The thumb follows selection with an elastic spring.
+    private var kindFilterTrack: some View {
+        HStack(spacing: 0) {
+            ForEach(EntryKindFilter.allCases) { option in
+                let isSelected = kindFilter == option
+                Button {
+                    FinFlowHaptics.selection()
+                    withAnimation(reduceMotion ? nil : FinFlowMotion.elasticSpring) {
+                        selectKindFilter(option)
+                    }
+                } label: {
+                    Text(option.title)
+                        .font(FinFlowFont.caption.weight(isSelected ? .semibold : .medium))
+                        .foregroundStyle(isSelected ? FinFlowColor.onBrand : FinFlowColor.textSecondary)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 32)
+                        .background {
+                            if isSelected {
+                                Capsule(style: .continuous)
+                                    .fill(FinFlowColor.brand)
+                                    .matchedGeometryEffect(id: "transactions.kind", in: kindNamespace)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(FFPressableStyle(pressedScale: 0.97))
+                .accessibilityIdentifier("transactions.kind.\(option.rawValue)")
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
-        } label: {
-            Text(title)
-                .font(FinFlowFont.caption.weight(isSelected ? .semibold : .medium))
-                .foregroundStyle(isSelected ? FinFlowColor.onBrand : FinFlowColor.ink)
-                .padding(.horizontal, 14)
-                .frame(height: 34)
-                .background(
-                    Capsule(style: .continuous)
-                        .fill(isSelected ? FinFlowColor.brand : FinFlowColor.surfaceMuted)
-                )
-                .overlay(
-                    Capsule(style: .continuous)
-                        .strokeBorder(FinFlowColor.hairline, lineWidth: isSelected ? 0 : 0.6)
-                )
-                .contentShape(Capsule(style: .continuous))
         }
-        .buttonStyle(FFPressableStyle(pressedScale: 0.95))
-        .accessibilityIdentifier(identifier)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .padding(3)
+        .frame(maxWidth: .infinity)
+        .background(
+            Capsule(style: .continuous)
+                .fill(FinFlowColor.surfaceMuted)
+        )
     }
 
     private var categoryFilterMenu: some View {
@@ -343,30 +339,19 @@ struct TransactionsView: View {
                 }
             }
         } label: {
-            HStack(spacing: FinFlowLayout.microSpacing) {
+            HStack(spacing: 4) {
                 Image(systemName: "line.3.horizontal.decrease")
                     .font(.system(size: 10, weight: .semibold))
                 Text(selectedCategoryLabel)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 9, weight: .semibold))
             }
             .font(FinFlowFont.caption.weight(categoryFilterID == nil ? .medium : .semibold))
-            .foregroundStyle(categoryFilterID == nil ? FinFlowColor.ink : FinFlowColor.brandInk)
-            .padding(.horizontal, 14)
-            .frame(height: 34)
-            .background(
-                Capsule(style: .continuous)
-                    .fill(FinFlowColor.surfaceMuted)
-            )
-            .overlay(
-                Capsule(style: .continuous)
-                    .strokeBorder(
-                        categoryFilterID == nil ? FinFlowColor.hairline : FinFlowColor.brandInk.opacity(0.55),
-                        lineWidth: 0.8
-                    )
-            )
-            .contentShape(Capsule(style: .continuous))
+            .foregroundStyle(categoryFilterID == nil ? FinFlowColor.textSecondary : FinFlowColor.brandInk)
+            .frame(height: 38)
+            .contentShape(Rectangle())
         }
         .accessibilityLabel("分类筛选，当前：\(selectedCategoryLabel)")
         .accessibilityIdentifier("transactions.categoryFilter")

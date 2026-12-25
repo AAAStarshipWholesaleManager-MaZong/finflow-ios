@@ -381,7 +381,7 @@ struct StatisticsView: View {
                         let slice = slices[index]
                         HStack(spacing: FinFlowLayout.groupSpacing) {
                             Circle()
-                                .fill(FinFlowColor.chartColor(at: index))
+                                .fill(Color(hexString: slice.colorHex))
                                 .frame(width: 7, height: 7)
 
                             Text(slice.name)
@@ -416,10 +416,7 @@ struct StatisticsView: View {
     }
 
     private func sliceColor(_ slice: ChartSlice) -> Color {
-        guard let index = displaySlices.firstIndex(where: { $0.id == slice.id }) else {
-            return FinFlowColor.chartColor(at: 0)
-        }
-        return FinFlowColor.chartColor(at: index)
+        Color(hexString: slice.colorHex)
     }
 
     // MARK: Trend
@@ -725,7 +722,7 @@ struct StatisticsView: View {
                     id: "other",
                     name: "其他",
                     icon: "ellipsis.circle.fill",
-                    colorHex: "#8E8172",
+                    colorHex: "#8A97A8",
                     amount: minorAmount,
                     share: minorShare
                 )

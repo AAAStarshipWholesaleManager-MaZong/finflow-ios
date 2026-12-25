@@ -59,11 +59,12 @@ struct AccountDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
-                WalletCardFace(
-                    account: account,
-                    balance: balance,
-                    isDefault: account.isDefaultAccount == true,
-                    now: now
+                BankCardView(
+                    presentation: BankCardPresentation(
+                        account: account,
+                        balance: balance,
+                        isDefault: account.isDefaultAccount == true
+                    )
                 )
 
                 connectionRow

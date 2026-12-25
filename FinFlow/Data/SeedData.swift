@@ -49,7 +49,9 @@ enum SeedData {
             lastSyncedAt: now,
             dataFreshness: .manual,
             isDefaultAccount: true,
-            sortOrder: 0
+            sortOrder: 0,
+            cardIssuerID: "cmb",
+            cardThemeID: "deep-ocean-geometric"
         )
         let wechat = Account(
             name: "微信支付",
@@ -65,7 +67,8 @@ enum SeedData {
             providerName: "Manual",
             lastSyncedAt: now,
             dataFreshness: .manual,
-            sortOrder: 0
+            sortOrder: 0,
+            cardThemeID: "emerald-architecture"
         )
         let alipay = Account(
             name: "支付宝",
@@ -81,7 +84,8 @@ enum SeedData {
             providerName: "Manual",
             lastSyncedAt: now,
             dataFreshness: .manual,
-            sortOrder: 1
+            sortOrder: 1,
+            cardThemeID: "cobalt-orbit"
         )
         let cash = Account(
             name: "现金",
@@ -96,7 +100,8 @@ enum SeedData {
             providerName: "Manual",
             lastSyncedAt: now,
             dataFreshness: .manual,
-            sortOrder: 0
+            sortOrder: 0,
+            cardThemeID: "titanium-platinum"
         )
         let credit = Account(
             name: "招行信用卡",
@@ -113,7 +118,9 @@ enum SeedData {
             lastSyncedAt: now,
             dataFreshness: .manual,
             creditLimit: Decimal(20_000),
-            sortOrder: 1
+            sortOrder: 1,
+            cardIssuerID: "cmb",
+            cardThemeID: "obsidian-premium"
         )
         let investment = Account(
             name: "指数基金",
@@ -128,7 +135,8 @@ enum SeedData {
             providerName: "Manual",
             lastSyncedAt: now,
             dataFreshness: .manual,
-            sortOrder: 0
+            sortOrder: 0,
+            cardThemeID: "graphite-facets"
         )
         let accounts = [bank, wechat, alipay, cash, credit, investment]
         for account in accounts {
@@ -137,29 +145,29 @@ enum SeedData {
 
         // Expense categories.
         let expenseSeeds: [CategorySeed] = [
-            .init(name: "餐饮美食", icon: "fork.knife", colorHex: "#F97316", isDefault: true),
-            .init(name: "交通出行", icon: "tram.fill", colorHex: "#3B82F6", isDefault: false),
-            .init(name: "购物消费", icon: "bag.fill", colorHex: "#EC4899", isDefault: false),
-            .init(name: "日常生活", icon: "basket.fill", colorHex: "#14B8A6", isDefault: false),
-            .init(name: "娱乐休闲", icon: "gamecontroller.fill", colorHex: "#8B5CF6", isDefault: false),
-            .init(name: "住房缴费", icon: "house.fill", colorHex: "#64748B", isDefault: false),
-            .init(name: "医疗健康", icon: "cross.case.fill", colorHex: "#EF4444", isDefault: false),
-            .init(name: "教育学习", icon: "book.fill", colorHex: "#6366F1", isDefault: false),
-            .init(name: "数码电子", icon: "laptopcomputer", colorHex: "#0EA5E9", isDefault: false),
-            .init(name: "旅游旅行", icon: "airplane", colorHex: "#22C55E", isDefault: false),
-            .init(name: "人情往来", icon: "gift.fill", colorHex: "#F59E0B", isDefault: false),
-            .init(name: "其他支出", icon: "ellipsis.circle.fill", colorHex: "#94A3B8", isDefault: false)
+            .init(name: "餐饮美食", icon: "fork.knife", colorHex: "#FFAD42", isDefault: true),
+            .init(name: "交通出行", icon: "tram.fill", colorHex: "#3478F6", isDefault: false),
+            .init(name: "购物消费", icon: "bag.fill", colorHex: "#FF5C9A", isDefault: false),
+            .init(name: "日常生活", icon: "basket.fill", colorHex: "#00C995", isDefault: false),
+            .init(name: "娱乐休闲", icon: "gamecontroller.fill", colorHex: "#9A70FF", isDefault: false),
+            .init(name: "住房缴费", icon: "house.fill", colorHex: "#6C7BFF", isDefault: false),
+            .init(name: "医疗健康", icon: "cross.case.fill", colorHex: "#25C8ED", isDefault: false),
+            .init(name: "教育学习", icon: "book.fill", colorHex: "#2A57D6", isDefault: false),
+            .init(name: "数码电子", icon: "laptopcomputer", colorHex: "#4FA3FF", isDefault: false),
+            .init(name: "旅游旅行", icon: "airplane", colorHex: "#00B8A9", isDefault: false),
+            .init(name: "人情往来", icon: "gift.fill", colorHex: "#FF8F6B", isDefault: false),
+            .init(name: "其他支出", icon: "ellipsis.circle.fill", colorHex: "#8A97A8", isDefault: false)
         ]
 
         // Income categories.
         let incomeSeeds: [CategorySeed] = [
-            .init(name: "工资收入", icon: "banknote.fill", colorHex: "#10B981", isDefault: true),
-            .init(name: "奖金补贴", icon: "rosette", colorHex: "#F59E0B", isDefault: false),
-            .init(name: "兼职收入", icon: "briefcase.fill", colorHex: "#6366F1", isDefault: false),
-            .init(name: "投资收益", icon: "chart.line.uptrend.xyaxis", colorHex: "#16A34A", isDefault: false),
-            .init(name: "生活费", icon: "wallet.pass.fill", colorHex: "#14B8A6", isDefault: false),
-            .init(name: "转账收入", icon: "arrow.left.arrow.right.circle.fill", colorHex: "#6366F1", isDefault: false),
-            .init(name: "其他收入", icon: "plus.circle.fill", colorHex: "#94A3B8", isDefault: false)
+            .init(name: "工资收入", icon: "banknote.fill", colorHex: "#00C995", isDefault: true),
+            .init(name: "奖金补贴", icon: "rosette", colorHex: "#FFAD42", isDefault: false),
+            .init(name: "兼职收入", icon: "briefcase.fill", colorHex: "#3478F6", isDefault: false),
+            .init(name: "投资收益", icon: "chart.line.uptrend.xyaxis", colorHex: "#25C8ED", isDefault: false),
+            .init(name: "生活费", icon: "wallet.pass.fill", colorHex: "#9A70FF", isDefault: false),
+            .init(name: "转账收入", icon: "arrow.left.arrow.right.circle.fill", colorHex: "#2A57D6", isDefault: false),
+            .init(name: "其他收入", icon: "plus.circle.fill", colorHex: "#8A97A8", isDefault: false)
         ]
 
         var categoryByName: [String: Category] = [:]

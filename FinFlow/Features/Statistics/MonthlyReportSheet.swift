@@ -154,7 +154,7 @@ struct MonthlyReportSheet: View {
     }
 
     private func categoryBar(_ item: CategorySpending, colorIndex: Int) -> some View {
-        let tint = FinFlowColor.chartColor(at: colorIndex)
+        let tint = Color(hexString: item.colorHex)
 
         return VStack(alignment: .leading, spacing: FinFlowLayout.tightSpacing) {
             HStack(spacing: FinFlowLayout.tightSpacing) {

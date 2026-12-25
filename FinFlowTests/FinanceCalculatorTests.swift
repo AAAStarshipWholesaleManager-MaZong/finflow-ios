@@ -524,37 +524,39 @@ final class FinanceCalculatorTests: XCTestCase {
         XCTAssertEqual(totals[1].net, Decimal(800))
     }
 
-    // MARK: Wallet card themes
+    // MARK: Card kit
 
-    func testWalletCardThemeMatchesKnownBankNames() {
+    func testCardKitRegistrySearchAndLegacyNameInference() {
+        XCTAssertGreaterThanOrEqual(CardIssuerRegistry.all.count, 88)
+        XCTAssertEqual(CardIssuerRegistry.issuer(id: "cmb")?.localizedName, "招商银行")
+        XCTAssertEqual(CardIssuerRegistry.issuer(id: "hxb")?.localizedName, "华夏银行")
+        XCTAssertTrue(CardIssuerRegistry.search("汇丰").contains { $0.id == "hsbc" })
+        XCTAssertTrue(CardIssuerRegistry.search("chase").contains { $0.id == "chase" })
+        XCTAssertEqual(CardIssuerRegistry.match(name: "招行储蓄卡")?.id, "cmb")
+        XCTAssertEqual(CardIssuerRegistry.match(name: "中国建设银行储蓄卡")?.id, "ccb")
+        XCTAssertNil(CardIssuerRegistry.match(name: "我的自定义账户"))
+    }
+
+    func testBankCardPresentationUsesRealFieldsOnly() {
         let cmb = Account(
             name: "招行储蓄卡",
             type: .debitCard,
-            initialBalance: Decimal(0),
+            initialBalance: Decimal(1000),
             icon: "creditcard.fill",
-            colorHex: "#172554"
+            colorHex: "#2E3134",
+            lastFourDigits: "8821",
+            cardIssuerID: "cmb",
+            cardNetworkRaw: "unionpay",
+            cardThemeID: "cobalt-orbit"
         )
-        let ccb = Account(
-            name: "中国建设银行储蓄卡",
-            type: .debitCard,
-            initialBalance: Decimal(0),
-            icon: "creditcard.fill",
-            colorHex: "#2E3134"
-        )
-        let abc = Account(
-            name: "农业银行信用卡",
-            type: .creditCard,
-            initialBalance: Decimal(0),
-            icon: "creditcard",
-            colorHex: "#2E3134"
-        )
-        let cmbc = Account(
-            name: "民生银行储蓄卡",
-            type: .debitCard,
-            initialBalance: Decimal(0),
-            icon: "creditcard.fill",
-            colorHex: "#2E3134"
-        )
+        let presentation = BankCardPresentation(account: cmb, balance: Decimal(1000))
+        XCTAssertEqual(presentation.issuerDisplayName, "招商银行")
+        XCTAssertEqual(presentation.network, .unionpay)
+        XCTAssertEqual(presentation.theme, .cobaltOrbit)
+        XCTAssertEqual(presentation.maskedTail, "•••• 8821")
+        XCTAssertEqual(presentation.theme.assetName, "CardThemeCobalt")
+        XCTAssertTrue(presentation.issuerLogoAssetName == nil, "Official logos must not be fabricated")
+
         let unknown = Account(
             name: "我的自定义账户",
             type: .custom,
@@ -562,12 +564,13 @@ final class FinanceCalculatorTests: XCTestCase {
             icon: "wallet.pass.fill",
             colorHex: "#2E3134"
         )
+        let unknownPresentation = BankCardPresentation(account: unknown, balance: 0)
+        XCTAssertEqual(unknownPresentation.network, .unknown, "Network must never be guessed from a bank name")
+        XCTAssertNil(unknownPresentation.maskedTail)
 
-        XCTAssertEqual(WalletCardThemePalette.theme(for: cmb).id, "bank.cmb")
-        XCTAssertEqual(WalletCardThemePalette.theme(for: ccb).id, "bank.ccb")
-        XCTAssertEqual(WalletCardThemePalette.theme(for: abc).id, "bank.abc")
-        XCTAssertEqual(WalletCardThemePalette.theme(for: cmbc).id, "bank.cmbc")
-        XCTAssertEqual(WalletCardThemePalette.theme(for: unknown).id, "bank.graphite")
+        for theme in CardThemeID.backgroundThemes {
+            XCTAssertNotNil(theme.assetName)
+        }
     }
 
     // MARK: Local export

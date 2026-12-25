@@ -84,13 +84,9 @@ struct AccountMenuRow: View {
             }
         } label: {
             if let account {
-                let theme = WalletCardThemePalette.theme(for: account)
+                let presentation = BankCardPresentation(account: account, balance: account.initialBalance)
                 HStack(spacing: FinFlowLayout.groupSpacing) {
-                    Image(systemName: account.type.symbolName)
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(theme.top)
-                        .frame(width: 26, height: 26)
-                        .background(Circle().fill(theme.top.opacity(0.12)))
+                    BankCardThumbnail(presentation: presentation)
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(caption)

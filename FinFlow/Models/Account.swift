@@ -28,6 +28,12 @@ final class Account {
     var isHidden: Bool?
     var isDefaultAccount: Bool?
     var sortOrder: Int?
+    // Card package metadata. All optional so existing stores migrate in place.
+    var cardIssuerID: String?
+    var customIssuerName: String?
+    var cardNetworkRaw: String?
+    var cardThemeID: String?
+    var cardArtworkData: Data?
 
     @Relationship(deleteRule: .cascade, inverse: \Transaction.account)
     var transactions: [Transaction] = []
@@ -57,7 +63,12 @@ final class Account {
         creditLimit: Decimal? = nil,
         isHidden: Bool = false,
         isDefaultAccount: Bool = false,
-        sortOrder: Int = 0
+        sortOrder: Int = 0,
+        cardIssuerID: String? = nil,
+        customIssuerName: String? = nil,
+        cardNetworkRaw: String? = nil,
+        cardThemeID: String? = nil,
+        cardArtworkData: Data? = nil
     ) {
         self.id = id
         self.name = name
@@ -78,6 +89,11 @@ final class Account {
         self.isHidden = isHidden
         self.isDefaultAccount = isDefaultAccount
         self.sortOrder = sortOrder
+        self.cardIssuerID = cardIssuerID
+        self.customIssuerName = customIssuerName
+        self.cardNetworkRaw = cardNetworkRaw
+        self.cardThemeID = cardThemeID
+        self.cardArtworkData = cardArtworkData
     }
 
     var type: AccountType {

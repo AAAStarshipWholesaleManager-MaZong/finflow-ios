@@ -8,7 +8,7 @@ struct BrandSplashView: View {
 
     var body: some View {
         ZStack {
-            Color(hex: 0x171512)
+            Color(hex: 0x090C10)
                 .ignoresSafeArea()
 
             VStack(spacing: FinFlowLayout.groupSpacing) {

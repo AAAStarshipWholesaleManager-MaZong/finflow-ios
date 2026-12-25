@@ -23,15 +23,19 @@ struct FFPressableStyle: ButtonStyle {
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
+            let pressed = configuration.isPressed && !reduceMotion
             configuration.label
-                .scaleEffect(configuration.isPressed && !reduceMotion ? pressedScale : 1)
+                .scaleEffect(
+                    x: pressed ? pressedScale : 1,
+                    y: pressed ? 1 - (1 - pressedScale) * 1.35 : 1
+                )
                 .opacity(configuration.isPressed ? pressedOpacity : 1)
                 .animation(
-                    reduceMotion ? nil : FinFlowMotion.bouncy,
+                    reduceMotion ? nil : FinFlowMotion.quickPress,
                     value: configuration.isPressed
                 )
-                .sensoryFeedback(.impact(weight: .light, intensity: 0.55), trigger: configuration.isPressed) { _, pressed in
-                    pressed && !reduceMotion
+                .sensoryFeedback(.impact(weight: .light, intensity: 0.55), trigger: configuration.isPressed) { _, pressedNow in
+                    pressedNow && !reduceMotion
                 }
         }
     }
