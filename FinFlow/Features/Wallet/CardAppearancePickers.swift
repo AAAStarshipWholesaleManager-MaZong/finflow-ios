@@ -144,8 +144,8 @@ struct CardIssuerPickerView: View {
 // MARK: - Theme picker
 
 /// Eight original card-kit themes plus a user-supplied custom artwork option.
-/// Official bank/network logos are not bundled; the issuer and network on the
-/// live preview come from the real account fields.
+/// The issuer and network marks on the live preview come from the bundled
+/// public-source logo assets and the real account fields.
 struct CardThemePickerView: View {
     @Binding var selection: CardThemeID
     @Binding var artworkData: Data?

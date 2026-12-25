@@ -35,7 +35,7 @@ struct PrivacyInfoView: View {
 
                 privacySection(
                     title: "第三方品牌",
-                    text: "支付宝、微信支付、银行和 PayPal 的名称用于识别用户自己的账户。当前构建没有打包官方品牌 Logo；使用官方品牌资源需要相应的授权文件。"
+                    text: "支付宝、微信支付、PayPal、银行与卡组织的名称和标志用于识别用户自己的账户。标志来自公开矢量资料（阿里巴巴 Iconfont、Wikimedia、theSVG、Worldvectorlogo、VectorLogoZone 等），不含手绘图标；商标归各自权利人所有。"
                 )
             }
             .padding(.horizontal, FinFlowLayout.pageHorizontal)
