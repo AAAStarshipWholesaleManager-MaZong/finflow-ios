@@ -71,7 +71,7 @@ struct HomeAssetCardBackdrop: View {
             )
             context.stroke(
                 Path(ellipseIn: rect),
-                with: .color(FinFlowColor.heroCardAccent.opacity(0.055)),
+                with: .color(FinFlowColor.heroCardAccent.opacity(0.05)),
                 lineWidth: 0.7
             )
         }
@@ -91,14 +91,14 @@ struct HomeAssetCardBackdrop: View {
         }
         context.stroke(
             rays,
-            with: .color(FinFlowColor.heroCardGoldBright.opacity(0.045)),
+            with: .color(FinFlowColor.heroCardGoldBright.opacity(0.035)),
             lineWidth: 0.5
         )
 
         // A private-bank style serif monogram, ghosted into the black lacquer.
         let monogram = Text("F")
             .font(.system(size: height * 0.62, weight: .bold, design: .serif))
-            .foregroundColor(FinFlowColor.heroCardAccent.opacity(0.065))
+            .foregroundColor(FinFlowColor.heroCardAccent.opacity(0.05))
         context.draw(
             monogram,
             at: CGPoint(x: width * 0.82 + dx, y: height * 0.50 + dy),
@@ -121,9 +121,9 @@ struct HomeAssetCardBackdrop: View {
         let radius = width * 0.52
         let rect = CGRect(x: lightX - radius, y: lightY - radius, width: radius * 2, height: radius * 2)
         let gradient = Gradient(colors: [
-            FinFlowColor.heroCardGoldPale.opacity(0.20),
-            FinFlowColor.heroCardAccent.opacity(0.12),
-            FinFlowColor.heroCardGoldDeep.opacity(0.06),
+            FinFlowColor.heroCardGoldPale.opacity(0.10),
+            FinFlowColor.heroCardAccent.opacity(0.06),
+            FinFlowColor.heroCardGoldDeep.opacity(0.03),
             .clear
         ])
         context.fill(
@@ -172,8 +172,8 @@ struct HomeAssetCardBackdrop: View {
             height: topRadius * 2
         )
         let topGradient = Gradient(colors: [
-            FinFlowColor.heroCardAccent.opacity(0.24),
-            FinFlowColor.heroCardGoldBright.opacity(0.08),
+            FinFlowColor.heroCardAccent.opacity(0.10),
+            FinFlowColor.heroCardGoldBright.opacity(0.03),
             .clear
         ])
         context.fill(
@@ -198,7 +198,7 @@ struct HomeAssetCardBackdrop: View {
             height: bottomRadius * 2
         )
         let bottomGradient = Gradient(colors: [
-            FinFlowColor.heroCardGoldDeep.opacity(0.36),
+            FinFlowColor.heroCardGoldDeep.opacity(0.14),
             .clear
         ])
         context.fill(
@@ -232,7 +232,7 @@ struct HomeAssetCardBackdrop: View {
         }
         let gradient = Gradient(colors: [
             FinFlowColor.heroCardGoldPale.opacity(0.0),
-            FinFlowColor.heroCardGoldPale.opacity(0.09),
+            FinFlowColor.heroCardGoldPale.opacity(0.05),
             FinFlowColor.heroCardGoldPale.opacity(0.0)
         ])
         context.fill(
@@ -263,16 +263,16 @@ struct HomeAssetCardBackdrop: View {
             let path = ribbonPath(size: size, index: index, phase: phase, tilt: tilt)
 
             var glow = context
-            let blurRadius: CGFloat = 14 + CGFloat(index) * 4
+            let blurRadius: CGFloat = 10 + CGFloat(index) * 3
             glow.addFilter(.blur(radius: blurRadius))
-            glow.opacity = 0.40 - Double(index) * 0.05
+            glow.opacity = 0.22 - Double(index) * 0.04
             let glowGradient = Gradient(colors: [
                 color.opacity(0.0),
-                color.opacity(0.55),
-                FinFlowColor.heroCardAccent.opacity(0.32),
+                color.opacity(0.30),
+                FinFlowColor.heroCardAccent.opacity(0.14),
                 color.opacity(0.0)
             ])
-            let glowStyle = StrokeStyle(lineWidth: 19, lineCap: .round, lineJoin: .round)
+            let glowStyle = StrokeStyle(lineWidth: 14, lineCap: .round, lineJoin: .round)
             glow.stroke(
                 path,
                 with: .linearGradient(
@@ -284,14 +284,14 @@ struct HomeAssetCardBackdrop: View {
             )
 
             var thread = context
-            thread.opacity = 0.58
+            thread.opacity = 0.36
             let threadGradient = Gradient(colors: [
                 FinFlowColor.heroCardGoldPale.opacity(0.0),
-                FinFlowColor.heroCardGoldPale.opacity(0.58),
-                color.opacity(0.52),
+                FinFlowColor.heroCardGoldPale.opacity(0.36),
+                color.opacity(0.30),
                 FinFlowColor.heroCardGoldPale.opacity(0.0)
             ])
-            let threadStyle = StrokeStyle(lineWidth: 1.1, lineCap: .round, lineJoin: .round)
+            let threadStyle = StrokeStyle(lineWidth: 0.9, lineCap: .round, lineJoin: .round)
             thread.stroke(
                 path,
                 with: .linearGradient(
@@ -316,7 +316,7 @@ struct HomeAssetCardBackdrop: View {
         let gradient = Gradient(colors: [
             Color.black.opacity(0.0),
             Color.black.opacity(0.0),
-            Color.black.opacity(0.20)
+            Color.black.opacity(0.32)
         ])
         context.fill(
             path,
@@ -434,9 +434,9 @@ struct HomeAssetCardFace: View {
         LinearGradient(
             stops: [
                 .init(color: .clear, location: 0.00),
-                .init(color: FinFlowColor.heroCardGoldBright.opacity(0.09), location: 0.30),
-                .init(color: FinFlowColor.heroCardGoldPale.opacity(0.15), location: 0.50),
-                .init(color: FinFlowColor.heroCardGoldDeep.opacity(0.08), location: 0.68),
+                .init(color: FinFlowColor.heroCardGoldBright.opacity(0.05), location: 0.30),
+                .init(color: FinFlowColor.heroCardGoldPale.opacity(0.08), location: 0.50),
+                .init(color: FinFlowColor.heroCardGoldDeep.opacity(0.04), location: 0.68),
                 .init(color: .clear, location: 1.00)
             ],
             startPoint: UnitPoint(x: 0.05 + tilt.width * 0.8, y: -0.25 + tilt.height * 0.55),

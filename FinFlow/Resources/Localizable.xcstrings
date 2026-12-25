@@ -9633,6 +9633,34 @@
         }
       }
     },
+    "打开 FinFlow": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open FinFlow"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow を開く"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть FinFlow"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 FinFlow"
+          }
+        }
+      }
+    },
     "打开新增账单面板": {
       "localizations": {
         "en": {
@@ -14561,6 +14589,34 @@
         }
       }
     },
+    "注册": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign Up"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新規登録"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Регистрация"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "注册"
+          }
+        }
+      }
+    },
     "泰国": {
       "localizations": {
         "en": {
@@ -14706,19 +14762,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "consumer trends"
+            "value": "Spending Trends"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "消費者動向"
+            "value": "支出の推移"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "потребительские тенденции"
+            "value": "Динамика расходов"
           }
         },
         "zh-Hans": {
@@ -17506,19 +17562,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Record expenses"
+            "value": "Expense"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "経費を記録する"
+            "value": "支出"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Записывайте расходы"
+            "value": "Расход"
           }
         },
         "zh-Hans": {
@@ -17534,19 +17590,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "record income"
+            "value": "Income"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "記録的な収入"
+            "value": "収入"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "рекордный доход"
+            "value": "Доход"
           }
         },
         "zh-Hans": {

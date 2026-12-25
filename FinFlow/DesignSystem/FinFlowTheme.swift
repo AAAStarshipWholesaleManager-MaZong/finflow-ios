@@ -38,8 +38,8 @@ enum FinFlowColor {
 
     // Home asset card: black and gold only. The card stays dark in both
     // appearances; champagne is an ivory-gold reading colour on obsidian.
-    static let heroCardTop = Color(hex: 0x1A150D)
-    static let heroCardBottom = Color(hex: 0x060504)
+    static let heroCardTop = Color(hex: 0x0D0C0A)
+    static let heroCardBottom = Color(hex: 0x030303)
     static let heroCardInk = Color(hex: 0xF7EBD0)
     static let heroCardSecondary = Color(hex: 0xBFAE8A)
     static let heroCardIncome = Color(hex: 0xE8C877)

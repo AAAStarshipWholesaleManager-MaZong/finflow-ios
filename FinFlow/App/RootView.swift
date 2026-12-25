@@ -643,6 +643,12 @@ private struct LocalAccountForm: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
+            Text(LocalizedStringKey(isRegistering ? "注册" : "登录"))
+                .font(FinFlowFont.title)
+                .foregroundStyle(FinFlowColor.ink)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("login.modeTitle")
+
             field(
                 title: "邮箱",
                 symbol: "envelope"
