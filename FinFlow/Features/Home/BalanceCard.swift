@@ -26,144 +26,199 @@ struct HomeAssetCardBackdrop: View {
     private func draw(_ context: inout GraphicsContext, size: CGSize, date: Date) {
         let w = max(size.width, 1)
         let h = max(size.height, 1)
-        let rect = CGRect(x: 0, y: 0, width: w, height: h)
-        let rectPath = Path { path in
-            path.addRect(rect)
-        }
         let phase = motionPhase(for: date)
 
-        // Base obsidian metal gradient.
+        drawBase(&context, width: w, height: h)
+        drawGlows(&context, width: w, height: h, phase: phase)
+        drawSheen(&context, width: w, height: h, phase: phase)
+        drawRibbons(&context, size: size, phase: phase)
+        drawBottomShade(&context, width: w, height: h)
+    }
+
+    private func drawBase(_ context: inout GraphicsContext, width: CGFloat, height: CGFloat) {
+        let frame = CGRect(x: 0, y: 0, width: width, height: height)
+        let path = Path { path in
+            path.addRect(frame)
+        }
+        let gradient = Gradient(colors: [FinFlowColor.heroCardTop, FinFlowColor.heroCardBottom])
         context.fill(
-            rectPath,
+            path,
             with: .linearGradient(
-                Gradient(colors: [FinFlowColor.heroCardTop, FinFlowColor.heroCardBottom]),
+                gradient,
                 startPoint: .zero,
-                endPoint: CGPoint(x: w, y: h)
+                endPoint: CGPoint(x: width, y: height)
             )
         )
+    }
 
-        // Two restrained moving glows: cyan top-right, emerald bottom-left.
-        let blueCenter = CGPoint(
-            x: w * 0.84 + sin(phase) * w * 0.03,
-            y: h * 0.18 + cos(phase) * h * 0.04
+    private func drawGlows(
+        _ context: inout GraphicsContext,
+        width: CGFloat,
+        height: CGFloat,
+        phase: Double
+    ) {
+        // Cyan glow, drifting slightly around the top-right corner.
+        let blueX = width * 0.84 + CGFloat(sin(phase)) * width * 0.03
+        let blueY = height * 0.18 + CGFloat(cos(phase)) * height * 0.04
+        let blueCenter = CGPoint(x: blueX, y: blueY)
+        let blueRadius = width * 0.46
+        let blueRect = CGRect(
+            x: blueX - blueRadius,
+            y: blueY - blueRadius,
+            width: blueRadius * 2,
+            height: blueRadius * 2
         )
-        let blueRadius = w * 0.46
+        let blueGradient = Gradient(colors: [
+            FinFlowColor.electricBlue.opacity(0.30),
+            FinFlowColor.glacierCyan.opacity(0.12),
+            .clear
+        ])
         context.fill(
-            Path(ellipseIn: CGRect(
-                x: blueCenter.x - blueRadius,
-                y: blueCenter.y - blueRadius,
-                width: blueRadius * 2,
-                height: blueRadius * 2
-            )),
+            Path(ellipseIn: blueRect),
             with: .radialGradient(
-                Gradient(colors: [
-                    FinFlowColor.electricBlue.opacity(0.30),
-                    FinFlowColor.glacierCyan.opacity(0.12),
-                    .clear
-                ]),
+                blueGradient,
                 center: blueCenter,
                 startRadius: 0,
                 endRadius: blueRadius
             )
         )
 
-        let greenCenter = CGPoint(
-            x: w * 0.10 + cos(phase + 1.1) * w * 0.03,
-            y: h * 0.88 + sin(phase + 1.1) * h * 0.03
+        // Emerald glow, drifting around the bottom-left corner.
+        let greenX = width * 0.10 + CGFloat(cos(phase + 1.1)) * width * 0.03
+        let greenY = height * 0.88 + CGFloat(sin(phase + 1.1)) * height * 0.03
+        let greenCenter = CGPoint(x: greenX, y: greenY)
+        let greenRadius = width * 0.38
+        let greenRect = CGRect(
+            x: greenX - greenRadius,
+            y: greenY - greenRadius,
+            width: greenRadius * 2,
+            height: greenRadius * 2
         )
-        let greenRadius = w * 0.38
+        let greenGradient = Gradient(colors: [
+            FinFlowColor.vividEmerald.opacity(0.26),
+            .clear
+        ])
         context.fill(
-            Path(ellipseIn: CGRect(
-                x: greenCenter.x - greenRadius,
-                y: greenCenter.y - greenRadius,
-                width: greenRadius * 2,
-                height: greenRadius * 2
-            )),
+            Path(ellipseIn: greenRect),
             with: .radialGradient(
-                Gradient(colors: [FinFlowColor.vividEmerald.opacity(0.26), .clear]),
+                greenGradient,
                 center: greenCenter,
                 startRadius: 0,
                 endRadius: greenRadius
             )
         )
+    }
 
-        // Slow moving cold sheen.
+    private func drawSheen(
+        _ context: inout GraphicsContext,
+        width: CGFloat,
+        height: CGFloat,
+        phase: Double
+    ) {
         let normalized = phase / (2 * Double.pi)
-        let sweepX = w * (CGFloat(normalized) * 1.55 - 0.35)
-        let sweepRect = CGRect(x: sweepX, y: -h * 0.25, width: w * 0.26, height: h * 1.5)
+        let sweepX = width * (CGFloat(normalized) * 1.55 - 0.35)
+        let sweepRect = CGRect(
+            x: sweepX,
+            y: -height * 0.25,
+            width: width * 0.26,
+            height: height * 1.5
+        )
         let sweepPath = Path { path in
             path.addRect(sweepRect)
         }
+        let gradient = Gradient(colors: [
+            Color.white.opacity(0.0),
+            Color.white.opacity(0.07),
+            Color.white.opacity(0.0)
+        ])
         context.fill(
             sweepPath,
             with: .linearGradient(
-                Gradient(colors: [
-                    Color.white.opacity(0.0),
-                    Color.white.opacity(0.07),
-                    Color.white.opacity(0.0)
-                ]),
+                gradient,
                 startPoint: CGPoint(x: sweepX, y: 0),
-                endPoint: CGPoint(x: sweepX + w * 0.26, y: 0)
+                endPoint: CGPoint(x: sweepX + width * 0.26, y: 0)
             )
         )
+    }
 
-        // Flowing ribbons.
+    private func drawRibbons(
+        _ context: inout GraphicsContext,
+        size: CGSize,
+        phase: Double
+    ) {
+        let width = max(size.width, 1)
         let ribbonColors: [Color] = [
             FinFlowColor.vividEmerald,
             FinFlowColor.glacierCyan,
             FinFlowColor.electricBlue
         ]
+
         for index in ribbonColors.indices {
             let color = ribbonColors[index]
             let path = ribbonPath(size: size, index: index, phase: phase)
 
             var glow = context
-            glow.addFilter(.blur(radius: 14 + CGFloat(index) * 4))
+            let blurRadius: CGFloat = 14 + CGFloat(index) * 4
+            glow.addFilter(.blur(radius: blurRadius))
             glow.opacity = 0.40 - Double(index) * 0.05
+            let glowGradient = Gradient(colors: [
+                color.opacity(0.0),
+                color.opacity(0.60),
+                FinFlowColor.glacierCyan.opacity(0.35),
+                color.opacity(0.0)
+            ])
+            let glowStyle = StrokeStyle(lineWidth: 19, lineCap: .round, lineJoin: .round)
             glow.stroke(
                 path,
                 with: .linearGradient(
-                    Gradient(colors: [
-                        color.opacity(0.0),
-                        color.opacity(0.60),
-                        FinFlowColor.glacierCyan.opacity(0.35),
-                        color.opacity(0.0)
-                    ]),
-                    startPoint: CGPoint(x: 0, y: 0),
-                    endPoint: CGPoint(x: w, y: 0)
+                    glowGradient,
+                    startPoint: .zero,
+                    endPoint: CGPoint(x: width, y: 0)
                 ),
-                style: StrokeStyle(lineWidth: 19, lineCap: .round, lineJoin: .round)
+                style: glowStyle
             )
 
             var thread = context
             thread.opacity = 0.58
+            let threadGradient = Gradient(colors: [
+                Color.white.opacity(0.0),
+                Color.white.opacity(0.55),
+                color.opacity(0.50),
+                Color.white.opacity(0.0)
+            ])
+            let threadStyle = StrokeStyle(lineWidth: 1.1, lineCap: .round, lineJoin: .round)
             thread.stroke(
                 path,
                 with: .linearGradient(
-                    Gradient(colors: [
-                        Color.white.opacity(0.0),
-                        Color.white.opacity(0.55),
-                        color.opacity(0.50),
-                        Color.white.opacity(0.0)
-                    ]),
-                    startPoint: CGPoint(x: 0, y: 0),
-                    endPoint: CGPoint(x: w, y: 0)
+                    threadGradient,
+                    startPoint: .zero,
+                    endPoint: CGPoint(x: width, y: 0)
                 ),
-                style: StrokeStyle(lineWidth: 1.1, lineCap: .round, lineJoin: .round)
+                style: threadStyle
             )
         }
+    }
 
-        // Keep the lower text zone calm.
+    private func drawBottomShade(
+        _ context: inout GraphicsContext,
+        width: CGFloat,
+        height: CGFloat
+    ) {
+        let frame = CGRect(x: 0, y: 0, width: width, height: height)
+        let path = Path { path in
+            path.addRect(frame)
+        }
+        let gradient = Gradient(colors: [
+            Color.black.opacity(0.0),
+            Color.black.opacity(0.0),
+            Color.black.opacity(0.20)
+        ])
         context.fill(
-            rectPath,
+            path,
             with: .linearGradient(
-                Gradient(colors: [
-                    Color.black.opacity(0.0),
-                    Color.black.opacity(0.0),
-                    Color.black.opacity(0.20)
-                ]),
-                startPoint: CGPoint(x: 0, y: 0),
-                endPoint: CGPoint(x: 0, y: h)
+                gradient,
+                startPoint: .zero,
+                endPoint: CGPoint(x: 0, y: height)
             )
         )
     }
@@ -237,6 +292,7 @@ struct HomeAssetCardFace: View {
                     .allowsHitTesting(false)
             }
             .shadow(color: Color.black.opacity(0.22), radius: 18, x: 0, y: 10)
+            .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous))
     }
 
     private var cardContent: some View {
@@ -454,6 +510,7 @@ struct HomeSpendingCardFace: View {
                     )
             }
             .shadow(color: Color.black.opacity(0.22), radius: 18, x: 0, y: 10)
+            .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous))
     }
 
     private var cardContent: some View {
