@@ -12,14 +12,9 @@ struct SpendingTrendCard: View {
         let data = viewModel.trend(for: range, now: now)
 
         VStack(alignment: .leading, spacing: FinFlowLayout.groupSpacing) {
-            VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-                Text("消费趋势")
-                    .font(FinFlowFont.title)
-                    .foregroundStyle(FinFlowColor.ink)
-                Text(LocalizedStringKey(data.range == .sevenDays ? "近 7 天每天支出" : "按天查看支出节奏"))
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
-            }
+            Text("消费趋势")
+                .font(FinFlowFont.title)
+                .foregroundStyle(FinFlowColor.ink)
 
             rangePicker
 

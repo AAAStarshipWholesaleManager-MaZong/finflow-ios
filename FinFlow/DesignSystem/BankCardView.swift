@@ -144,7 +144,7 @@ struct BankCardView<Trailing: View>: View {
             Spacer(minLength: 6)
 
             VStack(alignment: .trailing, spacing: 2) {
-                Text("\(presentation.cardTypeEnglishTitle) \(presentation.cardTypeTitle) · \(presentation.currencyCode)")
+                Text("\(presentation.cardTypeEnglishTitle) \(L10n.string(presentation.cardTypeTitle)) · \(presentation.currencyCode)")
                     .font(.system(.caption2, design: .default, weight: .medium))
                     .foregroundStyle(secondaryText)
                     .lineLimit(1)

@@ -917,7 +917,7 @@
 			};
 			buildConfigurationList = 12D04D787E90C9B967248BFD /* Build configuration list for PBXProject "FinFlow" */;
 			compatibilityVersion = "Xcode 14.0";
-			developmentRegion = en;
+			developmentRegion = "zh-Hans";
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,

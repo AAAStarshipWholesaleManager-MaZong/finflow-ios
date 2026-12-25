@@ -179,8 +179,6 @@ enum FinFlowLayout {
     /// the vertical centre of its 64 pt frame. Measured on device and simulator,
     /// a 6 pt lift left the circle ~4 pt low; 10 pt puts both centres on a line.
     static let addButtonOpticalLift: CGFloat = 10
-    static let topBarHeight: CGFloat = 56
-    static let compactHeaderHeight: CGFloat = 56
     static let rowIconSize: CGFloat = 28
 }
 
@@ -222,8 +220,6 @@ enum FinFlowMotion {
     static let value = Animation.snappy(duration: 0.26)
     /// Tactile press/release used on interactive controls, with restrained overshoot.
     static let bouncy = Animation.spring(response: 0.28, dampingFraction: 0.68)
-    /// Collapsing header compact bar fade: 200 ms, cubic-bezier(0.2, 0, 0, 1).
-    static let header = Animation.timingCurve(0.2, 0, 0, 1, duration: 0.2)
     /// FinFlow Black Edition elastic motion tokens.
     static let gentleSpring = Animation.spring(response: 0.42, dampingFraction: 0.78, blendDuration: 0.10)
     static let responsiveSpring = Animation.spring(response: 0.30, dampingFraction: 0.82, blendDuration: 0.08)
