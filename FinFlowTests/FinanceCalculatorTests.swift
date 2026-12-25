@@ -555,7 +555,10 @@ final class FinanceCalculatorTests: XCTestCase {
         XCTAssertEqual(presentation.theme, .cobaltOrbit)
         XCTAssertEqual(presentation.maskedTail, "•••• 8821")
         XCTAssertEqual(presentation.theme.assetName, "CardThemeCobalt")
-        XCTAssertTrue(presentation.issuerLogoAssetName == nil, "Official logos must not be fabricated")
+        XCTAssertEqual(presentation.issuerLogoAssetName, "BankLogo_cmb")
+        XCTAssertEqual(presentation.issuerEnglishName, "CHINA MERCHANTS BANK")
+        XCTAssertEqual(CardNetwork.visa.logoAssetName, "NetworkVisa")
+        XCTAssertEqual(CardNetwork.unionpay.logoAssetName, "NetworkUnionPay")
 
         let unknown = Account(
             name: "我的自定义账户",

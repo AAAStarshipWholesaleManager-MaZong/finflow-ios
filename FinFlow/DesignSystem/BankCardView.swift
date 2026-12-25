@@ -1,9 +1,15 @@
 import SwiftUI
 import UIKit
 
-/// Composable bank-card face built from a card-kit background, a neutral issuer
-/// mark and live account metadata. The card always keeps the fixed 1.585:1
-/// ID-1-like ratio; text is laid out by SwiftUI and never baked into the image.
+/// Composable bank-card face built from a card-kit background, an SVG issuer
+/// mark and real account data. The card always keeps the fixed 1.585:1
+/// ID-1-like ratio; no full PAN, CVV, PIN or expiry fields exist in the model.
+///
+/// Card anatomy follows the supplied bank-card references: bank logo + bank name
+/// + English name top-left, card type top-right, the amount directly in the
+/// number slot without a "balance" label, masked tail bottom-left and the real
+/// card-network mark bottom-right. Connection status is intentionally not
+/// printed on the card face.
 struct BankCardView<Trailing: View>: View {
     let presentation: BankCardPresentation
     let trailing: Trailing
@@ -19,7 +25,6 @@ struct BankCardView<Trailing: View>: View {
     }
 
     private var theme: CardThemeID { presentation.theme }
-
     private var primaryText: Color { theme.primaryText }
     private var secondaryText: Color { theme.secondaryText }
 
@@ -48,7 +53,7 @@ struct BankCardView<Trailing: View>: View {
                     )
                     .allowsHitTesting(false)
             }
-            .shadow(color: Color.black.opacity(0.13), radius: 12, y: 6)
+            .shadow(color: Color.black.opacity(0.15), radius: 12, y: 6)
             .accessibilityElement(children: .contain)
     }
 
@@ -60,7 +65,7 @@ struct BankCardView<Trailing: View>: View {
                 colors: [
                     Color.white.opacity(0.10),
                     Color.clear,
-                    Color.black.opacity(0.16)
+                    Color.black.opacity(0.18)
                 ],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
@@ -69,11 +74,23 @@ struct BankCardView<Trailing: View>: View {
             VStack(alignment: .leading, spacing: 0) {
                 topRow
 
-                Spacer(minLength: 8)
+                Spacer(minLength: 10)
 
-                balanceChip
+                MoneyText(
+                    amount: presentation.balance,
+                    sign: .none,
+                    font: .system(size: 26, weight: .semibold),
+                    color: primaryText
+                )
+                .lineLimit(1)
+                .minimumScaleFactor(0.55)
+                .accessibilityLabel(
+                    hideAmounts
+                        ? "金额已隐藏"
+                        : "余额 \(FinFlowFormat.money(presentation.balance))"
+                )
 
-                Spacer(minLength: 8)
+                Spacer(minLength: 10)
 
                 bottomRow
             }
@@ -89,11 +106,10 @@ struct BankCardView<Trailing: View>: View {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFill()
-            // Artwork is user-supplied, so add a scrim to keep white text legible.
             LinearGradient(
                 colors: [
                     Color.black.opacity(0.58),
-                    Color.black.opacity(0.20),
+                    Color.black.opacity(0.22),
                     Color.black.opacity(0.64)
                 ],
                 startPoint: .top,
@@ -110,37 +126,39 @@ struct BankCardView<Trailing: View>: View {
         HStack(alignment: .top, spacing: 10) {
             issuerMark
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(presentation.issuerDisplayName)
                     .font(.system(.headline, design: .default, weight: .semibold))
                     .foregroundStyle(primaryText)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.72)
+                    .minimumScaleFactor(0.65)
 
-                Text(topSubtitle)
+                Text(presentation.issuerEnglishName)
+                    .font(.system(size: 9, weight: .medium))
+                    .tracking(0.7)
+                    .foregroundStyle(secondaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.55)
+            }
+
+            Spacer(minLength: 6)
+
+            VStack(alignment: .trailing, spacing: 2) {
+                Text("\(presentation.cardTypeEnglishTitle) \(presentation.cardTypeTitle) · \(presentation.currencyCode)")
                     .font(.system(.caption2, design: .default, weight: .medium))
                     .foregroundStyle(secondaryText)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .minimumScaleFactor(0.55)
+
+                HStack(spacing: 2) {
+                    Image(systemName: "wave.3.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(primaryText.opacity(0.86))
+                        .accessibilityHidden(true)
+                    trailing
+                }
             }
-
-            Spacer(minLength: FinFlowLayout.tightSpacing)
-
-            Image(systemName: "wave.3.right")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(primaryText.opacity(0.82))
-                .accessibilityHidden(true)
-
-            trailing
         }
-    }
-
-    private var topSubtitle: String {
-        var parts = [presentation.cardTypeTitle, presentation.currencyCode]
-        if let hint = presentation.issuerSubtitle {
-            parts.append(hint)
-        }
-        return parts.joined(separator: " · ")
     }
 
     @ViewBuilder
@@ -150,91 +168,50 @@ struct BankCardView<Trailing: View>: View {
             Image(asset)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 34, height: 34)
-                .clipShape(Circle())
+                .frame(width: 36, height: 36)
+                .accessibilityHidden(true)
         } else {
-            Image(systemName: presentation.issuerDisplayName == presentation.cardTypeTitle
-                  ? "creditcard.fill"
-                  : "building.columns.fill")
+            Image(systemName: "building.columns.fill")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(primaryText)
-                .frame(width: 34, height: 34)
+                .frame(width: 36, height: 36)
                 .background(Circle().fill(primaryText.opacity(0.14)))
                 .overlay(Circle().strokeBorder(primaryText.opacity(0.24), lineWidth: 0.6))
         }
     }
 
-    private var balanceChip: some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text("账户余额")
-                    .font(.system(.caption2, design: .default, weight: .medium))
-                    .foregroundStyle(secondaryText)
-                MoneyText(
-                    amount: presentation.balance,
-                    sign: .none,
-                    font: .system(.subheadline, design: .default, weight: .semibold),
-                    color: primaryText
-                )
-                .lineLimit(1)
-                .minimumScaleFactor(0.65)
-            }
-
-            HStack(spacing: 4) {
-                Image(systemName: presentation.connectionStatus.symbolName)
-                    .font(.system(size: 9, weight: .semibold))
-                Text(presentation.cardStatusLine)
-                    .font(.system(.caption2, design: .default, weight: .semibold))
-                    .lineLimit(1)
-            }
-            .foregroundStyle(presentation.connectionStatus.isConnected ? primaryText : secondaryText)
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(theme.overlayFill)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(theme.overlayStroke, lineWidth: 0.6)
-        )
-    }
-
     private var bottomRow: some View {
         HStack(alignment: .bottom, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(bottomPrimary)
-                    .font(.system(.headline, design: .default, weight: .semibold))
-                    .foregroundStyle(primaryText)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.68)
-                    .monospacedDigit()
-                Text(bottomSecondary)
-                    .font(.system(.caption2, design: .default, weight: .medium))
-                    .foregroundStyle(secondaryText)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-            }
+            Text(bottomPrimary)
+                .font(.system(size: 17, weight: .semibold))
+                .tracking(presentation.maskedTail == nil ? 0 : 2.0)
+                .monospacedDigit()
+                .foregroundStyle(primaryText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.65)
 
-            Spacer(minLength: FinFlowLayout.tightSpacing)
+            Spacer(minLength: 6)
 
-            if presentation.network != .unknown {
-                Text(presentation.network.badgeText)
-                    .font(.system(.caption, design: .default, weight: .bold))
-                    .tracking(0.6)
+            networkMark
+        }
+    }
+
+    @ViewBuilder
+    private var networkMark: some View {
+        if let asset = presentation.network.logoAssetName {
+            if presentation.network.logoUsesTemplate {
+                Image(asset)
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
                     .foregroundStyle(primaryText)
-                    .lineLimit(1)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 5)
-                    .background(
-                        RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .fill(theme.overlayFill)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .strokeBorder(theme.overlayStroke, lineWidth: 0.7)
-                    )
+                    .frame(maxWidth: 62, maxHeight: 26, alignment: .trailing)
+                    .accessibilityLabel(presentation.network.accessibilityLabel)
+            } else {
+                Image(asset)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: 66, maxHeight: 30, alignment: .trailing)
                     .accessibilityLabel(presentation.network.accessibilityLabel)
             }
         }
@@ -245,13 +222,6 @@ struct BankCardView<Trailing: View>: View {
             return tail
         }
         return presentation.accountName
-    }
-
-    private var bottomSecondary: String {
-        if presentation.maskedTail != nil {
-            return presentation.accountNote.isEmpty ? presentation.accountName : presentation.accountNote
-        }
-        return presentation.accountNote.isEmpty ? "尾号未记录" : presentation.accountNote
     }
 }
 

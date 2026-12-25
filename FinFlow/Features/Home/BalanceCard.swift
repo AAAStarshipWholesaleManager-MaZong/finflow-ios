@@ -7,6 +7,10 @@ import SwiftUI
 /// on TimelineView + Canvas, pauses when the app is inactive and is replaced by
 /// a static frame when Reduce Motion is on.
 struct HomeAssetCardBackdrop: View {
+    /// Normalised finger offset (-0.5...0.5). Drives subtle parallax of the
+    /// reflections and the position of the refraction highlight.
+    var tilt: CGSize = .zero
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
 
@@ -17,22 +21,87 @@ struct HomeAssetCardBackdrop: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: paused)) { timeline in
             Canvas { context, size in
-                draw(&context, size: size, date: timeline.date)
+                draw(&context, size: size, date: timeline.date, tilt: tilt)
             }
         }
         .accessibilityHidden(true)
     }
 
-    private func draw(_ context: inout GraphicsContext, size: CGSize, date: Date) {
+    private func draw(
+        _ context: inout GraphicsContext,
+        size: CGSize,
+        date: Date,
+        tilt: CGSize
+    ) {
         let w = max(size.width, 1)
         let h = max(size.height, 1)
         let phase = motionPhase(for: date)
 
         drawBase(&context, width: w, height: h)
-        drawGlows(&context, width: w, height: h, phase: phase)
-        drawSheen(&context, width: w, height: h, phase: phase)
-        drawRibbons(&context, size: size, phase: phase)
+        drawFacets(&context, width: w, height: h, tilt: tilt)
+        drawGlows(&context, width: w, height: h, phase: phase, tilt: tilt)
+        drawSheen(&context, width: w, height: h, phase: phase, tilt: tilt)
+        drawRibbons(&context, size: size, phase: phase, tilt: tilt)
+        drawTouchHighlight(&context, width: w, height: h, tilt: tilt, phase: phase)
         drawBottomShade(&context, width: w, height: h)
+    }
+
+    /// Brushed-metal facets, echoing the polygonal premium card reference.
+    private func drawFacets(
+        _ context: inout GraphicsContext,
+        width: CGFloat,
+        height: CGFloat,
+        tilt: CGSize
+    ) {
+        let dx = CGFloat(tilt.width) * width * 0.035
+        let dy = CGFloat(tilt.height) * height * 0.035
+        let facets: [([CGPoint], Color)] = [
+            ([CGPoint(x: width * 0.50, y: 0), CGPoint(x: width * 0.82, y: 0), CGPoint(x: width * 0.67, y: height * 0.56)], Color.white.opacity(0.045)),
+            ([CGPoint(x: width * 0.82, y: 0), CGPoint(x: width, y: 0), CGPoint(x: width * 0.67, y: height * 0.56)], Color.white.opacity(0.022)),
+            ([CGPoint(x: width * 0.67, y: height * 0.56), CGPoint(x: width, y: height * 0.34), CGPoint(x: width, y: height * 0.78)], FinFlowColor.glacierCyan.opacity(0.035)),
+            ([CGPoint(x: width * 0.67, y: height * 0.56), CGPoint(x: width * 0.86, y: height), CGPoint(x: width * 0.48, y: height)], Color.white.opacity(0.025)),
+            ([CGPoint(x: 0, y: height * 0.12), CGPoint(x: width * 0.30, y: 0), CGPoint(x: width * 0.18, y: height * 0.50)], FinFlowColor.vividEmerald.opacity(0.035))
+        ]
+        for (points, color) in facets {
+            var path = Path()
+            let shifted = points.map { CGPoint(x: $0.x + dx, y: $0.y + dy) }
+            path.move(to: shifted[0])
+            path.addLine(to: shifted[1])
+            path.addLine(to: shifted[2])
+            path.closeSubpath()
+            context.fill(path, with: .color(color))
+        }
+    }
+
+    /// Refraction bloom that tracks the finger / light position.
+    private func drawTouchHighlight(
+        _ context: inout GraphicsContext,
+        width: CGFloat,
+        height: CGFloat,
+        tilt: CGSize,
+        phase: Double
+    ) {
+        let idleX = width * (0.78 + CGFloat(sin(phase)) * 0.03)
+        let idleY = height * 0.24
+        let lightX = idleX + CGFloat(tilt.width) * width * 0.45
+        let lightY = idleY + CGFloat(tilt.height) * height * 0.45
+        let radius = width * 0.52
+        let rect = CGRect(x: lightX - radius, y: lightY - radius, width: radius * 2, height: radius * 2)
+        let gradient = Gradient(colors: [
+            Color.white.opacity(0.16),
+            FinFlowColor.glacierCyan.opacity(0.09),
+            FinFlowColor.crystalViolet.opacity(0.04),
+            .clear
+        ])
+        context.fill(
+            Path(ellipseIn: rect),
+            with: .radialGradient(
+                gradient,
+                center: CGPoint(x: lightX, y: lightY),
+                startRadius: 0,
+                endRadius: radius
+            )
+        )
     }
 
     private func drawBase(_ context: inout GraphicsContext, width: CGFloat, height: CGFloat) {
@@ -55,11 +124,12 @@ struct HomeAssetCardBackdrop: View {
         _ context: inout GraphicsContext,
         width: CGFloat,
         height: CGFloat,
-        phase: Double
+        phase: Double,
+        tilt: CGSize
     ) {
         // Cyan glow, drifting slightly around the top-right corner.
-        let blueX = width * 0.84 + CGFloat(sin(phase)) * width * 0.03
-        let blueY = height * 0.18 + CGFloat(cos(phase)) * height * 0.04
+        let blueX = width * 0.84 + CGFloat(sin(phase)) * width * 0.03 + CGFloat(tilt.width) * width * 0.08
+        let blueY = height * 0.18 + CGFloat(cos(phase)) * height * 0.04 + CGFloat(tilt.height) * height * 0.08
         let blueCenter = CGPoint(x: blueX, y: blueY)
         let blueRadius = width * 0.46
         let blueRect = CGRect(
@@ -84,8 +154,8 @@ struct HomeAssetCardBackdrop: View {
         )
 
         // Emerald glow, drifting around the bottom-left corner.
-        let greenX = width * 0.10 + CGFloat(cos(phase + 1.1)) * width * 0.03
-        let greenY = height * 0.88 + CGFloat(sin(phase + 1.1)) * height * 0.03
+        let greenX = width * 0.10 + CGFloat(cos(phase + 1.1)) * width * 0.03 + CGFloat(tilt.width) * width * 0.06
+        let greenY = height * 0.88 + CGFloat(sin(phase + 1.1)) * height * 0.03 + CGFloat(tilt.height) * height * 0.06
         let greenCenter = CGPoint(x: greenX, y: greenY)
         let greenRadius = width * 0.38
         let greenRect = CGRect(
@@ -113,10 +183,11 @@ struct HomeAssetCardBackdrop: View {
         _ context: inout GraphicsContext,
         width: CGFloat,
         height: CGFloat,
-        phase: Double
+        phase: Double,
+        tilt: CGSize
     ) {
         let normalized = phase / (2 * Double.pi)
-        let sweepX = width * (CGFloat(normalized) * 1.55 - 0.35)
+        let sweepX = width * (CGFloat(normalized) * 1.55 - 0.35) + CGFloat(tilt.width) * width * 0.12
         let sweepRect = CGRect(
             x: sweepX,
             y: -height * 0.25,
@@ -144,7 +215,8 @@ struct HomeAssetCardBackdrop: View {
     private func drawRibbons(
         _ context: inout GraphicsContext,
         size: CGSize,
-        phase: Double
+        phase: Double,
+        tilt: CGSize
     ) {
         let width = max(size.width, 1)
         let ribbonColors: [Color] = [
@@ -155,7 +227,7 @@ struct HomeAssetCardBackdrop: View {
 
         for index in ribbonColors.indices {
             let color = ribbonColors[index]
-            let path = ribbonPath(size: size, index: index, phase: phase)
+            let path = ribbonPath(size: size, index: index, phase: phase, tilt: tilt)
 
             var glow = context
             let blurRadius: CGFloat = 14 + CGFloat(index) * 4
@@ -231,13 +303,13 @@ struct HomeAssetCardBackdrop: View {
         return normalized * 2 * Double.pi
     }
 
-    private func ribbonPath(size: CGSize, index: Int, phase: Double) -> Path {
+    private func ribbonPath(size: CGSize, index: Int, phase: Double, tilt: CGSize) -> Path {
         let w = max(size.width, 1)
         let h = max(size.height, 1)
         let indexValue = Double(index)
-        let baseY = h * (0.78 + CGFloat(index) * 0.075)
+        let baseY = h * (0.78 + CGFloat(index) * 0.075) + CGFloat(tilt.height) * h * 0.06
         let amplitude = h * (0.055 + CGFloat(index) * 0.015)
-        let shift = CGFloat(sin(phase + indexValue * 1.4)) * amplitude
+        let shift = CGFloat(sin(phase + indexValue * 1.4)) * amplitude + CGFloat(tilt.width) * w * 0.04
         let shift2 = CGFloat(cos(phase + indexValue * 1.1)) * amplitude
 
         var path = Path()
@@ -259,6 +331,7 @@ struct HomeAssetCardBackdrop: View {
 struct HomeAssetCardFace: View {
     let snapshot: HomeSnapshot
     let isExpanded: Bool
+    var tilt: CGSize = .zero
 
     @Environment(\.finFlowHideAmounts) private var hideAmounts
     @ScaledMetric(relativeTo: .largeTitle) private var amountSize: CGFloat = 30
@@ -269,30 +342,60 @@ struct HomeAssetCardFace: View {
             .frame(maxWidth: .infinity)
             .overlay {
                 ZStack {
-                    HomeAssetCardBackdrop()
+                    HomeAssetCardBackdrop(tilt: tilt)
+                    refractionSheen
                     cardContent
                         .dynamicTypeSize(.medium ... .xLarge)
                 }
+                .clipShape(RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
+                        .strokeBorder(
+                            LinearGradient(
+                                colors: [
+                                    Color.white.opacity(0.34),
+                                    Color.white.opacity(0.05),
+                                    FinFlowColor.heroCardAccent.opacity(0.30)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 0.8
+                        )
+                        .allowsHitTesting(false)
+                }
+                .shadow(color: Color.black.opacity(0.22), radius: 18, x: 0, y: 10)
+                .rotation3DEffect(
+                    .degrees(Double(tilt.height) * 2.2),
+                    axis: (x: 1, y: 0, z: 0),
+                    perspective: 0.5
+                )
+                .rotation3DEffect(
+                    .degrees(Double(-tilt.width) * 2.8),
+                    axis: (x: 0, y: 1, z: 0),
+                    perspective: 0.5
+                )
             }
-            .clipShape(RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [
-                                Color.white.opacity(0.34),
-                                Color.white.opacity(0.05),
-                                FinFlowColor.heroCardAccent.opacity(0.30)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 0.8
-                    )
-                    .allowsHitTesting(false)
-            }
-            .shadow(color: Color.black.opacity(0.22), radius: 18, x: 0, y: 10)
             .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous))
+    }
+
+    /// Cold prismatic refraction band that shifts with the finger instead of
+    /// moving the financial text. Rendered above the metal art and below text.
+    private var refractionSheen: some View {
+        LinearGradient(
+            stops: [
+                .init(color: .clear, location: 0.00),
+                .init(color: FinFlowColor.glacierCyan.opacity(0.10), location: 0.30),
+                .init(color: Color.white.opacity(0.16), location: 0.50),
+                .init(color: FinFlowColor.crystalViolet.opacity(0.08), location: 0.68),
+                .init(color: .clear, location: 1.00)
+            ],
+            startPoint: UnitPoint(x: 0.05 + tilt.width * 0.8, y: -0.25 + tilt.height * 0.55),
+            endPoint: UnitPoint(x: 0.95 + tilt.width * 0.8, y: 1.25 + tilt.height * 0.55)
+        )
+        .blendMode(.screen)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     private var cardContent: some View {
@@ -666,6 +769,7 @@ struct HomeAssetCardSection: View {
     @State private var isExpanded = false
     @State private var revealSummary = false
     @State private var revealEntries = false
+    @State private var touchTilt = CGSize.zero
 
     private var hasPersonalAssets: Bool {
         snapshot.assetMode == .personalAssets
@@ -688,9 +792,18 @@ struct HomeAssetCardSection: View {
     private var personalAssetsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Button(action: toggleExpansion) {
-                HomeAssetCardFace(snapshot: snapshot, isExpanded: isExpanded)
+                HomeAssetCardFace(
+                    snapshot: snapshot,
+                    isExpanded: isExpanded,
+                    tilt: touchTilt
+                )
             }
             .buttonStyle(FFPressableStyle(pressedScale: 0.995, pressedOpacity: 0.96))
+            .simultaneousGesture(tiltGesture)
+            .animation(
+                reduceMotion ? nil : .interactiveSpring(response: 0.24, dampingFraction: 0.84),
+                value: touchTilt
+            )
             .accessibilityIdentifier("home.balanceCard")
             .accessibilityHint(isExpanded ? "收起本月现金流与近期交易" : "展开本月现金流与近期交易")
 
@@ -858,6 +971,24 @@ struct HomeAssetCardSection: View {
         if delta > 0 { return "比上月增加 \(FinFlowFormat.money(delta, masked: hideAmounts))" }
         if delta < 0 { return "比上月减少 \(FinFlowFormat.money(-delta, masked: hideAmounts))" }
         return "与上月持平"
+    }
+
+    /// A short-distance drag lets the card tilt and slide its refraction with
+    /// the finger. It starts after 12 pt so taps still toggle expansion and
+    /// vertical swipes still scroll the page (the gesture is simultaneous).
+    private var tiltGesture: some Gesture {
+        DragGesture(minimumDistance: 12)
+            .onChanged { value in
+                guard !reduceMotion else { return }
+                let nx = min(max(value.translation.width / 360, -0.5), 0.5)
+                let ny = min(max(value.translation.height / 230, -0.5), 0.5)
+                touchTilt = CGSize(width: nx, height: ny)
+            }
+            .onEnded { _ in
+                withAnimation(reduceMotion ? nil : FinFlowMotion.gentleSpring) {
+                    touchTilt = .zero
+                }
+            }
     }
 
     private func toggleExpansion() {

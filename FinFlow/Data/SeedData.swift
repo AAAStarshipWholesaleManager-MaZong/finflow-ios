@@ -51,7 +51,8 @@ enum SeedData {
             isDefaultAccount: true,
             sortOrder: 0,
             cardIssuerID: "cmb",
-            cardThemeID: "deep-ocean-geometric"
+            cardNetworkRaw: "unionpay",
+            cardThemeID: "heritage-red"
         )
         let wechat = Account(
             name: "微信支付",
@@ -120,6 +121,7 @@ enum SeedData {
             creditLimit: Decimal(20_000),
             sortOrder: 1,
             cardIssuerID: "cmb",
+            cardNetworkRaw: "visa",
             cardThemeID: "obsidian-premium"
         )
         let investment = Account(

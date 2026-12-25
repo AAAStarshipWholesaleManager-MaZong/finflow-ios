@@ -34,7 +34,7 @@ enum CardIssuerRegistry {
             region: "中国大陆",
             suggestedCardTheme: "deep-red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_icbc"
         ),
         CardIssuer(
             id: "ccb",
@@ -44,7 +44,7 @@ enum CardIssuerRegistry {
             region: "中国大陆",
             suggestedCardTheme: "navy-blue",
             defaultThemeID: "deep-ocean-geometric",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_ccb"
         ),
         CardIssuer(
             id: "abc",
@@ -54,7 +54,7 @@ enum CardIssuerRegistry {
             region: "中国大陆",
             suggestedCardTheme: "emerald",
             defaultThemeID: "emerald-architecture",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_abc"
         ),
         CardIssuer(
             id: "boc",
@@ -64,7 +64,7 @@ enum CardIssuerRegistry {
             region: "中国大陆",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_boc"
         ),
         CardIssuer(
             id: "bocom",
@@ -74,7 +74,7 @@ enum CardIssuerRegistry {
             region: "中国大陆",
             suggestedCardTheme: "deep-blue",
             defaultThemeID: "deep-ocean-geometric",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_bocom"
         ),
         CardIssuer(
             id: "cmb",
@@ -83,8 +83,8 @@ enum CardIssuerRegistry {
             displayCode: "CMB",
             region: "中国大陆",
             suggestedCardTheme: "deep-blue",
-            defaultThemeID: "deep-ocean-geometric",
-            logoAssetName: nil
+            defaultThemeID: "heritage-red",
+            logoAssetName: "BankLogo_cmb"
         ),
         CardIssuer(
             id: "citic",
@@ -94,7 +94,7 @@ enum CardIssuerRegistry {
             region: "中国大陆",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_citic"
         ),
         CardIssuer(
             id: "cib",
@@ -104,7 +104,7 @@ enum CardIssuerRegistry {
             region: "中国大陆",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_cib"
         ),
         CardIssuer(
             id: "pingan",
@@ -114,7 +114,7 @@ enum CardIssuerRegistry {
             region: "中国大陆",
             suggestedCardTheme: "orange",
             defaultThemeID: "titanium-platinum",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_pingan"
         ),
         CardIssuer(
             id: "ceb",
@@ -124,7 +124,7 @@ enum CardIssuerRegistry {
             region: "中国大陆",
             suggestedCardTheme: "yellow-blue",
             defaultThemeID: "titanium-platinum",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_ceb"
         ),
         CardIssuer(
             id: "cmbc",
@@ -134,7 +134,7 @@ enum CardIssuerRegistry {
             region: "中国大陆",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_cmbc"
         ),
         CardIssuer(
             id: "cgb",
@@ -144,7 +144,7 @@ enum CardIssuerRegistry {
             region: "中国大陆",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_cgb"
         ),
         CardIssuer(
             id: "spdb",
@@ -154,7 +154,7 @@ enum CardIssuerRegistry {
             region: "中国大陆",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_spdb"
         ),
         CardIssuer(
             id: "psbc",
@@ -164,7 +164,7 @@ enum CardIssuerRegistry {
             region: "中国大陆",
             suggestedCardTheme: "green",
             defaultThemeID: "emerald-architecture",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_psbc"
         ),
         CardIssuer(
             id: "bob",
@@ -174,7 +174,7 @@ enum CardIssuerRegistry {
             region: "中国大陆",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_bob"
         ),
         CardIssuer(
             id: "bos",
@@ -184,7 +184,7 @@ enum CardIssuerRegistry {
             region: "中国大陆",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_bos"
         ),
         CardIssuer(
             id: "nbcb",
@@ -194,7 +194,7 @@ enum CardIssuerRegistry {
             region: "中国大陆",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_nbcb"
         ),
         CardIssuer(
             id: "bankofjiangsu",
@@ -204,7 +204,7 @@ enum CardIssuerRegistry {
             region: "中国大陆",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_bankofjiangsu"
         ),
         CardIssuer(
             id: "hsbc",
@@ -214,7 +214,7 @@ enum CardIssuerRegistry {
             region: "香港",
             suggestedCardTheme: "red-white",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_hsbc"
         ),
         CardIssuer(
             id: "hangseng",
@@ -224,7 +224,7 @@ enum CardIssuerRegistry {
             region: "香港",
             suggestedCardTheme: "green",
             defaultThemeID: "emerald-architecture",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_hangseng"
         ),
         CardIssuer(
             id: "bochk",
@@ -234,7 +234,7 @@ enum CardIssuerRegistry {
             region: "香港",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_bochk"
         ),
         CardIssuer(
             id: "scb-hk",
@@ -244,7 +244,7 @@ enum CardIssuerRegistry {
             region: "香港",
             suggestedCardTheme: "green",
             defaultThemeID: "emerald-architecture",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_scb-hk"
         ),
         CardIssuer(
             id: "bea",
@@ -254,7 +254,7 @@ enum CardIssuerRegistry {
             region: "香港",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_bea"
         ),
         CardIssuer(
             id: "za",
@@ -264,7 +264,7 @@ enum CardIssuerRegistry {
             region: "香港",
             suggestedCardTheme: "purple",
             defaultThemeID: "polyhedral-signature",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_za"
         ),
         CardIssuer(
             id: "dbs-hk",
@@ -274,7 +274,7 @@ enum CardIssuerRegistry {
             region: "香港",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_dbs-hk"
         ),
         CardIssuer(
             id: "chase",
@@ -284,7 +284,7 @@ enum CardIssuerRegistry {
             region: "美国",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_chase"
         ),
         CardIssuer(
             id: "bofa",
@@ -294,7 +294,7 @@ enum CardIssuerRegistry {
             region: "美国",
             suggestedCardTheme: "red-blue",
             defaultThemeID: "graphite-facets",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_bofa"
         ),
         CardIssuer(
             id: "wellsfargo",
@@ -304,7 +304,7 @@ enum CardIssuerRegistry {
             region: "美国",
             suggestedCardTheme: "red-yellow",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_wellsfargo"
         ),
         CardIssuer(
             id: "citi",
@@ -314,7 +314,7 @@ enum CardIssuerRegistry {
             region: "美国",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_citi"
         ),
         CardIssuer(
             id: "capitalone",
@@ -324,7 +324,7 @@ enum CardIssuerRegistry {
             region: "美国",
             suggestedCardTheme: "blue-red",
             defaultThemeID: "deep-ocean-geometric",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_capitalone"
         ),
         CardIssuer(
             id: "discover",
@@ -334,7 +334,7 @@ enum CardIssuerRegistry {
             region: "美国",
             suggestedCardTheme: "orange",
             defaultThemeID: "titanium-platinum",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_discover"
         ),
         CardIssuer(
             id: "pnc",
@@ -344,7 +344,7 @@ enum CardIssuerRegistry {
             region: "美国",
             suggestedCardTheme: "orange",
             defaultThemeID: "titanium-platinum",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_pnc"
         ),
         CardIssuer(
             id: "schwab",
@@ -354,7 +354,7 @@ enum CardIssuerRegistry {
             region: "美国",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_schwab"
         ),
         CardIssuer(
             id: "hsbc-uk",
@@ -364,7 +364,7 @@ enum CardIssuerRegistry {
             region: "英国",
             suggestedCardTheme: "red-white",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_hsbc-uk"
         ),
         CardIssuer(
             id: "barclays",
@@ -374,7 +374,7 @@ enum CardIssuerRegistry {
             region: "英国",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_barclays"
         ),
         CardIssuer(
             id: "lloyds",
@@ -384,7 +384,7 @@ enum CardIssuerRegistry {
             region: "英国",
             suggestedCardTheme: "green",
             defaultThemeID: "emerald-architecture",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_lloyds"
         ),
         CardIssuer(
             id: "natwest",
@@ -394,7 +394,7 @@ enum CardIssuerRegistry {
             region: "英国",
             suggestedCardTheme: "purple",
             defaultThemeID: "polyhedral-signature",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_natwest"
         ),
         CardIssuer(
             id: "monzo",
@@ -404,7 +404,7 @@ enum CardIssuerRegistry {
             region: "英国",
             suggestedCardTheme: "coral",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_monzo"
         ),
         CardIssuer(
             id: "revolut",
@@ -414,7 +414,7 @@ enum CardIssuerRegistry {
             region: "英国",
             suggestedCardTheme: "black",
             defaultThemeID: "graphite-facets",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_revolut"
         ),
         CardIssuer(
             id: "starling",
@@ -424,7 +424,7 @@ enum CardIssuerRegistry {
             region: "英国",
             suggestedCardTheme: "navy",
             defaultThemeID: "deep-ocean-geometric",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_starling"
         ),
         CardIssuer(
             id: "bnp",
@@ -434,7 +434,7 @@ enum CardIssuerRegistry {
             region: "欧洲",
             suggestedCardTheme: "green",
             defaultThemeID: "emerald-architecture",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_bnp"
         ),
         CardIssuer(
             id: "db",
@@ -444,7 +444,7 @@ enum CardIssuerRegistry {
             region: "欧洲",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_db"
         ),
         CardIssuer(
             id: "santander",
@@ -454,7 +454,7 @@ enum CardIssuerRegistry {
             region: "欧洲",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_santander"
         ),
         CardIssuer(
             id: "ing",
@@ -464,7 +464,7 @@ enum CardIssuerRegistry {
             region: "欧洲",
             suggestedCardTheme: "orange",
             defaultThemeID: "titanium-platinum",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_ing"
         ),
         CardIssuer(
             id: "n26",
@@ -474,7 +474,7 @@ enum CardIssuerRegistry {
             region: "欧洲",
             suggestedCardTheme: "black",
             defaultThemeID: "graphite-facets",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_n26"
         ),
         CardIssuer(
             id: "mufg",
@@ -484,7 +484,7 @@ enum CardIssuerRegistry {
             region: "日本",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_mufg"
         ),
         CardIssuer(
             id: "smbc",
@@ -494,7 +494,7 @@ enum CardIssuerRegistry {
             region: "日本",
             suggestedCardTheme: "green",
             defaultThemeID: "emerald-architecture",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_smbc"
         ),
         CardIssuer(
             id: "mizuho",
@@ -504,7 +504,7 @@ enum CardIssuerRegistry {
             region: "日本",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_mizuho"
         ),
         CardIssuer(
             id: "rakuten",
@@ -514,7 +514,7 @@ enum CardIssuerRegistry {
             region: "日本",
             suggestedCardTheme: "crimson",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_rakuten"
         ),
         CardIssuer(
             id: "dbs",
@@ -524,7 +524,7 @@ enum CardIssuerRegistry {
             region: "新加坡",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_dbs"
         ),
         CardIssuer(
             id: "ocbc",
@@ -534,7 +534,7 @@ enum CardIssuerRegistry {
             region: "新加坡",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_ocbc"
         ),
         CardIssuer(
             id: "uob",
@@ -544,7 +544,7 @@ enum CardIssuerRegistry {
             region: "新加坡",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_uob"
         ),
         CardIssuer(
             id: "kb",
@@ -554,7 +554,7 @@ enum CardIssuerRegistry {
             region: "韩国",
             suggestedCardTheme: "yellow",
             defaultThemeID: "titanium-platinum",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_kb"
         ),
         CardIssuer(
             id: "shinhan",
@@ -564,7 +564,7 @@ enum CardIssuerRegistry {
             region: "韩国",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_shinhan"
         ),
         CardIssuer(
             id: "hana",
@@ -574,7 +574,7 @@ enum CardIssuerRegistry {
             region: "韩国",
             suggestedCardTheme: "green",
             defaultThemeID: "emerald-architecture",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_hana"
         ),
         CardIssuer(
             id: "woori",
@@ -584,7 +584,7 @@ enum CardIssuerRegistry {
             region: "韩国",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_woori"
         ),
         CardIssuer(
             id: "taifung",
@@ -594,7 +594,7 @@ enum CardIssuerRegistry {
             region: "澳门",
             suggestedCardTheme: "green",
             defaultThemeID: "emerald-architecture",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_taifung"
         ),
         CardIssuer(
             id: "bcm",
@@ -604,7 +604,7 @@ enum CardIssuerRegistry {
             region: "澳门",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_bcm"
         ),
         CardIssuer(
             id: "bnu-macau",
@@ -614,7 +614,7 @@ enum CardIssuerRegistry {
             region: "澳门",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_bnu-macau"
         ),
         CardIssuer(
             id: "cathay",
@@ -624,7 +624,7 @@ enum CardIssuerRegistry {
             region: "台湾",
             suggestedCardTheme: "green",
             defaultThemeID: "emerald-architecture",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_cathay"
         ),
         CardIssuer(
             id: "ctbc",
@@ -634,7 +634,7 @@ enum CardIssuerRegistry {
             region: "台湾",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_ctbc"
         ),
         CardIssuer(
             id: "esun",
@@ -644,7 +644,7 @@ enum CardIssuerRegistry {
             region: "台湾",
             suggestedCardTheme: "green",
             defaultThemeID: "emerald-architecture",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_esun"
         ),
         CardIssuer(
             id: "bot-tw",
@@ -654,7 +654,7 @@ enum CardIssuerRegistry {
             region: "台湾",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_bot-tw"
         ),
         CardIssuer(
             id: "megabank",
@@ -664,7 +664,7 @@ enum CardIssuerRegistry {
             region: "台湾",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_megabank"
         ),
         CardIssuer(
             id: "rbc",
@@ -674,7 +674,7 @@ enum CardIssuerRegistry {
             region: "加拿大",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_rbc"
         ),
         CardIssuer(
             id: "td-canada",
@@ -684,7 +684,7 @@ enum CardIssuerRegistry {
             region: "加拿大",
             suggestedCardTheme: "green",
             defaultThemeID: "emerald-architecture",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_td-canada"
         ),
         CardIssuer(
             id: "scotiabank",
@@ -694,7 +694,7 @@ enum CardIssuerRegistry {
             region: "加拿大",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_scotiabank"
         ),
         CardIssuer(
             id: "bmo",
@@ -704,7 +704,7 @@ enum CardIssuerRegistry {
             region: "加拿大",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_bmo"
         ),
         CardIssuer(
             id: "cibc",
@@ -714,7 +714,7 @@ enum CardIssuerRegistry {
             region: "加拿大",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_cibc"
         ),
         CardIssuer(
             id: "comm-bank",
@@ -724,7 +724,7 @@ enum CardIssuerRegistry {
             region: "澳大利亚",
             suggestedCardTheme: "yellow",
             defaultThemeID: "titanium-platinum",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_comm-bank"
         ),
         CardIssuer(
             id: "anz",
@@ -734,7 +734,7 @@ enum CardIssuerRegistry {
             region: "澳大利亚",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_anz"
         ),
         CardIssuer(
             id: "westpac",
@@ -744,7 +744,7 @@ enum CardIssuerRegistry {
             region: "澳大利亚",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_westpac"
         ),
         CardIssuer(
             id: "nab",
@@ -754,7 +754,7 @@ enum CardIssuerRegistry {
             region: "澳大利亚",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_nab"
         ),
         CardIssuer(
             id: "bangkok-bank",
@@ -764,7 +764,7 @@ enum CardIssuerRegistry {
             region: "泰国",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_bangkok-bank"
         ),
         CardIssuer(
             id: "kasikorn",
@@ -774,7 +774,7 @@ enum CardIssuerRegistry {
             region: "泰国",
             suggestedCardTheme: "green",
             defaultThemeID: "emerald-architecture",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_kasikorn"
         ),
         CardIssuer(
             id: "scb-th",
@@ -784,7 +784,7 @@ enum CardIssuerRegistry {
             region: "泰国",
             suggestedCardTheme: "purple",
             defaultThemeID: "polyhedral-signature",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_scb-th"
         ),
         CardIssuer(
             id: "maybank",
@@ -794,7 +794,7 @@ enum CardIssuerRegistry {
             region: "马来西亚",
             suggestedCardTheme: "yellow",
             defaultThemeID: "titanium-platinum",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_maybank"
         ),
         CardIssuer(
             id: "cimb",
@@ -804,7 +804,7 @@ enum CardIssuerRegistry {
             region: "马来西亚",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_cimb"
         ),
         CardIssuer(
             id: "public-bank",
@@ -814,7 +814,7 @@ enum CardIssuerRegistry {
             region: "马来西亚",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_public-bank"
         ),
         CardIssuer(
             id: "bdo",
@@ -824,7 +824,7 @@ enum CardIssuerRegistry {
             region: "菲律宾",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_bdo"
         ),
         CardIssuer(
             id: "bpi",
@@ -834,7 +834,7 @@ enum CardIssuerRegistry {
             region: "菲律宾",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_bpi"
         ),
         CardIssuer(
             id: "metrobank",
@@ -844,7 +844,7 @@ enum CardIssuerRegistry {
             region: "菲律宾",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_metrobank"
         ),
         CardIssuer(
             id: "bca",
@@ -854,7 +854,7 @@ enum CardIssuerRegistry {
             region: "印度尼西亚",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_bca"
         ),
         CardIssuer(
             id: "mandiri",
@@ -864,7 +864,7 @@ enum CardIssuerRegistry {
             region: "印度尼西亚",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_mandiri"
         ),
         CardIssuer(
             id: "bri",
@@ -874,7 +874,7 @@ enum CardIssuerRegistry {
             region: "印度尼西亚",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_bri"
         ),
         CardIssuer(
             id: "sbi",
@@ -884,7 +884,7 @@ enum CardIssuerRegistry {
             region: "印度",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_sbi"
         ),
         CardIssuer(
             id: "hdfc",
@@ -894,7 +894,7 @@ enum CardIssuerRegistry {
             region: "印度",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_hdfc"
         ),
         CardIssuer(
             id: "icici",
@@ -904,7 +904,7 @@ enum CardIssuerRegistry {
             region: "印度",
             suggestedCardTheme: "orange",
             defaultThemeID: "titanium-platinum",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_icici"
         ),
         CardIssuer(
             id: "hxb",
@@ -914,7 +914,7 @@ enum CardIssuerRegistry {
             region: "中国大陆",
             suggestedCardTheme: "red",
             defaultThemeID: "obsidian-premium",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_hxb"
         ),
         CardIssuer(
             id: "fubon",
@@ -924,7 +924,7 @@ enum CardIssuerRegistry {
             region: "台湾",
             suggestedCardTheme: "blue",
             defaultThemeID: "cobalt-orbit",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_fubon"
         ),
         CardIssuer(
             id: "td-us",
@@ -934,7 +934,7 @@ enum CardIssuerRegistry {
             region: "美国",
             suggestedCardTheme: "green",
             defaultThemeID: "emerald-architecture",
-            logoAssetName: nil
+            logoAssetName: "BankLogo_td-us"
         ),
     ]
 

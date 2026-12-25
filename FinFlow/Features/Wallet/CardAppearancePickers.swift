@@ -88,11 +88,18 @@ struct CardIssuerPickerView: View {
             dismiss()
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: "building.columns.fill")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(FinFlowColor.textSecondary)
-                    .frame(width: 34, height: 34)
-                    .background(Circle().fill(FinFlowColor.surfaceMuted))
+                if let logo = issuer.logoAssetName, UIImage(named: logo) != nil {
+                    Image(logo)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 32, height: 32)
+                } else {
+                    Image(systemName: "building.columns.fill")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(FinFlowColor.textSecondary)
+                        .frame(width: 34, height: 34)
+                        .background(Circle().fill(FinFlowColor.surfaceMuted))
+                }
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(issuer.localizedName)

@@ -12,13 +12,14 @@ enum CardThemeID: String, CaseIterable, Identifiable {
     case pearl = "pearl-linework"
     case polyhedral = "polyhedral-signature"
     case graphite = "graphite-facets"
+    case heritageRed = "heritage-red"
     case custom = "custom"
 
     var id: String { rawValue }
 
     static let backgroundThemes: [CardThemeID] = [
         .obsidianPremium, .deepOcean, .cobaltOrbit, .titanium,
-        .emerald, .pearl, .polyhedral, .graphite
+        .emerald, .pearl, .polyhedral, .graphite, .heritageRed
     ]
 
     static let selectable: [CardThemeID] = backgroundThemes + [.custom]
@@ -33,6 +34,7 @@ enum CardThemeID: String, CaseIterable, Identifiable {
         case .pearl: "珍珠线稿"
         case .polyhedral: "多面体"
         case .graphite: "石墨"
+        case .heritageRed: "朱砂金"
         case .custom: "自定义图片"
         }
     }
@@ -47,6 +49,7 @@ enum CardThemeID: String, CaseIterable, Identifiable {
         case .pearl: "CardThemePearl"
         case .polyhedral: "CardThemePolyhedral"
         case .graphite: "CardThemeGraphite"
+        case .heritageRed: "CardThemeHeritage"
         case .custom: nil
         }
     }
@@ -133,6 +136,25 @@ enum CardNetwork: String, CaseIterable, Identifiable {
     var accessibilityLabel: String {
         self == .unknown ? "卡组织未设置" : title
     }
+
+    var logoAssetName: String? {
+        switch self {
+        case .unknown: return nil
+        case .visa: return "NetworkVisa"
+        case .mastercard: return "NetworkMastercard"
+        case .unionpay: return "NetworkUnionPay"
+        case .amex: return "NetworkAmex"
+        case .jcb: return "NetworkJCB"
+        case .discover: return "NetworkDiscover"
+        }
+    }
+
+    /// Visa and Discover assets are single-colour wordmarks rendered as templates
+    /// so they adapt to dark/light card art; Mastercard/UnionPay/Amex/JCB keep
+    /// their full-colour network marks.
+    var logoUsesTemplate: Bool {
+        self == .visa || self == .discover
+    }
 }
 
 // MARK: - Presentation
@@ -144,9 +166,11 @@ struct BankCardPresentation {
     let accountID: UUID
     let issuerId: String?
     let issuerDisplayName: String
+    let issuerEnglishName: String
     let issuerSubtitle: String?
     let issuerLogoAssetName: String?
     let cardTypeTitle: String
+    let cardTypeEnglishTitle: String
     let network: CardNetwork
     let theme: CardThemeID
     let displayLast4: String?
@@ -190,9 +214,11 @@ struct BankCardPresentation {
         self.accountID = account.id
         self.issuerId = issuer?.id ?? (account.cardIssuerID?.isEmpty == false ? account.cardIssuerID : nil)
         self.issuerDisplayName = resolvedIssuerName
+        self.issuerEnglishName = issuer?.englishDisplayName ?? Self.providerEnglishName(for: account.type)
         self.issuerSubtitle = subtitle
-        self.issuerLogoAssetName = issuer?.logoAssetName
+        self.issuerLogoAssetName = issuer?.logoAssetName ?? Self.providerLogoAssetName(for: account.type)
         self.cardTypeTitle = account.type.cardFaceTitle
+        self.cardTypeEnglishTitle = account.type.cardTypeEnglishTitle
         self.network = CardNetwork(rawValue: account.cardNetworkRaw ?? "") ?? .unknown
         self.theme = Self.resolveTheme(for: account, issuer: issuer)
         self.displayLast4 = last4
@@ -212,6 +238,27 @@ struct BankCardPresentation {
             return stored
         }
         return CardThemeID.defaultTheme(for: account.type, issuer: issuer)
+    }
+
+    private static func providerEnglishName(for type: AccountType) -> String {
+        switch type {
+        case .alipay, .wechat, .paypal: return "MOBILE WALLET"
+        case .cash: return "CASH RESERVE"
+        case .investment: return "INVESTMENT PORTFOLIO"
+        case .custom: return "PERSONAL ACCOUNT"
+        case .debitCard, .creditCard, .bankCard: return type.cardTypeEnglishTitle
+        }
+    }
+
+    private static func providerLogoAssetName(for type: AccountType) -> String? {
+        switch type {
+        case .alipay: return "BrandLogoAlipay"
+        case .wechat: return "BrandLogoWeChat"
+        case .paypal: return "BrandLogoPayPal"
+        case .cash: return "BrandLogoCash"
+        case .investment: return "BrandLogoInvestment"
+        case .debitCard, .creditCard, .bankCard, .custom: return nil
+        }
     }
 
     var maskedTail: String? {
@@ -273,4 +320,104 @@ extension AccountType {
         case .custom: "自定义账户"
         }
     }
+
+    var cardTypeEnglishTitle: String {
+        switch self {
+        case .debitCard: "DEBIT"
+        case .creditCard: "CREDIT"
+        case .bankCard: "BANK CARD"
+        case .cash: "CASH"
+        case .wechat: "WECHAT PAY"
+        case .alipay: "ALIPAY"
+        case .paypal: "PAYPAL"
+        case .investment: "INVESTMENT"
+        case .custom: "CUSTOM"
+        }
+    }
+}
+
+extension CardIssuer {
+    var englishDisplayName: String {
+        if let name = CardIssuerRegistry.englishNames[id] {
+            return name
+        }
+        let local = nameLocal.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !local.isEmpty,
+           local.range(of: "[A-Za-z]", options: .regularExpression) != nil {
+            return local.uppercased()
+        }
+        return displayCode.uppercased()
+    }
+}
+
+extension CardIssuerRegistry {
+    static let englishNames: [String: String] = [
+        "cmb": "CHINA MERCHANTS BANK",
+        "icbc": "INDUSTRIAL AND COMMERCIAL BANK OF CHINA",
+        "ccb": "CHINA CONSTRUCTION BANK",
+        "abc": "AGRICULTURAL BANK OF CHINA",
+        "boc": "BANK OF CHINA",
+        "bocom": "BANK OF COMMUNICATIONS",
+        "psbc": "POSTAL SAVINGS BANK OF CHINA",
+        "cmbc": "CHINA MINSHENG BANK",
+        "citic": "CHINA CITIC BANK",
+        "spdb": "SHANGHAI PUDONG DEVELOPMENT BANK",
+        "cib": "INDUSTRIAL BANK",
+        "pingan": "PING AN BANK",
+        "ceb": "CHINA EVERBRIGHT BANK",
+        "cgb": "CHINA GUANGFA BANK",
+        "hxb": "HUAXIA BANK",
+        "bob": "BANK OF BEIJING",
+        "bos": "BANK OF SHANGHAI",
+        "nbcb": "BANK OF NINGBO",
+        "bankofjiangsu": "BANK OF JIANGSU",
+        "hsbc": "HSBC",
+        "hangseng": "HANG SENG BANK",
+        "bochk": "BANK OF CHINA (HONG KONG)",
+        "scb-hk": "STANDARD CHARTERED",
+        "bea": "BANK OF EAST ASIA",
+        "za": "ZA BANK",
+        "dbs-hk": "DBS BANK",
+        "chase": "JPMORGAN CHASE",
+        "bofa": "BANK OF AMERICA",
+        "wellsfargo": "WELLS FARGO",
+        "citi": "CITIBANK",
+        "capitalone": "CAPITAL ONE",
+        "discover": "DISCOVER",
+        "pnc": "PNC BANK",
+        "schwab": "CHARLES SCHWAB",
+        "usbank": "U.S. BANK",
+        "td-canada": "TD CANADA TRUST",
+        "td-us": "TD BANK",
+        "rbc": "ROYAL BANK OF CANADA",
+        "scotiabank": "SCOTIABANK",
+        "bmo": "BANK OF MONTREAL",
+        "cibc": "CIBC",
+        "barclays": "BARCLAYS",
+        "lloyds": "LLOYDS BANK",
+        "natwest": "NATWEST",
+        "monzo": "MONZO",
+        "revolut": "REVOLUT",
+        "n26": "N26",
+        "bnp": "BNP PARIBAS",
+        "db": "DEUTSCHE BANK",
+        "santander": "SANTANDER",
+        "ing": "ING",
+        "mufg": "MUFG BANK",
+        "smbc": "SMBC",
+        "mizuho": "MIZUHO BANK",
+        "rakuten": "RAKUTEN BANK",
+        "dbs": "DBS BANK",
+        "ocbc": "OCBC BANK",
+        "uob": "UOB",
+        "kb": "KB KOOKMIN BANK",
+        "shinhan": "SHINHAN BANK",
+        "hana": "HANA BANK",
+        "woori": "WOORI BANK",
+        "comm-bank": "COMMONWEALTH BANK",
+        "anz": "ANZ",
+        "westpac": "WESTPAC",
+        "nab": "NAB",
+        "fubon": "TAIPEI FUBON BANK"
+    ]
 }
