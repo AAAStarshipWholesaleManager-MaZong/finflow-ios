@@ -11,7 +11,7 @@ final class FinFlowUITests: XCTestCase {
     private func makeApp() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["FINFLOW_DEBUG_SKIP_LOGIN"] = "1"
-        app.launchArguments += ["-finflow.language", "zh-Hans"]
+        app.launchArguments += ["-finflow.interfaceLanguage", "zh-Hans"]
         return app
     }
 

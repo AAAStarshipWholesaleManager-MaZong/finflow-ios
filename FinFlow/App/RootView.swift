@@ -293,9 +293,9 @@ struct RootView: View {
             initialPhase = .locked
         } else if session.isSignedIn {
             initialPhase = .unlocked
-        } else if !session.hasLocalAccount && session.hasChosenGuest {
-            initialPhase = .unlocked
         } else {
+            // Guest mode is an in-session choice only. Every cold launch
+            // returns to the login gate unless an account session is active.
             initialPhase = .login
         }
         _phase = State(initialValue: initialPhase)

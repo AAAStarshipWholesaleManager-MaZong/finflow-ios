@@ -99,7 +99,7 @@ jobs:
           # Warm-up launch: the first launch after a clean install seeds SwiftData
           # and can take several seconds on a busy simulator runner. Subsequent
           # launches are fast, so warm up before taking any screenshots.
-          SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.language zh-Hans
+          SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.interfaceLanguage zh-Hans
           sleep 25
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
@@ -122,78 +122,78 @@ jobs:
           # Every screenshot launch includes FINFLOW_DEBUG_INSTANT_UI=1 so the
           # staggered entrance renders immediately (DEBUG-only hook).
 
-          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.language zh-Hans
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.interfaceLanguage zh-Hans
           sleep 12
           capture native-home-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
-          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=expense SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.language zh-Hans
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=expense SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.interfaceLanguage zh-Hans
           sleep 6
           capture native-add-expense-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
-          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=expense SIMCTL_CHILD_FINFLOW_DEBUG_AMOUNT=35 SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.language zh-Hans
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=expense SIMCTL_CHILD_FINFLOW_DEBUG_AMOUNT=35 SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.interfaceLanguage zh-Hans
           sleep 6
           capture native-add-filled-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
-          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=transfer SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.language zh-Hans
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=transfer SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.interfaceLanguage zh-Hans
           sleep 6
           capture native-add-transfer-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
           xcrun simctl ui "$UDID" appearance dark
-          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.language zh-Hans
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.interfaceLanguage zh-Hans
           sleep 6
           capture native-home-dark.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
-          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=expense SIMCTL_CHILD_FINFLOW_DEBUG_AMOUNT=35 SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.language zh-Hans
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ADD=expense SIMCTL_CHILD_FINFLOW_DEBUG_AMOUNT=35 SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.interfaceLanguage zh-Hans
           sleep 6
           capture native-add-expense-dark.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
           # Degraded everyday-spending mode (DEBUG-only presentation hook).
-          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_NO_ASSETS=1 SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.language zh-Hans
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_NO_ASSETS=1 SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.interfaceLanguage zh-Hans
           sleep 6
           capture native-home-spending-dark.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
           xcrun simctl ui "$UDID" appearance light
-          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_NO_ASSETS=1 SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.language zh-Hans
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_NO_ASSETS=1 SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.interfaceLanguage zh-Hans
           sleep 6
           capture native-home-spending-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
           # Phase 2 / Phase 3 tab captures (DEBUG-only tab/mode hooks).
           for TAB in transactions statistics profile; do
-            SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB="$TAB" SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.language zh-Hans
+            SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB="$TAB" SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.interfaceLanguage zh-Hans
             sleep 6
             capture "native-${TAB}-light.png"
             xcrun simctl terminate "$UDID" com.finflow.app || true
           done
 
           # Transactions calendar mode.
-          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=transactions SIMCTL_CHILD_FINFLOW_DEBUG_TRANSACTIONS_MODE=calendar SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.language zh-Hans
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=transactions SIMCTL_CHILD_FINFLOW_DEBUG_TRANSACTIONS_MODE=calendar SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.interfaceLanguage zh-Hans
           sleep 6
           capture native-transactions-calendar-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
           # Statistics with the elastic insights drawer expanded and scrolled into view.
-          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=statistics SIMCTL_CHILD_FINFLOW_DEBUG_STATISTICS_DRAWER=1 SIMCTL_CHILD_FINFLOW_DEBUG_STATISTICS_SCROLL_INSIGHTS=1 SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.language zh-Hans
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=statistics SIMCTL_CHILD_FINFLOW_DEBUG_STATISTICS_DRAWER=1 SIMCTL_CHILD_FINFLOW_DEBUG_STATISTICS_SCROLL_INSIGHTS=1 SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.interfaceLanguage zh-Hans
           sleep 8
           capture native-statistics-drawer-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
           # Monthly report sheet.
-          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=statistics SIMCTL_CHILD_FINFLOW_DEBUG_STATISTICS_REPORT=1 SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.language zh-Hans
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=statistics SIMCTL_CHILD_FINFLOW_DEBUG_STATISTICS_REPORT=1 SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.interfaceLanguage zh-Hans
           sleep 8
           capture native-report-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
 
           # Profile hub sheets: accounts, budgets and category management.
           for SHEET in accounts budgets goals categories; do
-            SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=profile SIMCTL_CHILD_FINFLOW_DEBUG_PROFILE_SHEET="$SHEET" SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.language zh-Hans
+            SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=profile SIMCTL_CHILD_FINFLOW_DEBUG_PROFILE_SHEET="$SHEET" SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.interfaceLanguage zh-Hans
             sleep 8
             if [ "$SHEET" = "accounts" ]; then
               capture native-wallet-light.png
@@ -210,7 +210,7 @@ jobs:
             else
               CAPTURE_NAME=native-credit-card-light.png
             fi
-            SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=profile SIMCTL_CHILD_FINFLOW_DEBUG_PROFILE_SHEET=accounts SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ACCOUNT="$ACCOUNT" SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.language zh-Hans
+            SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=profile SIMCTL_CHILD_FINFLOW_DEBUG_PROFILE_SHEET=accounts SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_ACCOUNT="$ACCOUNT" SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.interfaceLanguage zh-Hans
             sleep 8
             capture "$CAPTURE_NAME"
             xcrun simctl terminate "$UDID" com.finflow.app || true
@@ -220,7 +220,7 @@ jobs:
           # then capture the receipt-scanner fallback screen. The same screen
           # is opened by the Back Tap shortcut via finflow://scan.
           /usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" "$APP/Info.plist" | grep -qx finflow
-          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_SCAN=1 SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.language zh-Hans
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_OPEN_SCAN=1 SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.interfaceLanguage zh-Hans
           sleep 6
           capture native-scan-light.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
@@ -228,14 +228,14 @@ jobs:
           # Dark-mode captures of the new tabs.
           xcrun simctl ui "$UDID" appearance dark
           for TAB in transactions statistics profile; do
-            SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB="$TAB" SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.language zh-Hans
+            SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB="$TAB" SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.interfaceLanguage zh-Hans
             sleep 6
             capture "native-${TAB}-dark.png"
             xcrun simctl terminate "$UDID" com.finflow.app || true
           done
 
           # Dark-mode Wallet capture (cards keep their own brand themes).
-          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=profile SIMCTL_CHILD_FINFLOW_DEBUG_PROFILE_SHEET=accounts SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.language zh-Hans
+          SIMCTL_CHILD_FINFLOW_DEBUG_INSTANT_UI=1 SIMCTL_CHILD_FINFLOW_DEBUG_SELECT_TAB=profile SIMCTL_CHILD_FINFLOW_DEBUG_PROFILE_SHEET=accounts SIMCTL_CHILD_FINFLOW_DEBUG_SKIP_LOGIN=1 xcrun simctl launch "$UDID" com.finflow.app -finflow.interfaceLanguage zh-Hans
           sleep 8
           capture native-wallet-dark.png
           xcrun simctl terminate "$UDID" com.finflow.app || true
