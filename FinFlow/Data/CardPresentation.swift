@@ -118,9 +118,10 @@ enum CardNetwork: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Neutral text used in the card's network slot. We intentionally do not
-    /// imitate or redraw official network logos until licensed SVG assets are
-    /// available.
+    /// Neutral text used when a network mark cannot be shown. The bundled
+    /// network assets are the real Visa / Mastercard / UnionPay / Amex / JCB /
+    /// Discover marks, sourced from public vector libraries rather than drawn
+    /// by this project.
     var badgeText: String {
         switch self {
         case .unknown: ""

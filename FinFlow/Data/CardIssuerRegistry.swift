@@ -1,7 +1,10 @@
 import Foundation
 
 // Generated from FinFlow-Card-Design-Kit manifest/banks.json (plus HXB, Fubon, TD US).
-// Official bank logos are not bundled; logoAssetName stays nil until licensed assets exist.
+// logoAssetName points at the issuer marks bundled in BankLogos. Mainland-China
+// marks come from Alibaba Iconfont (one pinned icon id per bank); the other
+// marks come from official/public vector sources. All logos remain trademarks
+// of their respective owners and are used only to identify the institution.
 
 struct CardIssuer: Identifiable, Hashable {
     let id: String

@@ -164,11 +164,20 @@ struct BankCardView<Trailing: View>: View {
     @ViewBuilder
     private var issuerMark: some View {
         if let asset = presentation.issuerLogoAssetName,
-           UIImage(named: asset) != nil {
+           let logoImage = UIImage(named: asset) {
+            // Issuer marks come in both square emblems and horizontal
+            // wordmarks. Fit either into the same 68 × 34 slot so the bank
+            // name beside it stays readable and no real logo is clipped.
+            let logoSize = logoImage.size
+            let aspect = (logoSize.width > 0 && logoSize.height > 0)
+                ? logoSize.width / logoSize.height
+                : 1
+            let logoWidth = min(68, 34 * aspect)
+            let logoHeight = logoWidth / max(aspect, 0.01)
             Image(asset)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 36, height: 36)
+                .frame(width: logoWidth, height: logoHeight)
                 .accessibilityHidden(true)
         } else {
             Image(systemName: "building.columns.fill")
