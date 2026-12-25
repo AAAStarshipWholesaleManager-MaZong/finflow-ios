@@ -64,7 +64,7 @@ final class FinFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["addButton"].exists)
 
         tabBar.buttons["tab.statistics"].tap()
-        XCTAssertTrue(app.buttons["statistics.openReport"].exists)
+        XCTAssertTrue(app.buttons["statistics.openReport"].waitForExistence(timeout: 5))
 
         tabBar.buttons["tab.profile"].tap()
         XCTAssertTrue(app.buttons["profile.accounts"].waitForExistence(timeout: 5))
@@ -202,6 +202,7 @@ final class FinFlowUITests: XCTestCase {
         // Phase 2: calendar mode, list mode, search and kind filtering.
         tabBar.buttons["tab.transactions"].tap()
 
+        XCTAssertTrue(app.buttons["transactions.mode.calendar"].waitForExistence(timeout: 5))
         app.buttons["transactions.mode.calendar"].tap()
         XCTAssertTrue(app.staticTexts["transactions.monthTitle"].waitForExistence(timeout: 5))
         app.buttons["transactions.mode.list"].tap()

@@ -387,6 +387,8 @@ final class FinFlowKeyboardDismisser: NSObject, UIGestureRecognizerDelegate {
         let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap))
         tap.name = recognizerName
         tap.cancelsTouchesInView = false
+        tap.delaysTouchesBegan = false
+        tap.delaysTouchesEnded = false
         tap.delegate = self
         window.addGestureRecognizer(tap)
     }
