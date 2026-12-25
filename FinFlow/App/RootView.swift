@@ -266,7 +266,7 @@ struct RootView: View {
     @State private var showReceiptScanner = false
     @State private var scannerHostColorScheme: ColorScheme = .light
     @State private var showBrandSplash = true
-    @AppStorage(FinFlowLanguage.storageKey) private var languageRaw = FinFlowLanguage.system.rawValue
+    @AppStorage(FinFlowLanguage.storageKey) private var languageRaw = FinFlowLanguage.defaultLanguage.rawValue
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var hostColorScheme

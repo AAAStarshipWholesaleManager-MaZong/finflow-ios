@@ -38,7 +38,7 @@ struct AppearanceSettingsView: View {
 }
 
 struct FinFlowLanguageMenu: View {
-    @AppStorage(FinFlowLanguage.storageKey) private var languageRaw = FinFlowLanguage.system.rawValue
+    @AppStorage(FinFlowLanguage.storageKey) private var languageRaw = FinFlowLanguage.defaultLanguage.rawValue
 
     var body: some View {
         Menu {
@@ -63,7 +63,7 @@ struct FinFlowLanguageMenu: View {
 
 struct LanguageSettingsView: View {
     @Environment(\.dismiss) private var dismiss
-    @AppStorage(FinFlowLanguage.storageKey) private var languageRaw = FinFlowLanguage.system.rawValue
+    @AppStorage(FinFlowLanguage.storageKey) private var languageRaw = FinFlowLanguage.defaultLanguage.rawValue
 
     var body: some View {
         NavigationStack {

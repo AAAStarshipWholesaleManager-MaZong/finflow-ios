@@ -272,6 +272,7 @@ enum FinFlowLanguage: String, CaseIterable, Identifiable {
     case japanese = "ja"
 
     static let storageKey = "finflow.language"
+    static let defaultLanguage: FinFlowLanguage = .simplifiedChinese
 
     var id: String { rawValue }
 
@@ -307,7 +308,7 @@ enum FinFlowLanguage: String, CaseIterable, Identifiable {
     }
 
     static var stored: FinFlowLanguage {
-        FinFlowLanguage(rawValue: UserDefaults.standard.string(forKey: storageKey) ?? "") ?? .system
+        FinFlowLanguage(rawValue: UserDefaults.standard.string(forKey: storageKey) ?? "") ?? defaultLanguage
     }
 
     static var activeLocale: Locale {

@@ -4,7 +4,7 @@ import SwiftUI
 @main
 struct FinFlowApp: App {
     private let container: ModelContainer
-    @AppStorage(FinFlowLanguage.storageKey) private var languageRaw = FinFlowLanguage.system.rawValue
+    @AppStorage(FinFlowLanguage.storageKey) private var languageRaw = FinFlowLanguage.defaultLanguage.rawValue
 
     init() {
         let schema = Schema([
