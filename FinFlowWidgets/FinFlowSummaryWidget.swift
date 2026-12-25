@@ -253,14 +253,14 @@ struct FinFlowWidgetEntryView: View {
 private extension Color {
     static let ffBrand = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0.45, green: 0.75, blue: 0.68, alpha: 1)
-            : UIColor(red: 0.12, green: 0.44, blue: 0.38, alpha: 1)
+            ? UIColor(red: 0.478, green: 0.655, blue: 1.0, alpha: 1)
+            : UIColor(red: 0.145, green: 0.388, blue: 0.922, alpha: 1)
     })
 
     static let ffIncome = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0.51, green: 0.77, blue: 0.65, alpha: 1)
-            : UIColor(red: 0.17, green: 0.46, blue: 0.36, alpha: 1)
+            ? UIColor(red: 0.353, green: 0.851, blue: 0.961, alpha: 1)
+            : UIColor(red: 0.043, green: 0.490, blue: 0.722, alpha: 1)
     })
 
     static let ffExpense = Color(uiColor: UIColor { traits in
