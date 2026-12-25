@@ -29,153 +29,18 @@ struct ProfileView: View {
     @AppStorage("finflow.appearance") private var appearanceRaw = FinFlowAppearance.system.rawValue
     @State private var activeSheet: ProfileSheet?
     @State private var now = Date()
-    @State private var headerCollapsed = false
 
     private var calendar: Calendar { .current }
 
     var body: some View {
         NavigationStack {
-            ZStack(alignment: .top) {
-                FinFlowColor.groupedBackground.ignoresSafeArea()
-
-                List {
-                    Section {
-                        profileIdentityRow
-                            .listRowBackground(Color.clear)
-                            .listRowSeparator(.hidden)
-                    }
-
-                    Section("管理") {
-                        settingsButton(
-                            icon: "wallet.pass",
-                            title: "钱包",
-                            subtitle: accountsSubtitle,
-                            identifier: "profile.accounts"
-                        ) {
-                            activeSheet = .accounts
-                        }
-
-                        settingsButton(
-                            icon: "chart.line.uptrend.xyaxis",
-                            title: "预算",
-                            subtitle: budgetsSubtitle,
-                            identifier: "profile.budgets"
-                        ) {
-                            activeSheet = .budgets
-                        }
-
-                        settingsButton(
-                            icon: "target",
-                            title: "储蓄目标",
-                            subtitle: goalsSubtitle,
-                            identifier: "profile.goals"
-                        ) {
-                            activeSheet = .goals
-                        }
-
-                        settingsButton(
-                            icon: "tag",
-                            title: "分类",
-                            subtitle: "\(categories.count) 个分类 · 可新增、编辑与删除自定义分类",
-                            identifier: "profile.categories"
-                        ) {
-                            activeSheet = .categories
-                        }
-                    }
-
-                    Section("偏好设置") {
-                        infoRow(label: "语言与地区", value: "简体中文 · 中国")
-                        infoRow(label: "报表币种", value: "人民币 · \(reportCurrency)")
-
-                        settingsButton(
-                            icon: "circle.lefthalf.filled",
-                            title: "外观",
-                            subtitle: appearanceTitle,
-                            identifier: "profile.appearance"
-                        ) {
-                            activeSheet = .appearance
-                        }
-
-                        infoRow(label: "安全", value: "本机数据 · 未启用应用锁")
-                        infoRow(label: "云同步", value: "未配置 · 数据仅保存在本机")
-
-                        settingsButton(
-                            icon: "link",
-                            title: "金融连接",
-                            subtitle: "手动账户可用 · 真实银行连接未配置",
-                            identifier: "profile.connections"
-                        ) {
-                            activeSheet = .connections
-                        }
-
-                        settingsButton(
-                            icon: "square.and.arrow.up",
-                            title: "导出数据",
-                            subtitle: "导出本机账本 JSON 备份",
-                            identifier: "profile.export"
-                        ) {
-                            activeSheet = .export
-                        }
-
-                        settingsButton(
-                            icon: "hand.raised",
-                            title: "隐私",
-                            subtitle: "本地数据、授权与隐私说明",
-                            identifier: "profile.privacy"
-                        ) {
-                            activeSheet = .privacy
-                        }
-
-                        infoRow(label: "删除账户", value: "未登录云端账户")
-                    }
-
-                    Section {
-                        dataRow(label: "账单记录", value: "\(transactions.count + transfers.count) 笔")
-                        dataRow(label: "账户", value: "\(accounts.count) 个")
-                        dataRow(label: "分类", value: "\(categories.count) 个")
-                        dataRow(label: "预算规则", value: "\(budgets.count) 条")
-                        dataRow(label: "储蓄目标", value: "\(goals.count) 个")
-                        dataRow(label: "最早记录", value: earliestEntryLabel)
-                    } header: {
-                        Text("本机数据")
-                    } footer: {
-                        Text("收支、账户、预算、目标与统计全部在这台设备上计算。当前没有云端登录、银行连接或支付平台连接。")
-                    }
-
-                    Section("关于") {
-                        HStack {
-                            Text("FinFlow")
-                                .font(FinFlowFont.label)
-                                .foregroundStyle(FinFlowColor.ink)
-                            Spacer()
-                            Text("黑金版 · 版本 1.0")
-                                .font(FinFlowFont.caption)
-                                .foregroundStyle(FinFlowColor.textSecondary)
-                        }
-                    }
-                }
-                .listStyle(.insetGrouped)
-                .scrollContentBackground(.hidden)
-                .ffCollapsingHeader(
-                    isCollapsed: $headerCollapsed,
-                    collapseAfter: 30,
-                    expandBelow: 12
-                )
-                // Fixed top inset keeps the List's layout stable while the
-                // overlaid header animates its height, so List never snaps back
-                // to the top when the header collapses.
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    Color.clear
-                        .frame(height: profileHeaderHeight)
-                        .accessibilityHidden(true)
-                }
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    Color.clear
-                        .frame(height: FinFlowLayout.contentBottomInset)
-                        .accessibilityHidden(true)
-                }
-
-                topBar
+            FFCollapsiblePage(
+                title: "我的",
+                subtitle: "账户、偏好与本机数据",
+                titleAccessibilityID: "profile.title",
+                contentSpacing: 24
+            ) {
+                profileContent
             }
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -213,32 +78,36 @@ struct ProfileView: View {
         }
     }
 
-    // MARK: Header
+    // MARK: Content
 
-    private let profileHeaderHeight: CGFloat = 64
+    private var profileContent: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            profileIdentityRow
 
-    private var topBar: some View {
-        HStack(alignment: .center) {
-            VStack(alignment: .leading, spacing: headerCollapsed ? 0 : 2) {
-                Text("我的")
-                    .font(headerCollapsed ? FinFlowFont.strong : FinFlowFont.title)
-                    .foregroundStyle(FinFlowColor.ink)
-                    .accessibilityIdentifier("profile.title")
-                if !headerCollapsed {
-                    Text("账户、偏好与本机数据")
-                        .font(FinFlowFont.caption)
-                        .foregroundStyle(FinFlowColor.textSecondary)
-                        .transition(.opacity)
-                }
+            profileSection("管理") {
+                managementRows
             }
-            Spacer()
+
+            profileSection("偏好设置") {
+                preferenceRows
+            }
+
+            VStack(alignment: .leading, spacing: 10) {
+                profileSection("本机数据") {
+                    dataRows
+                }
+
+                Text("收支、账户、预算、目标与统计全部在这台设备上计算。当前没有云端登录、银行连接或支付平台连接。")
+                    .font(FinFlowFont.caption)
+                    .foregroundStyle(FinFlowColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 4)
+            }
+
+            profileSection("关于") {
+                aboutRow
+            }
         }
-        .padding(.horizontal, FinFlowLayout.pageHorizontal)
-        .padding(.top, headerCollapsed ? 2 : FinFlowLayout.microSpacing)
-        .padding(.bottom, headerCollapsed ? 4 : FinFlowLayout.tightSpacing)
-        .frame(height: headerCollapsed ? 38 : profileHeaderHeight, alignment: .center)
-        .background(FinFlowColor.groupedBackground.ignoresSafeArea(edges: .top))
-        .animation(.easeInOut(duration: 0.22), value: headerCollapsed)
     }
 
     private var profileIdentityRow: some View {
@@ -263,7 +132,188 @@ struct ProfileView: View {
 
             Spacer(minLength: FinFlowLayout.tightSpacing)
         }
-        .padding(.vertical, FinFlowLayout.tightSpacing)
+        .padding(.horizontal, 4)
+        .padding(.vertical, 6)
+    }
+
+    // MARK: Sections
+
+    private func profileSection<Content: View>(
+        _ title: String,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title)
+                .font(FinFlowFont.caption.weight(.semibold))
+                .foregroundStyle(FinFlowColor.textSecondary)
+                .padding(.horizontal, 4)
+
+            VStack(spacing: 0) {
+                content()
+            }
+            .background(
+                FinFlowColor.surface,
+                in: RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
+            )
+        }
+    }
+
+    @ViewBuilder
+    private var managementRows: some View {
+        settingsButton(
+            icon: "wallet.pass",
+            title: "钱包",
+            subtitle: accountsSubtitle,
+            identifier: "profile.accounts"
+        ) {
+            activeSheet = .accounts
+        }
+
+        rowDivider
+
+        settingsButton(
+            icon: "chart.line.uptrend.xyaxis",
+            title: "预算",
+            subtitle: budgetsSubtitle,
+            identifier: "profile.budgets"
+        ) {
+            activeSheet = .budgets
+        }
+
+        rowDivider
+
+        settingsButton(
+            icon: "target",
+            title: "储蓄目标",
+            subtitle: goalsSubtitle,
+            identifier: "profile.goals"
+        ) {
+            activeSheet = .goals
+        }
+
+        rowDivider
+
+        settingsButton(
+            icon: "tag",
+            title: "分类",
+            subtitle: "\(categories.count) 个分类 · 可新增、编辑与删除自定义分类",
+            identifier: "profile.categories"
+        ) {
+            activeSheet = .categories
+        }
+    }
+
+    @ViewBuilder
+    private var preferenceRows: some View {
+        infoRow(label: "语言与地区", value: "简体中文 · 中国")
+
+        rowDivider
+
+        infoRow(label: "报表币种", value: "人民币 · \(reportCurrency)")
+
+        rowDivider
+
+        settingsButton(
+            icon: "circle.lefthalf.filled",
+            title: "外观",
+            subtitle: appearanceTitle,
+            identifier: "profile.appearance"
+        ) {
+            activeSheet = .appearance
+        }
+
+        rowDivider
+
+        infoRow(label: "安全", value: "本机数据 · 未启用应用锁")
+
+        rowDivider
+
+        infoRow(label: "云同步", value: "未配置 · 数据仅保存在本机")
+
+        rowDivider
+
+        settingsButton(
+            icon: "link",
+            title: "金融连接",
+            subtitle: "手动账户可用 · 真实银行连接未配置",
+            identifier: "profile.connections"
+        ) {
+            activeSheet = .connections
+        }
+
+        rowDivider
+
+        settingsButton(
+            icon: "square.and.arrow.up",
+            title: "导出数据",
+            subtitle: "导出本机账本 JSON 备份",
+            identifier: "profile.export"
+        ) {
+            activeSheet = .export
+        }
+
+        rowDivider
+
+        settingsButton(
+            icon: "hand.raised",
+            title: "隐私",
+            subtitle: "本地数据、授权与隐私说明",
+            identifier: "profile.privacy"
+        ) {
+            activeSheet = .privacy
+        }
+
+        rowDivider
+
+        infoRow(label: "删除账户", value: "未登录云端账户")
+    }
+
+    @ViewBuilder
+    private var dataRows: some View {
+        dataRow(label: "账单记录", value: "\(transactions.count + transfers.count) 笔")
+
+        rowDivider
+
+        dataRow(label: "账户", value: "\(accounts.count) 个")
+
+        rowDivider
+
+        dataRow(label: "分类", value: "\(categories.count) 个")
+
+        rowDivider
+
+        dataRow(label: "预算规则", value: "\(budgets.count) 条")
+
+        rowDivider
+
+        dataRow(label: "储蓄目标", value: "\(goals.count) 个")
+
+        rowDivider
+
+        dataRow(label: "最早记录", value: earliestEntryLabel)
+    }
+
+    private var aboutRow: some View {
+        HStack {
+            Text("FinFlow")
+                .font(FinFlowFont.label)
+                .foregroundStyle(FinFlowColor.ink)
+            Spacer()
+            Text("黑金版 · 版本 1.0")
+                .font(FinFlowFont.caption)
+                .foregroundStyle(FinFlowColor.textSecondary)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var rowDivider: some View {
+        Rectangle()
+            .fill(FinFlowColor.hairline)
+            .frame(height: 0.5)
+            .padding(.leading, 16)
+            .accessibilityHidden(true)
     }
 
     // MARK: Rows
@@ -303,6 +353,8 @@ struct ProfileView: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(FinFlowColor.textTertiary)
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -324,6 +376,8 @@ struct ProfileView: View {
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 13)
         .accessibilityElement(children: .combine)
     }
 
@@ -338,6 +392,8 @@ struct ProfileView: View {
                 .monospacedDigit()
                 .foregroundStyle(FinFlowColor.textSecondary)
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 13)
         .accessibilityElement(children: .combine)
     }
 

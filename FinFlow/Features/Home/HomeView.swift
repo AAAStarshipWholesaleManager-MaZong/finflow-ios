@@ -35,7 +35,6 @@ struct HomeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var now = Date()
     @State private var activeSheet: HomeSheet?
-    @State private var headerCollapsed = false
 
     /// Personal-assets mode is data-driven: an account in SwiftData means the
     /// user has configured assets. The DEBUG hook lets CI exercise the degraded
@@ -60,131 +59,22 @@ struct HomeView: View {
         let hasPersonalAssets = snapshot.assetMode == .personalAssets
 
         NavigationStack {
-            ZStack {
-                FinFlowBackground()
-
-                ScrollView {
-                    VStack(alignment: .leading, spacing: FinFlowSpacing.lg) {
-                        // The balance card is warm-charcoal with its own inner
-                        // padding, so the tilt clip follows the card radius.
-                        FFTiltPanel(cornerRadius: FinFlowRadius.card, maxTilt: 4) {
-                            if hasPersonalAssets {
-                                BalanceCard(
-                                    totalBalance: snapshot.totalBalance,
-                                    monthIncome: snapshot.monthIncome,
-                                    monthExpense: snapshot.monthExpense,
-                                    monthNet: snapshot.monthNet,
-                                    assetChange: snapshot.assetChange,
-                                    accountCount: snapshot.accountCount,
-                                    savingsRate: snapshot.savingsRate,
-                                    onTap: {
-                                        FinFlowHaptics.selection()
-                                        activeSheet = .wallet
-                                    }
-                                )
-                            } else {
-                                SpendingOverviewCard(
-                                    monthTitle: snapshot.monthTitle,
-                                    monthIncome: snapshot.monthIncome,
-                                    monthExpense: snapshot.monthExpense,
-                                    monthNet: snapshot.monthNet,
-                                    savingsRate: snapshot.savingsRate,
-                                    previousMonthExpense: snapshot.previousMonthExpense
-                                )
-                            }
-                        }
-                        .padding(.top, FinFlowLayout.groupSpacing)
-                        .ffStaggeredAppear(0)
-
-                        QuickActionsCard(
-                            onAddExpense: { onAdd(.expense) },
-                            onAddIncome: { onAdd(.income) },
-                            onTransfer: { onAdd(.transfer) },
-                            onShowWallet: {
-                                FinFlowHaptics.selection()
-                                activeSheet = .wallet
-                            },
-                            showsTransfer: hasPersonalAssets
-                        )
-                        .ffCard(radius: 20, padding: 6)
-                        .ffStaggeredAppear(1)
-
-                        HomeBudgetCapsule(
-                            budgets: budgets,
-                            transactions: transactions,
-                            month: now,
-                            onManage: {
-                                FinFlowHaptics.selection()
-                                activeSheet = .budgets
-                            }
-                        )
-                        .ffStaggeredAppear(2)
-
-                        SpendingTrendCard(viewModel: viewModel, now: now)
-                            .ffCard(radius: FinFlowRadius.card, padding: 18)
-                            .ffStaggeredAppear(3)
-
-                        RecentTransactionsSection(
-                            entries: snapshot.recentEntries,
-                            now: now,
-                            onSelect: { entry in
-                                activeSheet = .entry(entry)
-                            },
-                            onShowAll: onShowAllTransactions
-                        )
-                        .ffStaggeredAppear(4)
-
-                        HomeGoalSection(
-                            goals: goals,
-                            now: now,
-                            onManage: {
-                                FinFlowHaptics.selection()
-                                activeSheet = .goals
-                            }
-                        )
-                        .ffStaggeredAppear(5)
-
-                        privacyFootnote
-                            .ffStaggeredAppear(6)
-                    }
-                    .padding(.horizontal, FinFlowLayout.pageHorizontal)
-                    .padding(.top, FinFlowLayout.tightSpacing)
-                    .padding(.bottom, FinFlowLayout.moduleSpacing)
+            FFCollapsiblePage(
+                title: "首页",
+                subtitle: homeSubtitle(name: viewModel.displayName),
+                contentSpacing: FinFlowSpacing.lg,
+                leading: {
+                    profileButton(initial: viewModel.avatarInitial)
+                },
+                trailing: {
+                    topActions(snapshot: snapshot)
                 }
-                .ffCollapsingHeader(isCollapsed: $headerCollapsed)
-                .scrollIndicators(.hidden)
-                .scrollDismissesKeyboard(.interactively)
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    // Keeps the last transaction / footnote above the floating bar.
-                    Color.clear
-                        .frame(height: FinFlowLayout.contentBottomInset)
-                        .accessibilityHidden(true)
-                }
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    HomeTopBar(
-                        name: viewModel.displayName,
-                        avatarInitial: viewModel.avatarInitial,
-                        now: now,
-                        hasUpdates: !snapshot.pulseItems.isEmpty,
-                        hideAmounts: hideAmounts,
-                        collapsed: headerCollapsed,
-                        onProfile: onOpenProfile,
-                        onPulse: {
-                            FinFlowHaptics.selection()
-                            activeSheet = .pulse
-                        },
-                        onToggleAmounts: {
-                            FinFlowHaptics.selection()
-                            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
-                                hideAmounts.toggle()
-                            }
-                        }
-                    )
-                    .padding(.horizontal, FinFlowLayout.pageHorizontal)
-                    .padding(.top, FinFlowLayout.microSpacing)
-                    .padding(.bottom, FinFlowLayout.tightSpacing)
-                    .background(FinFlowColor.background.ignoresSafeArea(edges: .top))
-                }
+            ) {
+                homeContent(
+                    viewModel: viewModel,
+                    snapshot: snapshot,
+                    hasPersonalAssets: hasPersonalAssets
+                )
             }
             .toolbar(.hidden, for: .navigationBar)
             .environment(\.finFlowHideAmounts, hideAmounts)
@@ -205,6 +95,154 @@ struct HomeView: View {
             .onAppear {
                 now = .now
             }
+        }
+    }
+
+    private func homeSubtitle(name: String) -> String {
+        "\(FinFlowFormat.greeting(for: now))，\(name) · \(FinFlowFormat.topBarDate(now))"
+    }
+
+    private func profileButton(initial: String) -> some View {
+        Button(action: onOpenProfile) {
+            Text(initial)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(FinFlowColor.ink)
+                .frame(width: 36, height: 36)
+                .background(Circle().fill(FinFlowColor.surfaceMuted))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(FFPressableStyle(pressedScale: 0.92))
+        .accessibilityLabel("个人中心")
+    }
+
+    private func topActions(snapshot: HomeSnapshot) -> some View {
+        HStack(spacing: 0) {
+            Button {
+                FinFlowHaptics.selection()
+                activeSheet = .pulse
+            } label: {
+                Image(systemName: "bell")
+                    .font(.system(size: 16, weight: .regular))
+                    .foregroundStyle(FinFlowColor.ink)
+                    .frame(width: 44, height: 44)
+                    .overlay(alignment: .topTrailing) {
+                        if !snapshot.pulseItems.isEmpty {
+                            Circle()
+                                .fill(FinFlowColor.brandInk)
+                                .frame(width: 7, height: 7)
+                                .overlay(Circle().strokeBorder(FinFlowColor.background, lineWidth: 1.5))
+                                .offset(x: -11, y: 10)
+                        }
+                    }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(FFPressableStyle(pressedScale: 0.90, pressedOpacity: 0.85))
+            .accessibilityLabel(snapshot.pulseItems.isEmpty ? "财务动态" : "财务动态，有新内容")
+
+            Button {
+                FinFlowHaptics.selection()
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+                    hideAmounts.toggle()
+                }
+            } label: {
+                Image(systemName: hideAmounts ? "eye.slash" : "eye")
+                    .font(.system(size: 15, weight: .regular))
+                    .foregroundStyle(FinFlowColor.ink)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(FFPressableStyle(pressedScale: 0.90, pressedOpacity: 0.85))
+            .accessibilityLabel(hideAmounts ? "显示金额" : "隐藏金额")
+        }
+    }
+
+    private func homeContent(
+        viewModel: HomeViewModel,
+        snapshot: HomeSnapshot,
+        hasPersonalAssets: Bool
+    ) -> some View {
+        VStack(alignment: .leading, spacing: FinFlowSpacing.lg) {
+            // The balance card is warm-charcoal with its own inner padding, so
+            // the tilt clip follows the card radius.
+            FFTiltPanel(cornerRadius: FinFlowRadius.card, maxTilt: 4) {
+                if hasPersonalAssets {
+                    BalanceCard(
+                        totalBalance: snapshot.totalBalance,
+                        monthIncome: snapshot.monthIncome,
+                        monthExpense: snapshot.monthExpense,
+                        monthNet: snapshot.monthNet,
+                        assetChange: snapshot.assetChange,
+                        accountCount: snapshot.accountCount,
+                        savingsRate: snapshot.savingsRate,
+                        onTap: {
+                            FinFlowHaptics.selection()
+                            activeSheet = .wallet
+                        }
+                    )
+                } else {
+                    SpendingOverviewCard(
+                        monthTitle: snapshot.monthTitle,
+                        monthIncome: snapshot.monthIncome,
+                        monthExpense: snapshot.monthExpense,
+                        monthNet: snapshot.monthNet,
+                        savingsRate: snapshot.savingsRate,
+                        previousMonthExpense: snapshot.previousMonthExpense
+                    )
+                }
+            }
+            .ffStaggeredAppear(0)
+
+            QuickActionsCard(
+                onAddExpense: { onAdd(.expense) },
+                onAddIncome: { onAdd(.income) },
+                onTransfer: { onAdd(.transfer) },
+                onShowWallet: {
+                    FinFlowHaptics.selection()
+                    activeSheet = .wallet
+                },
+                showsTransfer: hasPersonalAssets
+            )
+            .ffCard(radius: 20, padding: 6)
+            .ffStaggeredAppear(1)
+
+            HomeBudgetCapsule(
+                budgets: budgets,
+                transactions: transactions,
+                month: now,
+                onManage: {
+                    FinFlowHaptics.selection()
+                    activeSheet = .budgets
+                }
+            )
+            .ffStaggeredAppear(2)
+
+            SpendingTrendCard(viewModel: viewModel, now: now)
+                .ffCard(radius: FinFlowRadius.card, padding: 18)
+                .ffStaggeredAppear(3)
+
+            RecentTransactionsSection(
+                entries: snapshot.recentEntries,
+                now: now,
+                onSelect: { entry in
+                    activeSheet = .entry(entry)
+                },
+                onShowAll: onShowAllTransactions
+            )
+            .ffStaggeredAppear(4)
+
+            HomeGoalSection(
+                goals: goals,
+                now: now,
+                onManage: {
+                    FinFlowHaptics.selection()
+                    activeSheet = .goals
+                }
+            )
+            .ffStaggeredAppear(5)
+
+            privacyFootnote
+                .ffStaggeredAppear(6)
         }
     }
 

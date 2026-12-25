@@ -17,9 +17,9 @@ struct WalletCardTheme: Equatable {
     }
 }
 
-/// Card materials are intentionally opaque, not glass. Each institution gets
-/// a deep, warm-charcoal interpretation of its brand colour so the Wallet still
-/// feels like one family instead of a rainbow.
+/// Card materials are intentionally opaque, not glass. Each institution keeps a
+/// vivid, brand-tinted gradient so cards feel recognisable and lively while the
+/// Wallet still reads as one family instead of a rainbow.
 enum WalletCardThemePalette {
     private static let ivory = Color(hex: 0xF4EFE5)
     private static let warmSecondary = Color(hex: 0xF4EFE5).opacity(0.68)
@@ -29,47 +29,47 @@ enum WalletCardThemePalette {
         case .alipay:
             return WalletCardTheme(
                 id: "alipay",
-                top: Color(hex: 0x2D4A73),
-                bottom: Color(hex: 0x121F33),
+                top: Color(hex: 0x2F5FE0),
+                bottom: Color(hex: 0x172F8F),
                 primaryText: ivory,
                 secondaryText: warmSecondary,
-                accent: Color(hex: 0xAFC4DE)
+                accent: Color(hex: 0xC6D8FF)
             )
         case .wechat:
             return WalletCardTheme(
                 id: "wechat",
-                top: Color(hex: 0x2E5547),
-                bottom: Color(hex: 0x12251F),
+                top: Color(hex: 0x1E9A58),
+                bottom: Color(hex: 0x0D5630),
                 primaryText: ivory,
                 secondaryText: warmSecondary,
-                accent: Color(hex: 0xAACBBB)
+                accent: Color(hex: 0xC5F5D8)
             )
         case .paypal:
             return WalletCardTheme(
                 id: "paypal",
-                top: Color(hex: 0x2C4568),
-                bottom: Color(hex: 0x101D2E),
+                top: Color(hex: 0x2D55C8),
+                bottom: Color(hex: 0x101F60),
                 primaryText: ivory,
                 secondaryText: warmSecondary,
-                accent: Color(hex: 0xA9BDD6)
+                accent: Color(hex: 0xC0D1FF)
             )
         case .cash:
             return WalletCardTheme(
                 id: "cash",
-                top: Color(hex: 0xF2EEE4),
-                bottom: Color(hex: 0xD6CFC1),
+                top: Color(hex: 0xF4EFE4),
+                bottom: Color(hex: 0xD9D0BF),
                 primaryText: Color(hex: 0x23211E),
-                secondaryText: Color(hex: 0x625C53),
-                accent: Color(hex: 0x3A7767)
+                secondaryText: Color(hex: 0x5C554B),
+                accent: Color(hex: 0x0A8A6B)
             )
         case .investment:
             return WalletCardTheme(
                 id: "investment",
-                top: Color(hex: 0x263B35),
-                bottom: Color(hex: 0x0F1A16),
+                top: Color(hex: 0x1E5A45),
+                bottom: Color(hex: 0x0B261D),
                 primaryText: ivory,
                 secondaryText: warmSecondary,
-                accent: Color(hex: 0x9BC9B9)
+                accent: Color(hex: 0xA9E2CB)
             )
         case .debitCard, .bankCard, .creditCard, .custom:
             // Real bank names win over arbitrary stored colours. This keeps
@@ -92,31 +92,31 @@ enum WalletCardThemePalette {
 
         // Longer brand names first to avoid CMB matching CMBC, etc.
         let institutions: [(keys: [String], theme: WalletCardTheme)] = [
-            (["民生", "cmbc"], bank("cmbc", 0x1E3D3C, 0x0A1B1A, 0x9DC8C2)),
-            (["招商", "招行", "cmb"], bank("cmb", 0x4A1D22, 0x1A0B0E, 0xD7A7A5)),
-            (["工商", "工行", "icbc"], bank("icbc", 0x4A181A, 0x1B090A, 0xD8A29E)),
-            (["建设", "建行", "ccb"], bank("ccb", 0x17385F, 0x081A2E, 0x9DBDE0)),
-            (["农业", "农行", "abc"], bank("abc", 0x18402B, 0x08190F, 0xA0C8AD)),
+            (["民生", "cmbc"], bank("cmbc", 0x1E4D4A, 0x0A1F1E, 0xA9DAD3)),
+            (["招商", "招行", "cmb"], bank("cmb", 0x8C1C2D, 0x3E0A13, 0xF0B3B3)),
+            (["工商", "工行", "icbc"], bank("icbc", 0x961B1E, 0x43090B, 0xEEADA8)),
+            (["建设", "建行", "ccb"], bank("ccb", 0x1A548F, 0x0A2547, 0xB5D2F4)),
+            (["农业", "农行", "abc"], bank("abc", 0x167A44, 0x08391F, 0xB4E0C0)),
             // "bocom" contains "boc", so 交通银行 must be tested before 中国银行.
-            (["交通银行", "交行", "bocom"], bank("bocom", 0x1B3C58, 0x0A1B27, 0x9AB8D0)),
-            (["中国银行", "中行", "boc"], bank("boc", 0x451B22, 0x190A0D, 0xD6A6A8)),
-            (["邮储", "邮政", "psbc"], bank("psbc", 0x1D4127, 0x0A1B0F, 0xA5C7A9)),
-            (["中信", "citic"], bank("citic", 0x471D23, 0x1A0B0E, 0xD5A6A8)),
-            (["浦发", "spdb"], bank("spdb", 0x1A3C5C, 0x091A2A, 0x9EBDE0)),
-            (["兴业", "cib"], bank("cib", 0x1F3C56, 0x0B1B28, 0x9CB9D2)),
-            (["平安银行", "平安", "pab"], bank("pab", 0x4A2A1C, 0x1A0F09, 0xD8B295)),
-            (["光大", "ceb"], bank("ceb", 0x332A3F, 0x130F18, 0xC2B1CD)),
-            (["华夏", "hxb"], bank("hxb", 0x471A1A, 0x1A0909, 0xD4A3A2)),
-            (["广发", "cgb"], bank("cgb", 0x481C26, 0x1A0B0F, 0xD5A5AA)),
-            (["北京银行", "bob"], bank("bob", 0x1B3B52, 0x0A1925, 0x9FBAD0)),
-            (["上海银行", "bos"], bank("bos", 0x1E3E4D, 0x0A1B21, 0x9DBFCC)),
-            (["宁波", "ncb"], bank("ncb", 0x4A301A, 0x1C1008, 0xD6B08C)),
-            (["汇丰", "hsbc"], bank("hsbc", 0x481B1C, 0x1A0A0B, 0xD3A2A2)),
-            (["渣打", "scb"], bank("scb", 0x183E3B, 0x091B1A, 0x9CC5BF)),
-            (["花旗", "citi"], bank("citi", 0x1A3D64, 0x081A2C, 0x9CBBDF)),
-            (["摩根大通", "chase", "jpmorgan"], bank("chase", 0x1C3048, 0x0A121C, 0x9FB2C8)),
-            (["美国银行", "bankofamerica", "bofa"], bank("bofa", 0x4A1D21, 0x1A0B0E, 0xD4A3A5)),
-            (["星展", "dbs"], bank("dbs", 0x4A2027, 0x1A0B0F, 0xD6A8AC))
+            (["交通银行", "交行", "bocom"], bank("bocom", 0x1A5A8C, 0x0A2A43, 0xADC8E4)),
+            (["中国银行", "中行", "boc"], bank("boc", 0x861C28, 0x3B0A10, 0xEDB6B8)),
+            (["邮储", "邮政", "psbc"], bank("psbc", 0x1A7A3E, 0x083A1D, 0xB6E0BC)),
+            (["中信", "citic"], bank("citic", 0x8A1C29, 0x3D0A10, 0xEDB5B7)),
+            (["浦发", "spdb"], bank("spdb", 0x18578F, 0x08294A, 0xAFCDF0)),
+            (["兴业", "cib"], bank("cib", 0x1A5682, 0x09293F, 0xAECBE4)),
+            (["平安银行", "平安", "pab"], bank("pab", 0x8A3F18, 0x3C1908, 0xF0C19D)),
+            (["光大", "ceb"], bank("ceb", 0x4A3680, 0x1E123D, 0xD9C3F0)),
+            (["华夏", "hxb"], bank("hxb", 0x881B1B, 0x3B0808, 0xEDB3B0)),
+            (["广发", "cgb"], bank("cgb", 0x8A1B32, 0x3B0A15, 0xEFB0C0)),
+            (["北京银行", "bob"], bank("bob", 0x18567E, 0x08283E, 0xAFCDE8)),
+            (["上海银行", "bos"], bank("bos", 0x195C7A, 0x082B3A, 0xACCEE0)),
+            (["宁波", "ncb"], bank("ncb", 0x8B5018, 0x3E2008, 0xF0C29B)),
+            (["汇丰", "hsbc"], bank("hsbc", 0x8A1B21, 0x3C080B, 0xECB2B4)),
+            (["渣打", "scb"], bank("scb", 0x14645C, 0x082D2A, 0xB0DBD4)),
+            (["花旗", "citi"], bank("citi", 0x1A5898, 0x082C54, 0xB3D0F4)),
+            (["摩根大通", "chase", "jpmorgan"], bank("chase", 0x1D4475, 0x0B1D34, 0xB4C8E0)),
+            (["美国银行", "bankofamerica", "bofa"], bank("bofa", 0x8A1B20, 0x3C080C, 0xEDB4B7)),
+            (["星展", "dbs"], bank("dbs", 0x8C1B2C, 0x3C0914, 0xEEB2BE))
         ]
 
         for institution in institutions
@@ -145,21 +145,21 @@ enum WalletCardThemePalette {
     private static func fallbackTheme(for account: Account) -> WalletCardTheme {
         let color = account.colorHex.uppercased()
         if ["#172554", "#1D3A75", "#2563EB", "#3B82F6"].contains(color) {
-            return bank("deep-sea", 0x17385F, 0x081A2E, 0x9DBDE0)
+            return bank("deep-sea", 0x1A4E8E, 0x0A2448, 0xAFCCF0)
         }
         if ["#10B981", "#1F6F60", "#2C755B", "#14B8A6"].contains(color) {
-            return bank("emerald", 0x1B4031, 0x09160F, 0x9BC9B6)
+            return bank("emerald", 0x1A6B4E, 0x0A2C1F, 0xADDDC3)
         }
         if ["#94A3B8", "#64748B", "#6F7680", "#9CA3AF"].contains(color) {
             return WalletCardTheme(
                 id: "silver",
-                top: Color(hex: 0xDDD8CE),
-                bottom: Color(hex: 0xA9A49B),
+                top: Color(hex: 0xE4DED3),
+                bottom: Color(hex: 0xA9A298),
                 primaryText: Color(hex: 0x22211F),
-                secondaryText: Color(hex: 0x56514A),
-                accent: Color(hex: 0x3A7767)
+                secondaryText: Color(hex: 0x4F4941),
+                accent: Color(hex: 0x0A8A6B)
             )
         }
-        return bank("graphite", 0x2F2C28, 0x131210, 0x8BC5B3)
+        return bank("graphite", 0x34313A, 0x141318, 0x8BE0C4)
     }
 }

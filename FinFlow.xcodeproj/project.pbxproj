@@ -17,6 +17,7 @@
 		E1E20EA9038288F07D751E5E /* ReceiptParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7875C93494400F224DECF770; };
 		B5F0805D874DBF07881D49F3 /* SeedData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7B6E00E25463D911738424; };
 		7B46F62E98F53F875AEC4FA3 /* FinFlowCharts.swift in Sources */ = {isa = PBXBuildFile; fileRef = E959838DB2A23E4F852F37B1; };
+		3A1493FD5DC4588D36B9ED2F /* FinFlowCollapsibleHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = C022018970056D042A08588F; };
 		9255E8E64864C93CBCCE0451 /* FinFlowComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F15A204A8FA07203AD1396C; };
 		54B42E435EBF258DFF345A05 /* FinFlowGlass.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFCEE7767FB4D4EE8032CF6E; };
 		AC4A15E713C4A157BD9376A1 /* FinFlowInteractions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13FF67EE03A8A900F27A731C; };
@@ -29,7 +30,6 @@
 		7CC9ED8A9EB2E9D5D074F174 /* SavingsGoalsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF857C2942FF902124782799; };
 		EFE24211808A9789C5318D11 /* BalanceCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7415F66A4014049EAFAA0CBA; };
 		927460330F20C6BD7D1BAC67 /* HomeBudgetCapsule.swift in Sources */ = {isa = PBXBuildFile; fileRef = E42FEE29127CABBEE258B95B; };
-		AB68DDD878418C0908181D67 /* HomeTopBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1553FBA7AEDEC12784C9CB5; };
 		DF7AB798D3A7E9E47373CA0E /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D16342BA6E7BF4F73B187B0; };
 		59F43CEBD04A24CB8B2D5E6D /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8569D809AE0E99BCD0FD333D; };
 		E7BEB6E55AFC3D9F456F770C /* LedgerRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A7766D56A6E39971BCDDBE3; };
@@ -153,6 +153,11 @@
 			path = FinFlowCharts.swift;
 			sourceTree = "<group>";
 		};
+		C022018970056D042A08588F /* FinFlowCollapsibleHeader.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = FinFlowCollapsibleHeader.swift;
+			sourceTree = "<group>";
+		};
 		6F15A204A8FA07203AD1396C /* FinFlowComponents.swift */ = {isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = FinFlowComponents.swift;
@@ -211,11 +216,6 @@
 		E42FEE29127CABBEE258B95B /* HomeBudgetCapsule.swift */ = {isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = HomeBudgetCapsule.swift;
-			sourceTree = "<group>";
-		};
-		B1553FBA7AEDEC12784C9CB5 /* HomeTopBar.swift */ = {isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = HomeTopBar.swift;
 			sourceTree = "<group>";
 		};
 		3D16342BA6E7BF4F73B187B0 /* HomeView.swift */ = {isa = PBXFileReference;
@@ -533,6 +533,7 @@
 			isa = PBXGroup;
 			children = (
 				E959838DB2A23E4F852F37B1 /* FinFlowCharts.swift */,
+				C022018970056D042A08588F /* FinFlowCollapsibleHeader.swift */,
 				6F15A204A8FA07203AD1396C /* FinFlowComponents.swift */,
 				EFCEE7767FB4D4EE8032CF6E /* FinFlowGlass.swift */,
 				13FF67EE03A8A900F27A731C /* FinFlowInteractions.swift */,
@@ -580,7 +581,6 @@
 			children = (
 				7415F66A4014049EAFAA0CBA /* BalanceCard.swift */,
 				E42FEE29127CABBEE258B95B /* HomeBudgetCapsule.swift */,
-				B1553FBA7AEDEC12784C9CB5 /* HomeTopBar.swift */,
 				3D16342BA6E7BF4F73B187B0 /* HomeView.swift */,
 				8569D809AE0E99BCD0FD333D /* HomeViewModel.swift */,
 				2A7766D56A6E39971BCDDBE3 /* LedgerRow.swift */,
@@ -956,6 +956,7 @@
 				E1E20EA9038288F07D751E5E /* ReceiptParser.swift in Sources */,
 				B5F0805D874DBF07881D49F3 /* SeedData.swift in Sources */,
 				7B46F62E98F53F875AEC4FA3 /* FinFlowCharts.swift in Sources */,
+				3A1493FD5DC4588D36B9ED2F /* FinFlowCollapsibleHeader.swift in Sources */,
 				9255E8E64864C93CBCCE0451 /* FinFlowComponents.swift in Sources */,
 				54B42E435EBF258DFF345A05 /* FinFlowGlass.swift in Sources */,
 				AC4A15E713C4A157BD9376A1 /* FinFlowInteractions.swift in Sources */,
@@ -968,7 +969,6 @@
 				7CC9ED8A9EB2E9D5D074F174 /* SavingsGoalsView.swift in Sources */,
 				EFE24211808A9789C5318D11 /* BalanceCard.swift in Sources */,
 				927460330F20C6BD7D1BAC67 /* HomeBudgetCapsule.swift in Sources */,
-				AB68DDD878418C0908181D67 /* HomeTopBar.swift in Sources */,
 				DF7AB798D3A7E9E47373CA0E /* HomeView.swift in Sources */,
 				59F43CEBD04A24CB8B2D5E6D /* HomeViewModel.swift in Sources */,
 				E7BEB6E55AFC3D9F456F770C /* LedgerRow.swift in Sources */,

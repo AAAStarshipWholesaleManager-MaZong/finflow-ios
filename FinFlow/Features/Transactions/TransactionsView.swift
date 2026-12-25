@@ -80,48 +80,15 @@ struct TransactionsView: View {
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                FinFlowBackground()
-
-                ScrollView {
-                    VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
-                        searchField
-                            .ffStaggeredAppear(0)
-
-                        modeAndFilters
-                            .ffStaggeredAppear(1)
-
-                        monthNavigator
-                            .ffStaggeredAppear(2)
-
-                        summaryStrip
-                            .ffStaggeredAppear(3)
-
-                        if mode == .calendar {
-                            calendarGrid
-                                .padding(FinFlowLayout.groupSpacing)
-                                .background(
-                                    FinFlowColor.surface,
-                                    in: RoundedRectangle(
-                                        cornerRadius: FinFlowRadius.card,
-                                        style: .continuous
-                                    )
-                                )
-                                .ffStaggeredAppear(4)
-                        }
-
-                        entryList
-                    }
-                    .padding(.horizontal, FinFlowLayout.pageHorizontal)
-                    .padding(.top, FinFlowLayout.tightSpacing)
-                    .padding(.bottom, FinFlowLayout.moduleSpacing)
+            FFCollapsiblePage(
+                title: "账单",
+                subtitle: "按日期整理每一笔收支",
+                titleAccessibilityID: "transactions.title",
+                trailing: {
+                    categoryManagementButton
                 }
-                .scrollIndicators(.hidden)
-                .scrollDismissesKeyboard(.interactively)
-                .ffBottomNavigationClearance()
-            }
-            .safeAreaInset(edge: .top, spacing: 0) {
-                header
+            ) {
+                transactionsContent
             }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: LedgerRoute.self) { route in
@@ -154,41 +121,53 @@ struct TransactionsView: View {
         }
     }
 
-    // MARK: Header
+    // MARK: Header action
 
-    private var header: some View {
-        HStack(alignment: .center, spacing: FinFlowLayout.groupSpacing) {
-            VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-                Text("账单")
-                    .font(FinFlowFont.title)
-                    .foregroundStyle(FinFlowColor.ink)
-                    .accessibilityIdentifier("transactions.title")
-
-                Text("按日期整理每一笔收支")
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
-            }
-
-            Spacer(minLength: FinFlowLayout.tightSpacing)
-
-            Button {
-                FinFlowHaptics.selection()
-                showCategoryManagement = true
-            } label: {
-                Image(systemName: "tag")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(FinFlowColor.ink)
-                    .frame(width: 38, height: 38)
-                    .ffGlassCircle(interactive: true)
-            }
-            .buttonStyle(FFPressableStyle(pressedScale: 0.94))
-            .accessibilityLabel("分类管理")
-            .accessibilityIdentifier("transactions.categories")
+    private var categoryManagementButton: some View {
+        Button {
+            FinFlowHaptics.selection()
+            showCategoryManagement = true
+        } label: {
+            Image(systemName: "tag")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(FinFlowColor.ink)
+                .frame(width: 38, height: 38)
+                .ffGlassCircle(interactive: true)
         }
-        .padding(.horizontal, FinFlowLayout.pageHorizontal)
-        .padding(.top, FinFlowLayout.microSpacing)
-        .padding(.bottom, FinFlowLayout.tightSpacing)
-        .background(FinFlowColor.background.ignoresSafeArea(edges: .top))
+        .buttonStyle(FFPressableStyle(pressedScale: 0.94))
+        .accessibilityLabel("分类管理")
+        .accessibilityIdentifier("transactions.categories")
+    }
+
+    private var transactionsContent: some View {
+        VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
+            searchField
+                .ffStaggeredAppear(0)
+
+            modeAndFilters
+                .ffStaggeredAppear(1)
+
+            monthNavigator
+                .ffStaggeredAppear(2)
+
+            summaryStrip
+                .ffStaggeredAppear(3)
+
+            if mode == .calendar {
+                calendarGrid
+                    .padding(FinFlowLayout.groupSpacing)
+                    .background(
+                        FinFlowColor.surface,
+                        in: RoundedRectangle(
+                            cornerRadius: FinFlowRadius.card,
+                            style: .continuous
+                        )
+                    )
+                    .ffStaggeredAppear(4)
+            }
+
+            entryList
+        }
     }
 
     // MARK: Search

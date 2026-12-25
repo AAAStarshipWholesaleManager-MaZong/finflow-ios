@@ -38,59 +38,27 @@ struct StatisticsView: View {
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                FinFlowBackground()
-
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
-                            monthNavigator
-                                .ffStaggeredAppear(0)
-
-                            summaryCard
-                                .ffCard(radius: FinFlowRadius.card, padding: 18)
-                                .ffStaggeredAppear(1)
-
-                            categorySection
-                                .ffCard(radius: FinFlowRadius.card, padding: 18)
-                                .ffStaggeredAppear(2)
-
-                            trendSection
-                                .ffStaggeredAppear(3)
-
-                            comparisonSection
-                                .ffStaggeredAppear(4)
-
-                            annualSection
-                                .ffStaggeredAppear(5)
-
-                            insightDrawer
-                                .id("statistics.insightSection")
-                                .ffStaggeredAppear(6)
-
-                            privacyFootnote
-                                .ffStaggeredAppear(7)
-                        }
-                        .padding(.horizontal, FinFlowLayout.pageHorizontal)
-                        .padding(.top, FinFlowLayout.tightSpacing)
-                        .padding(.bottom, FinFlowLayout.moduleSpacing)
+            ScrollViewReader { proxy in
+                FFCollapsiblePage(
+                    title: "统计",
+                    subtitle: "看懂每一笔钱的去向",
+                    titleAccessibilityID: "statistics.title",
+                    trailing: {
+                        reportButton
                     }
-                    .scrollIndicators(.hidden)
-                    .ffBottomNavigationClearance()
-                    .task {
-                        #if DEBUG
-                        if ProcessInfo.processInfo.environment["FINFLOW_DEBUG_STATISTICS_SCROLL_INSIGHTS"] == "1" {
-                            try? await Task.sleep(nanoseconds: 400_000_000)
-                            withAnimation(reduceMotion ? nil : FinFlowMotion.selection) {
-                                proxy.scrollTo("statistics.insightSection", anchor: .top)
-                            }
-                        }
-                        #endif
-                    }
+                ) {
+                    statisticsContent
                 }
-            }
-            .safeAreaInset(edge: .top, spacing: 0) {
-                header
+                .task {
+                    #if DEBUG
+                    if ProcessInfo.processInfo.environment["FINFLOW_DEBUG_STATISTICS_SCROLL_INSIGHTS"] == "1" {
+                        try? await Task.sleep(nanoseconds: 400_000_000)
+                        withAnimation(reduceMotion ? nil : FinFlowMotion.selection) {
+                            proxy.scrollTo("statistics.insightSection", anchor: .top)
+                        }
+                    }
+                    #endif
+                }
             }
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -113,46 +81,67 @@ struct StatisticsView: View {
         }
     }
 
-    // MARK: Header
+    // MARK: Header action
 
-    private var header: some View {
-        HStack(alignment: .center, spacing: FinFlowLayout.groupSpacing) {
-            VStack(alignment: .leading, spacing: FinFlowLayout.microSpacing) {
-                Text("统计")
-                    .font(FinFlowFont.title)
-                    .foregroundStyle(FinFlowColor.ink)
-                    .accessibilityIdentifier("statistics.title")
-
-                Text("看懂每一笔钱的去向")
+    private var reportButton: some View {
+        Button {
+            FinFlowHaptics.selection()
+            showReport = true
+        } label: {
+            HStack(spacing: FinFlowLayout.microSpacing) {
+                Image(systemName: "doc.text")
+                    .font(.system(size: 12, weight: .medium))
+                Text("月报")
                     .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.textSecondary)
+                    .fontWeight(.semibold)
             }
-
-            Spacer(minLength: FinFlowLayout.tightSpacing)
-
-            Button {
-                FinFlowHaptics.selection()
-                showReport = true
-            } label: {
-                HStack(spacing: FinFlowLayout.microSpacing) {
-                    Image(systemName: "doc.text")
-                        .font(.system(size: 12, weight: .medium))
-                    Text("月报")
-                        .font(FinFlowFont.caption)
-                        .fontWeight(.semibold)
-                }
-                .foregroundStyle(FinFlowColor.ink)
-                .frame(minHeight: 36)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(FFPressableStyle(pressedScale: 0.94))
-            .accessibilityLabel("查看月度报告")
-            .accessibilityIdentifier("statistics.openReport")
+            .foregroundStyle(FinFlowColor.ink)
+            .padding(.horizontal, 12)
+            .frame(height: 36)
+            .background(
+                FinFlowColor.surface,
+                in: Capsule(style: .continuous)
+            )
+            .overlay(
+                Capsule(style: .continuous)
+                    .strokeBorder(FinFlowColor.hairline, lineWidth: 0.6)
+            )
+            .contentShape(Capsule(style: .continuous))
         }
-        .padding(.horizontal, FinFlowLayout.pageHorizontal)
-        .padding(.top, FinFlowLayout.microSpacing)
-        .padding(.bottom, FinFlowLayout.tightSpacing)
-        .background(FinFlowColor.background.ignoresSafeArea(edges: .top))
+        .buttonStyle(FFPressableStyle(pressedScale: 0.94))
+        .accessibilityLabel("查看月度报告")
+        .accessibilityIdentifier("statistics.openReport")
+    }
+
+    private var statisticsContent: some View {
+        VStack(alignment: .leading, spacing: FinFlowLayout.moduleSpacing) {
+            monthNavigator
+                .ffStaggeredAppear(0)
+
+            summaryCard
+                .ffCard(radius: FinFlowRadius.card, padding: 18)
+                .ffStaggeredAppear(1)
+
+            categorySection
+                .ffCard(radius: FinFlowRadius.card, padding: 18)
+                .ffStaggeredAppear(2)
+
+            trendSection
+                .ffStaggeredAppear(3)
+
+            comparisonSection
+                .ffStaggeredAppear(4)
+
+            annualSection
+                .ffStaggeredAppear(5)
+
+            insightDrawer
+                .id("statistics.insightSection")
+                .ffStaggeredAppear(6)
+
+            privacyFootnote
+                .ffStaggeredAppear(7)
+        }
     }
 
     // MARK: Month navigator
