@@ -157,8 +157,6 @@ struct ProfileView: View {
                 session.signOut()
             }
             Button("取消", role: .cancel) {}
-        } message: {
-            Text("退出后将移除此设备上的登录会话。")
         }
         .onAppear {
             biometric.refreshAvailability()
@@ -200,11 +198,23 @@ struct ProfileView: View {
                         .foregroundStyle(FinFlowColor.ink)
                         .lineLimit(1)
                     if let email = session.signedInEmail, !email.isEmpty {
-                        Text(email)
-                            .font(.system(size: 15, weight: .regular))
-                            .foregroundStyle(FinFlowColor.textSecondary)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
+                        HStack(spacing: 6) {
+                            Text(email)
+                                .font(.system(size: 15, weight: .regular))
+                                .foregroundStyle(FinFlowColor.textSecondary)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                            if session.emailVerified {
+                                Image(systemName: "checkmark.seal.fill")
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .foregroundStyle(FinFlowColor.brandInk)
+                                    .accessibilityLabel(L10n.string("已验证"))
+                            } else {
+                                Text("未验证")
+                                    .font(.system(size: 11, weight: .medium))
+                                    .foregroundStyle(FinFlowColor.textTertiary)
+                            }
+                        }
                     }
                 }
 

@@ -5,6 +5,7 @@ import SwiftUI
 struct FinFlowApp: App {
     private let container: ModelContainer
     @AppStorage(FinFlowLanguage.storageKey) private var languageRaw = FinFlowLanguage.defaultLanguage.rawValue
+    @AppStorage(FinFlowRegion.storageKey) private var regionCode = ""
 
     init() {
         let schema = Schema([
@@ -29,13 +30,16 @@ struct FinFlowApp: App {
         self.container = container
     }
 
+    private var resolvedLocale: Locale {
+        _ = languageRaw
+        _ = regionCode
+        return FinFlowLanguage.activeLocale
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environment(
-                    \.locale,
-                    (FinFlowLanguage(rawValue: languageRaw) ?? .system).resolvedLocale
-                )
+                .environment(\.locale, resolvedLocale)
                 .tint(FinFlowColor.brandInk)
         }
         .modelContainer(container)

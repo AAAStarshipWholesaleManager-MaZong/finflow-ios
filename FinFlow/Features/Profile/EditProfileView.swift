@@ -677,8 +677,6 @@ private struct TimezonePickerSheet: View {
                         }
                     }
                     .buttonStyle(.plain)
-                } footer: {
-                    Text("默认跟随系统时区。你也可以为个人资料手动选择一个时区。")
                 }
 
                 Section {

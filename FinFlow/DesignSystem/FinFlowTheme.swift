@@ -312,7 +312,19 @@ enum FinFlowLanguage: String, CaseIterable, Identifiable {
     }
 
     static var activeLocale: Locale {
-        stored.resolvedLocale
+        let base = stored.resolvedLocale
+        let region = FinFlowRegion.storedCode
+        guard !region.isEmpty else { return base }
+        return Locale(identifier: "\(stored.resolvedLanguageCode)_\(region)")
+    }
+}
+
+enum FinFlowRegion {
+    static let storageKey = "finflow.regionCode"
+
+    /// Empty means "follow the system"; otherwise an ISO 3166-1 region code.
+    static var storedCode: String {
+        (UserDefaults.standard.string(forKey: storageKey) ?? "").uppercased()
     }
 }
 

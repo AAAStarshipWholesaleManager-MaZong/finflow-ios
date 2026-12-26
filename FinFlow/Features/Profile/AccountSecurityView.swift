@@ -78,8 +78,6 @@ struct AccountSecurityView: View {
                     .accessibilityIdentifier("security.deleteAccount")
                 } header: {
                     Text("隐私与数据")
-                } footer: {
-                    Text("删除账户会移除账号资料并结束登录会话；本机账本记录仍保留在此设备。")
                 }
             }
             .scrollContentBackground(.hidden)

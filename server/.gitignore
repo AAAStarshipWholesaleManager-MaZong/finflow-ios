@@ -1,0 +1,13 @@
+# Runtime state, generated HMAC secret and the development email outbox.
+data/
+
+# There are no runtime dependencies, but keep local installs out of git.
+node_modules/
+
+# Never commit local environment files (the server reads process.env only).
+.env
+.env.*
+!.env.example
+
+# Atomic-write leftovers from interrupted processes.
+*.tmp

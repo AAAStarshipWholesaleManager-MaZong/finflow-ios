@@ -64,6 +64,12 @@ struct FinFlowLanguageMenu: View {
 struct LanguageSettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(FinFlowLanguage.storageKey) private var languageRaw = FinFlowLanguage.defaultLanguage.rawValue
+    @AppStorage(FinFlowRegion.storageKey) private var regionCode = ""
+
+    private var regionLabel: String {
+        guard !regionCode.isEmpty else { return "跟随系统" }
+        return FinFlowRegionCatalog.name(for: regionCode) ?? regionCode
+    }
 
     var body: some View {
         NavigationStack {
@@ -80,6 +86,24 @@ struct LanguageSettingsView: View {
                 } header: {
                     Text("语言")
                 }
+
+                Section {
+                    NavigationLink {
+                        RegionSettingsListView()
+                    } label: {
+                        HStack {
+                            Text("地区")
+                                .foregroundStyle(FinFlowColor.ink)
+                            Spacer()
+                            Text(LocalizedStringKey(regionLabel))
+                                .foregroundStyle(FinFlowColor.textSecondary)
+                                .lineLimit(1)
+                        }
+                    }
+                    .accessibilityIdentifier("region.row")
+                } header: {
+                    Text("地区")
+                }
             }
             .scrollContentBackground(.hidden)
             .background(FinFlowColor.groupedBackground.ignoresSafeArea())
@@ -90,10 +114,83 @@ struct LanguageSettingsView: View {
                     Button("完成") { dismiss() }
                 }
             }
-            .presentationDetents([.medium])
+            .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(24)
             .presentationBackground(FinFlowColor.groupedBackground)
         }
+    }
+}
+
+private struct RegionSettingsListView: View {
+    @AppStorage(FinFlowRegion.storageKey) private var regionCode = ""
+    @State private var query = ""
+
+    private var options: [FinFlowRegionOption] {
+        let all = FinFlowRegionCatalog.options(locale: FinFlowLanguage.activeLocale)
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return all }
+        return all.filter {
+            $0.name.localizedCaseInsensitiveContains(trimmed)
+                || $0.code.localizedCaseInsensitiveContains(trimmed)
+        }
+    }
+
+    private var systemRegionName: String {
+        let code = Locale.current.region?.identifier.uppercased() ?? ""
+        return FinFlowRegionCatalog.name(for: code) ?? code
+    }
+
+    var body: some View {
+        List {
+            Section {
+                Button {
+                    regionCode = ""
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("跟随系统")
+                                .foregroundStyle(FinFlowColor.ink)
+                            if !systemRegionName.isEmpty {
+                                Text(systemRegionName)
+                                    .font(FinFlowFont.caption)
+                                    .foregroundStyle(FinFlowColor.textSecondary)
+                            }
+                        }
+                        Spacer()
+                        if regionCode.isEmpty {
+                            Image(systemName: "checkmark")
+                                .foregroundStyle(FinFlowColor.brandInk)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+
+            Section {
+                ForEach(options) { option in
+                    Button {
+                        regionCode = option.code
+                    } label: {
+                        HStack {
+                            Text(option.name)
+                                .foregroundStyle(FinFlowColor.ink)
+                            Spacer()
+                            if regionCode == option.code {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(FinFlowColor.brandInk)
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(FinFlowColor.groupedBackground.ignoresSafeArea())
+        .navigationTitle("地区")
+        .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $query, prompt: Text("搜索"))
     }
 }

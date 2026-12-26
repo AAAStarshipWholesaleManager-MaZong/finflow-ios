@@ -267,6 +267,7 @@ struct FinFlowAuthClient {
         request.timeoutInterval = 20
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("FinFlow-iOS", forHTTPHeaderField: "X-FinFlow-Client")
+        request.setValue("FinFlow-iOS/1.0 (CFNetwork)", forHTTPHeaderField: "User-Agent")
         if let token, !token.isEmpty {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
