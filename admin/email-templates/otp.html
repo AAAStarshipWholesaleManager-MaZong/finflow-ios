@@ -1,5 +1,121 @@
-<h2>FinFlow 验证码</h2>
-<p>您的验证码是：<strong>{{ .Token }}</strong></p>
-<p>Your verification code is: <strong>{{ .Token }}</strong></p>
-<p>验证码 10 分钟内有效，请勿转发给他人。<br>This code expires in 10 minutes. Do not forward it.</p>
-<p>如果这不是您本人的操作，请忽略此邮件。<br>If this wasn't you, you can safely ignore this email.</p>
+<!DOCTYPE html>
+<html lang="zh-Hans" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="supported-color-schemes" content="dark">
+  <title>FinFlow 验证码</title>
+  <style>
+    @media (max-width: 600px) {
+      .email-pad { padding: 20px 10px !important; }
+      .card-pad { padding: 28px 22px !important; }
+      .code-cell { font-size: 34px !important; letter-spacing: 8px !important; padding: 16px 14px 16px 22px !important; }
+      .headline { font-size: 26px !important; line-height: 34px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background-color:#05070B;color:#F5F7FA;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+  <div style="display:none;font-size:1px;color:#05070B;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
+    FinFlow 验证码，10 分钟内有效。
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;background-color:#05070B;" bgcolor="#05070B">
+    <tr>
+      <td align="center" class="email-pad" style="padding:34px 12px 28px;">
+        <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;border-collapse:collapse;">
+
+          <!-- Brand row -->
+          <tr>
+            <td style="padding:0 6px 20px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+                <tr>
+                  <td width="84" valign="middle" style="width:84px;">
+                    <img src="https://raw.githubusercontent.com/AAAStarshipWholesaleManager-MaZong/finflow-ios/main/admin/public/assets/email/finflow-email-icon-192.png"
+                         width="72" height="72" alt="FinFlow"
+                         style="display:block;width:72px;height:72px;border:0;border-radius:18px;background-color:#000000;">
+                  </td>
+                  <td valign="middle" style="padding-left:14px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,'Helvetica Neue',Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+                    <div style="font-size:23px;line-height:27px;font-weight:700;color:#F7F9FC;letter-spacing:-0.3px;">FinFlow</div>
+                    <div style="padding-top:5px;font-size:11px;line-height:15px;font-weight:600;color:#7E93AB;letter-spacing:1.7px;text-transform:uppercase;">邮箱安全验证</div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Main card -->
+          <tr>
+            <td class="card-pad" style="padding:34px 32px 30px;background-color:#0B111A;border:1px solid #1F2D40;border-radius:24px;" bgcolor="#0B111A">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+                <tr>
+                  <td style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,'Helvetica Neue',Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;font-size:12px;line-height:17px;font-weight:600;letter-spacing:1.5px;color:#8FC2FF;">
+                    FINFLOW VERIFICATION
+                  </td>
+                </tr>
+                <tr>
+                  <td class="headline" style="padding-top:14px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,'Helvetica Neue',Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;font-size:30px;line-height:38px;font-weight:700;color:#F7F9FC;letter-spacing:-0.4px;">
+                    验证你的邮箱
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding-top:10px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,'Helvetica Neue',Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;font-size:15px;line-height:24px;color:#A9B6C6;">
+                    输入下面的 6 位验证码，继续进入你的个人财务空间。
+                  </td>
+                </tr>
+
+                <tr>
+                  <td align="center" style="padding:28px 0 8px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;background-color:#05070B;border:1px solid #2A405E;border-radius:18px;" bgcolor="#05070B">
+                      <tr>
+                        <td class="code-cell" align="center" style="padding:16px 26px 16px 34px;font-family:'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:40px;line-height:48px;font-weight:700;letter-spacing:12px;color:#FFFFFF;white-space:nowrap;">
+                          {{ .Token }}
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center" style="padding-top:2px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,'Helvetica Neue',Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;font-size:12px;line-height:19px;color:#7F90A5;">
+                    10 分钟内有效 · Valid for 10 minutes
+                  </td>
+                </tr>
+
+                <tr>
+                  <td style="padding-top:26px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+                      <tr>
+                        <td style="border-top:1px solid #1B2839;padding-top:20px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,'Helvetica Neue',Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;font-size:14px;line-height:23px;color:#9EAEBF;">
+                          为保护你的账户，请勿将验证码转发给任何人。FinFlow 不会向你索取此验证码。
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding-top:7px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,'Helvetica Neue',Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;font-size:13px;line-height:21px;color:#75869A;">
+                          For your security, never share this code. FinFlow will never ask you for it.
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td align="center" style="padding:20px 14px 0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,'Helvetica Neue',Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;font-size:12px;line-height:20px;color:#718196;">
+              如果这不是你本人的操作，可以忽略此邮件，验证码不会用于其他操作。<br>
+              <span style="color:#526173;">If you didn't request this, you can safely ignore this email.</span>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:22px 14px 0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,'Helvetica Neue',Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;font-size:11px;line-height:18px;color:#465363;">
+              FinFlow · 个人财务空间
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
