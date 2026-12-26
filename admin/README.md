@@ -162,6 +162,7 @@ admin/
 │  ├─ config.js       .env 与配置
 │  └─ data/issuers.json
 ├─ public/            无依赖 SPA、CSS、本地图标/卡面/银行/卡组织资产
+├─ email-templates/   待自定义 SMTP 解锁后使用的 OTP 邮件模板
 ├─ test/admin.test.js
 └─ scripts/extract_issuers.mjs
 ```
