@@ -106,8 +106,8 @@ struct WidgetSnapshotSyncView: View {
 /// The iOS app writes this under Supabase Auth `user_metadata.finflow_ledger`.
 /// The local admin console reads it with the server-only secret key and never
 /// sees the ledger database itself.
-struct FinFlowLedgerSnapshot: Encodable {
-    struct Summary: Encodable {
+struct FinFlowLedgerSnapshot: Codable, Equatable {
+    struct Summary: Codable, Equatable {
         let totalBalance: String
         let assets: String
         let liabilities: String
@@ -115,7 +115,7 @@ struct FinFlowLedgerSnapshot: Encodable {
         let currency: String
     }
 
-    struct LedgerAccount: Encodable {
+    struct LedgerAccount: Codable, Equatable {
         let id: String
         let name: String
         let type: String

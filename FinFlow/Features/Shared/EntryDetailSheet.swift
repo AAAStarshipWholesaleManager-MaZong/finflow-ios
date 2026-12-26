@@ -4,6 +4,10 @@ import UIKit
 
 struct EntryDetailSheet: View {
     let entry: LedgerEntry
+    /// A sheet needs its own close control. When pushed by Transactions, the
+    /// system navigation bar owns the back button and title instead, so no
+    /// custom header competes with it.
+    var showsSheetHeader: Bool = true
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -13,14 +17,47 @@ struct EntryDetailSheet: View {
     @State private var isDeleting = false
 
     var body: some View {
+        Group {
+            if showsSheetHeader {
+                detailContent
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
+                    .presentationCornerRadius(24)
+                    .presentationBackground(FinFlowColor.background)
+            } else {
+                detailContent
+                    .navigationTitle("账单详情")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar(.visible, for: .navigationBar)
+            }
+        }
+        .background(FinFlowColor.background.ignoresSafeArea())
+        .sheet(isPresented: $showEditor) {
+            AddTransactionSheet(initialKind: entry.kind, editingEntry: entry)
+        }
+        .confirmationDialog(
+            "删除这笔记录？",
+            isPresented: $showDeleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("删除", role: .destructive) {
+                deleteEntry()
+            }
+            Button("取消", role: .cancel) {}
+        }
+    }
+
+    private var detailContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                FinFlowSheetHeader(
-                    title: "账单详情",
-                    subtitle: nil,
-                    closeAccessibilityLabel: "关闭账单详情",
-                    onClose: { dismiss() }
-                )
+                if showsSheetHeader {
+                    FinFlowSheetHeader(
+                        title: "账单详情",
+                        subtitle: nil,
+                        closeAccessibilityLabel: "关闭账单详情",
+                        onClose: { dismiss() }
+                    )
+                }
 
                 hero
 
@@ -68,26 +105,8 @@ struct EntryDetailSheet: View {
 
             }
             .padding(.horizontal, FinFlowLayout.pageHorizontal)
-            .padding(.top, FinFlowSpacing.lg)
+            .padding(.top, showsSheetHeader ? FinFlowSpacing.lg : FinFlowSpacing.md)
             .padding(.bottom, FinFlowSpacing.xl)
-        }
-        .background(FinFlowColor.background.ignoresSafeArea())
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(24)
-        .presentationBackground(FinFlowColor.background)
-        .sheet(isPresented: $showEditor) {
-            AddTransactionSheet(initialKind: entry.kind, editingEntry: entry)
-        }
-        .confirmationDialog(
-            "删除这笔记录？",
-            isPresented: $showDeleteConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button("删除", role: .destructive) {
-                deleteEntry()
-            }
-            Button("取消", role: .cancel) {}
         }
     }
 

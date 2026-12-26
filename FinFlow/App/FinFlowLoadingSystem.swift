@@ -68,21 +68,62 @@ struct FinFlowBreathingMark: View {
 // MARK: - Launch and session restoration
 
 struct LaunchLoadingView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var revealed = false
+
     var body: some View {
         ZStack {
             Color(hex: 0x090C10)
                 .ignoresSafeArea()
 
-            VStack(spacing: 18) {
-                FinFlowBreathingMark(size: 88)
+            RadialGradient(
+                colors: [
+                    Color(hex: 0x2F6FFF).opacity(0.26),
+                    Color(hex: 0x36C6FF).opacity(0.07),
+                    .clear
+                ],
+                center: UnitPoint(x: 0.5, y: 0.43),
+                startRadius: 0,
+                endRadius: 340
+            )
+            .ignoresSafeArea()
+            .opacity(revealed ? 1 : 0)
+
+            VStack(spacing: 0) {
+                FinFlowBreathingMark(size: 124)
+                    .scaleEffect(revealed ? 1 : 0.66)
+                    .padding(.bottom, 14)
+
                 Text("FinFlow")
-                    .font(.system(size: 28, weight: .semibold))
+                    .font(.system(size: 34, weight: .semibold))
+                    .tracking(-0.6)
                     .foregroundStyle(.white)
+                    .opacity(revealed ? 1 : 0)
+                    .offset(y: revealed ? 0 : 10)
+
+                Capsule()
+                    .fill(Color(hex: 0x8FC2FF).opacity(0.55))
+                    .frame(width: revealed ? 24 : 0, height: 2)
+                    .opacity(revealed ? 1 : 0)
+                    .padding(.top, 18)
             }
+            // Keep the mark centred where the static launch image sat while
+            // the wordmark and rule open up underneath it.
+            .offset(y: 34)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(L10n.string("FinFlow 正在启动"))
         .preferredColorScheme(.dark)
+        .onAppear {
+            guard !revealed else { return }
+            if reduceMotion {
+                revealed = true
+            } else {
+                withAnimation(.spring(response: 0.68, dampingFraction: 0.82, blendDuration: 0.08)) {
+                    revealed = true
+                }
+            }
+        }
     }
 }
 

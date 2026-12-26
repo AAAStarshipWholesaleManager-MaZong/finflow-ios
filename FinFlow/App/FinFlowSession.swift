@@ -29,6 +29,10 @@ final class FinFlowSession {
 
     private(set) var isSignedIn: Bool = false
     private(set) var authenticationState: FinFlowAuthenticationState = .signedOut
+    /// Last ledger summary returned by the account service for the active
+    /// email account. RootView uses it only when the account has no local store
+    /// yet, then the per-account SwiftData store becomes authoritative.
+    private(set) var remoteLedgerSnapshot: FinFlowLedgerSnapshot?
     private(set) var localAccount: FinFlowLocalAccountRecord?
     /// Guest browsing is a foreground-only choice; every cold launch starts at
     /// the authentication gate unless a trusted session exists.
@@ -313,6 +317,7 @@ final class FinFlowSession {
             persistSession()
             markSignedIn()
             lastServerTouch = now
+            remoteLedgerSnapshot = account.ledger
             return .signedIn(isNewUser: response.isNewUser ?? (mode == .signup))
         case .changeEmail:
             guard let account = response.account else {
@@ -478,6 +483,7 @@ final class FinFlowSession {
         persisted = PersistedSession(account: session, token: nil)
         persistSession()
         markSignedIn()
+        remoteLedgerSnapshot = nil
     }
 
     /// Returns a usable access token. Supabase sessions rotate the refresh
@@ -535,6 +541,7 @@ final class FinFlowSession {
         }
         persisted = current
         persistSession()
+        remoteLedgerSnapshot = response.account.ledger
     }
 
     private func markSignedIn() {
@@ -547,6 +554,7 @@ final class FinFlowSession {
         persisted = nil
         isSignedIn = false
         authenticationState = .signedOut
+        remoteLedgerSnapshot = nil
         currentSessionID = nil
         lastServerTouch = .distantPast
         FinFlowKeychain.remove(Self.sessionKey)

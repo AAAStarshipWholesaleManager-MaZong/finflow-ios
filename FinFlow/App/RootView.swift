@@ -50,23 +50,27 @@ struct RootView: View {
         ZStack {
             switch phase {
             case .restoring:
-                if session.accountSession != nil {
-                    SessionRestorationView()
-                } else {
-                    LaunchLoadingView()
-                }
+                LaunchLoadingView()
+                    .transition(.opacity)
             case .login:
                 loginGate
+                    .transition(.opacity)
             case .locked:
                 lockGate
-            case .guest, .unlocked:
+                    .transition(.opacity)
+            case .guest:
                 unlockedShell
                     .id(languageRaw)
+                    .transition(.opacity)
+            case .unlocked:
+                accountScopedShell
+                    .id(languageRaw)
+                    .transition(.opacity)
             }
         }
         .background(FinFlowColor.background.ignoresSafeArea())
         .modifier(FinFlowWindowAppearanceBridge())
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: phase)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.32), value: phase)
         .overlay {
             if scenePhase != .active,
                session.isSignedIn,
@@ -154,6 +158,26 @@ struct RootView: View {
 
     // MARK: Boot
 
+    /// Email sessions use their own store. Local/legacy sessions keep the
+    /// original main store. Guest mode is handled inside `tabContent`.
+    @ViewBuilder
+    private var accountScopedShell: some View {
+        if let account = session.accountSession, account.kind == .email {
+            unlockedShell
+                .modelContainer(FinFlowAccountStore.container(for: account.accountID))
+        } else {
+            unlockedShell
+        }
+    }
+
+    private func prepareAccountStoreIfNeeded() {
+        guard let account = session.accountSession, account.kind == .email else { return }
+        FinFlowAccountStore.prepare(
+            account: account,
+            remoteLedger: session.remoteLedgerSnapshot
+        )
+    }
+
     private func bootstrap() async {
         guard !didBootstrap else { return }
         didBootstrap = true
@@ -165,8 +189,14 @@ struct RootView: View {
         }
         #endif
 
-        let result = await session.restore()
+        // The system launch screen is necessarily static. Hold our animated
+        // launch composition for a beat so the halo and wordmark entrance are
+        // actually seen before the first screen resolves.
+        let restoreTask = Task { await session.restore() }
+        try? await Task.sleep(nanoseconds: 900_000_000)
+        let result = await restoreTask.value
         if result.restored {
+            prepareAccountStoreIfNeeded()
             phase = biometric.isEnabled ? .locked : .unlocked
         } else {
             clearWidgetSnapshot()
@@ -177,6 +207,7 @@ struct RootView: View {
     private func handleAuthenticated(isNewAccount: Bool, nickname: String?) {
         _ = isNewAccount
         _ = nickname
+        prepareAccountStoreIfNeeded()
         if showAuthSheet {
             showAuthSheet = false
         }

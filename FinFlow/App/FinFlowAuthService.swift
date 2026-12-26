@@ -14,6 +14,10 @@ struct FinFlowAuthAccount: Codable, Equatable {
     var city: String?
     var timezone: String?
     var lastAuthenticatedActivityAt: String?
+    /// The compact ledger summary stored in Supabase Auth metadata. It is used
+    /// once to seed a new per-account local store; it is never read from another
+    /// account's session.
+    var ledger: FinFlowLedgerSnapshot?
 }
 
 struct FinFlowAuthRequestCodeResponse: Codable {
@@ -255,6 +259,11 @@ private struct FinFlowSupabaseUser: Decodable {
             ?? fallbackName
         let birthday = metadata["birthday"]?.stringValue
         let timezone = metadata["timezone"]?.stringValue
+        let ledger: FinFlowLedgerSnapshot? = {
+            guard let value = metadata["finflow_ledger"],
+                  let data = try? JSONEncoder().encode(value) else { return nil }
+            return try? JSONDecoder().decode(FinFlowLedgerSnapshot.self, from: data)
+        }()
         return FinFlowAuthAccount(
             id: id,
             email: email ?? "",
@@ -266,7 +275,8 @@ private struct FinFlowSupabaseUser: Decodable {
             country: metadata["country"]?.stringValue,
             city: metadata["city"]?.stringValue,
             timezone: (timezone?.isEmpty == true) ? nil : timezone,
-            lastAuthenticatedActivityAt: nil
+            lastAuthenticatedActivityAt: nil,
+            ledger: ledger
         )
     }
 }

@@ -87,7 +87,10 @@ struct TransactionsView: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: LedgerRoute.self) { route in
                 if let entry = entry(for: route.id) {
-                    zoomDestination(EntryDetailSheet(entry: entry), id: route.id)
+                    zoomDestination(
+                        EntryDetailSheet(entry: entry, showsSheetHeader: false),
+                        id: route.id
+                    )
                 } else {
                     ContentUnavailableView("账单不存在", systemImage: "tray")
                 }
