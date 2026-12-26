@@ -280,7 +280,10 @@ final class FinFlowUITests: XCTestCase {
 
         app.buttons["auth.goRegister"].tap()
         XCTAssertTrue(app.staticTexts["auth.registerTitle"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.textFields["auth.nickname"].exists)
+        XCTAssertFalse(
+            app.textFields["auth.nickname"].exists,
+            "Nickname is collected only after the email code is verified"
+        )
         XCTAssertTrue(app.buttons["auth.terms"].exists)
         XCTAssertTrue(app.buttons["auth.privacy"].exists)
         XCTAssertFalse(app.buttons["auth.register"].isEnabled, "Registration requires both agreements")
@@ -290,20 +293,24 @@ final class FinFlowUITests: XCTestCase {
         app.buttons["auth.guest"].tap()
         let tabBar = app.tabBars.firstMatch
         XCTAssertTrue(tabBar.waitForExistence(timeout: 8), "Guest mode keeps the normal navigation")
-        XCTAssertTrue(app.staticTexts["登录后查看你的财务空间"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.descendants(matching: .any)["home.balanceCard"].exists, "Guest Home must not expose balances")
-        XCTAssertFalse(app.buttons["记支出"].exists, "Guest Home must not expose entry shortcuts")
+        XCTAssertTrue(
+            app.descendants(matching: .any)["home.spendingOverview"].waitForExistence(timeout: 8),
+            "Guest Home shows the real layout with an empty spending card"
+        )
+        XCTAssertFalse(app.descendants(matching: .any)["home.balanceCard"].exists, "Guest Home must not expose personal assets")
+        XCTAssertTrue(app.buttons["记支出"].exists, "Guest Home keeps its base action boxes")
 
         tabBar.buttons["tab.transactions"].tap()
-        XCTAssertTrue(app.staticTexts["登录后查看你的账单"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.textFields["transactions.search"].exists)
+        XCTAssertTrue(app.textFields["transactions.search"].waitForExistence(timeout: 5), "Guest sees the Transactions layout")
+        XCTAssertTrue(app.staticTexts["这个月还没有账单"].waitForExistence(timeout: 5))
 
         tabBar.buttons["tab.statistics"].tap()
-        XCTAssertTrue(app.staticTexts["登录后查看你的财务统计"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["statistics.monthTitle"].waitForExistence(timeout: 5), "Guest sees the Statistics layout")
 
         tabBar.buttons["tab.profile"].tap()
         XCTAssertTrue(app.buttons["guestProfile.login"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["guestProfile.register"].exists)
+        XCTAssertTrue(app.buttons["guestProfile.accounts"].exists, "Guest Profile keeps its financial sections")
         XCTAssertFalse(app.buttons["profile.accounts"].exists)
     }
 }

@@ -19,6 +19,7 @@ struct FinFlowOTPVerificationView: View {
     let onChangeEmail: (() -> Void)?
 
     @Environment(FinFlowSession.self) private var session
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var code = ""
     @State private var errorKey: String?
     @State private var isVerifying = false
@@ -54,7 +55,7 @@ struct FinFlowOTPVerificationView: View {
             VStack(spacing: 22) {
                 VStack(spacing: 8) {
                     Text("输入验证码")
-                        .font(.system(size: 26, weight: .semibold))
+                        .font(.system(size: 28, weight: .semibold))
                         .foregroundStyle(primaryText)
                         .accessibilityAddTraits(.isHeader)
                     Text(L10n.format("验证码已发送至 %@", email))
@@ -139,25 +140,33 @@ struct FinFlowOTPVerificationView: View {
                 ForEach(0..<6, id: \.self) { index in
                     let digit = digit(at: index)
                     Text(digit)
-                        .font(.system(size: 24, weight: .semibold, design: .rounded))
+                        .font(.system(size: 26, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                         .foregroundStyle(primaryText)
+                        .contentTransition(.numericText())
                         .frame(maxWidth: .infinity)
-                        .frame(height: 58)
+                        .frame(height: 60)
                         .background(
                             boxFill,
-                            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
                         )
                         .overlay {
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
                                 .strokeBorder(
                                     borderColor(for: index),
-                                    lineWidth: focused && index == min(code.count, 5) ? 1.6 : 0.8
+                                    lineWidth: focused && index == min(code.count, 5) ? 1.4 : 0.8
                                 )
                         }
+                        .shadow(
+                            color: focused && index == min(code.count, 5)
+                                ? accent.opacity(0.22)
+                                : .clear,
+                            radius: 12
+                        )
                 }
             }
             .accessibilityHidden(true)
+            .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: code)
 
             TextField("", text: $code)
                 .keyboardType(.numberPad)
@@ -276,25 +285,25 @@ struct FinFlowOTPVerificationView: View {
     }
 
     private var secondaryText: Color {
-        tone == .dark ? Color.white.opacity(0.62) : FinFlowColor.textSecondary
+        tone == .dark ? Color.white.opacity(0.64) : FinFlowColor.textSecondary
     }
 
     private var accent: Color {
-        tone == .dark ? Color(hex: 0x8AB4FF) : FinFlowColor.brandInk
+        tone == .dark ? Color(hex: 0x8FC2FF) : FinFlowColor.brandInk
     }
 
     private var boxFill: Color {
-        tone == .dark ? Color.white.opacity(0.07) : FinFlowColor.surfaceMuted
+        tone == .dark ? Color.white.opacity(0.06) : FinFlowColor.surfaceMuted
     }
 
     private func borderColor(for index: Int) -> Color {
         let isCurrent = focused && index == min(code.count, 5)
         if isCurrent {
-            return accent
+            return accent.opacity(0.9)
         }
         if index < code.count {
-            return tone == .dark ? Color.white.opacity(0.34) : FinFlowColor.brandInk.opacity(0.45)
+            return tone == .dark ? Color.white.opacity(0.30) : FinFlowColor.brandInk.opacity(0.45)
         }
-        return tone == .dark ? Color.white.opacity(0.15) : FinFlowColor.hairline
+        return tone == .dark ? Color.white.opacity(0.13) : FinFlowColor.hairline
     }
 }

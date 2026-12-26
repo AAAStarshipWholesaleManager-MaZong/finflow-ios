@@ -207,6 +207,7 @@ struct RootView: View {
                 FinFlowHaptics.selection()
                 session.continueAsGuest()
                 clearWidgetSnapshot()
+                FinFlowGuestStore.reset()
                 withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
                     phase = .guest
                 }
@@ -353,50 +354,38 @@ struct RootView: View {
 
     @ViewBuilder
     private var tabContent: some View {
+        if phase == .guest {
+            selectedTabContent
+                .modelContainer(FinFlowGuestStore.container)
+        } else {
+            selectedTabContent
+        }
+    }
+
+    /// Every tab renders its real layout. In guest mode the queries behind it are
+    /// attached to an empty in-memory store, so the same boxes simply have no
+    /// records. Signing in restores the persistent store and the account's data.
+    @ViewBuilder
+    private var selectedTabContent: some View {
         switch selectedTab {
         case .home:
-            if phase == .guest {
-                GuestHomeView(
-                    onLogin: { openAuth(.login) },
-                    onCreateAccount: { openAuth(.register) }
-                )
-            } else {
-                HomeView(
-                    onAdd: { kind in
-                        addRequest = AddRequest(kind: kind)
-                    },
-                    onOpenProfile: {
-                        select(.profile)
-                    },
-                    onShowAllTransactions: {
-                        select(.transactions)
-                    }
-                )
-            }
+            HomeView(
+                onAdd: { _ in
+                    openAuth(.login)
+                },
+                onOpenProfile: {
+                    select(.profile)
+                },
+                onShowAllTransactions: {
+                    select(.transactions)
+                }
+            )
 
         case .transactions:
-            if phase == .guest {
-                GuestEmptyView(
-                    title: "账单",
-                    message: "登录后查看你的账单",
-                    symbol: "list.bullet.rectangle",
-                    onLogin: { openAuth(.login) }
-                )
-            } else {
-                TransactionsView()
-            }
+            TransactionsView()
 
         case .statistics:
-            if phase == .guest {
-                GuestEmptyView(
-                    title: "统计",
-                    message: "登录后查看你的财务统计",
-                    symbol: "chart.pie",
-                    onLogin: { openAuth(.login) }
-                )
-            } else {
-                StatisticsView()
-            }
+            StatisticsView()
 
         case .profile:
             if phase == .guest {

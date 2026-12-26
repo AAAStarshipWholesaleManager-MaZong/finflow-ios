@@ -2,29 +2,66 @@ import SwiftUI
 
 // MARK: - Shared motion
 
-/// The restrained FinFlow "breathing light": one brand mark, a 3-second
-/// ease-in-out cycle, a small scale and opacity change. Reduce Motion keeps it
-/// completely still. Every loading view uses this single animated element.
+/// The FinFlow "breathing light": a trimmed metallic mark in front of a cold
+/// blue halo that swells and settles on a slow 2.6-second ease-in-out cycle.
+/// The mark stays crisp while the light around it breathes, so the effect is
+/// visible even at loading sizes. Reduce Motion keeps the halo completely
+/// still. Every loading view and the authentication hero share this element.
 struct FinFlowBreathingMark: View {
     var size: CGFloat = 72
+    /// 0...1 multiplier for the halo's resting opacity. Authentication uses the
+    /// default; compact loading surfaces can quiet it down.
+    var glow: Double = 1
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var breathing = false
 
     var body: some View {
-        Image("LaunchMark")
-            .resizable()
-            .scaledToFit()
-            .frame(width: size, height: size)
-            .scaleEffect(breathing && !reduceMotion ? 1.018 : 1)
-            .opacity(breathing && !reduceMotion ? 0.82 : 1)
-            .onAppear {
-                guard !reduceMotion else { return }
-                withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
-                    breathing = true
-                }
+        ZStack {
+            halo
+                .frame(width: size * 1.62, height: size * 1.62)
+                .scaleEffect(breathing && !reduceMotion ? 1.07 : 0.90)
+                .opacity(breathing && !reduceMotion ? 1 : 0.52)
+                .blendMode(.plusLighter)
+                .accessibilityHidden(true)
+
+            Image("FinFlowMark")
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: size, height: size)
+                .scaleEffect(breathing && !reduceMotion ? 1.032 : 1)
+                .shadow(
+                    color: Color(hex: 0x65C7FF).opacity(breathing && !reduceMotion ? 0.32 : 0.16),
+                    radius: size * 0.14
+                )
+                .accessibilityHidden(true)
+        }
+        .frame(width: size, height: size)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) {
+                breathing = true
             }
-            .accessibilityHidden(true)
+        }
+    }
+
+    private var halo: some View {
+        Circle()
+            .fill(
+                RadialGradient(
+                    colors: [
+                        Color(hex: 0x3E8CFF).opacity(0.56 * glow),
+                        Color(hex: 0x3FC6FF).opacity(0.22 * glow),
+                        Color(hex: 0x2356D8).opacity(0.08 * glow),
+                        .clear
+                    ],
+                    center: .center,
+                    startRadius: size * 0.08,
+                    endRadius: size * 0.78
+                )
+            )
+            .blur(radius: size * 0.13)
     }
 }
 
