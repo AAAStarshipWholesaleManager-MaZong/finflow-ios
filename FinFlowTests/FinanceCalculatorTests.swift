@@ -776,3 +776,89 @@ final class FinanceCalculatorTests: XCTestCase {
         XCTAssertEqual(snapshot.savingsRate, 465.0 / 500.0, accuracy: 0.000_001)
     }
 }
+
+@MainActor
+final class FinFlowLedgerSnapshotTests: XCTestCase {
+    func testSnapshotCapturesCardMetadataAndStaysStableAcrossTimestamps() {
+        let fixed = Date(timeIntervalSince1970: 1_800_000_000)
+        let account = Account(
+            name: "招商银行信用卡",
+            type: .creditCard,
+            initialBalance: Decimal(-1_000),
+            icon: "creditcard",
+            colorHex: "0B0D12",
+            lastFourDigits: "1234",
+            currencyCode: "CNY",
+            creditLimit: Decimal(50_000),
+            isDefaultAccount: true,
+            sortOrder: 2,
+            cardIssuerID: "cmb",
+            cardNetworkRaw: "visa",
+            cardThemeID: "obsidian-premium"
+        )
+        let transaction = Transaction(
+            amount: Decimal(250),
+            kind: .expense,
+            date: fixed,
+            note: "购物",
+            account: account
+        )
+
+        let snapshot = FinFlowLedgerSnapshot.make(
+            accounts: [account],
+            transactions: [transaction],
+            transfers: [],
+            profile: nil,
+            now: fixed
+        )
+
+        XCTAssertEqual(snapshot.version, 1)
+        XCTAssertEqual(snapshot.accounts.count, 1)
+        let card = snapshot.accounts[0]
+        XCTAssertEqual(card.id, account.id.uuidString)
+        XCTAssertEqual(card.type, "creditCard")
+        XCTAssertEqual(card.balance, "-1250")
+        XCTAssertEqual(card.initialBalance, "-1000")
+        XCTAssertEqual(card.currency, "CNY")
+        XCTAssertEqual(card.lastFour, "1234")
+        XCTAssertEqual(card.issuerId, "cmb")
+        XCTAssertEqual(card.issuerName, "招商银行")
+        XCTAssertEqual(card.network, "visa")
+        XCTAssertEqual(card.themeId, "obsidian-premium")
+        XCTAssertEqual(card.creditLimit, "50000")
+        XCTAssertEqual(card.transactionCount, 1)
+        XCTAssertTrue(card.isDefault)
+        XCTAssertEqual(card.sortOrder, 2)
+        XCTAssertEqual(snapshot.summary.totalBalance, "-1250")
+        XCTAssertEqual(snapshot.summary.assets, "0")
+        XCTAssertEqual(snapshot.summary.liabilities, "1250")
+
+        let later = FinFlowLedgerSnapshot.make(
+            accounts: [account],
+            transactions: [transaction],
+            transfers: [],
+            profile: nil,
+            now: fixed.addingTimeInterval(3_600)
+        )
+        XCTAssertNotEqual(snapshot.syncedAt, later.syncedAt)
+        XCTAssertEqual(snapshot.fingerprint, later.fingerprint)
+
+        let metadata = snapshot.metadataObject
+        XCTAssertNotNil(metadata)
+        let ledgerAccounts = metadata?["accounts"] as? [[String: Any]]
+        XCTAssertEqual(ledgerAccounts?.count, 1)
+        XCTAssertEqual(ledgerAccounts?.first?["issuerId"] as? String, "cmb")
+        XCTAssertEqual(ledgerAccounts?.first?["lastFour"] as? String, "1234")
+
+        account.name = "招商银行白金卡"
+        let renamed = FinFlowLedgerSnapshot.make(
+            accounts: [account],
+            transactions: [transaction],
+            transfers: [],
+            profile: nil,
+            now: fixed
+        )
+        XCTAssertNotEqual(snapshot.fingerprint, renamed.fingerprint)
+        XCTAssertEqual(renamed.accounts.first?.name, "招商银行白金卡")
+    }
+}

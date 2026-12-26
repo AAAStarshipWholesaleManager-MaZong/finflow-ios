@@ -586,3 +586,36 @@ final class FinFlowSession {
         return digest.base64EncodedString()
     }
 }
+
+// MARK: - Cloud ledger summary
+
+extension FinFlowSession {
+    private static let ledgerFingerprintPrefix = "finflow.ledgerSync.fingerprint."
+
+    /// Uploads a compact summary of the local ledger (accounts, balances and
+    /// card presentation metadata) to Supabase Auth `user_metadata`. The local
+    /// administrator reads that summary through the server-only admin API.
+    ///
+    /// GoTrue merges the `data` object into existing metadata, so this never
+    /// clobbers the profile fields written by `updateRemoteProfile`. The upload
+    /// is skipped while the ledger fingerprint is unchanged; a failed upload
+    /// leaves the fingerprint unset so the next app launch retries.
+    func syncLedgerMetadata(_ snapshot: FinFlowLedgerSnapshot) async throws {
+        guard usesSupabaseAuth, isEmailAccount else { return }
+        let fingerprint = snapshot.fingerprint
+        guard !fingerprint.isEmpty else { return }
+        let email = (signedInEmail ?? accountSession?.email ?? "unknown").lowercased()
+        let key = Self.ledgerFingerprintPrefix + email
+        if defaults.string(forKey: key) == fingerprint { return }
+        guard let ledgerObject = snapshot.metadataObject else { return }
+
+        try Task.checkCancellation()
+        let token = try await freshAccessToken()
+        try Task.checkCancellation()
+        _ = try await authClient.updateProfile(
+            token: token,
+            fields: ["finflow_ledger": ledgerObject]
+        )
+        defaults.set(fingerprint, forKey: key)
+    }
+}

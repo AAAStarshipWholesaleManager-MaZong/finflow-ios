@@ -103,6 +103,10 @@ enum FinFlowISO8601 {
         guard let value else { return nil }
         return withFractional.date(from: value) ?? plain.date(from: value)
     }
+
+    static func string(from date: Date) -> String {
+        withFractional.string(from: date)
+    }
 }
 
 enum FinFlowBirthday {

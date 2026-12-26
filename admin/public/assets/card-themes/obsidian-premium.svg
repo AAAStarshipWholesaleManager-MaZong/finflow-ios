@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="856" height="540" viewBox="0 0 856 540">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#292D31" /><stop offset=".48" stop-color="#111417" /><stop offset="1" stop-color="#050708" /></linearGradient>
+ <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFFFF" stop-opacity=".22" /><stop offset=".45" stop-color="#AAB4B7" stop-opacity=".025" /><stop offset="1" stop-color="#A7BDD6" stop-opacity=".15" /></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#DDE2E2" stop-opacity=".48" /><stop offset=".55" stop-color="#FFFFFF" stop-opacity=".04" /><stop offset="1" stop-color="#7293B9" stop-opacity=".45" /></linearGradient>
+ <pattern id="grain" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 1H8 M0 5H8" stroke="#FFF" stroke-opacity=".035" stroke-width="1" /></pattern>
+ <clipPath id="clip"><rect width="856" height="540" /></clipPath>
+</defs>
+<g clip-path="url(#clip)"><rect width="856" height="540" fill="url(#bg)" /><path d="M-40 425C170 210 318 230 490 330S770 435 910 180V580H-40Z" fill="url(#sheen)" /><path d="M420 -90C520 65 670 105 915 70M300 580C480 390 660 375 900 440" fill="none" stroke="url(#edge)" stroke-width="2" /><path d="M-50 90L360 0 570 0 100 540H-50Z" fill="#FFF" opacity=".025" /><rect width="856" height="540" fill="url(#grain)" /><rect x="2" y="2" width="852" height="536" rx="36" fill="none" stroke="#E8EEEE" stroke-opacity=".24" stroke-width="2" />
+</g></svg>

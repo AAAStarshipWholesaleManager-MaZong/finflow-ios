@@ -232,6 +232,7 @@ struct RootView: View {
         ZStack {
             if phase == .unlocked {
                 WidgetSnapshotSyncView()
+                LedgerCloudSyncView()
             }
             tabContent
                 .id(selectedTab)

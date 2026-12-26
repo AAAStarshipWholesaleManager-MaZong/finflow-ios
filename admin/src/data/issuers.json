@@ -1,0 +1,821 @@
+[
+  {
+    "id": "icbc",
+    "nameZh": "中国工商银行",
+    "nameLocal": "工商银行",
+    "displayCode": "ICBC",
+    "region": "中国大陆",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_icbc"
+  },
+  {
+    "id": "ccb",
+    "nameZh": "中国建设银行",
+    "nameLocal": "建设银行",
+    "displayCode": "CCB",
+    "region": "中国大陆",
+    "defaultThemeID": "deep-ocean-geometric",
+    "logoAssetName": "BankLogo_ccb"
+  },
+  {
+    "id": "abc",
+    "nameZh": "中国农业银行",
+    "nameLocal": "农业银行",
+    "displayCode": "ABC",
+    "region": "中国大陆",
+    "defaultThemeID": "emerald-architecture",
+    "logoAssetName": "BankLogo_abc"
+  },
+  {
+    "id": "boc",
+    "nameZh": "中国银行",
+    "nameLocal": "中国银行",
+    "displayCode": "BOC",
+    "region": "中国大陆",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_boc"
+  },
+  {
+    "id": "bocom",
+    "nameZh": "交通银行",
+    "nameLocal": "交通银行",
+    "displayCode": "BOCOM",
+    "region": "中国大陆",
+    "defaultThemeID": "deep-ocean-geometric",
+    "logoAssetName": "BankLogo_bocom"
+  },
+  {
+    "id": "cmb",
+    "nameZh": "招商银行",
+    "nameLocal": "招商银行",
+    "displayCode": "CMB",
+    "region": "中国大陆",
+    "defaultThemeID": "heritage-red",
+    "logoAssetName": "BankLogo_cmb"
+  },
+  {
+    "id": "citic",
+    "nameZh": "中信银行",
+    "nameLocal": "中信银行",
+    "displayCode": "CITIC",
+    "region": "中国大陆",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_citic"
+  },
+  {
+    "id": "cib",
+    "nameZh": "兴业银行",
+    "nameLocal": "兴业银行",
+    "displayCode": "CIB",
+    "region": "中国大陆",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_cib"
+  },
+  {
+    "id": "pingan",
+    "nameZh": "平安银行",
+    "nameLocal": "平安银行",
+    "displayCode": "PINGAN",
+    "region": "中国大陆",
+    "defaultThemeID": "titanium-platinum",
+    "logoAssetName": "BankLogo_pingan"
+  },
+  {
+    "id": "ceb",
+    "nameZh": "中国光大银行",
+    "nameLocal": "光大银行",
+    "displayCode": "CEB",
+    "region": "中国大陆",
+    "defaultThemeID": "titanium-platinum",
+    "logoAssetName": "BankLogo_ceb"
+  },
+  {
+    "id": "cmbc",
+    "nameZh": "中国民生银行",
+    "nameLocal": "民生银行",
+    "displayCode": "CMBC",
+    "region": "中国大陆",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_cmbc"
+  },
+  {
+    "id": "cgb",
+    "nameZh": "广发银行",
+    "nameLocal": "广发银行",
+    "displayCode": "CGB",
+    "region": "中国大陆",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_cgb"
+  },
+  {
+    "id": "spdb",
+    "nameZh": "浦发银行",
+    "nameLocal": "浦发银行",
+    "displayCode": "SPDB",
+    "region": "中国大陆",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_spdb"
+  },
+  {
+    "id": "psbc",
+    "nameZh": "中国邮政储蓄银行",
+    "nameLocal": "邮储银行",
+    "displayCode": "PSBC",
+    "region": "中国大陆",
+    "defaultThemeID": "emerald-architecture",
+    "logoAssetName": "BankLogo_psbc"
+  },
+  {
+    "id": "bob",
+    "nameZh": "北京银行",
+    "nameLocal": "北京银行",
+    "displayCode": "BOB",
+    "region": "中国大陆",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_bob"
+  },
+  {
+    "id": "bos",
+    "nameZh": "上海银行",
+    "nameLocal": "上海银行",
+    "displayCode": "BOS",
+    "region": "中国大陆",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_bos"
+  },
+  {
+    "id": "nbcb",
+    "nameZh": "宁波银行",
+    "nameLocal": "宁波银行",
+    "displayCode": "NBCB",
+    "region": "中国大陆",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_nbcb"
+  },
+  {
+    "id": "bankofjiangsu",
+    "nameZh": "江苏银行",
+    "nameLocal": "江苏银行",
+    "displayCode": "BANKOFJIANGSU",
+    "region": "中国大陆",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_bankofjiangsu"
+  },
+  {
+    "id": "hsbc",
+    "nameZh": "汇丰银行",
+    "nameLocal": "HSBC",
+    "displayCode": "HSBC",
+    "region": "香港",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_hsbc"
+  },
+  {
+    "id": "hangseng",
+    "nameZh": "恒生银行",
+    "nameLocal": "恒生银行",
+    "displayCode": "HANGSENG",
+    "region": "香港",
+    "defaultThemeID": "emerald-architecture",
+    "logoAssetName": "BankLogo_hangseng"
+  },
+  {
+    "id": "bochk",
+    "nameZh": "中银香港",
+    "nameLocal": "中银香港",
+    "displayCode": "BOCHK",
+    "region": "香港",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_bochk"
+  },
+  {
+    "id": "scb-hk",
+    "nameZh": "渣打银行",
+    "nameLocal": "渣打银行",
+    "displayCode": "SCB-HK",
+    "region": "香港",
+    "defaultThemeID": "emerald-architecture",
+    "logoAssetName": "BankLogo_scb-hk"
+  },
+  {
+    "id": "bea",
+    "nameZh": "东亚银行",
+    "nameLocal": "东亚银行",
+    "displayCode": "BEA",
+    "region": "香港",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_bea"
+  },
+  {
+    "id": "za",
+    "nameZh": "众安银行",
+    "nameLocal": "ZA Bank",
+    "displayCode": "ZA",
+    "region": "香港",
+    "defaultThemeID": "polyhedral-signature",
+    "logoAssetName": "BankLogo_za"
+  },
+  {
+    "id": "dbs-hk",
+    "nameZh": "星展银行香港",
+    "nameLocal": "DBS",
+    "displayCode": "DBS-HK",
+    "region": "香港",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_dbs-hk"
+  },
+  {
+    "id": "chase",
+    "nameZh": "摩根大通",
+    "nameLocal": "Chase",
+    "displayCode": "CHASE",
+    "region": "美国",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_chase"
+  },
+  {
+    "id": "bofa",
+    "nameZh": "美国银行",
+    "nameLocal": "Bank of America",
+    "displayCode": "BOFA",
+    "region": "美国",
+    "defaultThemeID": "graphite-facets",
+    "logoAssetName": "BankLogo_bofa"
+  },
+  {
+    "id": "wellsfargo",
+    "nameZh": "富国银行",
+    "nameLocal": "Wells Fargo",
+    "displayCode": "WELLSFARGO",
+    "region": "美国",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_wellsfargo"
+  },
+  {
+    "id": "citi",
+    "nameZh": "花旗银行",
+    "nameLocal": "Citi",
+    "displayCode": "CITI",
+    "region": "美国",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_citi"
+  },
+  {
+    "id": "capitalone",
+    "nameZh": "Capital One",
+    "nameLocal": "Capital One",
+    "displayCode": "CAPITALONE",
+    "region": "美国",
+    "defaultThemeID": "deep-ocean-geometric",
+    "logoAssetName": "BankLogo_capitalone"
+  },
+  {
+    "id": "discover",
+    "nameZh": "Discover",
+    "nameLocal": "Discover",
+    "displayCode": "DISCOVER",
+    "region": "美国",
+    "defaultThemeID": "titanium-platinum",
+    "logoAssetName": "BankLogo_discover"
+  },
+  {
+    "id": "pnc",
+    "nameZh": "PNC",
+    "nameLocal": "PNC",
+    "displayCode": "PNC",
+    "region": "美国",
+    "defaultThemeID": "titanium-platinum",
+    "logoAssetName": "BankLogo_pnc"
+  },
+  {
+    "id": "schwab",
+    "nameZh": "Charles Schwab",
+    "nameLocal": "Schwab",
+    "displayCode": "SCHWAB",
+    "region": "美国",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_schwab"
+  },
+  {
+    "id": "hsbc-uk",
+    "nameZh": "汇丰银行英国",
+    "nameLocal": "HSBC UK",
+    "displayCode": "HSBC-UK",
+    "region": "英国",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_hsbc-uk"
+  },
+  {
+    "id": "barclays",
+    "nameZh": "巴克莱银行",
+    "nameLocal": "Barclays",
+    "displayCode": "BARCLAYS",
+    "region": "英国",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_barclays"
+  },
+  {
+    "id": "lloyds",
+    "nameZh": "劳埃德银行",
+    "nameLocal": "Lloyds",
+    "displayCode": "LLOYDS",
+    "region": "英国",
+    "defaultThemeID": "emerald-architecture",
+    "logoAssetName": "BankLogo_lloyds"
+  },
+  {
+    "id": "natwest",
+    "nameZh": "NatWest",
+    "nameLocal": "NatWest",
+    "displayCode": "NATWEST",
+    "region": "英国",
+    "defaultThemeID": "polyhedral-signature",
+    "logoAssetName": "BankLogo_natwest"
+  },
+  {
+    "id": "monzo",
+    "nameZh": "Monzo",
+    "nameLocal": "Monzo",
+    "displayCode": "MONZO",
+    "region": "英国",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_monzo"
+  },
+  {
+    "id": "revolut",
+    "nameZh": "Revolut",
+    "nameLocal": "Revolut",
+    "displayCode": "REVOLUT",
+    "region": "英国",
+    "defaultThemeID": "graphite-facets",
+    "logoAssetName": "BankLogo_revolut"
+  },
+  {
+    "id": "starling",
+    "nameZh": "Starling Bank",
+    "nameLocal": "Starling",
+    "displayCode": "STARLING",
+    "region": "英国",
+    "defaultThemeID": "deep-ocean-geometric",
+    "logoAssetName": "BankLogo_starling"
+  },
+  {
+    "id": "bnp",
+    "nameZh": "法国巴黎银行",
+    "nameLocal": "BNP Paribas",
+    "displayCode": "BNP",
+    "region": "欧洲",
+    "defaultThemeID": "emerald-architecture",
+    "logoAssetName": "BankLogo_bnp"
+  },
+  {
+    "id": "db",
+    "nameZh": "德意志银行",
+    "nameLocal": "Deutsche Bank",
+    "displayCode": "DB",
+    "region": "欧洲",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_db"
+  },
+  {
+    "id": "santander",
+    "nameZh": "桑坦德银行",
+    "nameLocal": "Santander",
+    "displayCode": "SANTANDER",
+    "region": "欧洲",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_santander"
+  },
+  {
+    "id": "ing",
+    "nameZh": "ING",
+    "nameLocal": "ING",
+    "displayCode": "ING",
+    "region": "欧洲",
+    "defaultThemeID": "titanium-platinum",
+    "logoAssetName": "BankLogo_ing"
+  },
+  {
+    "id": "n26",
+    "nameZh": "N26",
+    "nameLocal": "N26",
+    "displayCode": "N26",
+    "region": "欧洲",
+    "defaultThemeID": "graphite-facets",
+    "logoAssetName": "BankLogo_n26"
+  },
+  {
+    "id": "mufg",
+    "nameZh": "三菱日联银行",
+    "nameLocal": "MUFG",
+    "displayCode": "MUFG",
+    "region": "日本",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_mufg"
+  },
+  {
+    "id": "smbc",
+    "nameZh": "三井住友银行",
+    "nameLocal": "SMBC",
+    "displayCode": "SMBC",
+    "region": "日本",
+    "defaultThemeID": "emerald-architecture",
+    "logoAssetName": "BankLogo_smbc"
+  },
+  {
+    "id": "mizuho",
+    "nameZh": "瑞穗银行",
+    "nameLocal": "Mizuho",
+    "displayCode": "MIZUHO",
+    "region": "日本",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_mizuho"
+  },
+  {
+    "id": "rakuten",
+    "nameZh": "乐天银行",
+    "nameLocal": "Rakuten",
+    "displayCode": "RAKUTEN",
+    "region": "日本",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_rakuten"
+  },
+  {
+    "id": "dbs",
+    "nameZh": "星展银行",
+    "nameLocal": "DBS",
+    "displayCode": "DBS",
+    "region": "新加坡",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_dbs"
+  },
+  {
+    "id": "ocbc",
+    "nameZh": "华侨银行",
+    "nameLocal": "OCBC",
+    "displayCode": "OCBC",
+    "region": "新加坡",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_ocbc"
+  },
+  {
+    "id": "uob",
+    "nameZh": "大华银行",
+    "nameLocal": "UOB",
+    "displayCode": "UOB",
+    "region": "新加坡",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_uob"
+  },
+  {
+    "id": "kb",
+    "nameZh": "KB国民银行",
+    "nameLocal": "KB",
+    "displayCode": "KB",
+    "region": "韩国",
+    "defaultThemeID": "titanium-platinum",
+    "logoAssetName": "BankLogo_kb"
+  },
+  {
+    "id": "shinhan",
+    "nameZh": "新韩银行",
+    "nameLocal": "Shinhan",
+    "displayCode": "SHINHAN",
+    "region": "韩国",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_shinhan"
+  },
+  {
+    "id": "hana",
+    "nameZh": "韩亚银行",
+    "nameLocal": "Hana",
+    "displayCode": "HANA",
+    "region": "韩国",
+    "defaultThemeID": "emerald-architecture",
+    "logoAssetName": "BankLogo_hana"
+  },
+  {
+    "id": "woori",
+    "nameZh": "友利银行",
+    "nameLocal": "Woori",
+    "displayCode": "WOORI",
+    "region": "韩国",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_woori"
+  },
+  {
+    "id": "taifung",
+    "nameZh": "大丰银行",
+    "nameLocal": "大丰银行",
+    "displayCode": "TAIFUNG",
+    "region": "澳门",
+    "defaultThemeID": "emerald-architecture",
+    "logoAssetName": "BankLogo_taifung"
+  },
+  {
+    "id": "bcm",
+    "nameZh": "澳门商业银行",
+    "nameLocal": "澳门商业银行",
+    "displayCode": "BCM",
+    "region": "澳门",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_bcm"
+  },
+  {
+    "id": "bnu-macau",
+    "nameZh": "大西洋银行",
+    "nameLocal": "大西洋银行",
+    "displayCode": "BNU-MACAU",
+    "region": "澳门",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_bnu-macau"
+  },
+  {
+    "id": "cathay",
+    "nameZh": "国泰世华银行",
+    "nameLocal": "国泰世华",
+    "displayCode": "CATHAY",
+    "region": "台湾",
+    "defaultThemeID": "emerald-architecture",
+    "logoAssetName": "BankLogo_cathay"
+  },
+  {
+    "id": "ctbc",
+    "nameZh": "中国信托银行",
+    "nameLocal": "中国信托",
+    "displayCode": "CTBC",
+    "region": "台湾",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_ctbc"
+  },
+  {
+    "id": "esun",
+    "nameZh": "玉山银行",
+    "nameLocal": "玉山银行",
+    "displayCode": "ESUN",
+    "region": "台湾",
+    "defaultThemeID": "emerald-architecture",
+    "logoAssetName": "BankLogo_esun"
+  },
+  {
+    "id": "bot-tw",
+    "nameZh": "台湾银行",
+    "nameLocal": "台湾银行",
+    "displayCode": "BOT-TW",
+    "region": "台湾",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_bot-tw"
+  },
+  {
+    "id": "megabank",
+    "nameZh": "兆丰银行",
+    "nameLocal": "兆丰银行",
+    "displayCode": "MEGABANK",
+    "region": "台湾",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_megabank"
+  },
+  {
+    "id": "rbc",
+    "nameZh": "加拿大皇家银行",
+    "nameLocal": "RBC",
+    "displayCode": "RBC",
+    "region": "加拿大",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_rbc"
+  },
+  {
+    "id": "td-canada",
+    "nameZh": "多伦多道明银行",
+    "nameLocal": "TD Canada",
+    "displayCode": "TD-CANADA",
+    "region": "加拿大",
+    "defaultThemeID": "emerald-architecture",
+    "logoAssetName": "BankLogo_td-canada"
+  },
+  {
+    "id": "scotiabank",
+    "nameZh": "丰业银行",
+    "nameLocal": "Scotiabank",
+    "displayCode": "SCOTIABANK",
+    "region": "加拿大",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_scotiabank"
+  },
+  {
+    "id": "bmo",
+    "nameZh": "蒙特利尔银行",
+    "nameLocal": "BMO",
+    "displayCode": "BMO",
+    "region": "加拿大",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_bmo"
+  },
+  {
+    "id": "cibc",
+    "nameZh": "加拿大帝国商业银行",
+    "nameLocal": "CIBC",
+    "displayCode": "CIBC",
+    "region": "加拿大",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_cibc"
+  },
+  {
+    "id": "comm-bank",
+    "nameZh": "澳大利亚联邦银行",
+    "nameLocal": "CommBank",
+    "displayCode": "COMM_BANK",
+    "region": "澳大利亚",
+    "defaultThemeID": "titanium-platinum",
+    "logoAssetName": "BankLogo_comm-bank"
+  },
+  {
+    "id": "anz",
+    "nameZh": "澳新银行",
+    "nameLocal": "ANZ",
+    "displayCode": "ANZ",
+    "region": "澳大利亚",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_anz"
+  },
+  {
+    "id": "westpac",
+    "nameZh": "西太平洋银行",
+    "nameLocal": "Westpac",
+    "displayCode": "WESTPAC",
+    "region": "澳大利亚",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_westpac"
+  },
+  {
+    "id": "nab",
+    "nameZh": "澳大利亚国民银行",
+    "nameLocal": "NAB",
+    "displayCode": "NAB",
+    "region": "澳大利亚",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_nab"
+  },
+  {
+    "id": "bangkok-bank",
+    "nameZh": "盘谷银行",
+    "nameLocal": "Bangkok Bank",
+    "displayCode": "BANGKOK_BANK",
+    "region": "泰国",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_bangkok-bank"
+  },
+  {
+    "id": "kasikorn",
+    "nameZh": "开泰银行",
+    "nameLocal": "Kasikorn",
+    "displayCode": "KASIKORN",
+    "region": "泰国",
+    "defaultThemeID": "emerald-architecture",
+    "logoAssetName": "BankLogo_kasikorn"
+  },
+  {
+    "id": "scb-th",
+    "nameZh": "暹罗商业银行",
+    "nameLocal": "SCB",
+    "displayCode": "SCB-TH",
+    "region": "泰国",
+    "defaultThemeID": "polyhedral-signature",
+    "logoAssetName": "BankLogo_scb-th"
+  },
+  {
+    "id": "maybank",
+    "nameZh": "马来亚银行",
+    "nameLocal": "Maybank",
+    "displayCode": "MAYBANK",
+    "region": "马来西亚",
+    "defaultThemeID": "titanium-platinum",
+    "logoAssetName": "BankLogo_maybank"
+  },
+  {
+    "id": "cimb",
+    "nameZh": "联昌国际银行",
+    "nameLocal": "CIMB",
+    "displayCode": "CIMB",
+    "region": "马来西亚",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_cimb"
+  },
+  {
+    "id": "public-bank",
+    "nameZh": "大众银行",
+    "nameLocal": "Public Bank",
+    "displayCode": "PUBLIC_BANK",
+    "region": "马来西亚",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_public-bank"
+  },
+  {
+    "id": "bdo",
+    "nameZh": "BDO",
+    "nameLocal": "BDO",
+    "displayCode": "BDO",
+    "region": "菲律宾",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_bdo"
+  },
+  {
+    "id": "bpi",
+    "nameZh": "菲律宾群岛银行",
+    "nameLocal": "BPI",
+    "displayCode": "BPI",
+    "region": "菲律宾",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_bpi"
+  },
+  {
+    "id": "metrobank",
+    "nameZh": "大都会银行",
+    "nameLocal": "Metrobank",
+    "displayCode": "METROBANK",
+    "region": "菲律宾",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_metrobank"
+  },
+  {
+    "id": "bca",
+    "nameZh": "中亚银行",
+    "nameLocal": "BCA",
+    "displayCode": "BCA",
+    "region": "印度尼西亚",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_bca"
+  },
+  {
+    "id": "mandiri",
+    "nameZh": "曼迪利银行",
+    "nameLocal": "Mandiri",
+    "displayCode": "MANDIRI",
+    "region": "印度尼西亚",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_mandiri"
+  },
+  {
+    "id": "bri",
+    "nameZh": "印尼人民银行",
+    "nameLocal": "BRI",
+    "displayCode": "BRI",
+    "region": "印度尼西亚",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_bri"
+  },
+  {
+    "id": "sbi",
+    "nameZh": "印度国家银行",
+    "nameLocal": "SBI",
+    "displayCode": "SBI",
+    "region": "印度",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_sbi"
+  },
+  {
+    "id": "hdfc",
+    "nameZh": "HDFC银行",
+    "nameLocal": "HDFC",
+    "displayCode": "HDFC",
+    "region": "印度",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_hdfc"
+  },
+  {
+    "id": "icici",
+    "nameZh": "ICICI银行",
+    "nameLocal": "ICICI",
+    "displayCode": "ICICI",
+    "region": "印度",
+    "defaultThemeID": "titanium-platinum",
+    "logoAssetName": "BankLogo_icici"
+  },
+  {
+    "id": "hxb",
+    "nameZh": "华夏银行",
+    "nameLocal": "华夏银行",
+    "displayCode": "HXB",
+    "region": "中国大陆",
+    "defaultThemeID": "obsidian-premium",
+    "logoAssetName": "BankLogo_hxb"
+  },
+  {
+    "id": "fubon",
+    "nameZh": "台北富邦银行",
+    "nameLocal": "台北富邦",
+    "displayCode": "FUBON",
+    "region": "台湾",
+    "defaultThemeID": "cobalt-orbit",
+    "logoAssetName": "BankLogo_fubon"
+  },
+  {
+    "id": "td-us",
+    "nameZh": "TD Bank",
+    "nameLocal": "TD Bank",
+    "displayCode": "TD",
+    "region": "美国",
+    "defaultThemeID": "emerald-architecture",
+    "logoAssetName": "BankLogo_td-us"
+  }
+]

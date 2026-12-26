@@ -1,0 +1,16 @@
+{
+  "name": "finflow-console",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local FinFlow admin console for users, ledger cards and project administration.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "license": "UNLICENSED"
+}
