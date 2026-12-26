@@ -8,6 +8,7 @@ struct EmailChangeSheet: View {
 
     @State private var newEmail = ""
     @State private var sent = false
+    @State private var emailChangeRequested = false
     @State private var isSending = false
     @State private var errorKey: String?
     @State private var resendAvailableAt = Date().addingTimeInterval(TimeInterval(FinFlowSessionPolicy.resendCooldown))
@@ -17,7 +18,13 @@ struct EmailChangeSheet: View {
             ZStack {
                 FinFlowColor.groupedBackground.ignoresSafeArea()
 
-                if sent {
+                if session.usesSupabaseAuth {
+                    if emailChangeRequested {
+                        confirmationView
+                    } else {
+                        entryForm
+                    }
+                } else if sent {
                     FinFlowOTPVerificationView(
                         email: normalizedEmail,
                         mode: .changeEmail,
@@ -83,7 +90,7 @@ struct EmailChangeSheet: View {
                                 .controlSize(.small)
                                 .tint(FinFlowColor.onBrand)
                         }
-                        Text("发送验证码")
+                        Text(LocalizedStringKey(session.usesSupabaseAuth ? "发送确认邮件" : "发送验证码"))
                             .font(FinFlowFont.strong)
                     }
                     .foregroundStyle(FinFlowColor.onBrand)
@@ -127,6 +134,20 @@ struct EmailChangeSheet: View {
         }
         isSending = true
         Task {
+            if session.usesSupabaseAuth {
+                do {
+                    try await session.requestEmailChange(newEmail: normalizedEmail)
+                    isSending = false
+                    emailChangeRequested = true
+                } catch let error as FinFlowAuthError {
+                    isSending = false
+                    errorKey = error.messageKey
+                } catch {
+                    isSending = false
+                    errorKey = "操作失败，请稍后重试"
+                }
+                return
+            }
             do {
                 let response = try await session.requestEmailCode(
                     email: normalizedEmail,
@@ -145,5 +166,42 @@ struct EmailChangeSheet: View {
                 errorKey = "操作失败，请稍后重试"
             }
         }
+    }
+
+    private var confirmationView: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "envelope.badge")
+                .font(.system(size: 34, weight: .regular))
+                .foregroundStyle(FinFlowColor.brandInk)
+                .accessibilityHidden(true)
+            Text("确认邮件已发送")
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(FinFlowColor.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text(L10n.format("请打开发送至 %@ 的邮件并完成确认，确认后请重新登录。", normalizedEmail))
+                .font(FinFlowFont.body)
+                .foregroundStyle(FinFlowColor.textSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                FinFlowHaptics.selection()
+                dismiss()
+            } label: {
+                Text("完成")
+                    .font(FinFlowFont.strong)
+                    .foregroundStyle(FinFlowColor.onBrand)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 48)
+                    .background(
+                        FinFlowColor.brand,
+                        in: RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
+                    )
+            }
+            .buttonStyle(FFPressableStyle(pressedScale: 0.97))
+            .accessibilityIdentifier("emailChange.done")
+        }
+        .padding(.horizontal, 28)
+        .padding(.top, 40)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }

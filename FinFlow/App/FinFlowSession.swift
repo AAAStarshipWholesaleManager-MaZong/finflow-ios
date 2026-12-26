@@ -10,6 +10,8 @@ final class FinFlowSession {
     private struct PersistedSession: Codable {
         var account: AccountSession
         var token: String?
+        var refreshToken: String? = nil
+        var accessTokenExpiresAt: Date? = nil
     }
 
     private static let sessionKey = "finflow.session.v2"
@@ -41,6 +43,7 @@ final class FinFlowSession {
     var signedInEmail: String? { persisted?.account.email }
     var signedInNickname: String? { persisted?.account.nickname }
     var isAuthServiceConfigured: Bool { authClient.isConfigured }
+    var usesSupabaseAuth: Bool { authClient.usesSupabase }
     var emailVerified: Bool { persisted?.account.emailVerifiedAt != nil }
     var localAccountEmail: String? { localAccount?.email }
 
@@ -124,14 +127,12 @@ final class FinFlowSession {
                 return FinFlowRestoreResult(restored: false, validatedWithServer: false)
             }
             do {
-                let response = try await authClient.restoreSession(token: token)
-                loaded.account.email = response.account.email
-                loaded.account.nickname = response.account.nickname
-                loaded.account.lastAuthenticatedActivityAt = FinFlowISO8601.date(from: response.lastAuthenticatedActivityAt) ?? now
-                loaded.account.lastEmailVerifiedAt = FinFlowISO8601.date(from: response.lastEmailVerifiedAt) ?? loaded.account.lastEmailVerifiedAt
-                loaded.account.emailVerifiedAt = FinFlowISO8601.date(from: response.account.emailVerifiedAt) ?? loaded.account.emailVerifiedAt
-                persisted = loaded
-                persistSession()
+                let response = try await authClient.restoreSession(
+                    token: token,
+                    refreshToken: loaded.refreshToken,
+                    accessTokenExpiresAt: loaded.accessTokenExpiresAt
+                )
+                applySessionResponse(response, fallbackNow: now)
                 markSignedIn()
                 return FinFlowRestoreResult(restored: true, validatedWithServer: true)
             } catch let error as FinFlowAuthError {
@@ -182,6 +183,29 @@ final class FinFlowSession {
         persisted = loaded
         persistSession()
 
+        if authClient.usesSupabase {
+            // Keep an active Supabase session warm; the refresh token is the
+            // long-lived credential and access tokens only last about an hour.
+            if let expires = loaded.accessTokenExpiresAt,
+               expires.timeIntervalSinceNow < 300,
+               let refresh = loaded.refreshToken,
+               !refresh.isEmpty {
+                do {
+                    let response = try await authClient.restoreSession(
+                        token: loaded.token ?? "",
+                        refreshToken: refresh,
+                        accessTokenExpiresAt: expires
+                    )
+                    applySessionResponse(response, fallbackNow: now)
+                } catch let error as FinFlowAuthError where error.isUnauthorized {
+                    clearSession()
+                } catch {
+                    // Offline: keep the locally trusted window.
+                }
+            }
+            return
+        }
+
         guard let token = loaded.token, !token.isEmpty else { return }
         if !forceServer, now.timeIntervalSince(lastServerTouch) < 60 { return }
         if touchInFlight { return }
@@ -211,12 +235,13 @@ final class FinFlowSession {
 
     func signOut() {
         let token = persisted?.token
+        let refreshToken = persisted?.refreshToken
         clearSession()
         hasChosenGuest = false
         if let token, !token.isEmpty {
             let client = authClient
             Task.detached {
-                try? await client.signOut(token: token)
+                try? await client.signOut(token: token, refreshToken: refreshToken)
             }
         }
     }
@@ -278,7 +303,12 @@ final class FinFlowSession {
                 lastEmailVerifiedAt: FinFlowISO8601.date(from: account.emailVerifiedAt) ?? now,
                 createdAt: FinFlowISO8601.date(from: account.createdAt) ?? now
             )
-            persisted = PersistedSession(account: session, token: newToken)
+            persisted = PersistedSession(
+                account: session,
+                token: newToken,
+                refreshToken: response.refreshToken,
+                accessTokenExpiresAt: response.accessTokenExpiresAt
+            )
             persistSession()
             markSignedIn()
             lastServerTouch = now
@@ -367,7 +397,7 @@ final class FinFlowSession {
     // MARK: Remote profile and sessions
 
     func updateRemoteProfile(fields: [String: Any]) async throws {
-        guard let token = persisted?.token, !token.isEmpty else { return }
+        let token = try await freshAccessToken()
         let account = try await authClient.updateProfile(token: token, fields: fields)
         guard var current = persisted else { return }
         current.account.email = account.email
@@ -379,7 +409,31 @@ final class FinFlowSession {
         persistSession()
     }
 
+    /// Supabase sends a confirmation message for a new email address and only
+    /// switches the account after the link is opened; the app therefore keeps
+    /// the old address active until the next session refresh.
+    func requestEmailChange(newEmail: String) async throws {
+        guard usesSupabaseAuth else { throw FinFlowAuthError.unsupported() }
+        let token = try await freshAccessToken()
+        try await authClient.requestEmailChangeSupabase(newEmail: newEmail, token: token)
+    }
+
+    /// Deletes the Supabase account and ends the local trusted session.
+    func deleteEmailAccount() async throws {
+        guard usesSupabaseAuth else { throw FinFlowAuthError.unsupported() }
+        let token = try await freshAccessToken()
+        try await authClient.deleteSupabaseAccount(token: token)
+        clearSession()
+    }
+
+    func revokeOtherDevices() async throws {
+        guard usesSupabaseAuth else { throw FinFlowAuthError.unsupported() }
+        let token = try await freshAccessToken()
+        try await authClient.revokeOtherSessions(token: token)
+    }
+
     func fetchSessions() async throws -> [FinFlowAuthSessionInfo] {
+        if authClient.usesSupabase { return [] }
         guard let token = persisted?.token, !token.isEmpty else {
             return []
         }
@@ -420,6 +474,63 @@ final class FinFlowSession {
         persisted = PersistedSession(account: session, token: nil)
         persistSession()
         markSignedIn()
+    }
+
+    /// Returns a usable access token. Supabase sessions rotate the refresh
+    /// token before every privileged mutation, which also detects revocation.
+    private func freshAccessToken() async throws -> String {
+        guard let current = persisted, let token = current.token, !token.isEmpty else {
+            throw FinFlowAuthError(code: "unauthorized", status: 401, detail: nil, retryAfter: nil)
+        }
+        guard authClient.usesSupabase else { return token }
+        guard let refresh = current.refreshToken, !refresh.isEmpty else {
+            throw FinFlowAuthError(code: "session_expired", status: 401, detail: nil, retryAfter: nil)
+        }
+        do {
+            let response = try await authClient.restoreSession(
+                token: token,
+                refreshToken: refresh,
+                accessTokenExpiresAt: current.accessTokenExpiresAt
+            )
+            applySessionResponse(response, fallbackNow: Date())
+            guard let newToken = response.accessToken, !newToken.isEmpty else {
+                throw FinFlowAuthError.invalidResponse()
+            }
+            return newToken
+        } catch let error as FinFlowAuthError {
+            if error.isUnauthorized {
+                clearSession()
+            }
+            throw error
+        }
+    }
+
+    private func applySessionResponse(_ response: FinFlowAuthSessionResponse, fallbackNow: Date) {
+        guard var current = persisted else { return }
+        current.account.email = response.account.email
+        current.account.nickname = response.account.nickname
+        if let verified = FinFlowISO8601.date(from: response.account.emailVerifiedAt) {
+            current.account.emailVerifiedAt = verified
+        }
+        if let verified = FinFlowISO8601.date(from: response.lastEmailVerifiedAt) {
+            current.account.lastEmailVerifiedAt = verified
+        }
+        if let activity = FinFlowISO8601.date(from: response.lastAuthenticatedActivityAt) {
+            current.account.lastAuthenticatedActivityAt = activity
+        } else {
+            current.account.lastAuthenticatedActivityAt = fallbackNow
+        }
+        if let accessToken = response.accessToken, !accessToken.isEmpty {
+            current.token = accessToken
+        }
+        if let refresh = response.refreshToken, !refresh.isEmpty {
+            current.refreshToken = refresh
+        }
+        if let expiry = response.accessTokenExpiresAt {
+            current.accessTokenExpiresAt = expiry
+        }
+        persisted = current
+        persistSession()
     }
 
     private func markSignedIn() {

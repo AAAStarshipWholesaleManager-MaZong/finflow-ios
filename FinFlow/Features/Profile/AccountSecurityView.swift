@@ -22,6 +22,7 @@ struct AccountSecurityView: View {
     @State private var showDeleteConfirmation = false
     @State private var showDeleteError = false
     @State private var deleteErrorKey = "账号服务尚未配置"
+    @State private var isDeleting = false
 
     var body: some View {
         NavigationStack {
@@ -125,6 +126,17 @@ struct AccountSecurityView: View {
             } message: {
                 Text(LocalizedStringKey(deleteErrorKey))
             }
+            .overlay {
+                if isDeleting {
+                    ZStack {
+                        Color.black.opacity(0.32)
+                            .ignoresSafeArea()
+                        ProgressView()
+                            .controlSize(.large)
+                            .tint(.white)
+                    }
+                }
+            }
         }
         .presentationBackground(FinFlowColor.groupedBackground)
     }
@@ -154,7 +166,28 @@ struct AccountSecurityView: View {
                 showDeleteError = true
                 return
             }
-            activeSheet = .deleteOTP
+            if session.usesSupabaseAuth {
+                Task {
+                    isDeleting = true
+                    do {
+                        try await session.deleteEmailAccount()
+                        isDeleting = false
+                        clearPersonalProfile()
+                        biometric.disable()
+                        dismiss()
+                    } catch let error as FinFlowAuthError {
+                        isDeleting = false
+                        deleteErrorKey = error.messageKey
+                        showDeleteError = true
+                    } catch {
+                        isDeleting = false
+                        deleteErrorKey = "操作失败，请稍后重试"
+                        showDeleteError = true
+                    }
+                }
+            } else {
+                activeSheet = .deleteOTP
+            }
         } else {
             session.deleteLocalAccount()
             clearPersonalProfile()
@@ -223,10 +256,43 @@ struct LoginDevicesView: View {
     @State private var isLoading = true
     @State private var errorKey: String?
     @State private var revokingID: String?
+    @State private var isRevokingOthers = false
 
     var body: some View {
         List {
-            if !session.isEmailAccount {
+            if session.usesSupabaseAuth {
+                Section {
+                    deviceRow(
+                        title: L10n.string("当前设备"),
+                        detail: session.signedInEmail ?? "",
+                        isCurrent: true
+                    )
+                }
+                Section {
+                    Button(role: .destructive) {
+                        FinFlowHaptics.selection()
+                        revokeOthers()
+                    } label: {
+                        HStack(spacing: 8) {
+                            if isRevokingOthers {
+                                ProgressView()
+                                    .controlSize(.small)
+                            }
+                            Text("退出其他设备")
+                                .foregroundStyle(FinFlowColor.expense)
+                        }
+                    }
+                    .disabled(isRevokingOthers)
+                    .accessibilityIdentifier("devices.revokeOthers")
+                }
+                if let errorKey {
+                    Section {
+                        Text(LocalizedStringKey(errorKey))
+                            .font(FinFlowFont.caption)
+                            .foregroundStyle(FinFlowColor.expense)
+                    }
+                }
+            } else if !session.isEmailAccount {
                 Section {
                     deviceRow(
                         title: L10n.string("此设备"),
@@ -288,7 +354,27 @@ struct LoginDevicesView: View {
         .navigationTitle("登录设备")
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            await load()
+            if !session.usesSupabaseAuth {
+                await load()
+            }
+        }
+    }
+
+    private func revokeOthers() {
+        guard !isRevokingOthers else { return }
+        errorKey = nil
+        isRevokingOthers = true
+        Task {
+            do {
+                try await session.revokeOtherDevices()
+                isRevokingOthers = false
+            } catch let error as FinFlowAuthError {
+                isRevokingOthers = false
+                errorKey = error.messageKey
+            } catch {
+                isRevokingOthers = false
+                errorKey = "操作失败，请稍后重试"
+            }
         }
     }
 

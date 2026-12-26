@@ -6861,6 +6861,34 @@
         }
       }
     },
+    "发送确认邮件": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send confirmation email"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認メールを送信"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправить письмо для подтверждения"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送确认邮件"
+          }
+        }
+      }
+    },
     "发送验证码": {
       "localizations": {
         "en": {
@@ -11001,6 +11029,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "当前设备"
+          }
+        }
+      }
+    },
+    "当前账号服务不支持此操作": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account service doesn't support that action."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在のアカウントサービスではこの操作をサポートしていません。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервис аккаунтов не поддерживает это действие."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前账号服务不支持此操作"
           }
         }
       }
@@ -17669,6 +17725,34 @@
         }
       }
     },
+    "注册当前不可用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registration is currently unavailable."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在、新規登録は利用できません。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Регистрация сейчас недоступна."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "注册当前不可用"
+          }
+        }
+      }
+    },
     "泰国": {
       "localizations": {
         "en": {
@@ -19653,6 +19737,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "确认密码"
+          }
+        }
+      }
+    },
+    "确认邮件已发送": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmation email sent"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認メールを送信しました"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Письмо для подтверждения отправлено"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确认邮件已发送"
           }
         }
       }
@@ -21981,6 +22093,34 @@
         }
       }
     },
+    "请打开发送至 %@ 的邮件并完成确认，确认后请重新登录。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the email sent to %@ and confirm the change. Then sign in again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ に送信したメールを開いて変更を確認してください。確認後、再度ログインしてください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте письмо, отправленное на %@, и подтвердите изменение. Затем войдите снова."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请打开发送至 %@ 的邮件并完成确认，确认后请重新登录。"
+          }
+        }
+      }
+    },
     "请检查生日格式": {
       "localizations": {
         "en": {
@@ -22677,6 +22817,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "账户声明的连接服务"
+          }
+        }
+      }
+    },
+    "账户已被停用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account has been disabled."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントは無効になっています。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аккаунт заблокирован."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "账户已被停用"
           }
         }
       }
@@ -24081,6 +24249,34 @@
         }
       }
     },
+    "退出其他设备": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign out other devices"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "他の端末からログアウト"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выйти на других устройствах"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出其他设备"
+          }
+        }
+      }
+    },
     "退出其他设备会立即撤销该设备上的登录会话。": {
       "localizations": {
         "en": {
@@ -24581,6 +24777,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "邮件服务暂不可用，请稍后重试"
+          }
+        }
+      }
+    },
+    "邮件登录当前不可用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email sign-in is currently unavailable."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メールでのログインは現在利用できません。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход по эл. почте сейчас недоступен."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "邮件登录当前不可用"
           }
         }
       }
@@ -26681,6 +26905,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "验证码不正确"
+          }
+        }
+      }
+    },
+    "验证码不正确或已过期": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incorrect or expired verification code."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "認証コードが正しくないか、有効期限が切れています。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неверный или просроченный код подтверждения."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证码不正确或已过期"
           }
         }
       }

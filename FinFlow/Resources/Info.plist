@@ -17,6 +17,10 @@
 	</array>
 	<key>FinFlowAuthBaseURL</key>
 	<string></string>
+	<key>FinFlowSupabaseURL</key>
+	<string>https://julebyoaikkzvnebqaai.supabase.co</string>
+	<key>FinFlowSupabasePublishableKey</key>
+	<string>sb_publishable_qz_GjgApSjco7MfncdG0Nw_HiIRKVf4</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>
