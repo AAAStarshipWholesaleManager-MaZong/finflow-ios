@@ -187,10 +187,10 @@ projects. The iOS app uploads a compact `user_metadata.finflow_ledger` summary
 (account balances, card last-four, issuer/network/theme; no PAN, CVV,
 attachments or transaction rows); the console reads it through the server-only
 Supabase secret key. The secret stays in `admin/.env`, never in the browser or
-the iOS bundle. See the admin README for the Supabase SMTP/template requirements
-that are still required before real registration can complete; the current FREE
-project cannot edit OTP templates until custom SMTP is enabled or the project is
-upgraded.
+the iOS bundle. The Supabase project now has custom 163 SMTP enabled, a
+six-digit OTP template saved in **Confirm signup** and **Magic link or OTP**,
+and Email OTP length set to 6; signup and sign-in OTP verification have been
+tested end-to-end. See the admin README for provider limits and migration notes.
 
 ## Verification
 

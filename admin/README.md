@@ -117,34 +117,20 @@ Supabase Auth  ──  admin 服务用 Secret key 读取 /auth/v1/admin/users �
 - 管理端是单进程本地服务；SQLite 文件不做多机共享。多管理员/远程访问需要额外的部署与权限设计。
 - 未来若需要真正的业务表（流水/预算/多项目管理），建议增加 SQL migration + RLS，而不是把更多数据塞进 `user_metadata`。管理端已按项目隔离，后续可替换数据源连接器。
 
-## Supabase 验证码邮件（目前注册仍失败的原因）
+## Supabase 验证码邮件（已配置 163 SMTP）
 
-iOS App 走 Supabase Auth 邮箱 OTP；当前项目 `/auth/v1/otp` 返回 200，但发出的邮件正文为空（`mail_size: 0`）。更关键的是，当前 **FinFlow-Dev 项目是 FREE 套餐**，Dashboard 的 Email Templates 页面顶部明确显示：
+2026-12-26 后续已在 Supabase Dashboard 实际完成配置并通过端到端测试：
 
-> Set up custom SMTP to edit templates
-> Emails will be sent using the default templates. Set up custom SMTP to edit their subject and body.
+- **项目套餐与模板解锁**：FinFlow-Dev 是 FREE 套餐。Supabase 自 2026-06-03 起限制新的免费项目使用默认 SMTP 时编辑 Auth 邮件模板（Dashboard 当时显示 *Set up custom SMTP to edit templates*，字段只读）。在 **Authentication → Emails → SMTP Settings** 配置 163 个人邮箱 SMTP 后解锁，保存成功。
+- **163 SMTP 参数**：host `smtp.163.com`、port `465`、username 为 163 完整邮箱、password 为 163 客户端授权密码、Sender name `FinFlow`、Sender email 为同一 163 邮箱。**具体邮箱与授权码只保存在 Supabase Auth 配置中，不在本仓库、管理端代码或交付文档中。**
+- **模板**：`Confirm signup` 与 `Magic link or OTP` 都已替换为 [`email-templates/otp.html`](email-templates/otp.html) 的验证码 HTML。Subject 是 `FinFlow 验证码 · Verification code`。
+- **OTP 长度**：Supabase 原本是 8 位，App 六格输入框无法发送 8 位码；已改为 **6 位**，与 App 一致。
+- **端到端验证**：分别用全新邮箱请求 `create_user=true` 的注册 OTP，以及用预先确认的邮箱请求 `create_user=false` 的登录 OTP；两封邮件均由 163 SMTP 发出，正文含 6 位 `{{ .Token }}` 验证码，`POST /auth/v1/verify`（`type=email`，与 App 相同）均返回 200 和 `access_token`。测试用户随后已删除。
+- 163 免费个人邮箱有每日/频率发送限制，且验证码可能被部分收件方拦进垃圾箱；小规模使用可以，正式规模化建议改用带自有域名的 Resend / Postmark / SendGrid / SES 等。
 
-实际在浏览器里操作时，Subject / Body 字段是只读的，Source 切换和保存都被禁用。Supabase 自 2026-06-03 起对新的免费项目限制模板编辑（免费项目只有配置自定义 SMTP 才能改；已有项目、Pro 及以上不受影响）。默认模板是 **confirmation link**，不是 `{{ .Token }}`，所以即使能送达，App 的六位 OTP 输入框也拿不到验证码。**必须先配置自定义 SMTP（免费套餐可用）或升级 Pro，才能保存 OTP 模板。** Secret key 和管理端都不能绕过这个套餐级限制。
+> 如果以后迁移到新的免费 Supabase 项目，需要重新配置自定义 SMTP（或升级 Pro），再粘贴模板，并把 Email OTP length 设为 6。
 
-### 配置 SMTP 后要写的模板
-
-模板源文件在 [`email-templates/otp.html`](email-templates/otp.html)，Subject 用：
-
-```text
-FinFlow 验证码 · Verification code
-```
-
-配置入口：
-
-1. Supabase Dashboard → Authentication → Emails → **SMTP Settings**。
-2. 打开 **Enable custom SMTP**，填写服务商的 host、port、username、password、sender name、sender email（例如 Resend / Postmark / SendGrid / 自有 SMTP；Gmail/QQ 等需用应用专用密码）。保存并等待 SMTP 状态生效。
-3. 回到 **Templates** → **Confirm signup**：填写上面的 Subject，Body 粘贴 `email-templates/otp.html`。
-4. **Magic link or OTP**：同样填写 Subject 和 Body。
-5. 分别保存。新用户注册走 **Confirm signup**，已有用户登录走 **Magic link or OTP**；App 需要 `{{ .Token }}` 六位码，不是 confirmation URL。
-
-> 没有 SMTP 凭据时，不能在当前 FREE 项目上写模板。截至 2026-12-26 本次操作，邮件模板仍保持默认，未保存任何修改。
-
-修复后，用户注册会同时出现在本控制台；等 iOS 端同步一次，卡片也会出现。
+验证通过后，真实用户注册会同时出现在本控制台；等 iOS 端（build 103 或更新）登录并同步一次，卡片也会出现。
 
 ## 文件
 

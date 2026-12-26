@@ -19,29 +19,37 @@ The app is wired to the Supabase project supplied during this revision:
   Setting `FINFLOW_AUTH_BASE_URL` in the process environment overrides the
   provider for a launch; normal launches use Supabase.
 
-### Required Supabase configuration
+### Supabase email configuration (resolved 2026-12-26)
 
-The Supabase project has email signups enabled, but at the time of
-verification its confirmation email arrived with an empty body. A six-digit
-code cannot be read from an empty message. The current project is also on the
-**FREE** plan. Since 3 June 2026, new free-tier projects cannot edit auth email
-templates while using Supabase's default SMTP; the dashboard shows "Set up
-custom SMTP to edit templates" and the fields are read-only. The default
-templates use a confirmation link, not `{{ .Token }}`. Before the email flow
-can complete end-to-end:
+FinFlow-Dev is on the **FREE** plan. Since 3 June 2026, new free-tier projects
+cannot edit auth email templates while using Supabase's default SMTP; the
+dashboard shows "Set up custom SMTP to edit templates" and the fields are
+read-only. The default templates use a confirmation link, not `{{ .Token }}`.
+That was resolved in the logged-in dashboard during the follow-up:
 
-1. Configure a custom SMTP server in Supabase Dashboard → Authentication →
-   Emails → SMTP Settings (free-tier projects can use their own SMTP too), or
-   upgrade the project to Pro. Only then is template editing enabled.
-2. In **Confirm signup** and **Magic link or OTP**, put `{{ .Token }}` in the
-   body. The prepared template is in `admin/email-templates/otp.html`.
-3. For email-change support, also make sure the **Change Email Address**
-   template contains a working confirmation link/token variable.
-4. Raise the email rate limit for normal usage where applicable. The built-in
-   mailer returned `over_email_send_rate_limit` after only a few sends.
+1. Configured custom SMTP via the user's 163 personal mailbox
+   (`smtp.163.com`, port 465, sender name `FinFlow`) in Authentication → Emails
+   → SMTP Settings. The template editor then became editable. Credentials live
+   only in Supabase Auth settings, not in this repository.
+2. Saved the bilingual OTP template from `admin/email-templates/otp.html` in
+   both **Confirm signup** and **Magic link or OTP**; subject
+   `FinFlow 验证码 · Verification code`.
+3. Changed **Email OTP length** from 8 to **6** so the code fits the app's
+   six-box OTP input.
+4. Verified end-to-end against Auth REST: both a brand-new account
+   (`create_user=true`) and an existing confirmed account
+   (`create_user=false`) received a six-digit OTP through 163 SMTP, and
+   `POST /auth/v1/verify` with the same `type=email` body as the app returned
+   `200` with an `access_token`. Test users were removed afterwards.
+5. The earlier "empty body" readings came from Guerrilla Mail's plain-text API;
+   the actual messages are HTML-only and contain the rendered code. The sent
+   copies were inspected through the 163 Sent folder over IMAP.
 
-> The management/browser session used during the 2026-12-26 follow-up confirmed
-> the FREE-plan template lock. No template edit was saved.
+Remaining for future projects: configure custom SMTP (or upgrade Pro) before
+editing templates, keep OTP length at 6, and verify the **Change Email Address**
+template (still the dashboard default) if Supabase email-change links are used
+in production. 163 free personal SMTP has daily/rate limits and less reliable
+bulk deliverability than a transactional provider on a verified domain.
 
 The client already requests OTP with `create_user=false` on sign-in and
 `create_user=true` only after a signup probe, and verifies the six digits via
@@ -173,16 +181,17 @@ fixed a simulator test-runner handshake hang.
 
 ## Known gaps / notes
 
-- **Supabase email template is empty and the FREE project locks template
-  editing** (see "Required Supabase configuration"). The dashboard requires
-  custom SMTP (or a Pro upgrade) before the subject/body can be saved. This is
-  the one blocker to the shipping path's email verification and must be fixed
-  in the Supabase dashboard, not in the client.
-- Because no Supabase OTP session could be created without a readable email
-  code, the Supabase refresh-token restore, change-email confirmation, account
-  delete and revoke-other-sessions paths are implemented and reviewed against
-  the REST API but were not exercised on the device. The self-hosted server
-  path was exercised end-to-end.
+- **Supabase email OTP — resolved for signup/sign-in.** Custom 163 SMTP is
+  enabled and both OTP templates are saved; Auth REST signup and sign-in OTP
+  verification now return 200. The 163 provider still has free-mail sending
+  limits and spam-filter risk; a custom-domain transactional provider is the
+  long-term choice. Email-change confirmation still uses the default
+  Change Email Address template and was not device-tested.
+- The Supabase OTP signup/sign-in flow is now verified against the Auth REST
+  API. Device-level refresh-token restore, change-email confirmation, account
+  delete and revoke-other-sessions paths remain implemented and reviewed but
+  not exercised end-to-end on the device. The self-hosted server path was
+  exercised end-to-end earlier.
 - Supabase email change is confirmation-link based; account deletion is direct
   authenticated deletion. Only the self-hosted server supports six-digit
   change/delete codes.
@@ -245,17 +254,16 @@ assets and tokens.
   accounts (`pycnwwfv@sharklasers.com`, `jmbfbsoc@sharklasers.com`,
   `pycnwwfv@guerrillamailblock.com`), not real users. Once real users register
   and open a build with the sync change, their own cards appear automatically.
-- **Supabase email template still required:** as of this pass a fresh
-  `/auth/v1/otp` request returned 200 but the delivered message still had an
-  empty body (`mail_size: 0`). In the 2026-12-26 follow-up the logged-in
-  dashboard showed the project on **FREE** and Email Templates read-only with
-  "Set up custom SMTP to edit templates"; no template edit was saved.
-  Registration remains blocked until custom SMTP is configured (or the project
-  is upgraded) and the **Confirm signup** and **Magic link or OTP** templates
-  include `{{ .Token }}` as described above and in the admin README.
+- **Supabase email OTP — resolved 2026-12-26:** the FREE plan had locked the
+  template editor until custom SMTP was configured. A 163 SMTP mailbox is now
+  configured in the dashboard; **Confirm signup** and **Magic link or OTP**
+  contain the `{{ .Token }}` HTML template, Email OTP length is **6**, and both
+  signup and existing-user signin OTPs were delivered by 163 SMTP and accepted
+  by `/auth/v1/verify` in end-to-end QA. Test users were deleted. See the admin
+  README for provider limits and the Change Email Address template note.
 
 The iOS ledger sync change touches `FinFlowSession.syncLedgerMetadata`,
 `FinFlowLedgerSnapshot`/`LedgerCloudSyncView` in `WidgetSnapshotSyncView.swift`,
 and `RootView`. It passed Quick Build run 35 and is included in Device Build 103
-(commit `b4939a3`); the upload path has not been completed on a real device
-because no Supabase OTP session could be created.
+(commit `b4939a3`); the real-device upload path still has not been exercised,
+but the Supabase OTP backend is now verified.
