@@ -36,11 +36,24 @@ struct FinFlowApp: App {
         return FinFlowLanguage.activeLocale
     }
 
+    /// Unit-test bundles are hosted inside the app. Rendering the real login
+    /// UI in that host can stall XCTest's runner handshake on CI simulators, so
+    /// the host shows a neutral surface. UI-test launches opt back into the
+    /// full app with FINFLOW_UI_TEST=1 and are not affected.
+    private var isUnitTestHost: Bool {
+        NSClassFromString("XCTestCase") != nil
+            && ProcessInfo.processInfo.environment["FINFLOW_UI_TEST"] != "1"
+    }
+
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environment(\.locale, resolvedLocale)
-                .tint(FinFlowColor.brandInk)
+            if isUnitTestHost {
+                Color.clear
+            } else {
+                RootView()
+                    .environment(\.locale, resolvedLocale)
+                    .tint(FinFlowColor.brandInk)
+            }
         }
         .modelContainer(container)
     }

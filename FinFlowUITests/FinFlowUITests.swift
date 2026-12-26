@@ -11,6 +11,7 @@ final class FinFlowUITests: XCTestCase {
     private func makeApp() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["FINFLOW_DEBUG_SKIP_LOGIN"] = "1"
+        app.launchEnvironment["FINFLOW_UI_TEST"] = "1"
         app.launchArguments += ["-finflow.interfaceLanguage", "zh-Hans"]
         return app
     }
@@ -206,7 +207,7 @@ final class FinFlowUITests: XCTestCase {
         XCTAssertTrue(manageBudget.waitForExistence(timeout: 5), "Tapping the capsule should expand the budget panel")
         manageBudget.tap()
         XCTAssertTrue(app.staticTexts["预算管理"].waitForExistence(timeout: 8))
-        app.buttons["完成"].tap()
+        app.buttons["budgets.done"].tap()
 
         // Phase 2: calendar mode, list mode, search and kind filtering.
         tabBar.buttons["tab.transactions"].tap()
@@ -260,11 +261,12 @@ final class FinFlowUITests: XCTestCase {
         app.buttons["profile.accounts"].tap()
         XCTAssertTrue(app.buttons["wallet.add"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.staticTexts["总资产"].firstMatch.exists)
-        app.buttons["完成"].tap()
+        app.buttons["wallet.done"].tap()
     }
 
     func testLoggedOutAuthLandingAndGuestModeHidePersonalData() throws {
         let app = XCUIApplication()
+        app.launchEnvironment["FINFLOW_UI_TEST"] = "1"
         app.launchArguments += ["-finflow.interfaceLanguage", "zh-Hans"]
         app.launch()
 

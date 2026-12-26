@@ -140,11 +140,9 @@ struct FinFlowAuthClient {
     /// then the Info.plist value injected at build time.
     static func resolvedBaseURL() -> URL? {
         var candidates: [String] = []
-        #if DEBUG
         if let value = ProcessInfo.processInfo.environment["FINFLOW_AUTH_BASE_URL"] {
             candidates.append(value)
         }
-        #endif
         if let value = UserDefaults.standard.string(forKey: "finflow.authBaseURL") {
             candidates.append(value)
         }
