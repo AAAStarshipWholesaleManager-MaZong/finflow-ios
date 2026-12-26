@@ -108,6 +108,7 @@ struct SavingsGoalsView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("完成") { dismiss() }
+                        .accessibilityIdentifier("goals.done")
                 }
             }
             .sheet(item: $editorTarget) { target in

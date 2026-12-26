@@ -477,6 +477,62 @@
         }
       }
     },
+    "Face ID 与设备密码": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID & Device Passcode"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID とパスコード"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID и код-пароль"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID 与设备密码"
+          }
+        }
+      }
+    },
+    "Face ID 保护": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID Protection"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顔ID保護"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Защита идентификатора лица"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID 保护"
+          }
+        }
+      }
+    },
     "Face ID 未开启": {
       "localizations": {
         "en": {
@@ -529,6 +585,146 @@
           "stringUnit": {
             "state": "translated",
             "value": "Face ID 验证失败"
+          }
+        }
+      }
+    },
+    "FinFlow 不收集广告标识符，不接入分析或跟踪 SDK。生日、国家或地区、城市、时区、头像和简介均为选填，并可随时清除。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow does not collect advertising identifiers and does not interface with analytics or tracking SDKs. Birthday, country, city, time zone, avatar and profile are optional and can be cleared at any time."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow は広告識別子を収集せず、分析や追跡 SDK と連携しません。誕生日、国、都市、タイムゾーン、アバター、プロフィールはオプションであり、いつでもクリアできます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow не собирает рекламные идентификаторы и не взаимодействует с SDK аналитики или отслеживания. День рождения, страна, город, часовой пояс, аватар и профиль не являются обязательными и могут быть удалены в любое время."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow 不收集广告标识符，不接入分析或跟踪 SDK。生日、国家或地区、城市、时区、头像和简介均为选填，并可随时清除。"
+          }
+        }
+      }
+    },
+    "FinFlow 按现状提供。在法律允许的范围内，我们不对因使用或无法使用本应用造成的间接损失承担责任。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow is provided as is. To the extent permitted by law, we are not liable for consequential losses resulting from the use of or inability to use this application."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow は現状のまま提供されます。法律で認められる範囲において、当社は、このアプリケーションの使用または使用不能から生じる結果的損失に対して責任を負いません。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow предоставляется как есть. В пределах, разрешенных законом, мы не несем ответственности за косвенные убытки, возникшие в результате использования или невозможности использования этого приложения."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow 按现状提供。在法律允许的范围内，我们不对因使用或无法使用本应用造成的间接损失承担责任。"
+          }
+        }
+      }
+    },
+    "FinFlow 是用于记录个人财务的本地记账工具，不提供银行、支付、投资、税务或法律建议，也不代为保管资金。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow is a native accounting tool for recording personal finances and does not provide banking, payment, investment, tax or legal advice or hold funds on your behalf."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow は、個人の財務を記録するためのネイティブの会計ツールであり、銀行業務、支払い、投資、税金、法律上のアドバイスを提供したり、ユーザーに代わって資金を保管したりすることはありません。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow — это встроенный инструмент бухгалтерского учета для учета личных финансов, который не предоставляет банковских, платежных, инвестиционных, налоговых или юридических консультаций и не удерживает средства от вашего имени."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow 是用于记录个人财务的本地记账工具，不提供银行、支付、投资、税务或法律建议，也不代为保管资金。"
+          }
+        }
+      }
+    },
+    "FinFlow 正在启动": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow is starting"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow が開始されます"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow запускается"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow 正在启动"
+          }
+        }
+      }
+    },
+    "FinFlow 设备": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow Device"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow デバイス"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Устройство FinFlow"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow 设备"
           }
         }
       }
@@ -617,30 +813,30 @@
         }
       }
     },
-    "yyyy年M月d日": {
+    "Touch ID 保护": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "M, d, yyyy"
+            "value": "Touch ID Protection"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "M、D、yyyy"
+            "value": "Touch ID保護"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "М, д, гггг"
+            "value": "Защита Touch ID"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "yyyy年M月d日"
+            "value": "Touch ID 保护"
           }
         }
       }
@@ -1177,6 +1373,62 @@
         }
       }
     },
+    "不填写": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not provided"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記入しないでください"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не заполняйте"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不填写"
+          }
+        }
+      }
+    },
+    "不得利用 FinFlow 从事违法活动、未经授权访问他人账户，或以自动化方式滥用账号服务、验证码和邮件发送能力。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You may not use FinFlow to engage in illegal activities, access other people's accounts without authorization, or abuse account services, verification codes, and email sending capabilities in automated ways."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow を使用して、違法行為に参加したり、許可なく他人のアカウントにアクセスしたり、アカウント サービス、確認コード、電子メール送信機能を自動化された方法で悪用したりすることはできません。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы не можете использовать FinFlow для участия в незаконной деятельности, доступа к учетным записям других людей без авторизации или злоупотребления услугами учетных записей, кодами подтверждения и возможностями отправки электронной почты автоматическими способами."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不得利用 FinFlow 从事违法活动、未经授权访问他人账户，或以自动化方式滥用账号服务、验证码和邮件发送能力。"
+          }
+        }
+      }
+    },
     "与上月持平": {
       "localizations": {
         "en": {
@@ -1313,6 +1565,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "个人中心"
+          }
+        }
+      }
+    },
+    "个人简介": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自己紹介"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "О себе"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "个人简介"
+          }
+        }
+      }
+    },
+    "个人资料": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロフィール"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Профиль"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "个人资料"
           }
         }
       }
@@ -2241,6 +2549,34 @@
         }
       }
     },
+    "介绍一下自己": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "introduce yourself"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自己紹介"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "представиться"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "介绍一下自己"
+          }
+        }
+      }
+    },
     "从小票照片识别": {
       "localizations": {
         "en": {
@@ -2349,6 +2685,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "众安银行"
+          }
+        }
+      }
+    },
+    "位置信息": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位置情報"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Местоположение"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位置信息"
           }
         }
       }
@@ -2549,6 +2913,118 @@
         }
       }
     },
+    "你可以在“隐私与账户安全”中发起账户删除。删除账号会移除账号服务中的账户与个人资料并结束登录会话；本机账本数据仍由你在此设备上保管。退出登录只会清除此设备的登录会话。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can initiate account deletion in \"Privacy and Account Security\". Deleting an account will remove the account and personal information in the account service and end the login session; the local ledger data will still be kept by you on this device. Signing out will only clear the login session for this device."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントの削除は「プライバシーとアカウントのセキュリティ」で開始できます。アカウントを削除すると、アカウント サービスのアカウントと個人情報が削除され、ログイン セッションが終了します。ローカル台帳データは引き続きこのデバイスに保存されます。サインアウトすると、このデバイスのログイン セッションのみがクリアされます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы можете инициировать удаление учетной записи в разделе «Конфиденциальность и безопасность учетной записи». Удаление учетной записи приведет к удалению учетной записи и личной информации в службе учетной записи и завершению сеанса входа в систему; данные локального реестра по-прежнему будут храниться на этом устройстве. При выходе будет удален только сеанс входа в систему для этого устройства."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你可以在“隐私与账户安全”中发起账户删除。删除账号会移除账号服务中的账户与个人资料并结束登录会话；本机账本数据仍由你在此设备上保管。退出登录只会清除此设备的登录会话。"
+          }
+        }
+      }
+    },
+    "你可以在应用内发起账户删除。删除邮箱账户后，账号服务中的账户资料和登录会话会被移除；再次使用需要重新创建账户。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can initiate account deletion within the app. After deleting the email account, the account information and login session in the account service will be removed; you need to re-create the account to use it again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントの削除はアプリ内で開始できます。電子メール アカウントを削除すると、アカウント サービスのアカウント情報とログイン セッションが削除されます。再度使用するにはアカウントを再作成する必要があります。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы можете инициировать удаление учетной записи в приложении. После удаления учетной записи электронной почты информация об учетной записи и сеанс входа в службу учетной записи будут удалены; вам необходимо заново создать учетную запись, чтобы использовать ее снова."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你可以在应用内发起账户删除。删除邮箱账户后，账号服务中的账户资料和登录会话会被移除；再次使用需要重新创建账户。"
+          }
+        }
+      }
+    },
+    "你填写的内容": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Content"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入力した内容"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваши данные"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你填写的内容"
+          }
+        }
+      }
+    },
+    "你需要对账本记录和个人资料的准确性负责。本机账本可能因设备损坏、卸载应用或系统清除而丢失，建议定期使用应用内导出功能备份。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are responsible for the accuracy of your ledger records and personal data. The local ledger may be lost due to device damage, uninstalling the app, or system cleanup. It is recommended to regularly use the in-app export function to back up."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたは、台帳記録と個人データの正確性について責任を負います。ローカル台帳は、デバイスの損傷、アプリのアンインストール、システムのクリーンアップによって失われる可能性があります。アプリ内のエクスポート機能を利用して定期的にバックアップすることをおすすめします。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы несете ответственность за точность записей вашей бухгалтерской книги и личных данных. Локальный реестр может быть утерян из-за повреждения устройства, удаления приложения или очистки системы. Рекомендуется регулярно использовать функцию экспорта в приложении для резервного копирования."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你需要对账本记录和个人资料的准确性负责。本机账本可能因设备损坏、卸载应用或系统清除而丢失，建议定期使用应用内导出功能备份。"
+          }
+        }
+      }
+    },
     "使用 %@ 登录": {
       "localizations": {
         "en": {
@@ -2566,7 +3042,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Войти через %@"
+            "value": "Войти с %@"
           }
         },
         "zh-Hans": {
@@ -2594,13 +3070,41 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Разблокировать через %@"
+            "value": "Разблокировать с %@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "使用 %@ 解锁"
+          }
+        }
+      }
+    },
+    "使用 Face ID 安全访问个人资料和账户设置。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Face ID for secure access to your profile and account settings."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID でプロフィールとアカウント設定に安全にアクセスします。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Используйте Face ID для безопасного доступа к профилю и настройкам аккаунта."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 Face ID 安全访问个人资料和账户设置。"
           }
         }
       }
@@ -2633,6 +3137,62 @@
         }
       }
     },
+    "使用 Touch ID 安全访问个人资料和账户设置。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Touch ID for secure access to your profile and account settings."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch ID を使用してプロフィールとアカウント設定に安全にアクセスします。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Безопасный доступ к своему профилю и настройкам учетной записи с помощью Touch ID."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 Touch ID 安全访问个人资料和账户设置。"
+          }
+        }
+      }
+    },
+    "使用其他方式登录": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in another way"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別の方法でログイン"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войти другим способом"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用其他方式登录"
+          }
+        }
+      }
+    },
     "使用密码登录": {
       "localizations": {
         "en": {
@@ -2657,6 +3217,118 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用密码登录"
+          }
+        }
+      }
+    },
+    "使用本机账户": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use local account"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルアカウントを使用"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовать локальный аккаунт"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用本机账户"
+          }
+        }
+      }
+    },
+    "使用本机账户登录": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use local account"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルアカウントでログイン"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войдите с локальной учетной записью"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用本机账户登录"
+          }
+        }
+      }
+    },
+    "使用设备密码安全访问个人资料和账户设置。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use your device passcode for secure access to your profile and account settings."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスのパスワードを使用して、プロファイルとアカウント設定に安全にアクセスします。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Используйте пароль вашего устройства для безопасного доступа к вашему профилю и настройкам учетной записи."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用设备密码安全访问个人资料和账户设置。"
+          }
+        }
+      }
+    },
+    "使用邮箱登录时，FinFlow 会把你的邮箱、昵称、可选的个人资料（生日、国家或地区、城市、时区、简介）以及登录会话发送到所配置的 FinFlow 账号服务，用于发送验证码、维持登录和管理账户。你可以在应用内修改或清除选填资料。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When logging in using email, FinFlow will send your email, nickname, optional personal data (birthday, country or region, city, time zone, introduction) and login session to the configured FinFlow account service for sending verification codes, maintaining login and managing the account. You can modify or clear optional data within the app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電子メールを使用してログインすると、FinFlow は、検証コードの送信、ログインの維持、アカウントの管理のために、電子メール、ニックネーム、オプションの個人データ (誕生日、国または地域、都市、タイムゾーン、自己紹介)、およびログイン セッションを設定済みの FinFlow アカウント サービスに送信します。アプリ内のオプションのデータを変更またはクリアできます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При входе в систему с использованием электронной почты FinFlow отправит ваш адрес электронной почты, псевдоним, дополнительные личные данные (день рождения, страну или регион, город, часовой пояс, введение) и сеанс входа в настроенную службу учетной записи FinFlow для отправки кодов подтверждения, поддержания входа в систему и управления учетной записью. Вы можете изменить или удалить дополнительные данные в приложении."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用邮箱登录时，FinFlow 会把你的邮箱、昵称、可选的个人资料（生日、国家或地区、城市、时区、简介）以及登录会话发送到所配置的 FinFlow 账号服务，用于发送验证码、维持登录和管理账户。你可以在应用内修改或清除选填资料。"
           }
         }
       }
@@ -2769,6 +3441,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "保存同步结果失败，请稍后重试"
+          }
+        }
+      }
+    },
+    "保存失败，请稍后重试": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save. Please try again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存に失敗しました。後でもう一度お試しください"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось сохранить. Повторите попытку позже."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存失败，请稍后重试"
           }
         }
       }
@@ -2969,6 +3669,34 @@
         }
       }
     },
+    "保护你的 FinFlow": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protect your FinFlow"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow を保護"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Защитите свой FinFlow"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保护你的 FinFlow"
+          }
+        }
+      }
+    },
     "信用卡": {
       "localizations": {
         "en": {
@@ -3025,6 +3753,34 @@
         }
       }
     },
+    "修改邮箱": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change email"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メールアドレスを変更"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменить эл. почту"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "修改邮箱"
+          }
+        }
+      }
+    },
     "借记卡": {
       "localizations": {
         "en": {
@@ -3064,7 +3820,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "設定"
+            "value": "環境設定"
           }
         },
         "ru": {
@@ -3182,7 +3938,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Цели накопления"
+            "value": "Цели накоплений"
           }
         },
         "zh-Hans": {
@@ -3301,6 +4057,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "光大银行"
+          }
+        }
+      }
+    },
+    "免责声明": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disclaimer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免責事項"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отказ от ответственности"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免责声明"
           }
         }
       }
@@ -3525,6 +4309,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "关于"
+          }
+        }
+      }
+    },
+    "关于 FinFlow": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About FinFlow"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow について"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "О FinFlow"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关于 FinFlow"
           }
         }
       }
@@ -4262,19 +5074,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classification management"
+            "value": "Categories"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "分類管理"
+            "value": "カテゴリ管理"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Управление классификацией"
+            "value": "Категории"
           }
         },
         "zh-Hans": {
@@ -4341,12 +5153,40 @@
         }
       }
     },
+    "创建你的账户": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create your account"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを作成"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создайте аккаунт"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "创建你的账户"
+          }
+        }
+      }
+    },
     "创建本机账户": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create Local Account"
+            "value": "Create local account"
           }
         },
         "ja": {
@@ -4365,6 +5205,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "创建本机账户"
+          }
+        }
+      }
+    },
+    "创建账户": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create account"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを作成"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создать аккаунт"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "创建账户"
+          }
+        }
+      }
+    },
+    "创建账户并发送验证码": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create account and send code"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを作成してコードを送信"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создать аккаунт и отправить код"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "创建账户并发送验证码"
           }
         }
       }
@@ -4481,6 +5377,34 @@
         }
       }
     },
+    "删除与保留": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deletion & Retention"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除と保持"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удаление и хранение"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除与保留"
+          }
+        }
+      }
+    },
     "删除储蓄目标失败，请稍后重试。": {
       "localizations": {
         "en": {
@@ -4593,6 +5517,34 @@
         }
       }
     },
+    "删除本机账户": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Local Account"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルアカウントを削除"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить локальный аккаунт"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除本机账户"
+          }
+        }
+      }
+    },
     "删除目标": {
       "localizations": {
         "en": {
@@ -4626,13 +5578,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Delete account"
+            "value": "Delete Account"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アカウントを削除する"
+            "value": "アカウントを削除"
           }
         },
         "ru": {
@@ -4645,6 +5597,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "删除账户"
+          }
+        }
+      }
+    },
+    "删除账户会移除账号资料并结束登录会话；本机账本记录仍保留在此设备。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account removes account data and ends the sign-in session. Your local ledger entries stay on this device."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを削除すると、アカウント情報が削除され、ログイン セッションが終了します。ローカル台帳レコードは引き続きこのデバイスに保持されます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удаление учетной записи приведет к удалению информации об учетной записи и завершению сеанса входа в систему; записи локальной бухгалтерской книги по-прежнему будут храниться на этом устройстве."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除账户会移除账号资料并结束登录会话；本机账本记录仍保留在此设备。"
           }
         }
       }
@@ -4869,6 +5849,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "删除这笔记录？"
+          }
+        }
+      }
+    },
+    "删除邮箱账户": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Email Account"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メールアカウントを削除"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить почтовый аккаунт"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除邮箱账户"
           }
         }
       }
@@ -5853,6 +6861,34 @@
         }
       }
     },
+    "发送验证码": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send code"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "認証コードを送信"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправить код"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送验证码"
+          }
+        }
+      }
+    },
     "取决于文件格式与解析器，不受银行 API 覆盖限制": {
       "localizations": {
         "en": {
@@ -5965,6 +7001,34 @@
         }
       }
     },
+    "变更": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変更"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменения"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "变更"
+          }
+        }
+      }
+    },
     "另有 %lld 个其他币种账户未计入": {
       "localizations": {
         "en": {
@@ -5989,6 +7053,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "另有 %lld 个其他币种账户未计入"
+          }
+        }
+      }
+    },
+    "可接受使用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceptable Use"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用上の注意"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Допустимое использование"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可接受使用"
           }
         }
       }
@@ -6413,6 +7505,62 @@
         }
       }
     },
+    "国家或地区": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Country or Region"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "国または地域"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Страна или регион"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "国家或地区"
+          }
+        }
+      }
+    },
+    "国家或地区、城市由你手动选择或填写。FinFlow 不会为了个人资料申请或读取精确地理位置。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The country, region, and city are manually selected or filled in by you. FinFlow does not request or read precise geolocation for personal data."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "国、地域、都市は手動で選択するか、ユーザーが入力します。 FinFlow は、個人データの正確な地理位置情報を要求したり読み取ったりしません。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Страна, регион и город выбираются или заполняются вами вручную. FinFlow не запрашивает и не считывает точную геолокацию личных данных."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "国家或地区、城市由你手动选择或填写。FinFlow 不会为了个人资料申请或读取精确地理位置。"
+          }
+        }
+      }
+    },
     "国民": {
       "localizations": {
         "en": {
@@ -6661,6 +7809,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "地铁与打车"
+          }
+        }
+      }
+    },
+    "城市": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "City"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "市区町村"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Город"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "城市"
+          }
+        }
+      }
+    },
+    "基本资料": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basic Info"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基本情報"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Основные данные"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基本资料"
           }
         }
       }
@@ -7141,6 +8345,118 @@
         }
       }
     },
+    "头像与照片": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avatar & Photos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アバターと写真"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аватар и фото"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "头像与照片"
+          }
+        }
+      }
+    },
+    "头像保存失败，请重试": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save the avatar. Try again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アバターの保存に失敗しました。もう一度お試しください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось сохранить аватар. Повторите попытку."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "头像保存失败，请重试"
+          }
+        }
+      }
+    },
+    "头像裁剪预览": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avatar crop preview"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アバターのクロッププレビュー"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предварительный просмотр кадрирования аватара"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "头像裁剪预览"
+          }
+        }
+      }
+    },
+    "头像通过系统照片选择器选取，只在你确认裁剪后保存到本设备。FinFlow 不会申请完整相册权限，也不会上传原始照片或头像。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The avatar is selected through the system photo picker and is only saved to the device after you confirm the cropping. FinFlow will not request full album permissions, nor will it upload original photos or avatars."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アバターはシステムの写真ピッカーを通じて選択され、トリミングを確認した後にのみデバイスに保存されます。 FinFlow はアルバム全体の許可を要求したり、オリジナルの写真やアバターをアップロードしたりしません。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аватар выбирается с помощью системного средства выбора фотографий и сохраняется на устройстве только после подтверждения обрезки. FinFlow не будет запрашивать полные разрешения для альбома и не будет загружать оригинальные фотографии или аватары."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "头像通过系统照片选择器选取，只在你确认裁剪后保存到本设备。FinFlow 不会申请完整相册权限，也不会上传原始照片或头像。"
+          }
+        }
+      }
+    },
     "奖金补贴": {
       "localizations": {
         "en": {
@@ -7277,6 +8593,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "宁波银行"
+          }
+        }
+      }
+    },
+    "安全与隐私": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Security & Privacy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セキュリティとプライバシー"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Безопасность и конфиденциальность"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全与隐私"
           }
         }
       }
@@ -7561,6 +8905,90 @@
         }
       }
     },
+    "将删除此设备上的本机账户与个人资料。本机账本记录仍保留。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This deletes the local account and personal data on this device. Local ledger entries are kept."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイス上のローカル アカウントとプロファイルは削除されます。ローカルの台帳記録は引き続き保持されます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Локальные учетные записи и профили на этом устройстве будут удалены. Записи локальной бухгалтерской книги по-прежнему сохраняются."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将删除此设备上的本机账户与个人资料。本机账本记录仍保留。"
+          }
+        }
+      }
+    },
+    "将删除账号服务中的账户与个人资料，并清除此设备上的个人资料。本机账本记录仍保留。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This deletes the account and personal data in the account service and clears personal data on this device. Local ledger entries are kept."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントサービスのアカウントとプロファイルが削除され、本端末のプロファイルが消去されます。ローカルの台帳記録は引き続き保持されます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аккаунт и профиль в сервисе аккаунтов будут удалены, а профиль на этом устройстве очищен. Записи локальной бухгалтерской книги по-прежнему сохраняются."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将删除账号服务中的账户与个人资料，并清除此设备上的个人资料。本机账本记录仍保留。"
+          }
+        }
+      }
+    },
+    "将清除头像、生日、国家或地区、城市、时区和简介。昵称和邮箱会保留。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This clears your avatar, birthday, country or region, city, time zone and bio. Nickname and email stay."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アバター、誕生日、国、都市、タイムゾーン、紹介文がクリアされます。ニックネームとメールアドレスは保持されます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аватар, день рождения, страна, город, часовой пояс и введение будут удалены. Псевдоним и адрес электронной почты будут сохранены."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将清除头像、生日、国家或地区、城市、时区和简介。昵称和邮箱会保留。"
+          }
+        }
+      }
+    },
     "小摩": {
       "localizations": {
         "en": {
@@ -7613,6 +9041,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "尚未同步"
+          }
+        }
+      }
+    },
+    "尝试次数过多，请重新获取验证码": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many attempts. Request a new code."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "試行回数が多すぎます。認証コードを再取得してください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слишком много попыток. Запросите новый код."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尝试次数过多，请重新获取验证码"
           }
         }
       }
@@ -7953,6 +9409,34 @@
         }
       }
     },
+    "已保存到本机，但账号同步失败，请稍后重试": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved on this device, but account sync failed. Please try again later."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカル マシンに保存されましたが、アカウントの同期に失敗しました。後でもう一度試してください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранено на локальном компьютере, но синхронизация учетной записи не удалась. Повторите попытку позже."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存到本机，但账号同步失败，请稍后重试"
+          }
+        }
+      }
+    },
     "已删除的分类": {
       "localizations": {
         "en": {
@@ -8005,6 +9489,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "已到期 · %@"
+          }
+        }
+      }
+    },
+    "已同意": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accepted"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同意済み"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принято"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已同意"
           }
         }
       }
@@ -8289,6 +9801,34 @@
         }
       }
     },
+    "已有账户？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already have an account?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すでにアカウントをお持ちですか？"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уже есть аккаунт?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已有账户？"
+          }
+        }
+      }
+    },
     "已用": {
       "localizations": {
         "en": {
@@ -8537,6 +10077,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "已连接"
+          }
+        }
+      }
+    },
+    "已验证": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verified"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認済み"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подтверждено"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已验证"
           }
         }
       }
@@ -8933,6 +10501,34 @@
         }
       }
     },
+    "开启 Face ID 保护": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable Face ID Protection"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID 保護を有効にする"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить защиту Face ID"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启 Face ID 保护"
+          }
+        }
+      }
+    },
     "开启 Face ID？": {
       "localizations": {
         "en": {
@@ -8961,6 +10557,34 @@
         }
       }
     },
+    "开启 Touch ID 保护": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable Touch ID Protection"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch ID 保護をオンにする"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включите защиту Touch ID"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启 Touch ID 保护"
+          }
+        }
+      }
+    },
     "开启后，每次进入或返回 FinFlow 都需要 Face ID 验证。": {
       "localizations": {
         "en": {
@@ -8985,6 +10609,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "开启后，每次进入或返回 FinFlow 都需要 Face ID 验证。"
+          }
+        }
+      }
+    },
+    "开启后，每次进入或返回 FinFlow 都需要本地验证。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once enabled, local verification is required every time you enter or return to FinFlow."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有効にすると、FinFlow に入るとき、または FinFlow に戻るたびにローカル認証が必要になります。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После включения локальная проверка потребуется каждый раз, когда вы входите или возвращаетесь в FinFlow."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启后，每次进入或返回 FinFlow 都需要本地验证。"
+          }
+        }
+      }
+    },
+    "开启属于你的个人财务空间。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your personal finance space starts here."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなただけの家計管理スペースをはじめましょう。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте своё личное финансовое пространство."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启属于你的个人财务空间。"
+          }
+        }
+      }
+    },
+    "开启设备密码保护": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable Passcode Protection"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスのパスワード保護をオンにする"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включите защиту устройства паролем"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启设备密码保护"
           }
         }
       }
@@ -9041,6 +10749,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "开泰银行"
+          }
+        }
+      }
+    },
+    "当前": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текущее"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前"
           }
         }
       }
@@ -9213,6 +10949,62 @@
         }
       }
     },
+    "当前设备": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current Device"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текущее устройство"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前设备"
+          }
+        }
+      }
+    },
+    "当前邮箱": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current email"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在のメールアドレス"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текущая эл. почта"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前邮箱"
+          }
+        }
+      }
+    },
     "待还款金额": {
       "localizations": {
         "en": {
@@ -9321,6 +11113,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "德意志银行"
+          }
+        }
+      }
+    },
+    "必填": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Required"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "必須"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обязательно"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "必填"
           }
         }
       }
@@ -9489,6 +11309,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "我的"
+          }
+        }
+      }
+    },
+    "我的账户": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Accounts"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイ口座"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мои счета"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的账户"
           }
         }
       }
@@ -9717,6 +11565,34 @@
         }
       }
     },
+    "打开设置": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定を開く"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть настройки"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设置"
+          }
+        }
+      }
+    },
     "投资": {
       "localizations": {
         "en": {
@@ -9853,6 +11729,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "报表币种 %@"
+          }
+        }
+      }
+    },
+    "报表货币": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report Currency"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レポート通貨"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Валюта отчёта"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "报表货币"
           }
         }
       }
@@ -10273,6 +12177,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "操作失败"
+          }
+        }
+      }
+    },
+    "操作失败，请稍后重试": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something went wrong. Please try again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作に失敗しました。しばらくしてからお試しください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось выполнить действие. Повторите позже."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作失败，请稍后重试"
+          }
+        }
+      }
+    },
+    "操作未完成": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operation not completed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作が完了していません"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Операция не завершена"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作未完成"
+          }
+        }
+      }
+    },
+    "操作过于频繁，请稍后再试": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many attempts. Try again later."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作が多すぎます。しばらくしてからお試しください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слишком много попыток. Повторите позже."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作过于频繁，请稍后再试"
           }
         }
       }
@@ -10809,6 +12797,34 @@
         }
       }
     },
+    "数据导出": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data Export"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "データのエクスポート"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Экспорт данных"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据导出"
+          }
+        }
+      }
+    },
     "数据新鲜": {
       "localizations": {
         "en": {
@@ -10861,6 +12877,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "数据新鲜度"
+          }
+        }
+      }
+    },
+    "数据最小化": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data Minimization"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "データの最小化"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Минимизация данных"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据最小化"
           }
         }
       }
@@ -11145,6 +13189,62 @@
         }
       }
     },
+    "新邮箱": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Email"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいメール"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новое письмо"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新邮箱"
+          }
+        }
+      }
+    },
+    "新邮箱地址": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New email address"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいメールアドレス"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новый адрес эл. почты"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新邮箱地址"
+          }
+        }
+      }
+    },
     "新韩": {
       "localizations": {
         "en": {
@@ -11253,6 +13353,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "旅行基金"
+          }
+        }
+      }
+    },
+    "无法删除账户": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't Delete Account"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを削除できません"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось удалить аккаунт"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法删除账户"
+          }
+        }
+      }
+    },
+    "无法读取所选照片": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't read the selected photo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択した写真を読み取れません"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Невозможно прочитать выбранное фото"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取所选照片"
+          }
+        }
+      }
+    },
+    "无法连接账号服务，请检查网络后重试": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't reach the account service. Check your connection and try again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントサービスに接続できません。ネットワークを確認してもう一度お試しください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось связаться с сервисом аккаунтов. Проверьте сеть и повторите попытку."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法连接账号服务，请检查网络后重试"
           }
         }
       }
@@ -11705,6 +13889,62 @@
         }
       }
     },
+    "时区": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time Zone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タイムゾーン"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Часовой пояс"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时区"
+          }
+        }
+      }
+    },
+    "时区无效": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid time zone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無効なタイムゾーン"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неверный часовой пояс"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时区无效"
+          }
+        }
+      }
+    },
     "时间": {
       "localizations": {
         "en": {
@@ -11869,6 +14109,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "昨天"
+          }
+        }
+      }
+    },
+    "昵称": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nickname"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ニックネーム"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Имя"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "昵称"
+          }
+        }
+      }
+    },
+    "昵称不能为空": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nickname can't be empty."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ニックネームを空にすることはできません"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Псевдоним не может быть пустым"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "昵称不能为空"
           }
         }
       }
@@ -12069,6 +14365,62 @@
         }
       }
     },
+    "暂不开启": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今はしない"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не сейчас"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂不开启"
+          }
+        }
+      }
+    },
+    "暂不登录": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue without signing in"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログインせずに続ける"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить без входа"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂不登录"
+          }
+        }
+      }
+    },
     "暂无": {
       "localizations": {
         "en": {
@@ -12093,34 +14445,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "暂无"
-          }
-        }
-      }
-    },
-    "暂无记录": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No record yet"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "まだ記録がありません"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пока нет записей"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "暂无记录"
           }
         }
       }
@@ -12261,6 +14585,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "更换图片"
+          }
+        }
+      }
+    },
+    "更换头像": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change Avatar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アバターを変更"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменить аватар"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更换头像"
+          }
+        }
+      }
+    },
+    "更改": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "change"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変化する"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "изменить"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改"
+          }
+        }
+      }
+    },
+    "更改邮箱": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change Email"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メールアドレスを変更"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменить эл. почту"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改邮箱"
           }
         }
       }
@@ -12461,34 +14869,6 @@
         }
       }
     },
-    "最早记录": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "earliest record"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最古の記録"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "самая ранняя запись"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最早记录"
-          }
-        }
-      }
-    },
     "最近 7 天支出合计 %@": {
       "localizations": {
         "en": {
@@ -12541,6 +14921,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "最近交易"
+          }
+        }
+      }
+    },
+    "最近更新：2026 年 12 月": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last updated: December 2026"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最終更新：2026年12月"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновлено: декабрь 2026 г."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近更新：2026 年 12 月"
+          }
+        }
+      }
+    },
+    "最近活动：%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last active: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近のアクティビティ: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последняя активность: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近活动：%@"
           }
         }
       }
@@ -12606,7 +15042,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "friends"
+            "value": "Friend"
           }
         },
         "ja": {
@@ -12685,6 +15121,34 @@
         }
       }
     },
+    "服务可用性": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Availability"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サービスの可用性"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступность сервиса"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务可用性"
+          }
+        }
+      }
+    },
     "服务提供方": {
       "localizations": {
         "en": {
@@ -12709,6 +15173,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "服务提供方"
+          }
+        }
+      }
+    },
+    "服务说明": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Service"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サービスについて"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "О сервисе"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务说明"
           }
         }
       }
@@ -12769,6 +15261,62 @@
         }
       }
     },
+    "未同意": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not accepted"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未同意"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не принято"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未同意"
+          }
+        }
+      }
+    },
+    "未填写": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not provided"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未入力"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не указано"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未填写"
+          }
+        }
+      }
+    },
     "未开启": {
       "localizations": {
         "en": {
@@ -12802,7 +15350,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not logged in"
+            "value": "Not signed in"
           }
         },
         "ja": {
@@ -12926,13 +15474,41 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не задано"
+            "value": "Не указано"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "未设置"
+          }
+        }
+      }
+    },
+    "未设置邮箱地址": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email address isn't set"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メールアドレスが設定されていません"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адрес электронной почты не установлен"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未设置邮箱地址"
           }
         }
       }
@@ -12993,6 +15569,62 @@
         }
       }
     },
+    "未验证": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unverified"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未確認"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не подтверждено"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未验证"
+          }
+        }
+      }
+    },
+    "本协议或隐私政策发生变更时，我们会在应用内发布更新后的文本。继续使用即表示你接受更新后的条款。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When this Agreement or Privacy Policy changes, we will post the updated text within the App. Continued use constitutes your acceptance of the updated terms."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本契約またはプライバシーポリシーが変更された場合、アプリ内に更新されたテキストが掲載されます。継続して使用すると、更新された規約に同意したことになります。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При изменении настоящего Соглашения или Политики конфиденциальности мы опубликуем обновленный текст в Приложении. Продолжение использования означает ваше согласие с обновленными условиями."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本协议或隐私政策发生变更时，我们会在应用内发布更新后的文本。继续使用即表示你接受更新后的条款。"
+          }
+        }
+      }
+    },
     "本地手动数据": {
       "localizations": {
         "en": {
@@ -13045,6 +15677,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "本地手动维护余额与账单"
+          }
+        }
+      }
+    },
+    "本地验证使用 Apple LocalAuthentication 调用 Face ID、Touch ID 或设备密码。FinFlow 不读取、不保存、不上传人脸或其他生物特征数据，只在本机保存是否已开启保护。Face ID 只用于解锁私密界面，不替代邮箱账户认证。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local authentication uses Apple LocalAuthentication to call Face ID, Touch ID, or device passcode. FinFlow does not read, save, or upload facial or other biometric data. It only saves whether protection is turned on locally. Face ID is only used to unlock private interfaces and does not replace email account authentication."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカル認証では、Apple LocalAuthentication を使用して、Face ID、Touch ID、またはデバイスのパスコードを呼び出します。 FinFlow は、顔やその他の生体認証データの読み取り、保存、アップロードを行いません。保護がローカルでオンになっているかどうかのみが保存されます。 Face ID はプライベート インターフェイスのロックを解除するためにのみ使用され、電子メール アカウント認証に代わるものではありません。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Локальная аутентификация использует Apple LocalAuthentication для вызова Face ID, Touch ID или пароля устройства. FinFlow не считывает, не сохраняет и не загружает данные о лице или другие биометрические данные. Спасает только то, включена ли защита локально. Face ID используется только для разблокировки частных интерфейсов и не заменяет аутентификацию учетной записи электронной почты."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地验证使用 Apple LocalAuthentication 调用 Face ID、Touch ID 或设备密码。FinFlow 不读取、不保存、不上传人脸或其他生物特征数据，只在本机保存是否已开启保护。Face ID 只用于解锁私密界面，不替代邮箱账户认证。"
           }
         }
       }
@@ -13530,7 +16190,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The local account already exists"
+            "value": "A local account already exists"
           }
         },
         "ja": {
@@ -13549,6 +16209,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "本机账户已存在"
+          }
+        }
+      }
+    },
+    "本机账户的登录会话只保存在此设备，连续 7 天没有活动后需要重新验证。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The local account session is stored only on this device and requires verification after 7 days of inactivity."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカル アカウントのログイン セッションはこのデバイスにのみ保存され、7 日間非アクティブな状態が続いた場合は再認証が必要です。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сеансы входа в систему для локальных учетных записей сохраняются только на этом устройстве и требуют повторной аутентификации после 7 дней бездействия."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本机账户的登录会话只保存在此设备，连续 7 天没有活动后需要重新验证。"
           }
         }
       }
@@ -13861,6 +16549,34 @@
         }
       }
     },
+    "欢迎回来": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome back"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おかえりなさい"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С возвращением"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "欢迎回来"
+          }
+        }
+      }
+    },
     "欧元": {
       "localizations": {
         "en": {
@@ -13917,6 +16633,90 @@
         }
       }
     },
+    "正在保存个人资料": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saving profile"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロフィールを保存中"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранение профиля"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在保存个人资料"
+          }
+        }
+      }
+    },
+    "正在加载": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み込み中"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузка"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在加载"
+          }
+        }
+      }
+    },
+    "正在发送验证码": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending code"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "認証コードを送信中"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправка кода"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在发送验证码"
+          }
+        }
+      }
+    },
     "正在同步…": {
       "localizations": {
         "en": {
@@ -13941,6 +16741,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在同步…"
+          }
+        }
+      }
+    },
+    "正在同步账户资料": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Syncing account data"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウント情報の同期"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронизация данных учетной записи"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在同步账户资料"
+          }
+        }
+      }
+    },
+    "正在恢复会话": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restoring session"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セッションを復元中"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановление сеанса"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在恢复会话"
           }
         }
       }
@@ -14029,6 +16885,62 @@
         }
       }
     },
+    "正在验证身份": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifying identity"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本人確認中"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверка личности"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在验证身份"
+          }
+        }
+      }
+    },
+    "正在验证验证码": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifying code"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "認証コードを確認中"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверка кода"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在验证验证码"
+          }
+        }
+      }
+    },
     "正常": {
       "localizations": {
         "en": {
@@ -14053,6 +16965,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "正常"
+          }
+        }
+      }
+    },
+    "此设备": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Device"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это устройство"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备"
+          }
+        }
+      }
+    },
+    "此设备暂不支持面容识别": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device doesn't support Face ID."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスは現在顔認識をサポートしていません"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это устройство в настоящее время не поддерживает распознавание лиц"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备暂不支持面容识别"
           }
         }
       }
@@ -14533,6 +17501,62 @@
         }
       }
     },
+    "没有已登录的设备": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No signed-in devices"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインインしているデバイスがありません"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет устройств, вошедших в систему"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有已登录的设备"
+          }
+        }
+      }
+    },
+    "没有权限执行此操作": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You don't have permission to do that."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この操作を実行する権限がありません"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет разрешения на выполнение этой операции"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有权限执行此操作"
+          }
+        }
+      }
+    },
     "没有识别到金额，请换一张更清晰的小票照片，或手动记账。": {
       "localizations": {
         "en": {
@@ -14594,7 +17618,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign Up"
+            "value": "Register"
           }
         },
         "ja": {
@@ -14953,6 +17977,34 @@
         }
       }
     },
+    "清除": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリア"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очистить"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除"
+          }
+        }
+      }
+    },
     "清除搜索": {
       "localizations": {
         "en": {
@@ -14977,6 +18029,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "清除搜索"
+          }
+        }
+      }
+    },
+    "清除生日": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear Birthday"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明確な誕生日"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ясный день рождения"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除生日"
+          }
+        }
+      }
+    },
+    "清除选填资料": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear Optional Details"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任意の情報を消去"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очистить необязательные данные"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除选填资料"
           }
         }
       }
@@ -15345,6 +18453,62 @@
         }
       }
     },
+    "版本 %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バージョン %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Версия %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本 %@"
+          }
+        }
+      }
+    },
+    "版本 %@（%@）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@ (%@)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バージョン %@（%@）"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Версия %@ (%@)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本 %@（%@）"
+          }
+        }
+      }
+    },
     "状态": {
       "localizations": {
         "en": {
@@ -15625,6 +18789,62 @@
         }
       }
     },
+    "生日": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birthday"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "誕生日"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "День рождения"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生日"
+          }
+        }
+      }
+    },
+    "生日、国家或地区、城市、时区和简介均为选填，只用于展示你的个人资料。国家与城市由你手动选择或填写，FinFlow 不会为此申请定位权限。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birthday, country or region, city, time zone and bio are optional and only shown in your profile. Choose or enter location manually; FinFlow never requests location permission for this."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "誕生日、国または地域、都市、タイムゾーン、自己紹介はオプションであり、プロフィールを表示するためにのみ使用されます。国と都市は手動で選択または入力され、FinFlow はこれに対する測位許可を申請しません。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "День рождения, страна или регион, город, часовой пояс и введение не являются обязательными и используются только для отображения вашего профиля. Страна и город выбираются или заполняются вами вручную, и FinFlow не будет подавать заявку на разрешение на размещение для этого."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生日、国家或地区、城市、时区和简介均为选填，只用于展示你的个人资料。国家与城市由你手动选择或填写，FinFlow 不会为此申请定位权限。"
+          }
+        }
+      }
+    },
     "生活费": {
       "localizations": {
         "en": {
@@ -15649,6 +18869,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "生活费"
+          }
+        }
+      }
+    },
+    "用于首页、统计和报表中汇总金额的展示。账户仍保留各自的原始币种。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used to display summary amounts on the home page, statistics and reports. Accounts retain their original currencies."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホーム ページ、統計、レポートに概要金額を表示するために使用されます。アカウントは元の通貨を保持します。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Используется для отображения итоговых сумм на главной странице, в статистике и отчетах. Счета сохраняют свою первоначальную валюту."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于首页、统计和报表中汇总金额的展示。账户仍保留各自的原始币种。"
+          }
+        }
+      }
+    },
+    "用户协议": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms of Use"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用規約"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пользовательское соглашение"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用户协议"
           }
         }
       }
@@ -15714,7 +18990,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign In"
+            "value": "Sign in"
           }
         },
         "ja": {
@@ -15733,6 +19009,258 @@
           "stringUnit": {
             "state": "translated",
             "value": "登录"
+          }
+        }
+      }
+    },
+    "登录 FinFlow，继续管理你的财务。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to FinFlow and keep managing your money."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow にログインして、家計管理を続けましょう。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войдите в FinFlow и продолжайте управлять финансами."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录 FinFlow，继续管理你的财务。"
+          }
+        }
+      }
+    },
+    "登录与安全": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign-In & Security"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログインとセキュリティ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход и безопасность"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录与安全"
+          }
+        }
+      }
+    },
+    "登录会话、会话令牌和最近认证时间保存在系统 Keychain 中。连续 7 天没有经过有效认证活动后，需要重新验证邮箱。服务端可以撤销会话，撤销后本机会话立即失效。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The login session, session token, and last authentication time are saved in the system Keychain. After 7 consecutive days without valid authentication activities, your email address needs to be re-verified. The server can revoke the session, and the local session will become invalid immediately after the revocation."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログイン セッション、セッション トークン、および最後の認証時刻はシステム キーチェーンに保存されます。有効な認証アクティビティが 7 日間連続して行われなかった場合、電子メール アドレスを再検証する必要があります。サーバーはセッションを取り消すことができ、ローカル セッションは取り消し直後に無効になります。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сеанс входа в систему, токен сеанса и время последней аутентификации сохраняются в системной связке ключей. После 7 дней подряд без действительных действий по аутентификации ваш адрес электронной почты необходимо повторно подтвердить. Сервер может отозвать сессию, и локальная сессия станет недействительной сразу после отзыва."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录会话、会话令牌和最近认证时间保存在系统 Keychain 中。连续 7 天没有经过有效认证活动后，需要重新验证邮箱。服务端可以撤销会话，撤销后本机会话立即失效。"
+          }
+        }
+      }
+    },
+    "登录后查看你的财务空间": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to see your financial space"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログインして家計を確認"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войдите, чтобы увидеть свои финансы"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录后查看你的财务空间"
+          }
+        }
+      }
+    },
+    "登录后查看你的财务统计": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to see your statistics"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログインして統計を確認"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войдите, чтобы увидеть статистику"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录后查看你的财务统计"
+          }
+        }
+      }
+    },
+    "登录后查看你的账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to see your transactions"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログインして取引を確認"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войдите, чтобы увидеть операции"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录后查看你的账单"
+          }
+        }
+      }
+    },
+    "登录已过期，请重新登录": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your session expired. Sign in again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログインの有効期限が切れました。もう一度ログインしてください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сеанс истёк. Войдите снова."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录已过期，请重新登录"
+          }
+        }
+      }
+    },
+    "登录状态": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign-in Status"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログイン状態"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Статус входа"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录状态"
+          }
+        }
+      }
+    },
+    "登录设备": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signed-in Devices"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログイン中の端末"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Устройства"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录设备"
           }
         }
       }
@@ -16045,12 +19573,40 @@
         }
       }
     },
+    "确定": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ОК"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确定"
+          }
+        }
+      }
+    },
     "确认密码": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Confirm Password"
+            "value": "Confirm password"
           }
         },
         "ja": {
@@ -16097,6 +19653,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "移除图片"
+          }
+        }
+      }
+    },
+    "移除头像": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Avatar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アバターを削除"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить аватар"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除头像"
           }
         }
       }
@@ -16517,6 +20101,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "编辑"
+          }
+        }
+      }
+    },
+    "编辑个人资料": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Profile"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロフィールを編集"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Редактировать профиль"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑个人资料"
           }
         }
       }
@@ -17361,6 +20973,34 @@
         }
       }
     },
+    "裁剪头像": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crop Avatar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アバターをトリミング"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обрезать аватар"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裁剪头像"
+          }
+        }
+      }
+    },
     "西太平洋": {
       "localizations": {
         "en": {
@@ -17669,6 +21309,62 @@
         }
       }
     },
+    "设备密码": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device passcode"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスのパスコード"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код-пароль устройства"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备密码"
+          }
+        }
+      }
+    },
+    "设备密码保护": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passcode Protection"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスのパスワード保護"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Защита устройства паролем"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备密码保护"
+          }
+        }
+      }
+    },
     "设置信用额度": {
       "localizations": {
         "en": {
@@ -17949,6 +21645,62 @@
         }
       }
     },
+    "该邮箱尚未注册": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This email isn't registered."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このメールアドレスは登録されていません。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот адрес эл. почты не зарегистрирован."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该邮箱尚未注册"
+          }
+        }
+      }
+    },
+    "该邮箱已注册，请直接登录": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This email is already registered. Sign in instead."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このメールアドレスは登録済みです。ログインしてください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот адрес уже зарегистрирован. Войдите."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该邮箱已注册，请直接登录"
+          }
+        }
+      }
+    },
     "语言": {
       "localizations": {
         "en": {
@@ -17977,12 +21729,40 @@
         }
       }
     },
+    "语言与地区": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language & Region"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "言語と地域"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Язык и регион"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语言与地区"
+          }
+        }
+      }
+    },
     "请先创建本机账户": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Please create a local account first"
+            "value": "Create a local account first"
           }
         },
         "ja": {
@@ -18001,6 +21781,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "请先创建本机账户"
+          }
+        }
+      }
+    },
+    "请先同意用户协议和隐私政策": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please accept the Terms of Use and Privacy Policy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用規約とプライバシーポリシーに同意してください"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Примите пользовательское соглашение и политику конфиденциальности"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先同意用户协议和隐私政策"
+          }
+        }
+      }
+    },
+    "请先在系统设置中启用 Face ID 并录入面容": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable Face ID and enroll your face in Settings first."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まずシステム設定でFace IDを有効にし、顔を入力してください"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала включите Face ID в настройках системы и введите свое лицо."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先在系统设置中启用 Face ID 并录入面容"
+          }
+        }
+      }
+    },
+    "请先在系统设置中设置设备密码或启用 Face ID。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set a device passcode or enable Face ID in Settings first."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まずデバイスのパスワードを設定するか、システム設定で Face ID を有効にしてください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала установите пароль устройства или включите Face ID в настройках системы."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先在系统设置中设置设备密码或启用 Face ID。"
           }
         }
       }
@@ -18033,12 +21897,152 @@
         }
       }
     },
+    "请先登录账户": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in first."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先にログインしてください"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала войдите в аккаунт"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先登录账户"
+          }
+        }
+      }
+    },
+    "请先设置设备密码": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set a device passcode first."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最初にデバイスのパスワードを設定してください"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала установите пароль устройства"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先设置设备密码"
+          }
+        }
+      }
+    },
+    "请检查生日格式": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the birthday format."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "誕生日の形式を確認してください"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пожалуйста, проверьте формат дня рождения"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查生日格式"
+          }
+        }
+      }
+    },
+    "请稍后再重新发送验证码": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wait a moment before resending the code."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "しばらく待ってから認証コードを再送信してください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подождите немного, прежде чем отправить код снова."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请稍后再重新发送验证码"
+          }
+        }
+      }
+    },
+    "请输入昵称": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a nickname"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ニックネームを入力してください"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите имя"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入昵称"
+          }
+        }
+      }
+    },
     "请输入有效的邮箱地址": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Please enter a valid email address"
+            "value": "Enter a valid email address"
           }
         },
         "ja": {
@@ -18050,13 +22054,41 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пожалуйста, введите действительный адрес электронной почты"
+            "value": "Введите корректный адрес эл. почты"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "请输入有效的邮箱地址"
+          }
+        }
+      }
+    },
+    "请阅读并同意以下条款": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please read and accept the terms below"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以下の規約をお読みのうえ同意してください"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прочитайте и примите условия"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请阅读并同意以下条款"
           }
         }
       }
@@ -18173,6 +22205,34 @@
         }
       }
     },
+    "财务管理": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Money"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "家計管理"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Финансы"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "财务管理"
+          }
+        }
+      }
+    },
     "账单": {
       "localizations": {
         "en": {
@@ -18285,6 +22345,90 @@
         }
       }
     },
+    "账号服务尚未配置": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account service isn't configured"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントサービスが未設定です"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервис аккаунтов не настроен"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "账号服务尚未配置"
+          }
+        }
+      }
+    },
+    "账号服务尚未配置，可使用本机账户。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account service isn't configured. You can use a local account."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントサービスが未設定です。ローカルアカウントを使用できます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервис аккаунтов не настроен. Можно использовать локальный аккаунт."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "账号服务尚未配置，可使用本机账户。"
+          }
+        }
+      }
+    },
+    "账号服务返回了无法识别的响应": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The account service returned an invalid response."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウント サービスが認識できない応答を返しました"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Служба учетных записей вернула неопознанный ответ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "账号服务返回了无法识别的响应"
+          }
+        }
+      }
+    },
     "账户": {
       "localizations": {
         "en": {
@@ -18313,6 +22457,34 @@
         }
       }
     },
+    "账户、交易、转账、分类、预算和储蓄目标保存在这台设备的本地 SwiftData 数据库中。FinFlow 当前不上传账本，也不连接银行、支付平台或开放银行服务。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accounts, transactions, transfers, categories, budgets, and savings goals are saved in the device's local SwiftData database. FinFlow does not currently upload ledgers and does not connect to banks, payment platforms or open banking services."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウント、トランザクション、送金、カテゴリ、予算、貯蓄目標は、デバイスのローカル SwiftData データベースに保存されます。 FinFlow は現在、台帳をアップロードせず、銀行、支払いプラットフォーム、オープン バンキング サービスに接続しません。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Счета, транзакции, переводы, категории, бюджеты и цели сбережений сохраняются в локальной базе данных SwiftData устройства. FinFlow в настоящее время не загружает реестры и не подключается к банкам, платежным платформам или открытым банковским услугам."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "账户、交易、转账、分类、预算和储蓄目标保存在这台设备的本地 SwiftData 数据库中。FinFlow 当前不上传账本，也不连接银行、支付平台或开放银行服务。"
+          }
+        }
+      }
+    },
     "账户不存在": {
       "localizations": {
         "en": {
@@ -18337,6 +22509,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "账户不存在"
+          }
+        }
+      }
+    },
+    "账户与登录": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accounts & Sign-In"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントとログイン"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аккаунт и вход"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "账户与登录"
+          }
+        }
+      }
+    },
+    "账户与邮箱": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accounts & Email"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントとメール"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аккаунт и эл. почта"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "账户与邮箱"
+          }
+        }
+      }
+    },
+    "账户删除与终止": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account Deletion & Termination"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントの削除と終了"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удаление и прекращение"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "账户删除与终止"
           }
         }
       }
@@ -18537,6 +22793,34 @@
         }
       }
     },
+    "账本数据": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ledger Data"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "家計簿データ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Данные журнала"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "账本数据"
+          }
+        }
+      }
+    },
     "购物消费": {
       "localizations": {
         "en": {
@@ -18654,25 +22938,53 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "System"
+            "value": "System default"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "システム設定"
+            "value": "システムに従う"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Как в системе"
+            "value": "По системе"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "跟随系统"
+          }
+        }
+      }
+    },
+    "跟随系统（%@）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System default (%@)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムに従ってください (%@)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Следуйте системе (%@)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随系统（%@）"
           }
         }
       }
@@ -19009,6 +23321,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "较上月支出 %@"
+          }
+        }
+      }
+    },
+    "输入验证码": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter verification code"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "認証コードを入力"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите код"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入验证码"
           }
         }
       }
@@ -19461,6 +23801,34 @@
         }
       }
     },
+    "还没有账户？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New to FinFlow?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントをお持ちでないですか？"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет аккаунта?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有账户？"
+          }
+        }
+      }
+    },
     "这个月还没有支出记录": {
       "localizations": {
         "en": {
@@ -19657,6 +24025,90 @@
         }
       }
     },
+    "退出": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign out"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログアウト"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выйти"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出"
+          }
+        }
+      }
+    },
+    "退出其他设备会立即撤销该设备上的登录会话。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signing out another device immediately revokes its session."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のデバイスからサインアウトすると、そのデバイスのログイン セッションがすぐに取り消されます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выход из другого устройства немедленно отменяет сеанс входа на этом устройстве."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出其他设备会立即撤销该设备上的登录会话。"
+          }
+        }
+      }
+    },
+    "退出后将移除此设备上的登录会话。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This removes the sign-in session from this device."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインアウトすると、このデバイスのログイン セッションが削除されます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При выходе из системы сеанс входа на этом устройстве будет удален."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出后将移除此设备上的登录会话。"
+          }
+        }
+      }
+    },
     "退出登录": {
       "localizations": {
         "en": {
@@ -19765,6 +24217,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "选中金额"
+          }
+        }
+      }
+    },
+    "选填资料": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional Details"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任意の情報"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Необязательные данные"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选填资料"
           }
         }
       }
@@ -19965,6 +24445,34 @@
         }
       }
     },
+    "通过邮箱继续": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue with email"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メールで続行"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить с эл. почтой"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过邮箱继续"
+          }
+        }
+      }
+    },
     "道明": {
       "localizations": {
         "en": {
@@ -19989,6 +24497,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "道明"
+          }
+        }
+      }
+    },
+    "邮件与验证码": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email & Verification Codes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メールと認証コード"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Письма и коды"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "邮件与验证码"
+          }
+        }
+      }
+    },
+    "邮件服务暂不可用，请稍后重试": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The email service is unavailable. Try again later."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メールサービスが利用できません。しばらくしてからお試しください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Почтовый сервис недоступен. Повторите позже."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "邮件服务暂不可用，请稍后重试"
           }
         }
       }
@@ -20105,6 +24669,34 @@
         }
       }
     },
+    "邮箱地址": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email address"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メールアドレス"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адрес эл. почты"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "邮箱地址"
+          }
+        }
+      }
+    },
     "邮箱或密码不正确": {
       "localizations": {
         "en": {
@@ -20133,6 +24725,90 @@
         }
       }
     },
+    "邮箱状态": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email status"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メールステータス"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Статус электронной почты"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "邮箱状态"
+          }
+        }
+      }
+    },
+    "邮箱登录依赖账号服务和邮件服务，可能因网络或服务维护而中断。在服务不可用时，你仍可以使用此设备上已建立的本机会话或本机账户。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email login relies on account services and email services, and may be interrupted due to network or service maintenance. When the service is unavailable, you can still use local sessions or local accounts that have been established on this device."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電子メール ログインはアカウント サービスと電子メール サービスに依存しているため、ネットワークやサービスのメンテナンスにより中断される場合があります。サービスが利用できない場合でも、このデバイスで確立されているローカル セッションまたはローカル アカウントを使用できます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход в систему по электронной почте зависит от служб учетных записей и служб электронной почты и может быть прерван из-за технического обслуживания сети или службы. Когда служба недоступна, вы все равно можете использовать локальные сеансы или локальные учетные записи, созданные на этом устройстве."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "邮箱登录依赖账号服务和邮件服务，可能因网络或服务维护而中断。在服务不可用时，你仍可以使用此设备上已建立的本机会话或本机账户。"
+          }
+        }
+      }
+    },
+    "邮箱账户通过邮箱验证码登录。请妥善保管你的邮箱与验证码，不要将验证码提供给他人。你也可以使用此设备上的本机账户访问本地账本。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in to your email account with the email verification code. Please keep your email and verification code safe and do not provide the verification code to others. You can also access the local ledger using a local account on this device."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電子メール確認コードを使用して電子メール アカウントにログインします。電子メールと確認コードは安全に保管し、他の人に確認コードを提供しないでください。このデバイスのローカル アカウントを使用してローカル台帳にアクセスすることもできます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войдите в свою учетную запись электронной почты, используя код подтверждения электронной почты. Пожалуйста, храните свой адрес электронной почты и код подтверждения в безопасности и не сообщайте код подтверждения другим лицам. Вы также можете получить доступ к локальному реестру, используя локальную учетную запись на этом устройстве."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "邮箱账户通过邮箱验证码登录。请妥善保管你的邮箱与验证码，不要将验证码提供给他人。你也可以使用此设备上的本机账户访问本地账本。"
+          }
+        }
+      }
+    },
     "都会": {
       "localizations": {
         "en": {
@@ -20157,6 +24833,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "都会"
+          }
+        }
+      }
+    },
+    "重新发送验证码": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resend code"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "認証コードを再送信"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправить код ещё раз"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新发送验证码"
+          }
+        }
+      }
+    },
+    "重新发送（%lld 秒）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resend in %lld s"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再送信（%lld 秒）"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправить снова (%lld с)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新发送（%lld 秒）"
           }
         }
       }
@@ -20269,6 +25001,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "重置筛选"
+          }
+        }
+      }
+    },
+    "重试": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再試行"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторить"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试"
           }
         }
       }
@@ -20637,6 +25397,90 @@
         }
       }
     },
+    "隐私与数据": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy & Data"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシーとデータ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Конфиденциальность и данные"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐私与数据"
+          }
+        }
+      }
+    },
+    "隐私与账户安全": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy & Account Security"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシーとアカウントの安全"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приватность и безопасность аккаунта"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐私与账户安全"
+          }
+        }
+      }
+    },
+    "隐私政策": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy Policy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシーポリシー"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Политика конфиденциальности"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐私政策"
+          }
+        }
+      }
+    },
     "隐藏余额": {
       "localizations": {
         "en": {
@@ -21001,6 +25845,34 @@
         }
       }
     },
+    "面容识别已锁定，请使用设备密码": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID is locked. Use your device passcode."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顔認証はロックされています。デバイスのパスワードを使用してください"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Распознавание лиц заблокировано. Используйте пароль вашего устройства."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "面容识别已锁定，请使用设备密码"
+          }
+        }
+      }
+    },
     "韩亚": {
       "localizations": {
         "en": {
@@ -21169,6 +26041,34 @@
         }
       }
     },
+    "预算与储蓄目标": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budgets & Savings Goals"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "予算と貯蓄目標"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бюджеты и цели"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预算与储蓄目标"
+          }
+        }
+      }
+    },
     "预算只根据本机账单计算，不连接银行账户。": {
       "localizations": {
         "en": {
@@ -21305,34 +26205,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "预算范围"
-          }
-        }
-      }
-    },
-    "预算规则": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "budget rules"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "予算のルール"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "бюджетные правила"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "预算规则"
           }
         }
       }
@@ -21617,6 +26489,286 @@
         }
       }
     },
+    "验证以开启 FinFlow 保护": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verify to enable FinFlow protection"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FinFlow 保護をオンにすることを確認します"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подтвердите, чтобы включить защиту FinFlow."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证以开启 FinFlow 保护"
+          }
+        }
+      }
+    },
+    "验证失败，请重试": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verification failed. Try again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "認証に失敗しました。もう一度お試しください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ошибка проверки. Повторите попытку."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证失败，请重试"
+          }
+        }
+      }
+    },
+    "验证已取消": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verification cancelled"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検証がキャンセルされました"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверка отменена"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证已取消"
+          }
+        }
+      }
+    },
+    "验证未完成": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verification Not Completed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "認証が完了していません"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверка не завершена"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证未完成"
+          }
+        }
+      }
+    },
+    "验证码": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verification code"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "認証コード"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код подтверждения"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证码"
+          }
+        }
+      }
+    },
+    "验证码不正确": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incorrect verification code."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "認証コードが正しくありません。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неверный код подтверждения."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证码不正确"
+          }
+        }
+      }
+    },
+    "验证码已发送至 %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code sent to %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ に認証コードを送信しました"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код отправлен на %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证码已发送至 %@"
+          }
+        }
+      }
+    },
+    "验证码已失效，请重新获取": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The code is no longer valid. Request a new one."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "認証コードの有効期限が切れていますので、再度取得してください"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Срок действия кода подтверждения истек, получите его еще раз."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证码已失效，请重新获取"
+          }
+        }
+      }
+    },
+    "验证码已过期，请重新获取": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The code expired. Request a new one."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "認証コードの有効期限が切れました。再取得してください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Срок действия кода истёк. Запросите новый."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证码已过期，请重新获取"
+          }
+        }
+      }
+    },
+    "验证码由账号服务生成、保存哈希并在服务端校验，客户端不会生成或保存验证码。邮件通过第三方邮件服务发送，邮件服务商会获得你的邮箱地址和邮件内容。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The verification code is generated by the account service, hashed and verified on the server. The client will not generate or save the verification code. Emails are sent through third-party email services, and the email service provider will obtain your email address and email content."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認コードはアカウント サービスによって生成され、サーバー上でハッシュ化されて検証されます。クライアントは検証コードを生成または保存しません。電子メールはサードパーティの電子メール サービスを通じて送信され、電子メール サービス プロバイダーがお客様の電子メール アドレスと電子メールの内容を取得します。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код подтверждения генерируется службой учетных записей, хэшируется и проверяется на сервере. Клиент не будет генерировать или сохранять код подтверждения. Электронные письма отправляются через сторонние службы электронной почты, и поставщик услуг электронной почты получит ваш адрес электронной почты и содержимое электронной почты."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证码由账号服务生成、保存哈希并在服务端校验，客户端不会生成或保存验证码。邮件通过第三方邮件服务发送，邮件服务商会获得你的邮箱地址和邮件内容。"
+          }
+        }
+      }
+    },
     "黑曜石": {
       "localizations": {
         "en": {
@@ -21645,34 +26797,6 @@
         }
       }
     },
-    "黑金版 · 版本 1.0": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Black Gold Edition · Version 1.0"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ブラック ゴールド エディション · バージョン 1.0"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Издание «Черное золото» · Версия 1.0"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "黑金版 · 版本 1.0"
-          }
-        }
-      }
-    },
     "默认": {
       "localizations": {
         "en": {
@@ -21697,6 +26821,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "默认"
+          }
+        }
+      }
+    },
+    "默认跟随系统时区。你也可以为个人资料手动选择一个时区。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uses the system time zone by default. You can also choose one manually for your profile."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デフォルトはシステムのタイムゾーンです。プロファイルのタイムゾーンを手動で選択することもできます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По умолчанию используется системный часовой пояс. Вы также можете вручную выбрать часовой пояс для своего профиля."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认跟随系统时区。你也可以为个人资料手动选择一个时区。"
           }
         }
       }

@@ -15,8 +15,17 @@
 			</array>
 		</dict>
 	</array>
+	<key>FinFlowAuthBaseURL</key>
+	<string></string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Face ID / 面容 ID 用于解锁 FinFlow 并保护本机账本。</string>
+	<string>Face ID 用于解锁 FinFlow 并保护个人资料和账户设置。</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>用于连接你配置的本地 FinFlow 账号服务。</string>
 	<key>NSCameraUsageDescription</key>
 	<string>用于拍摄小票并识别金额，识别结果只保存在本机。</string>
 	<key>UILaunchScreen</key>

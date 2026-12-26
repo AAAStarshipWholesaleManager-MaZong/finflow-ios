@@ -110,6 +110,7 @@ struct BudgetsView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("完成") { dismiss() }
+                        .accessibilityIdentifier("budgets.done")
                 }
             }
             .sheet(item: $editorTarget) { target in

@@ -68,9 +68,14 @@ final class FinFlowUITests: XCTestCase {
 
         tabBar.buttons["tab.profile"].tap()
         XCTAssertTrue(app.buttons["profile.accounts"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["profile.budgets"].exists)
-        XCTAssertTrue(app.buttons["profile.goals"].exists)
+        XCTAssertTrue(app.buttons["profile.planning"].exists)
         XCTAssertTrue(app.buttons["profile.categories"].exists)
+        XCTAssertTrue(app.buttons["profile.edit"].exists)
+        XCTAssertTrue(app.buttons["profile.language"].exists)
+        XCTAssertTrue(app.buttons["profile.currency"].exists)
+        XCTAssertTrue(app.buttons["profile.security"].exists)
+        XCTAssertTrue(app.buttons["profile.about"].exists)
+        XCTAssertFalse(app.staticTexts["本机数据"].exists, "Developer-style local data must stay out of the Profile page")
 
         tabBar.buttons["tab.home"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["home.balanceCard"].waitForExistence(timeout: 8))
@@ -109,8 +114,11 @@ final class FinFlowUITests: XCTestCase {
 
         tabBar.buttons["tab.profile"].tap()
 
-        let goalsButton = app.buttons["profile.goals"]
-        XCTAssertTrue(goalsButton.waitForExistence(timeout: 8), "Savings goals should open from the profile hub")
+        let planningButton = app.buttons["profile.planning"]
+        XCTAssertTrue(planningButton.waitForExistence(timeout: 8), "Planning should open from the profile hub")
+        planningButton.tap()
+        let goalsButton = app.buttons["planning.goals"]
+        XCTAssertTrue(goalsButton.waitForExistence(timeout: 8), "Savings goals should open from the planning hub")
         goalsButton.tap()
         XCTAssertTrue(app.staticTexts["储蓄目标"].waitForExistence(timeout: 8))
 
@@ -139,7 +147,8 @@ final class FinFlowUITests: XCTestCase {
         saveButton.tap()
 
         XCTAssertTrue(app.staticTexts["TestGoal"].waitForExistence(timeout: 8), "The new goal should appear in the local goals list")
-        app.buttons["完成"].tap()
+        app.buttons["goals.done"].tap()
+        app.buttons["planning.done"].tap()
     }
 
     func testWalletShowsAccountCardsAndOpensBalanceDetail() throws {
@@ -234,14 +243,17 @@ final class FinFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["月度报告"].waitForExistence(timeout: 8), "The monthly report sheet should present")
         app.buttons["关闭月度报告"].tap()
 
-        // Phase 3: profile hub opens budget management.
+        // Phase 3: profile hub opens the planning sheet and budget management.
         tabBar.buttons["tab.profile"].tap()
-        XCTAssertTrue(app.buttons["profile.budgets"].waitForExistence(timeout: 5))
-        app.buttons["profile.budgets"].tap()
+        XCTAssertTrue(app.buttons["profile.planning"].waitForExistence(timeout: 5))
+        app.buttons["profile.planning"].tap()
+        XCTAssertTrue(app.buttons["planning.budgets"].waitForExistence(timeout: 8))
+        app.buttons["planning.budgets"].tap()
         XCTAssertTrue(app.staticTexts["预算管理"].waitForExistence(timeout: 8), "Budget management should open from the profile hub")
         XCTAssertTrue(app.staticTexts["总预算"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["budgets.add"].exists)
-        app.buttons["完成"].tap()
+        app.buttons["budgets.done"].tap()
+        app.buttons["planning.done"].tap()
 
         // Accounts and category management are reachable from the same hub.
         XCTAssertTrue(app.buttons["profile.accounts"].waitForExistence(timeout: 5))
@@ -249,5 +261,47 @@ final class FinFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["wallet.add"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.staticTexts["总资产"].firstMatch.exists)
         app.buttons["完成"].tap()
+    }
+
+    func testLoggedOutAuthLandingAndGuestModeHidePersonalData() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-finflow.interfaceLanguage", "zh-Hans"]
+        app.launch()
+
+        XCTAssertTrue(
+            app.staticTexts["auth.loginTitle"].waitForExistence(timeout: 20),
+            "A cold launch without a session must show the email login screen"
+        )
+        XCTAssertTrue(app.textFields["auth.email"].exists)
+        XCTAssertTrue(app.buttons["auth.continue"].exists)
+        XCTAssertTrue(app.buttons["auth.goRegister"].exists)
+
+        app.buttons["auth.goRegister"].tap()
+        XCTAssertTrue(app.staticTexts["auth.registerTitle"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["auth.nickname"].exists)
+        XCTAssertTrue(app.buttons["auth.terms"].exists)
+        XCTAssertTrue(app.buttons["auth.privacy"].exists)
+        XCTAssertFalse(app.buttons["auth.register"].isEnabled, "Registration requires both agreements")
+
+        app.buttons["auth.goLogin"].tap()
+        XCTAssertTrue(app.staticTexts["auth.loginTitle"].waitForExistence(timeout: 5))
+        app.buttons["auth.guest"].tap()
+        let tabBar = app.tabBars.firstMatch
+        XCTAssertTrue(tabBar.waitForExistence(timeout: 8), "Guest mode keeps the normal navigation")
+        XCTAssertTrue(app.staticTexts["登录后查看你的财务空间"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.descendants(matching: .any)["home.balanceCard"].exists, "Guest Home must not expose balances")
+        XCTAssertFalse(app.buttons["记支出"].exists, "Guest Home must not expose entry shortcuts")
+
+        tabBar.buttons["tab.transactions"].tap()
+        XCTAssertTrue(app.staticTexts["登录后查看你的账单"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.textFields["transactions.search"].exists)
+
+        tabBar.buttons["tab.statistics"].tap()
+        XCTAssertTrue(app.staticTexts["登录后查看你的财务统计"].waitForExistence(timeout: 5))
+
+        tabBar.buttons["tab.profile"].tap()
+        XCTAssertTrue(app.buttons["guestProfile.login"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["guestProfile.register"].exists)
+        XCTAssertFalse(app.buttons["profile.accounts"].exists)
     }
 }

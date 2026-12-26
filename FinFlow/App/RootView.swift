@@ -1,8 +1,6 @@
-import CryptoKit
-import LocalAuthentication
-import Observation
 import SwiftUI
 import UIKit
+import WidgetKit
 
 private struct AddRequest: Identifiable {
     let id = UUID()
@@ -10,248 +8,11 @@ private struct AddRequest: Identifiable {
 }
 
 private enum RootPhase: Equatable {
+    case restoring
     case login
+    case guest
     case locked
     case unlocked
-}
-
-// MARK: - Local account session
-
-private struct FinFlowLocalAccountRecord: Codable {
-    let email: String
-    let salt: String
-    let passwordHash: String
-    let createdAt: Date
-}
-
-private enum FinFlowLocalAccountError: Error {
-    case invalidEmail
-    case weakPassword
-    case passwordMismatch
-    case alreadyRegistered
-    case missingAccount
-    case wrongCredentials
-
-    var messageKey: String {
-        switch self {
-        case .invalidEmail: "请输入有效的邮箱地址"
-        case .weakPassword: "密码至少需要 6 位"
-        case .passwordMismatch: "两次输入的密码不一致"
-        case .alreadyRegistered: "本机账户已存在"
-        case .missingAccount: "请先创建本机账户"
-        case .wrongCredentials: "邮箱或密码不正确"
-        }
-    }
-}
-
-/// Local-only identity. Credentials never leave the device; there is no cloud
-/// account, recovery service or banking connection behind this session.
-@Observable
-final class FinFlowSession {
-    private static let accountDefaultsKey = "finflow.localAccountRecord"
-    private static let signedInDefaultsKey = "finflow.localAccountSignedIn"
-    private static let guestDefaultsKey = "finflow.guestMode"
-    private static let hashRounds = 20_000
-
-    private let defaults: UserDefaults
-    private var account: FinFlowLocalAccountRecord?
-
-    private(set) var isSignedIn: Bool
-    private(set) var hasChosenGuest: Bool
-
-    var hasLocalAccount: Bool { account != nil }
-    var email: String? { account?.email }
-
-    init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
-        let loadedAccount: FinFlowLocalAccountRecord?
-        if let data = defaults.data(forKey: Self.accountDefaultsKey),
-           let record = try? JSONDecoder().decode(FinFlowLocalAccountRecord.self, from: data) {
-            loadedAccount = record
-        } else {
-            loadedAccount = nil
-        }
-        self.account = loadedAccount
-        self.isSignedIn = loadedAccount != nil && defaults.bool(forKey: Self.signedInDefaultsKey)
-        self.hasChosenGuest = loadedAccount == nil && defaults.bool(forKey: Self.guestDefaultsKey)
-    }
-
-    func register(email: String, password: String, confirmPassword: String) throws {
-        guard account == nil else { throw FinFlowLocalAccountError.alreadyRegistered }
-        let normalizedEmail = Self.normalizedEmail(email)
-        guard Self.isValidEmail(normalizedEmail) else { throw FinFlowLocalAccountError.invalidEmail }
-        guard password.count >= 6 else { throw FinFlowLocalAccountError.weakPassword }
-        guard password == confirmPassword else { throw FinFlowLocalAccountError.passwordMismatch }
-
-        let salt = UUID().uuidString
-        let record = FinFlowLocalAccountRecord(
-            email: normalizedEmail,
-            salt: salt,
-            passwordHash: Self.hashPassword(password, salt: salt),
-            createdAt: .now
-        )
-        account = record
-        persistAccount()
-        completeSignIn()
-    }
-
-    func signIn(email: String, password: String) throws {
-        guard let account else { throw FinFlowLocalAccountError.missingAccount }
-        let normalizedEmail = Self.normalizedEmail(email)
-        guard normalizedEmail == account.email,
-              Self.hashPassword(password, salt: account.salt) == account.passwordHash else {
-            throw FinFlowLocalAccountError.wrongCredentials
-        }
-        completeSignIn()
-    }
-
-    /// Used after LocalAuthentication has verified the owner of the device.
-    func signInWithBiometrics() throws {
-        guard account != nil else { throw FinFlowLocalAccountError.missingAccount }
-        completeSignIn()
-    }
-
-    func continueAsGuest() {
-        guard account == nil else { return }
-        hasChosenGuest = true
-        defaults.set(true, forKey: Self.guestDefaultsKey)
-    }
-
-    func signOut() {
-        isSignedIn = false
-        hasChosenGuest = false
-        defaults.set(false, forKey: Self.signedInDefaultsKey)
-        defaults.set(false, forKey: Self.guestDefaultsKey)
-    }
-
-    private func completeSignIn() {
-        isSignedIn = true
-        hasChosenGuest = false
-        defaults.set(true, forKey: Self.signedInDefaultsKey)
-        defaults.set(false, forKey: Self.guestDefaultsKey)
-    }
-
-    private func persistAccount() {
-        guard let account, let data = try? JSONEncoder().encode(account) else { return }
-        defaults.set(data, forKey: Self.accountDefaultsKey)
-    }
-
-    private static func normalizedEmail(_ email: String) -> String {
-        email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-    }
-
-    private static func isValidEmail(_ email: String) -> Bool {
-        let parts = email.split(separator: "@", omittingEmptySubsequences: false)
-        guard parts.count == 2, !parts[0].isEmpty else { return false }
-        let domain = parts[1]
-        return domain.contains(".") && !domain.hasPrefix(".") && !domain.hasSuffix(".")
-    }
-
-    private static func hashPassword(_ password: String, salt: String) -> String {
-        var digest = Data((salt + ":" + password).utf8)
-        for _ in 0..<hashRounds {
-            digest = Data(SHA256.hash(data: digest))
-        }
-        return digest.base64EncodedString()
-    }
-}
-
-/// Face ID / Touch ID state. The enabled flag is local, and verification always
-/// goes through LocalAuthentication (never a simulated success).
-@Observable
-final class FinFlowBiometricAuth {
-    static let enabledKey = "finflow.faceIDEnabled"
-
-    private let defaults: UserDefaults
-    private(set) var isEnabled: Bool
-    private(set) var biometryType: LABiometryType = .none
-    private(set) var errorKey: String?
-
-    var label: String {
-        switch biometryType {
-        case .faceID: return "Face ID"
-        case .touchID: return "Touch ID"
-        default: return "Face ID"
-        }
-    }
-
-    var isAvailable: Bool {
-        var error: NSError?
-        let context = LAContext()
-        let available = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
-        return available
-    }
-
-    init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
-        self.isEnabled = defaults.bool(forKey: Self.enabledKey)
-        refreshAvailability()
-    }
-
-    func refreshAvailability() {
-        var error: NSError?
-        let context = LAContext()
-        if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) {
-            biometryType = context.biometryType
-        } else {
-            biometryType = .none
-        }
-    }
-
-    /// Prompts for Face ID and persists the setting only after success.
-    @discardableResult
-    func enable() async -> Bool {
-        errorKey = nil
-        let context = LAContext()
-        var error: NSError?
-        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else {
-            biometryType = context.biometryType
-            errorKey = context.biometryType == .none ? "Face ID 不可用" : "Face ID 验证失败"
-            return false
-        }
-        biometryType = context.biometryType
-        let success = await Self.evaluate(
-            context: context,
-            reason: L10n.string("开启 Face ID")
-        )
-        if success {
-            isEnabled = true
-            defaults.set(true, forKey: Self.enabledKey)
-            return true
-        }
-        errorKey = "Face ID 验证失败"
-        return false
-    }
-
-    /// Used by the bank-style lock screen. A failure leaves the app locked.
-    func authenticate() async -> Bool {
-        let context = LAContext()
-        var error: NSError?
-        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else {
-            return false
-        }
-        return await Self.evaluate(
-            context: context,
-            reason: L10n.string("解锁 FinFlow")
-        )
-    }
-
-    /// Callers must authenticate before disabling Face ID protection.
-    func disable() {
-        isEnabled = false
-        defaults.set(false, forKey: Self.enabledKey)
-    }
-
-    private static func evaluate(context: LAContext, reason: String) async -> Bool {
-        await withCheckedContinuation { continuation in
-            context.evaluatePolicy(
-                .deviceOwnerAuthenticationWithBiometrics,
-                localizedReason: reason
-            ) { success, _ in
-                continuation.resume(returning: success)
-            }
-        }
-    }
 }
 
 // MARK: - Root view
@@ -265,7 +26,10 @@ struct RootView: View {
     @State private var addRequest: AddRequest?
     @State private var showReceiptScanner = false
     @State private var scannerHostColorScheme: ColorScheme = .light
-    @State private var showBrandSplash = true
+    @State private var showAuthSheet = false
+    @State private var authSheetStart: FinFlowAuthStart = .login
+    @State private var didBootstrap = false
+
     @AppStorage(FinFlowLanguage.storageKey) private var languageRaw = FinFlowLanguage.defaultLanguage.rawValue
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -284,42 +48,25 @@ struct RootView: View {
         let skipLogin = false
         #endif
 
-        let initialPhase: RootPhase
-        if skipLogin {
-            initialPhase = .unlocked
-        } else if biometric.isEnabled && session.isSignedIn {
-            // Face ID is enabled: a cold launch must not reveal any personal or
-            // asset content until LocalAuthentication succeeds again.
-            initialPhase = .locked
-        } else if session.isSignedIn {
-            initialPhase = .unlocked
-        } else {
-            // Guest mode is an in-session choice only. Every cold launch
-            // returns to the login gate unless an account session is active.
-            initialPhase = .login
-        }
-        _phase = State(initialValue: initialPhase)
+        _phase = State(initialValue: skipLogin ? .unlocked : .restoring)
     }
 
     var body: some View {
         ZStack {
             switch phase {
+            case .restoring:
+                if session.accountSession != nil {
+                    SessionRestorationView()
+                } else {
+                    LaunchLoadingView()
+                }
             case .login:
                 loginGate
             case .locked:
                 lockGate
-            case .unlocked:
-                // Rebuild the unlocked hierarchy when the language changes so
-                // dates, computed labels and every tab adopt the new locale at
-                // once. Auth phase and selected tab live in RootView state and
-                // are deliberately preserved.
+            case .guest, .unlocked:
                 unlockedShell
                     .id(languageRaw)
-            }
-
-            if showBrandSplash {
-                BrandSplashView()
-                    .transition(.opacity)
             }
         }
         .background(FinFlowColor.background.ignoresSafeArea())
@@ -327,15 +74,27 @@ struct RootView: View {
         .environment(biometric)
         .modifier(FinFlowWindowAppearanceBridge())
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: phase)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.45), value: showBrandSplash)
         .overlay {
-            if biometric.isEnabled,
+            if scenePhase != .active,
                session.isSignedIn,
-               phase == .unlocked,
-               scenePhase != .active {
+               phase == .unlocked || phase == .locked {
                 FinFlowPrivacyShield()
                     .transition(.opacity)
             }
+        }
+        .fullScreenCover(isPresented: $showAuthSheet) {
+            AuthFlowView(
+                start: authSheetStart,
+                onAuthenticated: { isNewAccount, nickname in
+                    showAuthSheet = false
+                    handleAuthenticated(isNewAccount: isNewAccount, nickname: nickname)
+                },
+                onGuest: {
+                    showAuthSheet = false
+                }
+            )
+            .environment(session)
+            .environment(biometric)
         }
         .onOpenURL { url in
             handleIncoming(url)
@@ -346,9 +105,12 @@ struct RootView: View {
             applyDebugLoginState()
         }
         .onChange(of: session.isSignedIn) { _, signedIn in
-            guard !signedIn else { return }
-            if phase == .unlocked || phase == .locked {
-                phase = .login
+            if !signedIn {
+                clearWidgetSnapshot()
+                if phase == .unlocked || phase == .locked {
+                    phase = .login
+                    selectedTab = .home
+                }
             }
         }
         .onChange(of: biometric.isEnabled) { _, enabled in
@@ -357,41 +119,107 @@ struct RootView: View {
                     lockNow()
                 }
             } else if phase == .locked {
-                phase = .unlocked
+                phase = session.isSignedIn ? .unlocked : .login
             }
         }
         .onChange(of: phase) { _, newPhase in
-            if newPhase != .unlocked {
+            if newPhase != .unlocked && newPhase != .guest {
                 addRequest = nil
                 showReceiptScanner = false
+                showAuthSheet = false
+            }
+            if newPhase == .unlocked || newPhase == .guest {
+                let raw = UserDefaults.standard.string(forKey: "finflow.appearance")
+                    ?? FinFlowAppearance.system.rawValue
+                FinFlowWindowAppearanceController.shared.update(rawValue: raw, animated: false)
             }
         }
         .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .background,
-               biometric.isEnabled,
-               session.isSignedIn,
-               phase == .unlocked {
-                lockNow()
+            switch newPhase {
+            case .active:
+                biometric.refreshAvailability()
+                if session.isSignedIn, phase == .unlocked {
+                    Task { await session.recordActivity(forceServer: true) }
+                }
+            case .background:
+                if session.isSignedIn {
+                    session.recordLocalActivity()
+                    if session.isSignedIn, biometric.isEnabled, phase == .unlocked {
+                        lockNow()
+                    }
+                    if !session.isSignedIn {
+                        clearWidgetSnapshot()
+                    }
+                }
+            default:
+                break
             }
         }
         .task {
-            if showBrandSplash {
-                try? await Task.sleep(nanoseconds: 650_000_000)
-                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.4)) {
-                    showBrandSplash = false
-                }
-            }
+            await bootstrap()
         }
+    }
+
+    // MARK: Boot
+
+    private func bootstrap() async {
+        guard !didBootstrap else { return }
+        didBootstrap = true
+
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["FINFLOW_DEBUG_SKIP_LOGIN"] == "1" {
+            phase = .unlocked
+            return
+        }
+        #endif
+
+        let result = await session.restore()
+        if result.restored {
+            phase = biometric.isEnabled ? .locked : .unlocked
+        } else {
+            clearWidgetSnapshot()
+            phase = .login
+        }
+    }
+
+    private func handleAuthenticated(isNewAccount: Bool, nickname: String?) {
+        _ = isNewAccount
+        _ = nickname
+        if showAuthSheet {
+            showAuthSheet = false
+        }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+            phase = .unlocked
+        }
+    }
+
+    private func openAuth(_ start: FinFlowAuthStart) {
+        authSheetStart = start
+        showAuthSheet = true
+    }
+
+    private func clearWidgetSnapshot() {
+        FinFlowWidgetStore.clear()
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     // MARK: Gates
 
     private var loginGate: some View {
-        LoginGateView(session: session, biometric: biometric) { requiresLock in
-            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
-                phase = (requiresLock && biometric.isEnabled && session.isSignedIn) ? .locked : .unlocked
+        AuthFlowView(
+            start: .login,
+            onAuthenticated: { isNewAccount, nickname in
+                handleAuthenticated(isNewAccount: isNewAccount, nickname: nickname)
+            },
+            onGuest: {
+                FinFlowHaptics.selection()
+                session.continueAsGuest()
+                clearWidgetSnapshot()
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+                    phase = .guest
+                }
             }
-        }
+        )
     }
 
     private var lockGate: some View {
@@ -399,19 +227,20 @@ struct RootView: View {
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
                 phase = .unlocked
             }
-        } onUsePassword: {
-            session.signOut()
+        } onUseOtherMethod: {
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
                 phase = .login
             }
         }
     }
 
-    // MARK: Unlocked application shell
+    // MARK: Application shell
 
     private var unlockedShell: some View {
         ZStack {
-            WidgetSnapshotSyncView()
+            if phase == .unlocked {
+                WidgetSnapshotSyncView()
+            }
             tabContent
                 .id(selectedTab)
                 .transition(.opacity)
@@ -423,12 +252,14 @@ struct RootView: View {
         }
         .background(FinFlowColor.background.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            // No opaque dock behind the navigation: the native UITabBar keeps
-            // its own Liquid Glass material and the page scrolls beneath it.
             FloatingTabBar(
                 selectedTab: $selectedTab,
                 onAdd: {
-                    addRequest = AddRequest(kind: .expense)
+                    if phase == .guest {
+                        openAuth(.login)
+                    } else {
+                        addRequest = AddRequest(kind: .expense)
+                    }
                 }
             )
         }
@@ -439,8 +270,6 @@ struct RootView: View {
             ReceiptScannerView(hostColorScheme: scannerHostColorScheme)
         }
         .task {
-            // Debug-only hooks used by the macOS CI simulator screenshot passes.
-            // They never run in Release and are not reachable from normal UI.
             #if DEBUG
             if let tabValue = ProcessInfo.processInfo.environment["FINFLOW_DEBUG_SELECT_TAB"],
                let tab = AppTab(rawValue: tabValue) {
@@ -469,6 +298,7 @@ struct RootView: View {
     private func lockNow() {
         addRequest = nil
         showReceiptScanner = false
+        showAuthSheet = false
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
             phase = .locked
         }
@@ -482,33 +312,47 @@ struct RootView: View {
         #endif
     }
 
-    // MARK: Deep links / Back Tap shortcut
+    // MARK: Deep links
 
-    /// Handles URLs opened by the Shortcuts "Open URL" action (used as a Back
-    /// Tap target) and by home-screen widgets:
-    ///   finflow://scan        receipt scanner
-    ///   finflow://add?kind=income
-    ///   finflow://statistics / transactions / profile
+    /// finflow://scan, finflow://add?kind=income, finflow://transactions /
+    /// statistics / profile. Personal data entry points require a session.
     private func handleIncoming(_ url: URL) {
-        guard phase == .unlocked else { return }
         guard url.scheme?.lowercased() == "finflow" else { return }
         let host = url.host?.lowercased() ?? ""
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
 
-        switch host {
-        case "scan":
-            scannerHostColorScheme = hostColorScheme
-            showReceiptScanner = true
-        case "add":
-            let kindValue = components?.queryItems?.first(where: { $0.name == "kind" })?.value
-            let kind = kindValue.flatMap { TransactionKind(rawValue: $0) } ?? .expense
-            addRequest = AddRequest(kind: kind)
-        case "transactions":
-            select(.transactions)
-        case "statistics":
-            select(.statistics)
-        case "profile":
-            select(.profile)
+        switch phase {
+        case .guest:
+            switch host {
+            case "transactions":
+                select(.transactions)
+            case "statistics":
+                select(.statistics)
+            case "profile":
+                select(.profile)
+            case "scan", "add":
+                openAuth(.login)
+            default:
+                break
+            }
+        case .unlocked:
+            switch host {
+            case "scan":
+                scannerHostColorScheme = hostColorScheme
+                showReceiptScanner = true
+            case "add":
+                let kindValue = components?.queryItems?.first(where: { $0.name == "kind" })?.value
+                let kind = kindValue.flatMap { TransactionKind(rawValue: $0) } ?? .expense
+                addRequest = AddRequest(kind: kind)
+            case "transactions":
+                select(.transactions)
+            case "statistics":
+                select(.statistics)
+            case "profile":
+                select(.profile)
+            default:
+                break
+            }
         default:
             break
         }
@@ -518,26 +362,58 @@ struct RootView: View {
     private var tabContent: some View {
         switch selectedTab {
         case .home:
-            HomeView(
-                onAdd: { kind in
-                    addRequest = AddRequest(kind: kind)
-                },
-                onOpenProfile: {
-                    select(.profile)
-                },
-                onShowAllTransactions: {
-                    select(.transactions)
-                }
-            )
+            if phase == .guest {
+                GuestHomeView(
+                    onLogin: { openAuth(.login) },
+                    onCreateAccount: { openAuth(.register) }
+                )
+            } else {
+                HomeView(
+                    onAdd: { kind in
+                        addRequest = AddRequest(kind: kind)
+                    },
+                    onOpenProfile: {
+                        select(.profile)
+                    },
+                    onShowAllTransactions: {
+                        select(.transactions)
+                    }
+                )
+            }
 
         case .transactions:
-            TransactionsView()
+            if phase == .guest {
+                GuestEmptyView(
+                    title: "账单",
+                    message: "登录后查看你的账单",
+                    symbol: "list.bullet.rectangle",
+                    onLogin: { openAuth(.login) }
+                )
+            } else {
+                TransactionsView()
+            }
 
         case .statistics:
-            StatisticsView()
+            if phase == .guest {
+                GuestEmptyView(
+                    title: "统计",
+                    message: "登录后查看你的财务统计",
+                    symbol: "chart.pie",
+                    onLogin: { openAuth(.login) }
+                )
+            } else {
+                StatisticsView()
+            }
 
         case .profile:
-            ProfileView()
+            if phase == .guest {
+                GuestProfileView(
+                    onLogin: { openAuth(.login) },
+                    onCreateAccount: { openAuth(.register) }
+                )
+            } else {
+                ProfileView()
+            }
         }
     }
 
@@ -545,455 +421,8 @@ struct RootView: View {
         guard selectedTab != tab else { return }
         FinFlowHaptics.selection()
         selectedTab = tab
-    }
-}
-
-// MARK: - Login gate
-
-private struct LoginGateView: View {
-    let session: FinFlowSession
-    let biometric: FinFlowBiometricAuth
-    let onCompleted: (_ requiresLock: Bool) -> Void
-
-    var body: some View {
-        ZStack {
-            FinFlowBackground()
-
-            ScrollView {
-                VStack(spacing: 24) {
-                    HStack {
-                        Spacer(minLength: 0)
-                        FinFlowLanguageMenu()
-                    }
-
-                    VStack(spacing: 12) {
-                        Image("LaunchMark")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 78, height: 78)
-                            .accessibilityHidden(true)
-                        Text("FinFlow")
-                            .font(.system(size: 28, weight: .semibold))
-                            .foregroundStyle(FinFlowColor.ink)
-                            .accessibilityAddTraits(.isHeader)
-                    }
-                    .padding(.top, 8)
-
-                    LocalAccountForm(
-                        session: session,
-                        biometric: biometric,
-                        onCompleted: onCompleted
-                    )
-
-                    if !session.hasLocalAccount {
-                        Button {
-                            FinFlowHaptics.selection()
-                            session.continueAsGuest()
-                            onCompleted(false)
-                        } label: {
-                            Text("继续使用本机账本")
-                                .font(FinFlowFont.label)
-                                .foregroundStyle(FinFlowColor.brandInk)
-                                .frame(minHeight: 44)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(FFPressableStyle(pressedScale: 0.97))
-                        .accessibilityIdentifier("login.continueLocal")
-                    }
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 8)
-                .padding(.bottom, 32)
-                .frame(maxWidth: 420)
-                .frame(maxWidth: .infinity)
-            }
-            .scrollDismissesKeyboard(.interactively)
-            .scrollIndicators(.hidden)
-        }
-    }
-}
-
-// MARK: - Local account form
-
-private enum LocalAccountAlert: Identifiable {
-    case faceIDPrompt
-    case faceIDError(String)
-
-    var id: String {
-        switch self {
-        case .faceIDPrompt: "faceIDPrompt"
-        case .faceIDError(let message): "faceIDError-\(message)"
-        }
-    }
-}
-
-private struct LocalAccountForm: View {
-    let session: FinFlowSession
-    let biometric: FinFlowBiometricAuth
-    let onCompleted: (_ requiresLock: Bool) -> Void
-
-    @State private var email = ""
-    @State private var password = ""
-    @State private var confirmPassword = ""
-    @State private var errorKey: String?
-    @State private var isWorking = false
-    @State private var activeAlert: LocalAccountAlert?
-
-    private var isRegistering: Bool { !session.hasLocalAccount }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(LocalizedStringKey(isRegistering ? "注册" : "登录"))
-                .font(FinFlowFont.title)
-                .foregroundStyle(FinFlowColor.ink)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("login.modeTitle")
-
-            field(
-                title: "邮箱",
-                symbol: "envelope"
-            ) {
-                TextField("", text: $email)
-                    .textContentType(.emailAddress)
-                    .keyboardType(.emailAddress)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .foregroundStyle(FinFlowColor.ink)
-                    .tint(FinFlowColor.brandInk)
-                    .accessibilityIdentifier("login.email")
-            }
-
-            field(
-                title: "密码",
-                symbol: "lock"
-            ) {
-                SecureField("", text: $password)
-                    .textContentType(isRegistering ? .newPassword : .password)
-                    .foregroundStyle(FinFlowColor.ink)
-                    .tint(FinFlowColor.brandInk)
-                    .accessibilityIdentifier("login.password")
-            }
-
-            if isRegistering {
-                field(
-                    title: "确认密码",
-                    symbol: "lock.rotation"
-                ) {
-                    SecureField("", text: $confirmPassword)
-                        .textContentType(.newPassword)
-                        .foregroundStyle(FinFlowColor.ink)
-                        .tint(FinFlowColor.brandInk)
-                        .accessibilityIdentifier("login.confirmPassword")
-                }
-            }
-
-            if let errorKey {
-                Text(LocalizedStringKey(errorKey))
-                    .font(FinFlowFont.caption)
-                    .foregroundStyle(FinFlowColor.expense)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("login.error")
-            }
-
-            primaryButton
-
-            if !isRegistering && biometric.isEnabled {
-                Button {
-                    Task { await signInWithFaceID() }
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "faceid")
-                        Text(L10n.format("使用 %@ 登录", biometric.label))
-                    }
-                    .font(FinFlowFont.strong)
-                    .foregroundStyle(FinFlowColor.ink)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 48)
-                    .background(
-                        FinFlowColor.surface,
-                        in: RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                    )
-                    .overlay {
-                        RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                            .strokeBorder(FinFlowColor.hairline, lineWidth: 0.7)
-                    }
-                    .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous))
-                }
-                .buttonStyle(FFPressableStyle(pressedScale: 0.97))
-                .disabled(isWorking)
-                .accessibilityIdentifier("login.faceID")
-            }
-        }
-        .padding(18)
-        .background(
-            FinFlowColor.surface,
-            in: RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous)
-                .strokeBorder(FinFlowColor.hairline, lineWidth: 0.7)
-        }
-        .onAppear {
-            if email.isEmpty, let storedEmail = session.email {
-                email = storedEmail
-            }
-        }
-        .alert(item: $activeAlert) { alert in
-            switch alert {
-            case .faceIDPrompt:
-                return Alert(
-                    title: Text("开启 Face ID？"),
-                    message: Text("开启后，每次进入或返回 FinFlow 都需要 Face ID 验证。"),
-                    primaryButton: .default(Text("开启")) {
-                        Task { await enableFaceIDAfterRegistration() }
-                    },
-                    secondaryButton: .cancel(Text("暂不")) {
-                        onCompleted(false)
-                    }
-                )
-            case .faceIDError(let message):
-                return Alert(
-                    title: Text("Face ID 未开启"),
-                    message: Text(LocalizedStringKey(message)),
-                    dismissButton: .default(Text("好")) {
-                        onCompleted(false)
-                    }
-                )
-            }
-        }
-    }
-
-    private func field<Content: View>(
-        title: String,
-        symbol: String,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(LocalizedStringKey(title))
-                .font(FinFlowFont.caption.weight(.medium))
-                .foregroundStyle(FinFlowColor.textSecondary)
-
-            HStack(spacing: 10) {
-                Image(systemName: symbol)
-                    .font(.system(size: 14, weight: .regular))
-                    .foregroundStyle(FinFlowColor.textTertiary)
-                    .frame(width: 20)
-
-                content()
-            }
-            .padding(.horizontal, 14)
-            .frame(height: 50)
-            .background(
-                FinFlowColor.surfaceMuted,
-                in: RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-            )
-        }
-    }
-
-    private var primaryButton: some View {
-        Button {
-            submit()
-        } label: {
-            HStack(spacing: 8) {
-                if isWorking {
-                    ProgressView()
-                        .tint(FinFlowColor.onBrand)
-                }
-                Text(LocalizedStringKey(isRegistering ? "创建本机账户" : "登录"))
-                    .font(FinFlowFont.strong)
-            }
-            .foregroundStyle(FinFlowColor.onBrand)
-            .frame(maxWidth: .infinity)
-            .frame(height: 50)
-            .background(
-                FinFlowColor.brand,
-                in: RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous))
-        }
-        .buttonStyle(FFPressableStyle(pressedScale: 0.97))
-        .disabled(isWorking || !canSubmit)
-        .opacity(canSubmit ? 1 : 0.52)
-        .accessibilityIdentifier("login.submit")
-    }
-
-    private var canSubmit: Bool {
-        guard !email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              !password.isEmpty else { return false }
-        return !isRegistering || !confirmPassword.isEmpty
-    }
-
-    private func submit() {
-        guard !isWorking else { return }
-        isWorking = true
-        errorKey = nil
-        defer { isWorking = false }
-
-        do {
-            if isRegistering {
-                try session.register(
-                    email: email,
-                    password: password,
-                    confirmPassword: confirmPassword
-                )
-                if biometric.isAvailable {
-                    activeAlert = .faceIDPrompt
-                } else {
-                    onCompleted(false)
-                }
-            } else {
-                try session.signIn(email: email, password: password)
-                onCompleted(false)
-            }
-        } catch let error as FinFlowLocalAccountError {
-            errorKey = error.messageKey
-        } catch {
-            errorKey = "操作失败"
-        }
-    }
-
-    private func signInWithFaceID() async {
-        guard !isWorking else { return }
-        isWorking = true
-        errorKey = nil
-        let success = await biometric.authenticate()
-        if success {
-            do {
-                try session.signInWithBiometrics()
-                isWorking = false
-                onCompleted(false)
-            } catch {
-                isWorking = false
-                errorKey = "操作失败"
-            }
-        } else {
-            isWorking = false
-            errorKey = "Face ID 验证失败"
-        }
-    }
-
-    private func enableFaceIDAfterRegistration() async {
-        let enabled = await biometric.enable()
-        if enabled {
-            onCompleted(true)
-        } else {
-            activeAlert = .faceIDError(biometric.errorKey ?? "Face ID 验证失败")
-        }
-    }
-}
-
-// MARK: - Bank-style lock screen
-
-private struct FinFlowLockView: View {
-    let biometric: FinFlowBiometricAuth
-    let onUnlocked: () -> Void
-    let onUsePassword: () -> Void
-
-    @State private var isAuthenticating = false
-    @State private var didAttempt = false
-    @State private var failedAttempt = false
-    @Environment(\.scenePhase) private var scenePhase
-
-    var body: some View {
-        ZStack {
-            FinFlowBackground()
-
-            VStack(spacing: 0) {
-                Spacer()
-
-                VStack(spacing: 18) {
-                    Image("LaunchMark")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 82, height: 82)
-                        .accessibilityHidden(true)
-
-                    Text("FinFlow")
-                        .font(.system(size: 28, weight: .semibold))
-                        .foregroundStyle(FinFlowColor.ink)
-
-                    Image(systemName: biometric.biometryType == .touchID ? "touchid" : "faceid")
-                        .font(.system(size: 30, weight: .regular))
-                        .foregroundStyle(FinFlowColor.brandInk)
-                        .padding(.top, 10)
-                        .accessibilityHidden(true)
-                }
-
-                Spacer()
-
-                VStack(spacing: 14) {
-                    if failedAttempt {
-                        Text("Face ID 验证失败")
-                            .font(FinFlowFont.caption)
-                            .foregroundStyle(FinFlowColor.expense)
-                    }
-
-                    Button {
-                        Task { await unlock() }
-                    } label: {
-                        HStack(spacing: 8) {
-                            if isAuthenticating {
-                                ProgressView()
-                                    .tint(FinFlowColor.onBrand)
-                            } else {
-                                Image(systemName: biometric.biometryType == .touchID ? "touchid" : "faceid")
-                            }
-                            Text(L10n.format("使用 %@ 解锁", biometric.label))
-                                .font(FinFlowFont.strong)
-                        }
-                        .foregroundStyle(FinFlowColor.onBrand)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 50)
-                        .background(
-                            FinFlowColor.brand,
-                            in: RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                        )
-                        .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous))
-                    }
-                    .buttonStyle(FFPressableStyle(pressedScale: 0.97))
-                    .disabled(isAuthenticating)
-                    .accessibilityIdentifier("lock.unlock")
-
-                    Button {
-                        FinFlowHaptics.selection()
-                        onUsePassword()
-                    } label: {
-                        Text("使用密码登录")
-                            .font(FinFlowFont.label)
-                            .foregroundStyle(FinFlowColor.brandInk)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(FFPressableStyle(pressedScale: 0.97))
-                    .accessibilityIdentifier("lock.usePassword")
-                }
-                .padding(.horizontal, 28)
-                .padding(.bottom, 40)
-            }
-        }
-        .task {
-            guard scenePhase == .active, !didAttempt else { return }
-            didAttempt = true
-            await unlock()
-        }
-        .onChange(of: scenePhase) { _, newPhase in
-            guard newPhase == .active, !didAttempt else { return }
-            didAttempt = true
-            Task { await unlock() }
-        }
-    }
-
-    private func unlock() async {
-        guard !isAuthenticating else { return }
-        isAuthenticating = true
-        failedAttempt = false
-        let success = await biometric.authenticate()
-        isAuthenticating = false
-        if success {
-            FinFlowHaptics.medium()
-            onUnlocked()
-        } else {
-            failedAttempt = true
+        if session.isSignedIn, phase == .unlocked {
+            Task { await session.recordActivity() }
         }
     }
 }
@@ -1016,86 +445,6 @@ private struct FinFlowPrivacyShield: View {
     }
 }
 
-// MARK: - Local account sheet used from Profile
-
-struct LocalAccountSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    let session: FinFlowSession
-    let biometric: FinFlowBiometricAuth
-
-    var body: some View {
-        NavigationStack {
-            ZStack {
-                FinFlowColor.groupedBackground.ignoresSafeArea()
-
-                if session.isSignedIn && session.hasLocalAccount {
-                    signedInContent
-                } else {
-                    ScrollView {
-                        LocalAccountForm(
-                            session: session,
-                            biometric: biometric
-                        ) { _ in
-                            dismiss()
-                        }
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 16)
-                    }
-                    .scrollDismissesKeyboard(.interactively)
-                }
-            }
-            .navigationTitle("本机账户")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("完成") { dismiss() }
-                }
-            }
-        }
-        .presentationBackground(FinFlowColor.groupedBackground)
-    }
-
-    private var signedInContent: some View {
-        VStack(spacing: 24) {
-            VStack(spacing: 8) {
-                Image(systemName: "person.crop.circle.fill")
-                    .font(.system(size: 48, weight: .regular))
-                    .foregroundStyle(FinFlowColor.brandInk)
-                Text(session.email ?? "")
-                    .font(FinFlowFont.label)
-                    .foregroundStyle(FinFlowColor.ink)
-            }
-            .padding(.top, 24)
-
-            Button(role: .destructive) {
-                FinFlowHaptics.selection()
-                session.signOut()
-                dismiss()
-            } label: {
-                Text("退出登录")
-                    .font(FinFlowFont.strong)
-                    .foregroundStyle(FinFlowColor.expense)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 50)
-                    .background(
-                        FinFlowColor.surface,
-                        in: RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                    )
-                    .overlay {
-                        RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
-                            .strokeBorder(FinFlowColor.hairline, lineWidth: 0.7)
-                    }
-            }
-            .buttonStyle(FFPressableStyle(pressedScale: 0.97))
-            .padding(.horizontal, 20)
-            .accessibilityIdentifier("account.signOut")
-
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-    }
-}
-
 // MARK: - Face ID settings sheet used from Profile
 
 struct FaceIDSettingsView: View {
@@ -1112,7 +461,7 @@ struct FaceIDSettingsView: View {
             Form {
                 Section {
                     Toggle(
-                        LocalizedStringKey("使用 Face ID 解锁"),
+                        L10n.format("使用 %@ 解锁", biometric.label),
                         isOn: Binding(
                             get: { biometric.isEnabled },
                             set: { toggle($0) }
@@ -1122,11 +471,20 @@ struct FaceIDSettingsView: View {
                     .accessibilityIdentifier("faceID.toggle")
                 } header: {
                     Text("Face ID")
+                } footer: {
+                    if biometric.needsSystemSettings {
+                        Button("打开设置") {
+                            openSystemSettings()
+                        }
+                        .font(FinFlowFont.label)
+                    } else if !biometric.isAvailable {
+                        Text("请先在系统设置中设置设备密码或启用 Face ID。")
+                    }
                 }
             }
             .scrollContentBackground(.hidden)
             .background(FinFlowColor.groupedBackground.ignoresSafeArea())
-            .navigationTitle("Face ID")
+            .navigationTitle(biometric.label)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -1138,19 +496,25 @@ struct FaceIDSettingsView: View {
             .presentationCornerRadius(24)
             .presentationBackground(FinFlowColor.groupedBackground)
         }
-        .alert("Face ID", isPresented: $showError) {
+        .alert("验证未完成", isPresented: $showError) {
+            if biometric.needsSystemSettings {
+                Button("打开设置") { openSystemSettings() }
+            }
             Button("好", role: .cancel) {}
         } message: {
             if let errorKey {
                 Text(LocalizedStringKey(errorKey))
             }
         }
+        .onAppear {
+            biometric.refreshAvailability()
+        }
     }
 
     private func toggle(_ enabled: Bool) {
         guard !isWorking else { return }
         guard session.isSignedIn else {
-            errorKey = "请先登录本机账户"
+            errorKey = "请先登录账户"
             showError = true
             return
         }
@@ -1161,20 +525,25 @@ struct FaceIDSettingsView: View {
             if enabled {
                 let success = await biometric.enable()
                 if !success {
-                    errorKey = biometric.errorKey ?? "Face ID 验证失败"
+                    errorKey = biometric.errorKey ?? "验证失败，请重试"
                     showError = true
                 }
             } else {
-                // Disabling protection requires a fresh biometric check.
+                // Disabling protection requires a fresh local authentication.
                 let confirmed = await biometric.authenticate()
                 if confirmed {
                     biometric.disable()
                 } else {
-                    errorKey = "Face ID 验证失败"
+                    errorKey = biometric.errorKey ?? "验证失败，请重试"
                     showError = true
                 }
             }
         }
+    }
+
+    private func openSystemSettings() {
+        guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+        UIApplication.shared.open(url)
     }
 }
 

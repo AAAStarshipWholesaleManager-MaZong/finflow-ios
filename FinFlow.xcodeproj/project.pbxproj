@@ -80,6 +80,22 @@
 		48C580836B461ED2F8311FDE /* FinFlowWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D655A790F39F69F41A03A66A; };
 		7DB8E66C8161445B898CC1D0 /* FinFlowWidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 985B0E5F178258227D82C6C1; };
 		EF665DF552636940D3C5F147 /* FinFlowWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DBE575E3326C4612EC6BEDDA; };
+		58020D0DEC4079892C8B5419 /* FinFlowKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29D213487918846AE28EC9B1; };
+		3AAADA7BEFFEDD6EBAA7F73A /* FinFlowAuthModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE3BDE3B058060BBE100DE6D; };
+		DEB7B26B959A2D11E5525921 /* FinFlowAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 963A08CADC1475BA106CDABE; };
+		3C3C14B0FACE5CA45AA80519 /* FinFlowSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1750C4F517BDE9D9C9D6DD56; };
+		A03E853AA18A510D987F950D /* BiometricAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 707D5BDD8E0FD25556C5E5D1; };
+		74ADA4E557F9FEE5C110A9BB /* FinFlowLoadingSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEE723B872EBE57C1C0B7C46; };
+		3FB456C37FC1D94A0E06503B /* AuthFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E386B9C6A86A8197363807A8; };
+		B76A5A48544940D02C01AD14 /* FinFlowOTPView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59611837745D784BADB197A9; };
+		301082562FB6AB7EFEA79A01 /* GuestViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97E1714C952B60E14A39F71F; };
+		07927FDAFC1F7075D1F6C5E7 /* ProfileAvatar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F43DCC66C7BE0F88B4683C2A; };
+		08D3EFD5BCFA6EB90A1F9541 /* ProfileSettingsComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2102C60844FEA4CE06D29C1; };
+		6E22E359227AE4061A0FB007 /* EditProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A15C4F21D268F9F26915C934; };
+		4B0C341760FD9AF738EE1633 /* EmailChangeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4FA240327DD7002AD75192A; };
+		54DE760F1B2C9E767808AA8A /* CurrencySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB0C3AD51E1A8C988ADC1842; };
+		30E955EB8C479CEC46B72D6B /* AboutFinFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB522B46291F5DC750A5144F; };
+		E3216675F3448AF3281569F3 /* AccountSecurityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34399D4433384980FD590898; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -482,6 +498,86 @@
 			path = FinFlowWidgets.appex;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
+		29D213487918846AE28EC9B1 /* FinFlowKeychain.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = FinFlowKeychain.swift;
+			sourceTree = "<group>";
+		};
+		BE3BDE3B058060BBE100DE6D /* FinFlowAuthModels.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = FinFlowAuthModels.swift;
+			sourceTree = "<group>";
+		};
+		963A08CADC1475BA106CDABE /* FinFlowAuthService.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = FinFlowAuthService.swift;
+			sourceTree = "<group>";
+		};
+		1750C4F517BDE9D9C9D6DD56 /* FinFlowSession.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = FinFlowSession.swift;
+			sourceTree = "<group>";
+		};
+		707D5BDD8E0FD25556C5E5D1 /* BiometricAuthService.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = BiometricAuthService.swift;
+			sourceTree = "<group>";
+		};
+		EEE723B872EBE57C1C0B7C46 /* FinFlowLoadingSystem.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = FinFlowLoadingSystem.swift;
+			sourceTree = "<group>";
+		};
+		E386B9C6A86A8197363807A8 /* AuthFlowView.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AuthFlowView.swift;
+			sourceTree = "<group>";
+		};
+		59611837745D784BADB197A9 /* FinFlowOTPView.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = FinFlowOTPView.swift;
+			sourceTree = "<group>";
+		};
+		97E1714C952B60E14A39F71F /* GuestViews.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = GuestViews.swift;
+			sourceTree = "<group>";
+		};
+		F43DCC66C7BE0F88B4683C2A /* ProfileAvatar.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ProfileAvatar.swift;
+			sourceTree = "<group>";
+		};
+		D2102C60844FEA4CE06D29C1 /* ProfileSettingsComponents.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ProfileSettingsComponents.swift;
+			sourceTree = "<group>";
+		};
+		A15C4F21D268F9F26915C934 /* EditProfileView.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = EditProfileView.swift;
+			sourceTree = "<group>";
+		};
+		D4FA240327DD7002AD75192A /* EmailChangeSheet.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = EmailChangeSheet.swift;
+			sourceTree = "<group>";
+		};
+		EB0C3AD51E1A8C988ADC1842 /* CurrencySettingsView.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = CurrencySettingsView.swift;
+			sourceTree = "<group>";
+		};
+		CB522B46291F5DC750A5144F /* AboutFinFlowView.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AboutFinFlowView.swift;
+			sourceTree = "<group>";
+		};
+		34399D4433384980FD590898 /* AccountSecurityView.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AccountSecurityView.swift;
+			sourceTree = "<group>";
+		};
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -536,6 +632,15 @@
 				5B6F6BD7EE9AF56E9DE71817 /* BrandSplashView.swift */,
 				6874ADEB3102BFF33E594F81 /* FinFlowApp.swift */,
 				749C5ABB51BF4EE7777F0F52 /* RootView.swift */,
+				29D213487918846AE28EC9B1 /* FinFlowKeychain.swift */,
+				BE3BDE3B058060BBE100DE6D /* FinFlowAuthModels.swift */,
+				963A08CADC1475BA106CDABE /* FinFlowAuthService.swift */,
+				1750C4F517BDE9D9C9D6DD56 /* FinFlowSession.swift */,
+				707D5BDD8E0FD25556C5E5D1 /* BiometricAuthService.swift */,
+				EEE723B872EBE57C1C0B7C46 /* FinFlowLoadingSystem.swift */,
+				E386B9C6A86A8197363807A8 /* AuthFlowView.swift */,
+				59611837745D784BADB197A9 /* FinFlowOTPView.swift */,
+				97E1714C952B60E14A39F71F /* GuestViews.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -641,6 +746,13 @@
 				51969041644F1FF347F8AA7C /* ExportDataView.swift */,
 				9F0648C1834385BC244753D0 /* PrivacyInfoView.swift */,
 				2D43309F148660B683321B86 /* ProfileView.swift */,
+				F43DCC66C7BE0F88B4683C2A /* ProfileAvatar.swift */,
+				D2102C60844FEA4CE06D29C1 /* ProfileSettingsComponents.swift */,
+				A15C4F21D268F9F26915C934 /* EditProfileView.swift */,
+				D4FA240327DD7002AD75192A /* EmailChangeSheet.swift */,
+				EB0C3AD51E1A8C988ADC1842 /* CurrencySettingsView.swift */,
+				CB522B46291F5DC750A5144F /* AboutFinFlowView.swift */,
+				34399D4433384980FD590898 /* AccountSecurityView.swift */,
 			);
 			path = Profile;
 			sourceTree = "<group>";
@@ -980,6 +1092,22 @@
 				EE97C2C7C21E7E21B8EBEF3E /* BrandSplashView.swift in Sources */,
 				C9CA8B65C1E0DD4B430C7387 /* FinFlowApp.swift in Sources */,
 				745044001ACDC85C482BE604 /* RootView.swift in Sources */,
+				58020D0DEC4079892C8B5419 /* FinFlowKeychain.swift in Sources */,
+				3AAADA7BEFFEDD6EBAA7F73A /* FinFlowAuthModels.swift in Sources */,
+				DEB7B26B959A2D11E5525921 /* FinFlowAuthService.swift in Sources */,
+				3C3C14B0FACE5CA45AA80519 /* FinFlowSession.swift in Sources */,
+				A03E853AA18A510D987F950D /* BiometricAuthService.swift in Sources */,
+				74ADA4E557F9FEE5C110A9BB /* FinFlowLoadingSystem.swift in Sources */,
+				3FB456C37FC1D94A0E06503B /* AuthFlowView.swift in Sources */,
+				B76A5A48544940D02C01AD14 /* FinFlowOTPView.swift in Sources */,
+				301082562FB6AB7EFEA79A01 /* GuestViews.swift in Sources */,
+				07927FDAFC1F7075D1F6C5E7 /* ProfileAvatar.swift in Sources */,
+				08D3EFD5BCFA6EB90A1F9541 /* ProfileSettingsComponents.swift in Sources */,
+				6E22E359227AE4061A0FB007 /* EditProfileView.swift in Sources */,
+				4B0C341760FD9AF738EE1633 /* EmailChangeSheet.swift in Sources */,
+				54DE760F1B2C9E767808AA8A /* CurrencySettingsView.swift in Sources */,
+				30E955EB8C479CEC46B72D6B /* AboutFinFlowView.swift in Sources */,
+				E3216675F3448AF3281569F3 /* AccountSecurityView.swift in Sources */,
 				8228AD4DB839FAD89AC4C287 /* CardIssuerRegistry.swift in Sources */,
 				8AE28499E24C99848C03F229 /* CardPresentation.swift in Sources */,
 				2AF94A66785416D8559801CA /* FinanceCalculator.swift in Sources */,

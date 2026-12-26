@@ -83,7 +83,7 @@ struct LanguageSettingsView: View {
             }
             .scrollContentBackground(.hidden)
             .background(FinFlowColor.groupedBackground.ignoresSafeArea())
-            .navigationTitle("语言")
+            .navigationTitle("语言与地区")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

@@ -61,7 +61,10 @@ struct HomeView: View {
         NavigationStack {
             FFHeaderlessPage(contentSpacing: FinFlowSpacing.lg) {
                 HStack(alignment: .center, spacing: 0) {
-                    profileButton(initial: viewModel.avatarInitial)
+                    profileButton(
+                        fileName: profiles.first?.avatarFileName,
+                        initial: viewModel.avatarInitial
+                    )
                     Spacer(minLength: FinFlowLayout.tightSpacing)
                     topActions(snapshot: snapshot)
                 }
@@ -95,15 +98,15 @@ struct HomeView: View {
         }
     }
 
-    private func profileButton(initial: String) -> some View {
+    private func profileButton(fileName: String?, initial: String) -> some View {
         Button(action: onOpenProfile) {
-            Text(initial)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(FinFlowColor.ink)
-                .frame(width: 36, height: 36)
-                .background(Circle().fill(FinFlowColor.surfaceMuted))
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+            FinFlowAvatarView(
+                fileName: fileName,
+                fallbackInitial: initial,
+                size: 36
+            )
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(FFPressableStyle(pressedScale: 0.92))
         .accessibilityLabel("个人中心")

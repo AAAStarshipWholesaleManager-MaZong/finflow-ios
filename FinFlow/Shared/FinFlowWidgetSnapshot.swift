@@ -112,4 +112,10 @@ enum FinFlowWidgetStore {
         guard let defaults, let data = try? JSONEncoder().encode(snapshot) else { return }
         defaults.set(data, forKey: snapshotKey)
     }
+
+    /// Removes the shared summary when nobody is signed in so the Home Screen
+    /// widget never exposes a previous user's balances.
+    static func clear() {
+        defaults?.removeObject(forKey: snapshotKey)
+    }
 }
