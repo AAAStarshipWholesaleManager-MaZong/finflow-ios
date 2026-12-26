@@ -119,19 +119,30 @@ Supabase Auth  ──  admin 服务用 Secret key 读取 /auth/v1/admin/users �
 
 ## Supabase 验证码邮件（目前注册仍失败的原因）
 
-iOS App 走 Supabase Auth 邮箱 OTP；当前项目 `/auth/v1/otp` 返回 200，但发出的「Confirm your email address」邮件正文是空的（`mail_size: 0`），所以用户拿不到六位验证码。**这不是管理端能绕过的问题**，需要在 Supabase Dashboard 修模板：
+iOS App 走 Supabase Auth 邮箱 OTP；当前项目 `/auth/v1/otp` 返回 200，但发出的邮件正文为空（`mail_size: 0`）。更关键的是，当前 **FinFlow-Dev 项目是 FREE 套餐**，Dashboard 的 Email Templates 页面顶部明确显示：
 
-1. 打开 `https://supabase.com/dashboard/project/julebyoaikkzvnebqaai/auth/templates`。
-2. 分别编辑 **Confirm signup** 和 **Magic Link**。
-3. Subject 可设为 `FinFlow 验证码`，正文加入 `{{ .Token }}`：
+> Set up custom SMTP to edit templates
+> Emails will be sent using the default templates. Set up custom SMTP to edit their subject and body.
 
-```html
-<h2>FinFlow 验证码</h2>
-<p>您的验证码是：<strong>{{ .Token }}</strong></p>
-<p>验证码 10 分钟内有效。</p>
+实际在浏览器里操作时，Subject / Body 字段是只读的，Source 切换和保存都被禁用。Supabase 自 2026-06-03 起对新的免费项目限制模板编辑（免费项目只有配置自定义 SMTP 才能改；已有项目、Pro 及以上不受影响）。默认模板是 **confirmation link**，不是 `{{ .Token }}`，所以即使能送达，App 的六位 OTP 输入框也拿不到验证码。**必须先配置自定义 SMTP（免费套餐可用）或升级 Pro，才能保存 OTP 模板。** Secret key 和管理端都不能绕过这个套餐级限制。
+
+### 配置 SMTP 后要写的模板
+
+模板源文件在 [`email-templates/otp.html`](email-templates/otp.html)，Subject 用：
+
+```text
+FinFlow 验证码 · Verification code
 ```
 
-4. 两个模板都要保存。新用户注册走 **Confirm signup**，已有用户登录走 **Magic Link**；App 的六位 OTP 输入框需要原始 token，而不是 confirmation URL。
+配置入口：
+
+1. Supabase Dashboard → Authentication → Emails → **SMTP Settings**。
+2. 打开 **Enable custom SMTP**，填写服务商的 host、port、username、password、sender name、sender email（例如 Resend / Postmark / SendGrid / 自有 SMTP；Gmail/QQ 等需用应用专用密码）。保存并等待 SMTP 状态生效。
+3. 回到 **Templates** → **Confirm signup**：填写上面的 Subject，Body 粘贴 `email-templates/otp.html`。
+4. **Magic link or OTP**：同样填写 Subject 和 Body。
+5. 分别保存。新用户注册走 **Confirm signup**，已有用户登录走 **Magic link or OTP**；App 需要 `{{ .Token }}` 六位码，不是 confirmation URL。
+
+> 没有 SMTP 凭据时，不能在当前 FREE 项目上写模板。截至 2026-12-26 本次操作，邮件模板仍保持默认，未保存任何修改。
 
 修复后，用户注册会同时出现在本控制台；等 iOS 端同步一次，卡片也会出现。
 

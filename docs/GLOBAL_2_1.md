@@ -23,17 +23,25 @@ The app is wired to the Supabase project supplied during this revision:
 
 The Supabase project has email signups enabled, but at the time of
 verification its confirmation email arrived with an empty body. A six-digit
-code cannot be read from an empty message. Before the email flow can complete
-end-to-end:
+code cannot be read from an empty message. The current project is also on the
+**FREE** plan. Since 3 June 2026, new free-tier projects cannot edit auth email
+templates while using Supabase's default SMTP; the dashboard shows "Set up
+custom SMTP to edit templates" and the fields are read-only. The default
+templates use a confirmation link, not `{{ .Token }}`. Before the email flow
+can complete end-to-end:
 
-1. Open Supabase Dashboard → Authentication → Emails.
-2. Put `{{ .Token }}` in the **Confirm signup** template and in the
-   **Magic Link** template (for existing-user sign-in codes).
+1. Configure a custom SMTP server in Supabase Dashboard → Authentication →
+   Emails → SMTP Settings (free-tier projects can use their own SMTP too), or
+   upgrade the project to Pro. Only then is template editing enabled.
+2. In **Confirm signup** and **Magic link or OTP**, put `{{ .Token }}` in the
+   body. The prepared template is in `admin/email-templates/otp.html`.
 3. For email-change support, also make sure the **Change Email Address**
    template contains a working confirmation link/token variable.
-4. Configure a custom SMTP server and raise the email rate limit for normal
-   usage. The built-in mailer returned `over_email_send_rate_limit` after only
-   a few sends.
+4. Raise the email rate limit for normal usage where applicable. The built-in
+   mailer returned `over_email_send_rate_limit` after only a few sends.
+
+> The management/browser session used during the 2026-12-26 follow-up confirmed
+> the FREE-plan template lock. No template edit was saved.
 
 The client already requests OTP with `create_user=false` on sign-in and
 `create_user=true` only after a signup probe, and verifies the six digits via
@@ -165,9 +173,11 @@ fixed a simulator test-runner handshake hang.
 
 ## Known gaps / notes
 
-- **Supabase email template is empty** (see "Required Supabase configuration").
-  This is the one blocker to the shipping path's email verification and must be
-  fixed in the Supabase dashboard, not in the client.
+- **Supabase email template is empty and the FREE project locks template
+  editing** (see "Required Supabase configuration"). The dashboard requires
+  custom SMTP (or a Pro upgrade) before the subject/body can be saved. This is
+  the one blocker to the shipping path's email verification and must be fixed
+  in the Supabase dashboard, not in the client.
 - Because no Supabase OTP session could be created without a readable email
   code, the Supabase refresh-token restore, change-email confirmation, account
   delete and revoke-other-sessions paths are implemented and reviewed against
@@ -237,10 +247,15 @@ assets and tokens.
   and open a build with the sync change, their own cards appear automatically.
 - **Supabase email template still required:** as of this pass a fresh
   `/auth/v1/otp` request returned 200 but the delivered message still had an
-  empty body (`mail_size: 0`). Registration remains blocked until the
-  **Confirm signup** and **Magic Link** templates include `{{ .Token }}` as
-  described above and in the admin README.
+  empty body (`mail_size: 0`). In the 2026-12-26 follow-up the logged-in
+  dashboard showed the project on **FREE** and Email Templates read-only with
+  "Set up custom SMTP to edit templates"; no template edit was saved.
+  Registration remains blocked until custom SMTP is configured (or the project
+  is upgraded) and the **Confirm signup** and **Magic link or OTP** templates
+  include `{{ .Token }}` as described above and in the admin README.
 
 The iOS ledger sync change touches `FinFlowSession.syncLedgerMetadata`,
 `FinFlowLedgerSnapshot`/`LedgerCloudSyncView` in `WidgetSnapshotSyncView.swift`,
-and `RootView`; it ships in the next device build after CI verifies it.
+and `RootView`. It passed Quick Build run 35 and is included in Device Build 103
+(commit `b4939a3`); the upload path has not been completed on a real device
+because no Supabase OTP session could be created.

@@ -187,8 +187,10 @@ projects. The iOS app uploads a compact `user_metadata.finflow_ledger` summary
 (account balances, card last-four, issuer/network/theme; no PAN, CVV,
 attachments or transaction rows); the console reads it through the server-only
 Supabase secret key. The secret stays in `admin/.env`, never in the browser or
-the iOS bundle. See the admin README for the Supabase email-template fix that is
-still required before real registration can complete.
+the iOS bundle. See the admin README for the Supabase SMTP/template requirements
+that are still required before real registration can complete; the current FREE
+project cannot edit OTP templates until custom SMTP is enabled or the project is
+upgraded.
 
 ## Verification
 
