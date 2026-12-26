@@ -141,6 +141,9 @@ fixed a simulator test-runner handshake hang.
   rate limits, body limits and secret persistence.
 - Quick CI `FinFlow Quick Build` on `f6576aa` (run `51929654662`): **success**
   — app build + FinFlowTests on iOS Simulator.
+- Full CI `FinFlow iOS Full CI` on `f6576aa` (run `51930295137`): **success**
+  — XCTest + XCUITest, including the new auth/guest UI test, plus all simulator
+  screenshot captures and the add-expense demo recording.
 - Device builds 87–101 succeeded; build **101** (commit `f6576aa`) is the latest
   installed on the iPhone.
 - Device verification with the self-hosted server over HTTPS:
@@ -155,6 +158,10 @@ fixed a simulator test-runner handshake hang.
     no personal data verified.
 - The final installed app is left signed out at the default Supabase-configured
   login screen. Local ledger data was not wiped or reseeded during testing.
+- Simulator Full CI screenshots show the Profile security row as 设备密码 because
+  the iOS Simulator has no enrolled biometrics; on the physical iPhone the same
+  row shows Face ID. The debug-skip-login simulator profile has no account email;
+  the device capture shows the signed-in email and verification seal.
 
 ## Known gaps / notes
 
