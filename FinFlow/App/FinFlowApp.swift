@@ -77,6 +77,7 @@ enum FinFlowSchema {
 /// queried before authentication, so a guest sees the finished interface with
 /// honest zero/empty data instead of another user's local records. Signing in
 /// swaps the environment back to the persistent store at once.
+@MainActor
 enum FinFlowGuestStore {
     static let container: ModelContainer = {
         do {
