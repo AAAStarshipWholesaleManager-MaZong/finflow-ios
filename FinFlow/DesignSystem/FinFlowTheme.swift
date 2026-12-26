@@ -167,8 +167,10 @@ enum FinFlowLayout {
     static let navigationSpacing: CGFloat = 12
     static let navigationBottomGap: CGFloat = 10
     /// Extra breathing room above the navigation. The bottom bar itself is a
-    /// root safe-area inset, so pages only add this small clearance on top.
-    static let contentBottomInset: CGFloat = 24
+    /// root safe-area inset, but the floating glass capsule is positioned a
+    /// little above the container edge, so pages keep enough clear room to
+    /// scroll their final rows and the Profile sign-out control above it.
+    static let contentBottomInset: CGFloat = 96
     static let addButtonDiameter: CGFloat = 60
     /// A standalone iOS 26 UITabBar draws its glass capsule inside internal
     /// horizontal insets. Render it slightly wider than its HStack slot so the
