@@ -123,7 +123,8 @@ Supabase Auth  ──  admin 服务用 Secret key 读取 /auth/v1/admin/users �
 
 - **项目套餐与模板解锁**：FinFlow-Dev 是 FREE 套餐。Supabase 自 2026-06-03 起限制新的免费项目使用默认 SMTP 时编辑 Auth 邮件模板（Dashboard 当时显示 *Set up custom SMTP to edit templates*，字段只读）。在 **Authentication → Emails → SMTP Settings** 配置 163 个人邮箱 SMTP 后解锁，保存成功。
 - **163 SMTP 参数**：host `smtp.163.com`、port `465`、username 为 163 完整邮箱、password 为 163 客户端授权密码、Sender name `FinFlow`、Sender email 为同一 163 邮箱。**具体邮箱与授权码只保存在 Supabase Auth 配置中，不在本仓库、管理端代码或交付文档中。**
-- **模板**：`Confirm signup` 与 `Magic link or OTP` 都已替换为 [`email-templates/otp.html`](email-templates/otp.html) 的验证码 HTML。Subject 是 `FinFlow 验证码 · Verification code`。
+- **模板**：`Confirm signup` 与 `Magic link or OTP` 曾保存为简单的验证码 HTML。2026-12-26 晚已升级为 [`email-templates/otp.html`](email-templates/otp.html) 的深色 FinFlow 模板：顶部使用应用图标和 FinFlow 字标，大号验证码卡片，中英双语安全提示；图标托管在仓库 `admin/public/assets/email/finflow-email-icon-192.png`（通过 GitHub raw 公共 URL 引用）。Subject 仍是 `FinFlow 验证码 · Verification code`。升级版需要重新粘贴到 Supabase 两个模板后才会生效。
+- **关于发件人头像**：Gmail/网易邮箱里发件人名字左侧的圆形头像（当前是绿色底白色 `F`）由邮件客户端按发件人名称/地址自动生成，SMTP 和邮件 HTML 都不能指定。模板里能改的是邮件正文顶部的品牌图标；要改系统显示的发件人头像，只能让收件人把 FinFlow 存入通讯录并设置头像，或迁移到支持 BIMI + 自有域名的发件服务。
 - **OTP 长度**：Supabase 原本是 8 位，App 六格输入框无法发送 8 位码；已改为 **6 位**，与 App 一致。
 - **端到端验证**：分别用全新邮箱请求 `create_user=true` 的注册 OTP，以及用预先确认的邮箱请求 `create_user=false` 的登录 OTP；两封邮件均由 163 SMTP 发出，正文含 6 位 `{{ .Token }}` 验证码，`POST /auth/v1/verify`（`type=email`，与 App 相同）均返回 200 和 `access_token`。测试用户随后已删除。
 - 163 免费个人邮箱有每日/频率发送限制，且验证码可能被部分收件方拦进垃圾箱；小规模使用可以，正式规模化建议改用带自有域名的 Resend / Postmark / SendGrid / SES 等。
