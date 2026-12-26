@@ -34,6 +34,7 @@ struct FinFlowOTPVerificationView: View {
         tone: FinFlowOTPTone = .adaptive,
         resendAvailableAt: Date = Date().addingTimeInterval(TimeInterval(FinFlowSessionPolicy.resendCooldown)),
         requestOnAppear: Bool = false,
+        initialCode: String = "",
         onVerified: @escaping (FinFlowEmailVerifyOutcome) -> Void,
         onChangeEmail: (() -> Void)? = nil
     ) {
@@ -45,6 +46,7 @@ struct FinFlowOTPVerificationView: View {
         self.onVerified = onVerified
         self.onChangeEmail = onChangeEmail
         _resendAvailableAt = State(initialValue: resendAvailableAt)
+        _code = State(initialValue: String(initialCode.filter(\.isNumber).prefix(6)))
     }
 
     var body: some View {
@@ -116,6 +118,10 @@ struct FinFlowOTPVerificationView: View {
             }
         }
         .task {
+            if code.count == 6 {
+                verify()
+                return
+            }
             if requestOnAppear, !didAutoRequest {
                 didAutoRequest = true
                 sendCode()

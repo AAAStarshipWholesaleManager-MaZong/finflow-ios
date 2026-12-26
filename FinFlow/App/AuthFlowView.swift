@@ -73,7 +73,28 @@ struct AuthFlowView: View {
         self.start = start
         self.onAuthenticated = onAuthenticated
         self.onGuest = onGuest
-        _step = State(initialValue: start == .register ? .register : .login)
+        let environment = ProcessInfo.processInfo.environment
+        let testHarness = environment["FINFLOW_AUTH_BASE_URL"] != nil
+        let testEmail = testHarness ? (environment["FINFLOW_TEST_EMAIL"] ?? "") : ""
+        let testCode = testHarness ? (environment["FINFLOW_TEST_OTP"] ?? "") : ""
+        let testMode: FinFlowAuthEmailMode = (environment["FINFLOW_TEST_MODE"] ?? "signin") == "signup"
+            ? .signup
+            : .signin
+        _email = State(initialValue: testEmail)
+        _nickname = State(initialValue: testHarness ? (environment["FINFLOW_TEST_NICKNAME"] ?? "") : "")
+        _verifyMode = State(initialValue: testMode)
+        if !testEmail.isEmpty, testCode.count == 6 {
+            _step = State(initialValue: .verify)
+        } else if testHarness, environment["FINFLOW_TEST_START"] == "register" {
+            _step = State(initialValue: .register)
+        } else {
+            _step = State(initialValue: start == .register ? .register : .login)
+        }
+    }
+
+    private var deviceTestOTP: String {
+        guard ProcessInfo.processInfo.environment["FINFLOW_AUTH_BASE_URL"] != nil else { return "" }
+        return ProcessInfo.processInfo.environment["FINFLOW_TEST_OTP"] ?? ""
     }
 
     var body: some View {
@@ -329,6 +350,7 @@ struct AuthFlowView: View {
                     : nil,
                 tone: .dark,
                 resendAvailableAt: resendAvailableAt,
+                initialCode: deviceTestOTP,
                 onVerified: { outcome in
                     handleVerified(outcome)
                 },
