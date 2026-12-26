@@ -139,6 +139,8 @@ fixed a simulator test-runner handshake hang.
   creation/delivery verification, cooldown, expiry, attempts, session sliding
   expiry, sign-out, revocation, email change, account delete, profile PATCH,
   rate limits, body limits and secret persistence.
+- Quick CI `FinFlow Quick Build` on `f6576aa` (run `51929654662`): **success**
+  — app build + FinFlowTests on iOS Simulator.
 - Device builds 87–101 succeeded; build **101** (commit `f6576aa`) is the latest
   installed on the iPhone.
 - Device verification with the self-hosted server over HTTPS:
@@ -159,9 +161,17 @@ fixed a simulator test-runner handshake hang.
 - **Supabase email template is empty** (see "Required Supabase configuration").
   This is the one blocker to the shipping path's email verification and must be
   fixed in the Supabase dashboard, not in the client.
+- Because no Supabase OTP session could be created without a readable email
+  code, the Supabase refresh-token restore, change-email confirmation, account
+  delete and revoke-other-sessions paths are implemented and reviewed against
+  the REST API but were not exercised on the device. The self-hosted server
+  path was exercised end-to-end.
 - Supabase email change is confirmation-link based; account deletion is direct
   authenticated deletion. Only the self-hosted server supports six-digit
   change/delete codes.
+- The language selector and language/region sheet were opened on device; the
+  English, Russian and Japanese catalogs were verified to have no missing keys,
+  but a full per-language device visual sweep was not repeated in this pass.
 - Face ID was not enabled during the automated device pass to avoid locking the
   test device out of subsequent scripted checks; the system prompt path is
   implemented and the onboarding screen was captured.
