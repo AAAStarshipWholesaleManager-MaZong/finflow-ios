@@ -159,16 +159,13 @@ struct FinFlowLedgerSnapshot: Encodable {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         guard let data = try? encoder.encode(copy) else { return "" }
-        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        return SHA256.hash(data: data).map { String(format: "%02x", Int($0)) }.joined()
     }
 
     var metadataObject: [String: Any]? {
         let encoder = JSONEncoder()
-        guard let data = try? encoder.encode(self),
-              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            return nil
-        }
-        return object
+        guard let data = try? encoder.encode(self) else { return nil }
+        return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
     }
 
     static func make(
@@ -282,7 +279,6 @@ struct LedgerCloudSyncView: View {
         Color.clear
             .frame(width: 0, height: 0)
             .task(id: snapshot.fingerprint) {
-                guard session.isEmailAccount, session.usesSupabaseAuth else { return }
                 let current = snapshot
                 try? await Task.sleep(nanoseconds: 1_800_000_000)
                 guard !Task.isCancelled else { return }

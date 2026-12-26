@@ -199,3 +199,48 @@ Unsigned device IPA for build 101:
 `ci-artifacts/device-build/finflow-device-ipa-101-1/FinFlow-Device-UNSIGNED-1.0-101.ipa`
 (also copied to `_deliver/finflow-build101.ipa`). It must be re-signed with
 Sideloadly/AltStore; the bundle is `com.finflow.app.SM72878BYQ` on this device.
+
+## Local admin console + cloud ledger summary (added after build 101)
+
+The local admin system lives in [`admin/`](../admin/README.md) and runs on
+Node 22.5+ with the built-in `node:sqlite` database — no `npm install` is
+needed. It is a separate project from the iOS app but reuses FinFlow's visual
+assets and tokens.
+
+- **Admin login:** first launch asks for an email and a password (minimum 10
+  characters). The password is stored as a salted scrypt hash; the session is an
+  HttpOnly, SameSite=Strict cookie backed by a hashed random token.
+- **Data:** the server reads Supabase Auth users with the server-only
+  `sb_secret_…` key. The iOS app now uploads a compact
+  `user_metadata.finflow_ledger` summary (account balances, card last-four,
+  issuer, network, theme and summary totals) through the normal signed-in
+  `/auth/v1/user` endpoint. GoTrue merges that metadata with the existing
+  profile, so profile edits and ledger uploads do not overwrite each other.
+- **Privacy:** no full PAN, CVV, PIN, attachments or transaction rows are sent
+  to the admin. The local cache is `admin/data/admin.db`; the secret key stays
+  in `admin/.env` and never reaches the browser or the iOS bundle.
+- **Screens:** login/setup, overview (black-gold asset card, sync status,
+  recent users/cards), users with search/filter/sort, user detail sheet with
+  that user's card faces, cards grouped by user, and a project registry with a
+  project switcher. Accounts and cards are project-scoped so future projects
+  can add their own connectors without changing the console shell.
+- **Verification:** `admin/test` passes 9 tests (hashes, ledger sanitization,
+  mocked Supabase sync and prune, auth/CSRF guard, project APIs, static
+  security). The local console was exercised in headless Edge against the real
+  project; `admin/src/supabase.js` was corrected for two SQLite binding bugs
+  found in that run (typeLabel/network undefined).
+- **QA fixtures:** the three Supabase accounts created during earlier OTP
+  probes received verified status plus `finflow_ledger` summaries via the
+  Admin API so the card screens could be validated end-to-end. They are test
+  accounts (`pycnwwfv@sharklasers.com`, `jmbfbsoc@sharklasers.com`,
+  `pycnwwfv@guerrillamailblock.com`), not real users. Once real users register
+  and open a build with the sync change, their own cards appear automatically.
+- **Supabase email template still required:** as of this pass a fresh
+  `/auth/v1/otp` request returned 200 but the delivered message still had an
+  empty body (`mail_size: 0`). Registration remains blocked until the
+  **Confirm signup** and **Magic Link** templates include `{{ .Token }}` as
+  described above and in the admin README.
+
+The iOS ledger sync change touches `FinFlowSession.syncLedgerMetadata`,
+`FinFlowLedgerSnapshot`/`LedgerCloudSyncView` in `WidgetSnapshotSyncView.swift`,
+and `RootView`; it ships in the next device build after CI verifies it.

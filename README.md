@@ -5,7 +5,7 @@
 
 FinFlow is a native iOS personal-finance app built with **SwiftUI, SwiftData and Swift Charts**, using Apple's **iOS 26 Liquid Glass** APIs for its interactive surfaces. Phases 1–3 are implemented: the design system, Home (personal-assets and degraded everyday-spending modes), add/edit entries, the full Transactions tab, category management, account management, budgets, the Statistics hub, monthly reports and an interaction layer tuned for springy, tactile feedback.
 
-> **Scope status.** Phase 1 (Home, native navigation, add-entry, detail, assets, pulse), Phase 2 (date-grouped ledger, calendar ledger, search/filters, categories, edit/delete, zoom detail transition) and Phase 3 (accounts, budgets with alerts/history, asset math, statistics hub, monthly report) are implemented. No placeholder tabs remain. Data is local-only SwiftData; there is no cloud or bank connectivity.
+> **Scope status.** Phase 1 (Home, native navigation, add-entry, detail, assets, pulse), Phase 2 (date-grouped ledger, calendar ledger, search/filters, categories, edit/delete, zoom detail transition) and Phase 3 (accounts, budgets with alerts/history, asset math, statistics hub, monthly report) are implemented. No placeholder tabs remain. Financial ledger data remains local SwiftData; Supabase is used for account auth and a compact account/card summary for the local admin console. There is no bank connectivity.
 
 | Home · Light | Transactions · Light | Statistics · Light |
 | --- | --- | --- |
@@ -95,6 +95,9 @@ FinFlow/
 │  │  ├─ Shared/                      asset, entry detail, finance pulse, sheet header
 │  │  └─ Navigation/                  AppTab, FloatingTabBar
 │  └─ Resources/                      Assets.xcassets, AppIcon
+├─ admin/                             Local FinFlow Console (Node + SQLite + web UI)
+├─ server/                            Self-hosted QA OTP auth server
+├─ docs/GLOBAL_2_1.md                 Personal Space, auth/privacy and admin console notes
 ├─ FinFlowTests/                      XCTest / SwiftData tests (7)
 ├─ FinFlowUITests/                    XCUITests (4)
 ├─ .github/workflows/ios-ci.yml       Xcode 26 CI, tests + comprehensive simulator captures
@@ -163,6 +166,29 @@ After adding/removing Swift files, regenerate the checked-in project:
 ```bash
 node scripts/generate_xcodeproj.mjs
 ```
+
+## Local admin console
+
+The local **FinFlow Console** lives in [`admin/`](admin/README.md). It is a
+dependency-free Node 22.5+ service using `node:sqlite` plus a static SPA that
+reuses FinFlow's Black Edition palette, app icon, bank/network/card-theme assets
+and spring motion. Start it with:
+
+```powershell
+cd admin
+node src/server.js
+# http://127.0.0.1:8788
+```
+
+First launch asks for the local admin email/password. After that the console
+shows every Supabase Auth user, per-user details and card faces, all cards
+grouped by user, and a project registry with a project switcher for future
+projects. The iOS app uploads a compact `user_metadata.finflow_ledger` summary
+(account balances, card last-four, issuer/network/theme; no PAN, CVV,
+attachments or transaction rows); the console reads it through the server-only
+Supabase secret key. The secret stays in `admin/.env`, never in the browser or
+the iOS bundle. See the admin README for the Supabase email-template fix that is
+still required before real registration can complete.
 
 ## Verification
 

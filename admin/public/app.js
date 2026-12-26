@@ -813,11 +813,12 @@ function renderWorkspaceShell() {
     foot
   );
 
+  const projectSuffix = projectName && projectName !== 'FinFlow' ? `· ${projectName}` : '';
   const topbar = el('header', { class: 'mobile-topbar' },
     el('div', { class: 'mobile-topbar__brand' },
       el('img', { src: '/assets/app-icon.png', alt: '' }),
       el('span', { text: 'FinFlow' }),
-      el('span', { class: 'mobile-topbar__project', text: `· ${projectName}` })
+      projectSuffix ? el('span', { class: 'mobile-topbar__project', text: projectSuffix }) : null
     ),
     el('div', { class: 'mobile-topbar__spacer' }),
     makeThemeButton(),
@@ -2093,7 +2094,6 @@ function renderUserDetail(user) {
     detailItem('注册时间', formatDateTime(user.createdAt)),
     detailItem('最近登录', user.lastSignInAt ? formatDateTime(user.lastSignInAt) : '从未登录'),
     detailItem('账本同步', user.hasLedger ? `已同步 · ${formatRelative(user.ledgerSyncedAt)}` : '未同步'),
-    detailItem('数据来源', 'Supabase Auth'),
     detailItem('用户 ID', user.id, { wide: true })
   ].filter(Boolean);
 

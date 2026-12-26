@@ -1,6 +1,6 @@
 /* FinFlow Console — mirrors the iOS Black Edition design tokens:
    cold graphite neutrals, electric blue / glacier cyan accents, black-gold hero,
-   ￼no app-controlled green. Motion follows FinFlowMotion springs. */
+   no app-controlled green. Motion follows FinFlowMotion springs. */
 
 :root {
   color-scheme: dark;
@@ -1575,7 +1575,7 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
-.hero__currency-item span {
+.hero__currency-item span:first-child {
   color: #BFAE8A;
   font-size: 11px;
   font-weight: 600;

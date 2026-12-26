@@ -93,7 +93,7 @@ export function normalizeLedger(raw, now = new Date()) {
       colorHex: normalizeColor(rawAccount.colorHex),
       icon: optionalText(rawAccount.icon, 64),
       note: text(rawAccount.note, 500, ''),
-      lastFour: (text(rawAccount.lastFour, 8, '').replace(/\D/g, '').slice(-4)) || null,
+      lastFour: (text(rawAccount.lastFour, 32, '').replace(/\D/g, '').slice(-4)) || null,
       issuerId: issuerId && /^[a-z0-9_-]+$/i.test(issuerId) ? issuerId : null,
       issuerName: optionalText(rawAccount.issuerName, 80),
       customIssuerName: optionalText(rawAccount.customIssuerName, 80),
