@@ -160,8 +160,12 @@ fixed a simulator test-runner handshake hang.
 - Full CI `FinFlow iOS Full CI` on `f6576aa` (run `51930295137`): **success**
   — XCTest + XCUITest, including the new auth/guest UI test, plus all simulator
   screenshot captures and the add-expense demo recording.
-- Device builds 87–101 succeeded; build **101** (commit `f6576aa`) is the latest
-  installed on the iPhone.
+- Device builds 87–101 succeeded; build **101** (commit `f6576aa`) was the
+  latest installed on the iPhone at that point. On 2026-12-26, build **103**
+  (commit `b4939a3`) was installed via Sideloadly, replacing build 101; installed
+  app metadata reports bundle `com.finflow.app.SM72878BYQ`, version **1.0 (103)**,
+  and it boots to the Supabase OTP login screen. Device evidence is in
+  `_deliver/finflow-device-103/`.
 - Device verification with the self-hosted server over HTTPS:
   - login email prefilled, real OTP requested and delivery recorded in the dev
     outbox;
@@ -174,6 +178,9 @@ fixed a simulator test-runner handshake hang.
     no personal data verified.
 - The final installed app is left signed out at the default Supabase-configured
   login screen. Local ledger data was not wiped or reseeded during testing.
+- On 2026-12-26 build 103 was installed and launched on the physical iPhone;
+  it remains signed out at login. The local ledger upload path has not yet been
+  exercised there because no account is signed in on the device.
 - Simulator Full CI screenshots show the Profile security row as 设备密码 because
   the iOS Simulator has no enrolled biometrics; on the physical iPhone the same
   row shows Face ID. The debug-skip-login simulator profile has no account email;
@@ -265,5 +272,7 @@ assets and tokens.
 The iOS ledger sync change touches `FinFlowSession.syncLedgerMetadata`,
 `FinFlowLedgerSnapshot`/`LedgerCloudSyncView` in `WidgetSnapshotSyncView.swift`,
 and `RootView`. It passed Quick Build run 35 and is included in Device Build 103
-(commit `b4939a3`); the real-device upload path still has not been exercised,
-but the Supabase OTP backend is now verified.
+(commit `b4939a3`), which was installed on the physical iPhone on 2026-12-26
+and launched to the login screen. The real-device ledger upload has not been
+exercised yet because no account is signed in on the device; the Supabase OTP
+signup/signin backend is verified separately.
