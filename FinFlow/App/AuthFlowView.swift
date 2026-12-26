@@ -355,7 +355,7 @@ struct AuthFlowView: View {
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("auth.faceIDTitle")
-                Text(faceIDDescription)
+                Text(LocalizedStringKey(faceIDDescription))
                     .font(.system(size: 15, weight: .regular))
                     .foregroundStyle(AuthPalette.secondary)
                     .multilineTextAlignment(.center)
