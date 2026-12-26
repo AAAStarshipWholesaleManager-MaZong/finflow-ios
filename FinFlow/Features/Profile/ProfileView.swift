@@ -158,9 +158,6 @@ struct ProfileView: View {
             }
             Button("取消", role: .cancel) {}
         }
-        .onAppear {
-            biometric.refreshAvailability()
-        }
         .task {
             #if DEBUG
             if let raw = ProcessInfo.processInfo.environment["FINFLOW_DEBUG_PROFILE_SHEET"] {

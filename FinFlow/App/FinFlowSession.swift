@@ -238,6 +238,7 @@ final class FinFlowSession {
         let refreshToken = persisted?.refreshToken
         clearSession()
         hasChosenGuest = false
+        defaults.set(false, forKey: "finflow.faceIDPromptDismissed")
         if let token, !token.isEmpty {
             let client = authClient
             Task.detached {
@@ -333,6 +334,7 @@ final class FinFlowSession {
                 throw FinFlowAuthError.invalidResponse()
             }
             clearSession()
+            defaults.set(false, forKey: "finflow.faceIDPromptDismissed")
             return .deleted
         }
     }
@@ -383,6 +385,7 @@ final class FinFlowSession {
             clearSession()
         }
         hasChosenGuest = false
+        defaults.set(false, forKey: "finflow.faceIDPromptDismissed")
     }
 
     func updateSessionNickname(_ nickname: String) {
@@ -424,6 +427,7 @@ final class FinFlowSession {
         let token = try await freshAccessToken()
         try await authClient.deleteSupabaseAccount(token: token)
         clearSession()
+        defaults.set(false, forKey: "finflow.faceIDPromptDismissed")
     }
 
     func revokeOtherDevices() async throws {

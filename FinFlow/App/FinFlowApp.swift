@@ -4,10 +4,14 @@ import SwiftUI
 @main
 struct FinFlowApp: App {
     private let container: ModelContainer
+    @State private var session: FinFlowSession
+    @State private var biometric: FinFlowBiometricAuth
     @AppStorage(FinFlowLanguage.storageKey) private var languageRaw = FinFlowLanguage.defaultLanguage.rawValue
     @AppStorage(FinFlowRegion.storageKey) private var regionCode = ""
 
     init() {
+        _session = State(initialValue: FinFlowSession())
+        _biometric = State(initialValue: FinFlowBiometricAuth())
         let schema = Schema([
             Account.self,
             Category.self,
@@ -51,6 +55,8 @@ struct FinFlowApp: App {
                 Color.clear
             } else {
                 RootView()
+                    .environment(session)
+                    .environment(biometric)
                     .environment(\.locale, resolvedLocale)
                     .tint(FinFlowColor.brandInk)
             }

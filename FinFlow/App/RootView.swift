@@ -18,8 +18,8 @@ private enum RootPhase: Equatable {
 // MARK: - Root view
 
 struct RootView: View {
-    @State private var session: FinFlowSession
-    @State private var biometric: FinFlowBiometricAuth
+    @Environment(FinFlowSession.self) private var session
+    @Environment(FinFlowBiometricAuth.self) private var biometric
     @State private var phase: RootPhase
 
     @State private var selectedTab: AppTab = .home
@@ -37,11 +37,6 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
-        let session = FinFlowSession()
-        let biometric = FinFlowBiometricAuth()
-        _session = State(initialValue: session)
-        _biometric = State(initialValue: biometric)
-
         #if DEBUG
         let skipLogin = ProcessInfo.processInfo.environment["FINFLOW_DEBUG_SKIP_LOGIN"] == "1"
         #else
@@ -70,8 +65,6 @@ struct RootView: View {
             }
         }
         .background(FinFlowColor.background.ignoresSafeArea())
-        .environment(session)
-        .environment(biometric)
         .modifier(FinFlowWindowAppearanceBridge())
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: phase)
         .overlay {
@@ -101,7 +94,6 @@ struct RootView: View {
         }
         .onAppear {
             FinFlowKeyboardDismisser.shared.install()
-            biometric.refreshAvailability()
             applyDebugLoginState()
         }
         .onChange(of: session.isSignedIn) { _, signedIn in

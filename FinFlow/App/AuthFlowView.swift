@@ -151,9 +151,6 @@ struct AuthFlowView: View {
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.24), value: step)
         .preferredColorScheme(.dark)
-        .onAppear {
-            biometric.refreshAvailability()
-        }
     }
 
     // MARK: Login
@@ -734,10 +731,10 @@ struct AuthFlowView: View {
             applyAccountNickname()
             pendingIsNewAccount = isNewUser
             pendingNickname = session.signedInNickname
+            biometric.refreshAvailability()
             let shouldOfferFaceID = !biometric.isEnabled
                 && (isNewUser || (!faceIDPromptDismissed && biometric.isAvailable))
             if shouldOfferFaceID {
-                biometric.refreshAvailability()
                 faceIDErrorKey = nil
                 switchStep(to: .faceIDOnboarding)
             } else {
@@ -918,7 +915,6 @@ struct LocalAccountAccessView: View {
                 Text("开启后，每次进入或返回 FinFlow 都需要本地验证。")
             }
             .onAppear {
-                biometric.refreshAvailability()
                 if email.isEmpty, let storedEmail = session.localAccountEmail {
                     email = storedEmail
                 }
@@ -948,6 +944,7 @@ struct LocalAccountAccessView: View {
                     password: password,
                     confirmPassword: confirmPassword
                 )
+                biometric.refreshAvailability()
                 if biometric.isAvailable {
                     showFaceIDPrompt = true
                 } else {
@@ -968,6 +965,7 @@ struct LocalAccountAccessView: View {
         guard !isAuthenticating else { return }
         isAuthenticating = true
         errorKey = nil
+        biometric.refreshAvailability()
         let success = await biometric.authenticate()
         if success {
             do {
