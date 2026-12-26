@@ -226,7 +226,11 @@ final class FinFlowUITests: XCTestCase {
         rentRow.tap()
         XCTAssertTrue(app.staticTexts["账单详情"].waitForExistence(timeout: 8), "Tapping a ledger row should push the detail view")
         XCTAssertTrue(app.buttons["entryDetail.edit"].exists, "The detail view should offer editing")
-        app.buttons["关闭账单详情"].tap()
+        XCTAssertTrue(
+            app.navigationBars.buttons.element(boundBy: 0).waitForExistence(timeout: 5),
+            "Pushed detail uses the system back button"
+        )
+        app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(searchField.waitForExistence(timeout: 8))
 
         if app.buttons["清除搜索"].exists {

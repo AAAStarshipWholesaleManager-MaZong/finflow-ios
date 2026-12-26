@@ -861,4 +861,29 @@ final class FinFlowLedgerSnapshotTests: XCTestCase {
         XCTAssertNotEqual(snapshot.fingerprint, renamed.fingerprint)
         XCTAssertEqual(renamed.accounts.first?.name, "招商银行白金卡")
     }
+
+    func testSnapshotDecodesBackFromMetadataPayload() throws {
+        let account = Account(
+            name: "汇丰银行",
+            type: .debitCard,
+            initialBalance: Decimal(10_000),
+            icon: "creditcard.fill",
+            colorHex: "#2E3134",
+            lastFourDigits: "5620",
+            currencyCode: "CNY",
+            cardIssuerID: "hsbc",
+            cardNetworkRaw: "mastercard"
+        )
+        let snapshot = FinFlowLedgerSnapshot.make(
+            accounts: [account],
+            transactions: [],
+            transfers: [],
+            profile: nil
+        )
+        let data = try JSONEncoder().encode(snapshot)
+        let decoded = try JSONDecoder().decode(FinFlowLedgerSnapshot.self, from: data)
+        XCTAssertEqual(decoded, snapshot)
+        XCTAssertEqual(decoded.accounts.first?.name, "汇丰银行")
+        XCTAssertEqual(decoded.accounts.first?.lastFour, "5620")
+    }
 }
