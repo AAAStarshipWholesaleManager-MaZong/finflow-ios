@@ -3,6 +3,12 @@
 Passwordless email authentication for the FinFlow iOS app. A user receives a
 six-digit code by email and exchanges it for a seven-day sliding session.
 
+> **Where this fits:** the shipping iOS app talks to the Supabase Auth project
+> configured in `FinFlow/Resources/Info.plist`. This self-hosted server is the
+> QA/developer fallback used for end-to-end OTP tests on devices and CI; launch
+> the app with `FINFLOW_AUTH_BASE_URL=<your https tunnel>` to select it. See
+> `docs/GLOBAL_2_1.md` for the full setup.
+
 This service is deliberately small and dependency-free:
 
 - **Node.js 20+ only** — `node:http`, `node:crypto`, `node:fs` and `node:test`.
