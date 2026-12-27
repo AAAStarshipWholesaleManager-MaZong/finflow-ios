@@ -13,34 +13,62 @@ struct FinFlowBreathingMark: View {
     /// 0...1 multiplier for the halo's resting opacity. Authentication uses the
     /// default; compact loading surfaces can quiet it down.
     var glow: Double = 1
+    /// Optional shared clock. When provided the breath phase is derived from
+    /// it, so many instances at different sizes (launch, auth, lock, loading
+    /// overlays) stay in phase and a handoff between them never jumps.
+    var clock: TimeInterval? = nil
+    /// Optional expanding ring. Once the launcher has finished its entrance,
+    /// a soft ring swells out of the mark every couple of seconds.
+    var showsPulseRing: Bool = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var breathing = false
+
+    /// 0...1 breath position; 1 is the expanded/brighter end.
+    private var breath: Double {
+        if let clock {
+            return 0.5 - 0.5 * cos(clock * 2 * Double.pi / 2.6)
+        }
+        return breathing ? 1 : 0
+    }
 
     var body: some View {
         ZStack {
             halo
                 .frame(width: size * 1.62, height: size * 1.62)
-                .scaleEffect(breathing && !reduceMotion ? 1.07 : 0.90)
-                .opacity(breathing && !reduceMotion ? 1 : 0.52)
+                .scaleEffect(reduceMotion ? 0.90 : 0.90 + 0.17 * breath)
+                .opacity(reduceMotion ? 0.70 : 0.52 + 0.48 * breath)
                 .blendMode(.plusLighter)
                 .accessibilityHidden(true)
+
+            if showsPulseRing, !reduceMotion, let clock {
+                let cycle = (clock.truncatingRemainder(dividingBy: 2.6)) / 2.6
+                Circle()
+                    .stroke(
+                        Color(hex: 0x9CD4FF).opacity(0.55 * (1 - cycle)),
+                        style: StrokeStyle(lineWidth: 1.2, lineCap: .round)
+                    )
+                    .frame(width: size * 1.06, height: size * 1.06)
+                    .scaleEffect(1 + cycle * 0.86)
+                    .opacity(cycle < 0.04 ? cycle / 0.04 : 1)
+                    .accessibilityHidden(true)
+            }
 
             Image("FinFlowMark")
                 .resizable()
                 .interpolation(.high)
                 .scaledToFit()
                 .frame(width: size, height: size)
-                .scaleEffect(breathing && !reduceMotion ? 1.032 : 1)
+                .scaleEffect(reduceMotion ? 1 : 1 + 0.032 * breath)
                 .shadow(
-                    color: Color(hex: 0x65C7FF).opacity(breathing && !reduceMotion ? 0.32 : 0.16),
+                    color: Color(hex: 0x65C7FF).opacity(reduceMotion ? 0.16 : 0.16 + 0.16 * breath),
                     radius: size * 0.14
                 )
                 .accessibilityHidden(true)
         }
         .frame(width: size, height: size)
         .onAppear {
-            guard !reduceMotion else { return }
+            guard clock == nil, !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) {
                 breathing = true
             }
@@ -68,6 +96,11 @@ struct FinFlowBreathingMark: View {
 
 // MARK: - Launch and session restoration
 
+/// Launch composition. The brand mark is NOT drawn here: the root coordinator
+/// draws the single shared `FinFlowBreathingMark` above all phases and drives
+/// its size/position from the launch composition into whichever screen follows.
+/// This view only supplies the backdrop, the aperture light rules and the
+/// wordmark that opens underneath the mark.
 struct LaunchLoadingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var opened = false
@@ -148,10 +181,14 @@ struct LaunchLoadingView: View {
                 .opacity(opened && !settled ? 1 : 0)
             }
             .frame(width: 330, height: 330)
+            .offset(y: 34)
 
+            // The wordmark sits under the shared mark. Its space is reserved
+            // from the first frame so the mark's centre never moves.
             VStack(spacing: 0) {
-                FinFlowBreathingMark(size: 124)
-                    .scaleEffect(settled ? 1 : (opened ? 1.32 : 1.0))
+                Color.clear
+                    .frame(width: FinFlowBrandHandoff.launchSize, height: FinFlowBrandHandoff.launchSize)
+                    .brandMarkAnchor(FinFlowBrandHandoff.launchSize)
                     .padding(.bottom, 14)
 
                 Text("FinFlow")
@@ -168,8 +205,6 @@ struct LaunchLoadingView: View {
                     .opacity(settled ? 1 : 0)
                     .padding(.top, 18)
             }
-            // Keep the mark centred where the static launch image sat while
-            // the wordmark and rule open up underneath it.
             .offset(y: 34)
         }
         .accessibilityElement(children: .combine)
@@ -215,18 +250,25 @@ struct SessionRestorationView: View {
 // MARK: - Circular window reveal
 
 /// A true diffusing transition for settings that change the whole interface
-/// (appearance, language). The old window is snapshotted, the change is applied
-/// underneath, and an expanding circle cuts the snapshot away from the centre.
-/// This gives a real reveal from the current screen instead of a cross-dissolve.
+/// (appearance, language, profile background). The old window is snapshotted,
+/// the change is applied underneath, and an expanding circle cuts the snapshot
+/// away from the touched element's position.
 @MainActor
 final class FinFlowScreenReveal {
     static let shared = FinFlowScreenReveal()
     private var isActive = false
+    private var activeController: UnlockRevealController?
     private init() {}
 
     var isRevealing: Bool { isActive }
 
-    func perform(duration: CFTimeInterval = 0.64, changes: @escaping () -> Void) {
+    /// Circular reveal from the centre of the window, or from `origin`
+    /// (window coordinates) so the new look grows from the tapped control.
+    func perform(
+        duration: CFTimeInterval = 0.64,
+        from origin: CGPoint? = nil,
+        changes: @escaping () -> Void
+    ) {
         guard !isActive,
               !UIAccessibility.isReduceMotionEnabled,
               let window = Self.activeWindow(),
@@ -244,33 +286,83 @@ final class FinFlowScreenReveal {
 
         changes()
 
-        let center = CGPoint(x: snapshot.bounds.midX, y: snapshot.bounds.midY)
-        let radius = max(snapshot.bounds.width, snapshot.bounds.height) * 1.15
-        let finalPath = UIBezierPath(rect: snapshot.bounds)
-        finalPath.append(
-            UIBezierPath(
-                arcCenter: center,
-                radius: radius + 4,
-                startAngle: 0,
-                endAngle: .pi * 2,
-                clockwise: true
-            )
-        )
+        let center = origin ?? CGPoint(x: snapshot.bounds.midX, y: snapshot.bounds.midY)
+        let corners = [
+            CGPoint(x: 0, y: 0),
+            CGPoint(x: snapshot.bounds.maxX, y: 0),
+            CGPoint(x: 0, y: snapshot.bounds.maxY),
+            CGPoint(x: snapshot.bounds.maxX, y: snapshot.bounds.maxY)
+        ]
+        let radius = corners.map { hypot($0.x - center.x, $0.y - center.y) }.max() ?? 800
 
         let mask = CAShapeLayer()
         mask.fillRule = .evenOdd
-        mask.path = finalPath.cgPath
+        mask.frame = snapshot.bounds
+        mask.path = Self.donutPath(bounds: snapshot.bounds, holeRadius: 0, center: center).cgPath
         snapshot.layer.mask = mask
 
         let animation = CABasicAnimation(keyPath: "path")
-        animation.fromValue = UIBezierPath(rect: snapshot.bounds).cgPath
-        animation.toValue = finalPath.cgPath
+        animation.fromValue = mask.path
+        animation.toValue = Self.donutPath(bounds: snapshot.bounds, holeRadius: radius + 8, center: center).cgPath
         animation.duration = duration
         animation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
         mask.add(animation, forKey: "finflow.circleReveal")
 
         DispatchQueue.main.asyncAfter(deadline: .now() + duration + 0.06) { [weak self, weak snapshot] in
             snapshot?.removeFromSuperview()
+            self?.isActive = false
+        }
+    }
+
+    private static func donutPath(bounds: CGRect, holeRadius: CGFloat, center: CGPoint) -> UIBezierPath {
+        let path = UIBezierPath(rect: bounds)
+        if holeRadius > 0 {
+            path.append(
+                UIBezierPath(
+                    arcCenter: center,
+                    radius: holeRadius,
+                    startAngle: 0,
+                    endAngle: .pi * 2,
+                    clockwise: true
+                )
+            )
+        }
+        return path
+    }
+
+    // MARK: Shared-element unlock reveal
+
+    /// Three-phase unlock / sign-in reveal:
+    /// 1. snapshot + `applyChange` so the live shell is laid out underneath;
+    /// 2. a light sheet grows from the shared mark's resting point while the
+    ///    mark settles on top of it;
+    /// 3. a circular hole blooms from the mark, cutting snapshot and sheet
+    ///    away so the live shell shows through.
+    func beginUnlockReveal(
+        markOrigin: CGPoint? = nil,
+        markSize: CGFloat = 96,
+        markScale: CGFloat? = nil,
+        applyChange: @escaping () -> Void
+    ) {
+        guard !UIAccessibility.isReduceMotionEnabled,
+              !isActive,
+              let window = Self.activeWindow()
+        else {
+            applyChange()
+            return
+        }
+        isActive = true
+        let controller = UnlockRevealController(window: window)
+        activeController = controller
+        Task { @MainActor [weak self, weak controller] in
+            guard let controller else { return }
+            await controller.run(
+                markOrigin: markOrigin,
+                markSize: markSize,
+                markScale: markScale,
+                applyChange: applyChange
+            )
+            self?.activeController = nil
             self?.isActive = false
         }
     }
@@ -288,6 +380,212 @@ final class FinFlowScreenReveal {
             return key
         }
         return windows.max { $0.windowLevel.rawValue < $1.windowLevel.rawValue }
+    }
+}
+
+/// Coordinator for the unlock / authentication-to-app reveal. See
+/// `beginUnlockReveal` for the three phases.
+@MainActor
+private final class UnlockRevealController {
+    private let window: UIWindow
+
+    init(window: UIWindow) {
+        self.window = window
+    }
+
+    func run(
+        markOrigin: CGPoint?,
+        markSize requestedSize: CGFloat,
+        markScale requestedScale: CGFloat? = nil,
+        applyChange: @escaping () -> Void
+    ) async {
+        let bounds = window.bounds
+        let center = CGPoint(x: bounds.midX, y: bounds.midY)
+        let markSize = max(40, min(260, requestedSize))
+        let origin = markOrigin ?? center
+        let originScale = requestedScale ?? 1
+
+        // Phase 1: freeze the current picture.
+        let snapshot = UIView(frame: bounds)
+        snapshot.backgroundColor = .clear
+        snapshot.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        snapshot.isUserInteractionEnabled = false
+        window.addSubview(snapshot)
+        if let frozen = window.snapshotView(afterScreenUpdates: false) {
+            frozen.frame = snapshot.bounds
+            frozen.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            frozen.isUserInteractionEnabled = false
+            snapshot.addSubview(frozen)
+        }
+
+        let overlay = UIView(frame: bounds)
+        overlay.backgroundColor = .clear
+        overlay.isUserInteractionEnabled = false
+        overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        snapshot.addSubview(overlay)
+
+        // Apply the real destination under the frozen picture, then let
+        // SwiftUI commit the new shell before the animation starts.
+        applyChange()
+        await Task.yield()
+        await Task.yield()
+        try? await Task.sleep(nanoseconds: 60_000_000)
+
+        // Phase 2: a document-like sheet grows from around the mark into the
+        // full window with a slight overshoot, like a page being pulled out.
+        let sheetLayer = CAShapeLayer()
+        sheetLayer.fillColor = UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 0.035, green: 0.047, blue: 0.063, alpha: 0.985)
+                : UIColor(red: 0.957, green: 0.965, blue: 0.973, alpha: 0.985)
+        }.cgColor
+        sheetLayer.strokeColor = UIColor.white.withAlphaComponent(0.30).cgColor
+        sheetLayer.lineWidth = 1
+        sheetLayer.frame = bounds
+        let fullPath = Self.documentPath(container: bounds, cornerRadius: 28)
+        let startRect = CGRect(
+            x: origin.x - markSize / 2,
+            y: origin.y - markSize / 2,
+            width: markSize,
+            height: markSize
+        ).insetBy(dx: 12, dy: 12)
+        let startPath = Self.documentPath(container: startRect, cornerRadius: 20)
+        let overshootPath = Self.documentPath(container: bounds.insetBy(dx: -6, dy: -6), cornerRadius: 30)
+        sheetLayer.path = fullPath.cgPath
+        overlay.layer.addSublayer(sheetLayer)
+
+        let grow = CAKeyframeAnimation(keyPath: "path")
+        grow.values = [startPath.cgPath, fullPath.cgPath, overshootPath.cgPath, fullPath.cgPath]
+        grow.keyTimes = [0, 0.62, 0.82, 1]
+        grow.duration = 1.05
+        grow.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        grow.isRemovedOnCompletion = false
+        grow.fillMode = .forwards
+        sheetLayer.add(grow, forKey: "finflow.sheetGrow")
+
+        // The shared mark rides above the sheet. The frozen picture already
+        // shows it wherever it was resting (lock/launch centre or auth
+        // position); the floating copy starts exactly there and shrinks to
+        // the centre of the sheet, so the eye stays on one object.
+        let mark = UIView(frame: CGRect(
+            x: center.x - markSize / 2,
+            y: center.y - markSize / 2,
+            width: markSize,
+            height: markSize
+        ))
+        mark.backgroundColor = .clear
+        mark.layer.shadowColor = UIColor(red: 0.37, green: 0.78, blue: 1.0, alpha: 1).cgColor
+        mark.layer.shadowOpacity = 0.42
+        mark.layer.shadowRadius = 18
+        mark.layer.shadowOffset = .zero
+        let imageView = UIImageView(image: UIImage(named: "FinFlowMark"))
+        imageView.contentMode = .scaleAspectFit
+        imageView.frame = mark.bounds
+        mark.addSubview(imageView)
+        window.addSubview(mark)
+
+        let startCenter = origin
+        let startScale = max(0.4, min(2.2, originScale))
+        mark.center = startCenter
+        mark.transform = CGAffineTransform(scaleX: startScale, y: startScale)
+        UIView.animate(
+            withDuration: 0.95,
+            delay: 0,
+            usingSpringWithDamping: 0.78,
+            initialSpringVelocity: 0.3,
+            options: [.allowUserInteraction, .beginFromCurrentState]
+        ) {
+            mark.center = center
+            mark.transform = .identity
+        }
+
+        try? await Task.sleep(nanoseconds: 1_120_000_000)
+
+        // Phase 3: a circular opening blooms from the mark, cutting away the
+        // sheet and the snapshot so the live shell underneath is revealed.
+        let holeLayer = CAShapeLayer()
+        holeLayer.frame = bounds
+        holeLayer.fillRule = .evenOdd
+        let startHole = Self.donutPath(
+            bounds: bounds,
+            center: center,
+            holeRadius: max(2, markSize / 2 - 6)
+        )
+        let maxRadius = hypot(bounds.midX, bounds.midY) + 40
+        let endHole = Self.donutPath(bounds: bounds, center: center, holeRadius: maxRadius)
+        holeLayer.path = endHole.cgPath
+        // Mask the whole frozen picture (old screen + growing sheet). As the
+        // hole expands it cuts both away and exposes the live shell below.
+        snapshot.layer.mask = holeLayer
+
+        let bloom = CAKeyframeAnimation(keyPath: "path")
+        bloom.values = [startHole.cgPath, endHole.cgPath]
+        bloom.keyTimes = [0, 1]
+        bloom.duration = 0.82
+        bloom.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        bloom.isRemovedOnCompletion = false
+        bloom.fillMode = .forwards
+        holeLayer.add(bloom, forKey: "finflow.holeBloom")
+
+        UIView.animate(
+            withDuration: 0.72,
+            delay: 0.05,
+            options: [.curveEaseInOut, .allowUserInteraction]
+        ) {
+            mark.transform = CGAffineTransform(scaleX: 0.36, y: 0.36)
+                .translatedBy(x: 0, y: -bounds.height / 3.4)
+            mark.alpha = 0
+        }
+
+        try? await Task.sleep(nanoseconds: 900_000_000)
+        snapshot.removeFromSuperview()
+        mark.removeFromSuperview()
+    }
+
+    // MARK: Geometry
+
+    private static func documentPath(container: CGRect, cornerRadius: CGFloat) -> UIBezierPath {
+        let radius = max(0, min(cornerRadius, min(container.width, container.height) / 2))
+        let path = UIBezierPath()
+        path.move(to: CGPoint(x: container.minX + radius, y: container.minY))
+        path.addLine(to: CGPoint(x: container.maxX - radius, y: container.minY))
+        path.addQuadCurve(
+            to: CGPoint(x: container.maxX, y: container.minY + radius),
+            controlPoint: CGPoint(x: container.maxX, y: container.minY)
+        )
+        path.addLine(to: CGPoint(x: container.maxX, y: container.maxY - radius))
+        path.addQuadCurve(
+            to: CGPoint(x: container.maxX - radius, y: container.maxY),
+            controlPoint: CGPoint(x: container.maxX, y: container.maxY)
+        )
+        path.addLine(to: CGPoint(x: container.minX + radius, y: container.maxY))
+        path.addQuadCurve(
+            to: CGPoint(x: container.minX, y: container.maxY - radius),
+            controlPoint: CGPoint(x: container.minX, y: container.maxY)
+        )
+        path.addLine(to: CGPoint(x: container.minX, y: container.minY + radius))
+        path.addQuadCurve(
+            to: CGPoint(x: container.minX + radius, y: container.minY),
+            controlPoint: CGPoint(x: container.minX, y: container.minY)
+        )
+        path.close()
+        return path
+    }
+
+    private static func donutPath(bounds: CGRect, center: CGPoint, holeRadius: CGFloat) -> UIBezierPath {
+        let path = UIBezierPath(rect: bounds.insetBy(dx: -2, dy: -2))
+        if holeRadius > 0 {
+            path.append(
+                UIBezierPath(
+                    arcCenter: center,
+                    radius: holeRadius,
+                    startAngle: 0,
+                    endAngle: .pi * 2,
+                    clockwise: true
+                )
+            )
+        }
+        return path
     }
 }
 

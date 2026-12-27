@@ -96,6 +96,12 @@
 		54DE760F1B2C9E767808AA8A /* CurrencySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB0C3AD51E1A8C988ADC1842; };
 		30E955EB8C479CEC46B72D6B /* AboutFinFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB522B46291F5DC750A5144F; };
 		E3216675F3448AF3281569F3 /* AccountSecurityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34399D4433384980FD590898; };
+		B1000000000000000000101 /* AuthTransitionBrand.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000101; };
+		B1000000000000000000102 /* CardBrandThemes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000102; };
+		B1000000000000000000103 /* ProfileAppearanceBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000103; };
+		B1000000000000000000104 /* PaymentAutoRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000104; };
+		B1000000000000000000105 /* AutoRecordIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000105; };
+		B1000000000000000000106 /* AutoRecordSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000106; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -578,6 +584,36 @@
 			path = AccountSecurityView.swift;
 			sourceTree = "<group>";
 		};
+		A10000000000000000000101 /* AuthTransitionBrand.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AuthTransitionBrand.swift;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000102 /* CardBrandThemes.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = CardBrandThemes.swift;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000103 /* ProfileAppearanceBackground.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ProfileAppearanceBackground.swift;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000104 /* PaymentAutoRecord.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = PaymentAutoRecord.swift;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000105 /* AutoRecordIntents.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AutoRecordIntents.swift;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000106 /* AutoRecordSettingsView.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AutoRecordSettingsView.swift;
+			sourceTree = "<group>";
+		};
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -664,6 +700,7 @@
 			isa = PBXGroup;
 			children = (
 				2DB894DB2A75EA0ABF3D14D8 /* BankCardView.swift */,
+				A10000000000000000000102 /* CardBrandThemes.swift */,
 				E959838DB2A23E4F852F37B1 /* FinFlowCharts.swift */,
 				C022018970056D042A08588F /* FinFlowCollapsibleHeader.swift */,
 				6F15A204A8FA07203AD1396C /* FinFlowComponents.swift */,
@@ -746,6 +783,7 @@
 				51969041644F1FF347F8AA7C /* ExportDataView.swift */,
 				9F0648C1834385BC244753D0 /* PrivacyInfoView.swift */,
 				2D43309F148660B683321B86 /* ProfileView.swift */,
+				A10000000000000000000103 /* ProfileAppearanceBackground.swift */,
 				F43DCC66C7BE0F88B4683C2A /* ProfileAvatar.swift */,
 				D2102C60844FEA4CE06D29C1 /* ProfileSettingsComponents.swift */,
 				A15C4F21D268F9F26915C934 /* EditProfileView.swift */,
@@ -771,6 +809,7 @@
 				B98E71222EDCA322C39592A7 /* EntryDetailSheet.swift */,
 				D0E6C387D57A3C0D288E1DDF /* FinancePulseSheet.swift */,
 				238CC97F12BBA1F132329E13 /* FinFlowSheetHeader.swift */,
+				A10000000000000000000101 /* AuthTransitionBrand.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -807,10 +846,21 @@
 			path = Wallet;
 			sourceTree = "<group>";
 		};
+		C10000000000000000000001 /* AutoRecord */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000104 /* PaymentAutoRecord.swift */,
+				A10000000000000000000105 /* AutoRecordIntents.swift */,
+				A10000000000000000000106 /* AutoRecordSettingsView.swift */,
+			);
+			path = AutoRecord;
+			sourceTree = "<group>";
+		};
 		19FA45FA7B2CC153B618A483 /* Features */ = {
 			isa = PBXGroup;
 			children = (
 				EB083C15DF3897712F7D71EA /* Accounts */,
+				C10000000000000000000001 /* AutoRecord */,
 				C69AA75C5A98D379BE992C3F /* AddTransaction */,
 				EC2D915D96C33931EF5558D6 /* Budgets */,
 				361ECFB2D4051D9541EA6AFA /* Goals */,
@@ -1098,6 +1148,12 @@
 				3C3C14B0FACE5CA45AA80519 /* FinFlowSession.swift in Sources */,
 				A03E853AA18A510D987F950D /* BiometricAuthService.swift in Sources */,
 				74ADA4E557F9FEE5C110A9BB /* FinFlowLoadingSystem.swift in Sources */,
+				B1000000000000000000101 /* AuthTransitionBrand.swift in Sources */,
+				B1000000000000000000102 /* CardBrandThemes.swift in Sources */,
+				B1000000000000000000103 /* ProfileAppearanceBackground.swift in Sources */,
+				B1000000000000000000104 /* PaymentAutoRecord.swift in Sources */,
+				B1000000000000000000105 /* AutoRecordIntents.swift in Sources */,
+				B1000000000000000000106 /* AutoRecordSettingsView.swift in Sources */,
 				3FB456C37FC1D94A0E06503B /* AuthFlowView.swift in Sources */,
 				B76A5A48544940D02C01AD14 /* FinFlowOTPView.swift in Sources */,
 				301082562FB6AB7EFEA79A01 /* GuestViews.swift in Sources */,

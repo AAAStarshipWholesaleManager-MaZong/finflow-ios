@@ -100,7 +100,9 @@ struct BankCardView<Trailing: View>: View {
 
     @ViewBuilder
     private var backgroundArt: some View {
-        if theme == .custom,
+        if let palette = theme.palette {
+            CardBrandArtwork(palette: palette)
+        } else if theme == .custom,
            let data = presentation.customArtworkData,
            let image = UIImage(data: data) {
             Image(uiImage: image)
@@ -255,15 +257,21 @@ struct BankCardThumbnail: View {
     let presentation: BankCardPresentation
 
     var body: some View {
-        Image(presentation.backgroundAssetName)
-            .resizable()
-            .scaledToFill()
-            .frame(width: 76, height: 48)
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.35), lineWidth: 0.6)
-            )
-            .accessibilityHidden(true)
+        Group {
+            if let palette = presentation.theme.palette {
+                CardBrandArtwork(palette: palette)
+            } else {
+                Image(presentation.backgroundAssetName)
+                    .resizable()
+                    .scaledToFill()
+            }
+        }
+        .frame(width: 76, height: 48)
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.35), lineWidth: 0.6)
+        )
+        .accessibilityHidden(true)
     }
 }

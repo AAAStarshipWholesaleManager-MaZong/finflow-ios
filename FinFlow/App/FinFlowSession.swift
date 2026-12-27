@@ -292,6 +292,43 @@ final class FinFlowSession {
             mode: mode,
             token: token
         )
+        return try applyAuthResponse(response, mode: mode)
+    }
+
+    /// Email/password sign-in. The returned response carries the same session
+    /// payload as the code flow, so both entry points share one session writer.
+    @discardableResult
+    func signInWithPassword(email: String, password: String) async throws -> FinFlowEmailVerifyOutcome {
+        let response = try await authClient.signInWithPassword(email: email, password: password)
+        return try applyAuthResponse(response, mode: .signin)
+    }
+
+    /// Sets the password for the freshly verified account during registration.
+    /// Any failure is surfaced to the caller; the code session stays valid so
+    /// the user can retry without requesting another code.
+    func completePasswordSetup(password: String) async throws {
+        let token = try await freshAccessToken()
+        try await authClient.setPassword(token: token, password: password)
+    }
+
+    /// Refreshes the signed-in account's email-verified flag after a code-based
+    /// verification, so a password can be set even if the initial signup link
+    /// was never opened.
+    func markEmailVerifiedNow() {
+        guard var current = persisted else { return }
+        let now = Date()
+        current.account.emailVerifiedAt = now
+        current.account.lastEmailVerifiedAt = now
+        persisted = current
+        persistSession()
+    }
+
+    /// The persisted session currently holds a fresh, server-issued password
+    /// grant. Used as the re-authentication proof for changing a password.
+    private func applyAuthResponse(
+        _ response: FinFlowAuthVerifyResponse,
+        mode: FinFlowAuthEmailMode
+    ) throws -> FinFlowEmailVerifyOutcome {
         switch mode {
         case .signin, .signup:
             guard let newToken = response.token, let account = response.account else {

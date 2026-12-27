@@ -236,7 +236,9 @@ struct CardThemePickerView: View {
 
     @ViewBuilder
     private func themeArtwork(_ theme: CardThemeID) -> some View {
-        if theme == .custom {
+        if let palette = theme.palette {
+            CardBrandArtwork(palette: palette)
+        } else if theme == .custom {
             if let artworkData, let image = UIImage(data: artworkData) {
                 Image(uiImage: image)
                     .resizable()

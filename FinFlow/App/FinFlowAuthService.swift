@@ -163,6 +163,17 @@ struct FinFlowAuthError: Error {
         case "user_banned": return "账户已被停用"
         case "not_supported": return "当前账号服务不支持此操作"
         case "otp_disabled": return "该邮箱尚未注册"
+        case "invalid_credentials": return "邮箱或密码不正确"
+        case "email_not_confirmed": return "请先完成邮箱验证"
+        case "password_not_set": return "该账户尚未设置密码，请使用验证码登录"
+        case "password_signin_disabled": return "该账户暂不支持密码登录，请使用验证码登录"
+        case "password_too_short": return "密码至少需要 8 位"
+        case "password_too_long": return "密码过长"
+        case "password_invalid": return "密码格式不正确"
+        case "weak_password": return "密码强度不足，请换一个更复杂的密码"
+        case "reauthentication_needed": return "请先验证当前密码"
+        case "same_password": return "新密码不能与当前密码相同"
+        case "too_many_attempts": return "尝试次数过多，请稍后再试"
         default: return "操作失败，请稍后重试"
         }
     }
@@ -506,6 +517,111 @@ struct FinFlowAuthClient {
             body: body,
             accessToken: nil
         )
+    }
+
+    // MARK: Password sign-in
+
+    /// Password sign-in against Supabase's email/password grant. Accounts that
+    /// were created before passwords existed have no password; Supabase reports
+    /// that as invalid_credentials, which the UI presents as "use the code".
+    func signInWithPassword(email: String, password: String) async throws -> FinFlowAuthVerifyResponse {
+        guard let provider else { throw FinFlowAuthError.notConfigured() }
+        let normalizedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        switch provider {
+        case .custom(let baseURL):
+            return try await sendCustom(
+                baseURL: baseURL,
+                path: "v1/auth/password/signin",
+                method: "POST",
+                body: ["email": normalizedEmail, "password": password]
+            )
+        case .supabase(let url, let key):
+            let data: Data
+            do {
+                data = try await supabaseData(
+                    baseURL: url,
+                    key: key,
+                    path: "auth/v1/token",
+                    method: "POST",
+                    body: ["email": normalizedEmail, "password": password],
+                    accessToken: nil,
+                    queryItems: [URLQueryItem(name: "grant_type", value: "password")]
+                )
+            } catch let error as FinFlowAuthError where error.code == "unauthorized" {
+                throw FinFlowAuthError(
+                    code: "invalid_credentials",
+                    status: error.status,
+                    detail: error.detail,
+                    retryAfter: nil
+                )
+            }
+            let decoded: FinFlowSupabaseSession = try decodeSupabase(data)
+            return FinFlowAuthVerifyResponse(
+                token: decoded.accessToken,
+                account: decoded.user.authAccount,
+                isNewUser: false,
+                ok: true,
+                deleted: nil,
+                refreshToken: decoded.refreshToken,
+                accessTokenExpiresAt: decoded.accessTokenExpiry
+            )
+        }
+    }
+
+    /// Sets or changes the account password. Supabase requires a valid access
+    /// token; for an account that already has a password, setPassword should be
+    /// preceded by a fresh password sign-in or a code verification so the change
+    /// is always explicitly authorised.
+    func setPassword(token: String, password: String) async throws {
+        guard let provider else { throw FinFlowAuthError.notConfigured() }
+        switch provider {
+        case .custom(let baseURL):
+            let _: FinFlowAuthOKResponse = try await sendCustom(
+                baseURL: baseURL,
+                path: "v1/me/password",
+                method: "POST",
+                body: ["password": password],
+                token: token
+            )
+        case .supabase(let url, let key):
+            _ = try await supabaseData(
+                baseURL: url,
+                key: key,
+                path: "auth/v1/user",
+                method: "PUT",
+                body: ["password": password],
+                accessToken: token
+            )
+        }
+    }
+
+    func verifyCurrentPassword(email: String, password: String) async throws {
+        guard let provider else { throw FinFlowAuthError.notConfigured() }
+        let normalizedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        switch provider {
+        case .custom(let baseURL):
+            let _: FinFlowAuthOKResponse = try await sendCustom(
+                baseURL: baseURL,
+                path: "v1/auth/password/verify",
+                method: "POST",
+                body: ["email": normalizedEmail, "password": password],
+                token: nil
+            )
+        case .supabase(let url, let key):
+            do {
+                _ = try await supabaseData(
+                    baseURL: url,
+                    key: key,
+                    path: "auth/v1/token",
+                    method: "POST",
+                    body: ["email": normalizedEmail, "password": password],
+                    accessToken: nil,
+                    queryItems: [URLQueryItem(name: "grant_type", value: "password")]
+                )
+            } catch let error as FinFlowAuthError where error.code == "unauthorized" {
+                throw FinFlowAuthError(code: "invalid_credentials", status: error.status, detail: nil, retryAfter: nil)
+            }
+        }
     }
 
     // MARK: Verify code
@@ -966,8 +1082,18 @@ struct FinFlowAuthClient {
             code = "session_expired"
         case "bad_jwt", "no_authorization":
             code = "unauthorized"
-        case "otp_disabled", "not_supported":
+        case "otp_disabled", "not_supported", "password_not_set":
             code = rawCode
+        case "invalid_credentials", "invalid_login_credentials":
+            code = "invalid_credentials"
+        case "weak_password":
+            code = "weak_password"
+        case "same_password":
+            code = "same_password"
+        case "reauthentication_needed":
+            code = "reauthentication_needed"
+        case "email_not_confirmed":
+            code = "email_not_confirmed"
         default:
             if status == 401 { code = "unauthorized" }
             else if status == 429 { code = "rate_limited"; retryAfter = 60 }

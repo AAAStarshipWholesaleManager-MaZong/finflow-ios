@@ -1,4 +1,4 @@
-import Foundation
+﻿import Foundation
 
 // Generated from FinFlow-Card-Design-Kit manifest/banks.json (plus HXB, Fubon, TD US).
 // logoAssetName points at the issuer marks bundled in BankLogos. Mainland-China
@@ -36,7 +36,7 @@ enum CardIssuerRegistry {
             displayCode: "ICBC",
             region: "中国大陆",
             suggestedCardTheme: "deep-red",
-            defaultThemeID: "obsidian-premium",
+            defaultThemeID: "icbc-red",
             logoAssetName: "BankLogo_icbc"
         ),
         CardIssuer(
@@ -46,7 +46,7 @@ enum CardIssuerRegistry {
             displayCode: "CCB",
             region: "中国大陆",
             suggestedCardTheme: "navy-blue",
-            defaultThemeID: "deep-ocean-geometric",
+            defaultThemeID: "ccb-blue",
             logoAssetName: "BankLogo_ccb"
         ),
         CardIssuer(
@@ -56,7 +56,7 @@ enum CardIssuerRegistry {
             displayCode: "ABC",
             region: "中国大陆",
             suggestedCardTheme: "emerald",
-            defaultThemeID: "emerald-architecture",
+            defaultThemeID: "abc-green",
             logoAssetName: "BankLogo_abc"
         ),
         CardIssuer(
@@ -66,7 +66,7 @@ enum CardIssuerRegistry {
             displayCode: "BOC",
             region: "中国大陆",
             suggestedCardTheme: "red",
-            defaultThemeID: "obsidian-premium",
+            defaultThemeID: "boc-red",
             logoAssetName: "BankLogo_boc"
         ),
         CardIssuer(
@@ -76,7 +76,7 @@ enum CardIssuerRegistry {
             displayCode: "BOCOM",
             region: "中国大陆",
             suggestedCardTheme: "deep-blue",
-            defaultThemeID: "deep-ocean-geometric",
+            defaultThemeID: "bocom-blue",
             logoAssetName: "BankLogo_bocom"
         ),
         CardIssuer(
@@ -86,7 +86,7 @@ enum CardIssuerRegistry {
             displayCode: "CMB",
             region: "中国大陆",
             suggestedCardTheme: "deep-blue",
-            defaultThemeID: "heritage-red",
+            defaultThemeID: "cmb-red",
             logoAssetName: "BankLogo_cmb"
         ),
         CardIssuer(
@@ -96,7 +96,7 @@ enum CardIssuerRegistry {
             displayCode: "CITIC",
             region: "中国大陆",
             suggestedCardTheme: "red",
-            defaultThemeID: "obsidian-premium",
+            defaultThemeID: "citic-red",
             logoAssetName: "BankLogo_citic"
         ),
         CardIssuer(
@@ -116,7 +116,7 @@ enum CardIssuerRegistry {
             displayCode: "PINGAN",
             region: "中国大陆",
             suggestedCardTheme: "orange",
-            defaultThemeID: "titanium-platinum",
+            defaultThemeID: "pingan-orange",
             logoAssetName: "BankLogo_pingan"
         ),
         CardIssuer(
@@ -146,7 +146,7 @@ enum CardIssuerRegistry {
             displayCode: "CGB",
             region: "中国大陆",
             suggestedCardTheme: "red",
-            defaultThemeID: "obsidian-premium",
+            defaultThemeID: "cgb-red",
             logoAssetName: "BankLogo_cgb"
         ),
         CardIssuer(
@@ -156,7 +156,7 @@ enum CardIssuerRegistry {
             displayCode: "SPDB",
             region: "中国大陆",
             suggestedCardTheme: "blue",
-            defaultThemeID: "cobalt-orbit",
+            defaultThemeID: "spdb-blue",
             logoAssetName: "BankLogo_spdb"
         ),
         CardIssuer(
@@ -166,7 +166,7 @@ enum CardIssuerRegistry {
             displayCode: "PSBC",
             region: "中国大陆",
             suggestedCardTheme: "green",
-            defaultThemeID: "emerald-architecture",
+            defaultThemeID: "psbc-green",
             logoAssetName: "BankLogo_psbc"
         ),
         CardIssuer(

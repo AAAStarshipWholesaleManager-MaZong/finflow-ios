@@ -21,6 +21,8 @@ struct RootView: View {
     @Environment(FinFlowSession.self) private var session
     @Environment(FinFlowBiometricAuth.self) private var biometric
     @State private var phase: RootPhase
+    @State private var brandHandoff = FinFlowBrandHandoff()
+    @State private var markAnchor: BrandMarkAnchor?
 
     @State private var selectedTab: AppTab = .home
     @State private var addRequest: AddRequest?
@@ -67,9 +69,18 @@ struct RootView: View {
                     .id(languageRaw)
                     .transition(.opacity)
             }
+
+            brandMarkOverlay
         }
         .background(FinFlowColor.background.ignoresSafeArea())
+        .environment(brandHandoff)
         .modifier(FinFlowWindowAppearanceBridge())
+        .onPreferenceChange(BrandMarkAnchorKey.self) { anchor in
+            guard let anchor, anchor.size > 1 else { return }
+            if markAnchor != anchor {
+                markAnchor = anchor
+            }
+        }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.32), value: phase)
         .overlay {
             if scenePhase != .active,
@@ -92,6 +103,7 @@ struct RootView: View {
             )
             .environment(session)
             .environment(biometric)
+            .environment(brandHandoff)
         }
         .onOpenURL { url in
             handleIncoming(url)
@@ -156,6 +168,60 @@ struct RootView: View {
         }
     }
 
+    // MARK: Shared brand mark
+
+    /// One breathing mark for the whole launch → auth → lock journey. It is
+    /// positioned at the placeholder published by whichever screen is active,
+    /// so the mark glides and resizes into each new layout instead of being
+    /// replaced by a second copy.
+    @ViewBuilder
+    private var brandMarkOverlay: some View {
+        if phase == .restoring || phase == .login || phase == .locked,
+           let anchor = markAnchor {
+            GeometryReader { proxy in
+                TimelineView(
+                    .animation(
+                        minimumInterval: 1.0 / 60.0,
+                        paused: reduceMotion
+                    )
+                ) { timeline in
+                    let clock = reduceMotion
+                        ? 0
+                        : timeline.date.timeIntervalSinceReferenceDate
+                    FinFlowBreathingMark(
+                        size: anchor.size,
+                        clock: clock,
+                        showsPulseRing: phase != .restoring
+                    )
+                    .position(x: anchor.center.x, y: anchor.center.y)
+                }
+                .frame(width: proxy.size.width, height: proxy.size.height)
+            }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .animation(
+                reduceMotion
+                    ? nil
+                    : .spring(response: 0.62, dampingFraction: 0.82, blendDuration: 0.06),
+                value: anchor
+            )
+            .animation(
+                reduceMotion ? nil : .spring(response: 0.62, dampingFraction: 0.82, blendDuration: 0.06),
+                value: resolvedBrandStage
+            )
+        }
+    }
+
+    private var resolvedBrandStage: FinFlowBrandStage {
+        switch phase {
+        case .restoring: return .launch
+        case .locked: return .lock
+        case .login: return brandHandoff.stage
+        case .guest, .unlocked: return brandHandoff.stage
+        }
+    }
+
     // MARK: Boot
 
     /// Email sessions use their own store. Local/legacy sessions keep the
@@ -210,10 +276,29 @@ struct RootView: View {
         _ = nickname
         prepareAccountStoreIfNeeded()
         if showAuthSheet {
+            // The quick-action login lives in a full-screen cover. Let the
+            // cover dismiss first, then hand over to the shell with the same
+            // mark-to-shell reveal used by the main gate.
             showAuthSheet = false
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 420_000_000)
+                revealUnlockedShell(useSharedMark: false)
+            }
+            return
         }
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
-            phase = .unlocked
+        revealUnlockedShell()
+    }
+
+    private func revealUnlockedShell(useSharedMark: Bool = true) {
+        FinFlowScreenReveal.shared.beginUnlockReveal(
+            markOrigin: useSharedMark ? markAnchor?.center : nil,
+            markSize: useSharedMark ? (markAnchor?.size ?? 112) : 96,
+            markScale: 1
+        ) {
+            brandHandoff.stage = .launch
+            withAnimation(nil) {
+                phase = .unlocked
+            }
         }
     }
 
@@ -249,9 +334,7 @@ struct RootView: View {
 
     private var lockGate: some View {
         FinFlowLockView(biometric: biometric) {
-            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
-                phase = .unlocked
-            }
+            revealUnlockedShell()
         } onUseOtherMethod: {
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
                 phase = .login

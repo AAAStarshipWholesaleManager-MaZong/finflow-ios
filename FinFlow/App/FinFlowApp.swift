@@ -10,7 +10,7 @@ struct FinFlowApp: App {
     @AppStorage(FinFlowRegion.storageKey) private var regionCode = ""
 
     init() {
-        _session = State(initialValue: FinFlowSession())
+        _session = State(initialValue: FinFlowRuntime.session)
         _biometric = State(initialValue: FinFlowBiometricAuth())
         let schema = FinFlowSchema.schema
 
@@ -55,6 +55,15 @@ struct FinFlowApp: App {
         }
         .modelContainer(container)
     }
+}
+
+// MARK: - Process-wide runtime
+
+/// The single session instance shared by the app UI and App Intents, so a
+/// Shortcut records into the same signed-in account store the UI is showing.
+@MainActor
+enum FinFlowRuntime {
+    static let session = FinFlowSession()
 }
 
 // MARK: - Shared stores

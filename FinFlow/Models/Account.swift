@@ -34,6 +34,9 @@ final class Account {
     var cardNetworkRaw: String?
     var cardThemeID: String?
     var cardArtworkData: Data?
+    /// Whether pasted / Shortcut payment messages may record to this account.
+    /// nil keeps the default (enabled) for accounts created before the feature.
+    var autoRecordEnabled: Bool?
 
     @Relationship(deleteRule: .cascade, inverse: \Transaction.account)
     var transactions: [Transaction] = []
@@ -68,7 +71,8 @@ final class Account {
         customIssuerName: String? = nil,
         cardNetworkRaw: String? = nil,
         cardThemeID: String? = nil,
-        cardArtworkData: Data? = nil
+        cardArtworkData: Data? = nil,
+        autoRecordEnabled: Bool? = nil
     ) {
         self.id = id
         self.name = name
@@ -94,6 +98,7 @@ final class Account {
         self.cardNetworkRaw = cardNetworkRaw
         self.cardThemeID = cardThemeID
         self.cardArtworkData = cardArtworkData
+        self.autoRecordEnabled = autoRecordEnabled
     }
 
     var type: AccountType {

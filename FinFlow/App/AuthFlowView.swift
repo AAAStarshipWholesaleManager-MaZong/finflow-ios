@@ -7,7 +7,7 @@ enum FinFlowAuthStart {
     case register
 }
 
-private enum AuthStep: Equatable {
+enum AuthStep: Equatable {
     case login
     case register
     case verify
@@ -15,19 +15,7 @@ private enum AuthStep: Equatable {
     case faceIDOnboarding
 }
 
-private enum AuthSheet: String, Identifiable {
-    case terms
-    case privacy
-
-    var id: String { rawValue }
-}
-
-private enum AuthFocusField: Hashable {
-    case email
-    case nickname
-}
-
-private enum AuthPalette {
+enum AuthPalette {
     static let background = Color(hex: 0x05070B)
     static let backgroundTop = Color(hex: 0x0B1320)
     static let ink = Color.white
@@ -43,9 +31,23 @@ private enum AuthPalette {
     static let actionFill = Color(hex: 0xF6F8FC)
 }
 
-/// Passwordless email authentication: welcome, registration, six-digit code,
-/// first-login nickname and Face ID onboarding. The legacy local account entry
-/// point has been removed; existing device records stay untouched on disk.
+private enum AuthSheet: String, Identifiable {
+    case terms
+    case privacy
+
+    var id: String { rawValue }
+}
+
+enum AuthFocusField: Hashable {
+    case email
+    case password
+    case confirmPassword
+    case nickname
+}
+
+/// Email authentication. Sign-in defaults to password + email code; the code
+/// shortcut lives on the second tab. Registration verifies the email code
+/// first, then collects nickname + password + confirmation on one page.
 struct AuthFlowView: View {
     let start: FinFlowAuthStart
     let onAuthenticated: (_ isNewAccount: Bool, _ nickname: String?) -> Void
@@ -55,16 +57,21 @@ struct AuthFlowView: View {
     @Environment(FinFlowBiometricAuth.self) private var biometric
     @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(FinFlowBrandHandoff.self) private var brandHandoff
     @AppStorage(FinFlowLanguage.storageKey) private var languageRaw = FinFlowLanguage.defaultLanguage.rawValue
     @AppStorage("finflow.faceIDPromptDismissed") private var faceIDPromptDismissed = false
 
     @State private var step: AuthStep
+    @State private var loginMethod: LoginMethod = .password
     @State private var email = ""
+    @State private var password = ""
+    @State private var confirmPassword = ""
     @State private var nickname = ""
     @State private var agreedToTerms = false
     @State private var agreedToPrivacy = false
     @State private var verifyMode: FinFlowAuthEmailMode = .signin
     @State private var isSending = false
+    @State private var isSigningIn = false
     @State private var errorKey: String?
     @State private var resendAvailableAt = Date().addingTimeInterval(TimeInterval(FinFlowSessionPolicy.resendCooldown))
     @State private var presentedSheet: AuthSheet?
@@ -77,6 +84,20 @@ struct AuthFlowView: View {
     @State private var faceIDErrorKey: String?
     @State private var hasAppeared = false
     @FocusState private var focusedField: AuthFocusField?
+
+    enum LoginMethod: String, CaseIterable, Identifiable {
+        case password
+        case code
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .password: "密码登录"
+            case .code: "验证码登录"
+            }
+        }
+    }
 
     init(
         start: FinFlowAuthStart = .login,
@@ -110,6 +131,16 @@ struct AuthFlowView: View {
         return ProcessInfo.processInfo.environment["FINFLOW_TEST_OTP"] ?? ""
     }
 
+    private var handoffStage: FinFlowBrandStage {
+        switch step {
+        case .login: return .login
+        case .register: return .register
+        case .verify: return .verify
+        case .completeProfile: return .completeProfile
+        case .faceIDOnboarding: return .faceID
+        }
+    }
+
     var body: some View {
         ZStack {
             AuthBackdrop()
@@ -117,9 +148,14 @@ struct AuthFlowView: View {
             GeometryReader { proxy in
                 ScrollView {
                     VStack(spacing: 0) {
-                        brandHeader
-                            .opacity(hasAppeared ? 1 : 0)
-                            .scaleEffect(hasAppeared ? 1 : 0.94)
+                        Color.clear
+                            .frame(
+                                width: FinFlowBrandHandoff.size(for: handoffStage),
+                                height: FinFlowBrandHandoff.size(for: handoffStage)
+                            )
+                            .brandMarkAnchor(FinFlowBrandHandoff.size(for: handoffStage))
+                            .accessibilityHidden(true)
+                            .padding(.bottom, 76)
 
                         ZStack(alignment: .top) {
                             stepContent
@@ -130,7 +166,7 @@ struct AuthFlowView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: proxy.size.height, alignment: .center)
-                    .padding(.top, 36)
+                    .padding(.top, 24)
                     .padding(.bottom, 20)
                 }
                 .scrollDismissesKeyboard(.interactively)
@@ -152,6 +188,7 @@ struct AuthFlowView: View {
         }
         .preferredColorScheme(.dark)
         .onAppear {
+            brandHandoff.stage = handoffStage
             guard !hasAppeared else { return }
             if reduceMotion {
                 hasAppeared = true
@@ -161,11 +198,15 @@ struct AuthFlowView: View {
                 }
             }
         }
+        .onChange(of: step) { _, _ in
+            withAnimation(reduceMotion ? nil : .spring(response: 0.62, dampingFraction: 0.82, blendDuration: 0.06)) {
+                brandHandoff.stage = handoffStage
+            }
+        }
     }
 
-    /// One persistent hero mark above a cross-fading step surface. The mark
-    /// breathes continuously; each step arrives with a short settle and leaves
-    /// with a fade, so login, code entry and profile completion never hard-cut.
+    // MARK: Step content
+
     @ViewBuilder
     private var stepContent: some View {
         switch step {
@@ -203,7 +244,7 @@ struct AuthFlowView: View {
     // MARK: Login
 
     private var loginStep: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 18) {
             Text("欢迎回来")
                 .font(.system(size: 30, weight: .semibold))
                 .foregroundStyle(AuthPalette.ink)
@@ -211,20 +252,42 @@ struct AuthFlowView: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("auth.loginTitle")
 
+            methodTabs
+
             VStack(alignment: .leading, spacing: 14) {
                 emailField
+
+                if loginMethod == .password {
+                    passwordField(
+                        title: "密码",
+                        text: $password,
+                        identifier: "auth.password",
+                        field: .password
+                    )
+                }
 
                 if let errorKey {
                     authError(errorKey)
                 }
 
-                primaryButton(
-                    title: "通过邮箱继续",
-                    isWorking: isSending,
-                    isEnabled: canRequestLogin,
-                    identifier: "auth.continue"
-                ) {
-                    requestCode(mode: .signin)
+                if loginMethod == .password {
+                    primaryButton(
+                        title: "登录",
+                        isWorking: isSigningIn,
+                        isEnabled: canSignInWithPassword,
+                        identifier: "auth.continue"
+                    ) {
+                        signInWithPassword()
+                    }
+                } else {
+                    primaryButton(
+                        title: "获取验证码",
+                        isWorking: isSending,
+                        isEnabled: canRequestLogin,
+                        identifier: "auth.continue"
+                    ) {
+                        requestCode(mode: .signin)
+                    }
                 }
             }
 
@@ -252,6 +315,45 @@ struct AuthFlowView: View {
             .frame(maxWidth: .infinity)
         }
     }
+
+    private var methodTabs: some View {
+        HStack(spacing: 2) {
+            ForEach(LoginMethod.allCases) { method in
+                let selected = loginMethod == method
+                Button {
+                    guard loginMethod != method else { return }
+                    FinFlowHaptics.selection()
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                        loginMethod = method
+                    }
+                } label: {
+                    Text(method.title)
+                        .font(.system(size: 14, weight: selected ? .semibold : .medium))
+                        .foregroundStyle(selected ? AuthPalette.ink : AuthPalette.secondary)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 38)
+                        .contentShape(Capsule())
+                        .background {
+                            if selected {
+                                Capsule(style: .continuous)
+                                    .fill(Color.white.opacity(0.14))
+                                    .matchedGeometryEffect(id: "login.method.tab", in: methodNamespace)
+                            }
+                        }
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+                .accessibilityIdentifier(method == .password ? "auth.method.password" : "auth.method.code")
+            }
+        }
+        .padding(4)
+        .background(Capsule(style: .continuous).fill(Color.white.opacity(0.055)))
+        .overlay {
+            Capsule(style: .continuous).strokeBorder(AuthPalette.fieldStroke, lineWidth: 0.8)
+        }
+    }
+
+    @Namespace private var methodNamespace
 
     // MARK: Register
 
@@ -328,15 +430,47 @@ struct AuthFlowView: View {
             .tint(AuthPalette.accent)
             .font(.system(size: 16))
             .focused($focusedField, equals: .email)
-            .submitLabel(step == .register ? .done : .continue)
+            .submitLabel(.next)
             .onSubmit {
-                if step == .register {
-                    requestCode(mode: .signup)
-                } else if step == .login {
-                    requestCode(mode: .signin)
-                }
+                moveFocusAfterEmail()
             }
             .accessibilityIdentifier("auth.email")
+        }
+    }
+
+    private func passwordField(
+        title: String,
+        text: Binding<String>,
+        identifier: String,
+        field: AuthFocusField,
+        contentType: UITextContentType = .password
+    ) -> some View {
+        authField(
+            title: title,
+            symbol: "lock",
+            isFocused: focusedField == field
+        ) {
+            SecureField(
+                "",
+                text: text,
+                prompt: Text("至少 8 位").foregroundColor(AuthPalette.tertiary)
+            )
+            .textContentType(contentType)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .foregroundStyle(AuthPalette.ink)
+            .tint(AuthPalette.accent)
+            .font(.system(size: 16))
+            .focused($focusedField, equals: field)
+            .submitLabel(field == .confirmPassword ? .done : .next)
+            .onSubmit {
+                if field == .confirmPassword {
+                    completeProfile()
+                } else {
+                    moveFocus(after: field)
+                }
+            }
+            .accessibilityIdentifier(identifier)
         }
     }
 
@@ -382,16 +516,15 @@ struct AuthFlowView: View {
         )
     }
 
-    // MARK: Nickname after verification
+    // MARK: Nickname + password after verification
 
-    /// Nickname is deliberately collected only after the email code succeeds.
-    /// The code screen carries no profile fields, so the first interaction stays
-    /// focused on a single task and the profile step can never fail for a
-    /// mistyped nickname before the address is verified.
+    /// One page after the email code: nickname, password and confirmation.
+    /// The account exists only after the code succeeds; the password is set
+    /// through the authenticated session before the app is entered.
     private var completeProfileStep: some View {
-        VStack(alignment: .leading, spacing: 22) {
+        VStack(alignment: .leading, spacing: 18) {
             VStack(spacing: 10) {
-                Text("设置昵称")
+                Text("设置昵称和密码")
                     .font(.system(size: 28, weight: .semibold))
                     .foregroundStyle(AuthPalette.ink)
                     .accessibilityAddTraits(.isHeader)
@@ -429,10 +562,26 @@ struct AuthFlowView: View {
                 .tint(AuthPalette.accent)
                 .font(.system(size: 16))
                 .focused($focusedField, equals: .nickname)
-                .submitLabel(.done)
-                .onSubmit { completeProfile() }
+                .submitLabel(.next)
+                .onSubmit { moveFocus(after: .nickname) }
                 .accessibilityIdentifier("auth.nickname")
             }
+
+            passwordField(
+                title: "密码",
+                text: $password,
+                identifier: "auth.setPassword",
+                field: .password,
+                contentType: .newPassword
+            )
+
+            passwordField(
+                title: "确认密码",
+                text: $confirmPassword,
+                identifier: "auth.confirmPassword",
+                field: .confirmPassword,
+                contentType: .newPassword
+            )
 
             if let profileErrorKey {
                 authError(profileErrorKey)
@@ -528,41 +677,6 @@ struct AuthFlowView: View {
     }
 
     // MARK: Shared chrome
-
-    private var brandHeader: some View {
-        VStack(spacing: 0) {
-            FinFlowBreathingMark(size: heroMarkSize)
-                .padding(.bottom, 10)
-            Text("FinFlow")
-                .font(.system(size: heroWordmarkSize, weight: .semibold))
-                .foregroundStyle(AuthPalette.ink)
-                .tracking(heroWordmarkSize > 30 ? -1.1 : -0.4)
-                .shadow(color: AuthPalette.accent.opacity(0.24), radius: 18)
-        }
-        .padding(.bottom, 24)
-        .frame(maxWidth: .infinity)
-        .accessibilityHidden(true)
-        .animation(
-            reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.88, blendDuration: 0.08),
-            value: heroMarkSize
-        )
-    }
-
-    private var heroMarkSize: CGFloat {
-        switch step {
-        case .login, .register: 184
-        case .verify: 104
-        case .completeProfile: 112
-        case .faceIDOnboarding: 116
-        }
-    }
-
-    private var heroWordmarkSize: CGFloat {
-        switch step {
-        case .login, .register: 40
-        case .verify, .completeProfile, .faceIDOnboarding: 27
-        }
-    }
 
     private var languageMenu: some View {
         Menu {
@@ -769,8 +883,12 @@ struct AuthFlowView: View {
             && !isSending
     }
 
+    private var canSignInWithPassword: Bool {
+        isValidEmail(normalizedEmail) && !password.isEmpty && !isSigningIn
+    }
+
     private var canCompleteProfile: Bool {
-        !normalizedNickname.isEmpty && !isCompletingProfile
+        !normalizedNickname.isEmpty && password.count >= 8 && !isCompletingProfile
     }
 
     private func isValidEmail(_ value: String) -> Bool {
@@ -778,6 +896,26 @@ struct AuthFlowView: View {
         guard parts.count == 2, !parts[0].isEmpty else { return false }
         let domain = parts[1]
         return domain.contains(".") && !domain.hasPrefix(".") && !domain.hasSuffix(".")
+    }
+
+    private func moveFocusAfterEmail() {
+        switch step {
+        case .login:
+            focusedField = loginMethod == .password ? .password : nil
+        case .register:
+            focusedField = nil
+        default:
+            focusedField = nil
+        }
+    }
+
+    private func moveFocus(after field: AuthFocusField) {
+        switch field {
+        case .email: moveFocusAfterEmail()
+        case .password: focusedField = step == .completeProfile ? .confirmPassword : nil
+        case .nickname: focusedField = .password
+        case .confirmPassword: focusedField = nil
+        }
     }
 
     private func switchStep(to newStep: AuthStep) {
@@ -833,6 +971,41 @@ struct AuthFlowView: View {
         }
     }
 
+    private func signInWithPassword() {
+        guard canSignInWithPassword else { return }
+        errorKey = nil
+        guard isValidEmail(normalizedEmail) else {
+            errorKey = "请输入有效的邮箱地址"
+            return
+        }
+        isSigningIn = true
+        focusedField = nil
+        let attemptEmail = normalizedEmail
+        let attemptPassword = password
+        Task {
+            do {
+                let outcome = try await session.signInWithPassword(
+                    email: attemptEmail,
+                    password: attemptPassword
+                )
+                isSigningIn = false
+                password = ""
+                confirmPassword = ""
+                handleVerified(outcome)
+            } catch let error as FinFlowAuthError {
+                isSigningIn = false
+                if error.code == "invalid_credentials" {
+                    errorKey = "邮箱或密码不正确，未设置密码可使用验证码登录"
+                } else {
+                    errorKey = error.messageKey
+                }
+            } catch {
+                isSigningIn = false
+                errorKey = "操作失败，请稍后重试"
+            }
+        }
+    }
+
     private func handleVerified(_ outcome: FinFlowEmailVerifyOutcome) {
         switch outcome {
         case .signedIn(let isNewUser):
@@ -840,6 +1013,8 @@ struct AuthFlowView: View {
             if isNewUser || verifyMode == .signup {
                 pendingNickname = nil
                 profileErrorKey = nil
+                password = ""
+                confirmPassword = ""
                 switchStep(to: .completeProfile)
             } else {
                 applyAccountNickname()
@@ -853,24 +1028,36 @@ struct AuthFlowView: View {
         }
     }
 
-    /// The signup flow collects a nickname only after the email code is
-    /// verified. It is written to account metadata first; the app is entered
-    /// only after that succeeds, so the displayed name always matches the
-    /// account rather than just this device.
     private func completeProfile() {
         guard !isCompletingProfile, !isSending else { return }
         profileErrorKey = nil
         guard !normalizedNickname.isEmpty else {
             profileErrorKey = "请输入昵称"
+            focusedField = .nickname
+            return
+        }
+        guard password.count >= 8 else {
+            profileErrorKey = "密码至少需要 8 位"
+            focusedField = .password
+            return
+        }
+        guard password == confirmPassword else {
+            profileErrorKey = "两次输入的密码不一致"
+            focusedField = .confirmPassword
             return
         }
         isCompletingProfile = true
         focusedField = nil
         let name = normalizedNickname
+        let chosenPassword = password
         Task {
             do {
+                try await session.completePasswordSetup(password: chosenPassword)
+                session.markEmailVerifiedNow()
                 try await session.updateRemoteProfile(fields: ["nickname": name])
                 isCompletingProfile = false
+                password = ""
+                confirmPassword = ""
                 pendingNickname = session.signedInNickname ?? name
                 applyAccountNickname()
                 proceedAfterVerification()
@@ -954,12 +1141,8 @@ struct AuthFlowView: View {
     }
 }
 
-
 // MARK: - Auth transition and backdrop
 
-/// Soft fade, scale and short vertical settle used for every authentication
-/// step. Nothing slides across the whole screen, so a step change reads as one
-/// surface turning into the next rather than a hard replacement.
 private struct AuthStepAppearance: ViewModifier {
     let opacity: Double
     let scale: CGFloat
@@ -976,7 +1159,10 @@ private struct AuthStepAppearance: ViewModifier {
 /// A cold obsidian backdrop with one blue-cyan light source pooled behind the
 /// breathing mark. The chrome stays almost black so the logo and the single
 /// white action carry the visual weight.
-private struct AuthBackdrop: View {
+struct AuthBackdrop: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var drift = false
+
     var body: some View {
         ZStack {
             LinearGradient(
@@ -991,24 +1177,24 @@ private struct AuthBackdrop: View {
 
             RadialGradient(
                 colors: [
-                    Color(hex: 0x3B7DFF).opacity(0.34),
-                    Color(hex: 0x2FA8FF).opacity(0.12),
+                    Color(hex: 0x3B7DFF).opacity(drift ? 0.40 : 0.30),
+                    Color(hex: 0x2FA8FF).opacity(drift ? 0.15 : 0.10),
                     .clear
                 ],
-                center: UnitPoint(x: 0.5, y: 0.30),
+                center: UnitPoint(x: drift ? 0.56 : 0.44, y: drift ? 0.27 : 0.33),
                 startRadius: 0,
-                endRadius: 430
+                endRadius: drift ? 470 : 420
             )
             .blendMode(.plusLighter)
 
             RadialGradient(
                 colors: [
-                    Color(hex: 0x2A5BD7).opacity(0.16),
+                    Color(hex: 0x2A5BD7).opacity(drift ? 0.12 : 0.18),
                     .clear
                 ],
-                center: UnitPoint(x: 0.5, y: 1.0),
+                center: UnitPoint(x: drift ? 0.44 : 0.58, y: 1.0),
                 startRadius: 0,
-                endRadius: 340
+                endRadius: 360
             )
             .blendMode(.plusLighter)
 
@@ -1020,6 +1206,12 @@ private struct AuthBackdrop: View {
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 6.5).repeatForever(autoreverses: true)) {
+                drift = true
+            }
+        }
     }
 }
 
@@ -1032,32 +1224,45 @@ struct FinFlowLockView: View {
 
     @Environment(FinFlowSession.self) private var session
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isAuthenticating = false
     @State private var didAttempt = false
     @State private var failedAttempt = false
+    @State private var succeeded = false
+    @State private var pulse = false
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [AuthPalette.backgroundTop, AuthPalette.background],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
+            FinFlowLockBackdrop()
 
             VStack(spacing: 0) {
                 Spacer()
 
-                VStack(spacing: 18) {
-                    FinFlowBreathingMark(size: 88)
+                VStack(spacing: 16) {
+                    Color.clear
+                        .frame(width: 88, height: 88)
+                        .brandMarkAnchor(88)
+                        .accessibilityHidden(true)
                     Text("FinFlow")
                         .font(.system(size: 28, weight: .semibold))
                         .foregroundStyle(.white)
-                    Image(systemName: biometric.biometryType == .touchID ? "touchid" : "faceid")
-                        .font(.system(size: 30, weight: .regular))
-                        .foregroundStyle(AuthPalette.accent)
-                        .padding(.top, 8)
-                        .accessibilityHidden(true)
+                        .scaleEffect(succeeded ? 1.08 : 1)
+                        .opacity(succeeded ? 0 : 1)
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.32), value: succeeded)
+
+                    ZStack {
+                        Circle()
+                            .fill(AuthPalette.accent.opacity(0.14))
+                            .frame(width: 64, height: 64)
+                            .scaleEffect(pulse && !reduceMotion ? 1.28 : 1)
+                            .opacity(pulse ? 0 : 1)
+                        Image(systemName: biometric.biometryType == .touchID ? "touchid" : "faceid")
+                            .font(.system(size: 30, weight: .regular))
+                            .foregroundStyle(AuthPalette.accent)
+                            .symbolEffect(.pulse.byLayer, options: .repeating, isActive: isAuthenticating)
+                    }
+                    .padding(.top, 8)
+                    .accessibilityHidden(true)
                 }
 
                 Spacer()
@@ -1069,6 +1274,7 @@ struct FinFlowLockView: View {
                             .foregroundStyle(AuthPalette.error)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 16)
+                            .transition(.opacity.combined(with: .move(edge: .bottom)))
                     }
 
                     Button {
@@ -1080,6 +1286,10 @@ struct FinFlowLockView: View {
                                     .controlSize(.small)
                                     .tint(AuthPalette.background)
                                 Text("正在验证身份")
+                                    .font(FinFlowFont.strong)
+                            } else if succeeded {
+                                Image(systemName: "checkmark")
+                                Text("已解锁")
                                     .font(FinFlowFont.strong)
                             } else {
                                 Image(systemName: biometric.biometryType == .touchID ? "touchid" : "faceid")
@@ -1097,7 +1307,7 @@ struct FinFlowLockView: View {
                         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
                     .buttonStyle(FFPressableStyle(pressedScale: 0.97))
-                    .disabled(isAuthenticating)
+                    .disabled(isAuthenticating || succeeded)
                     .accessibilityIdentifier("lock.unlock")
 
                     Button {
@@ -1117,14 +1327,12 @@ struct FinFlowLockView: View {
                 }
                 .padding(.horizontal, 28)
                 .padding(.bottom, 40)
-            }
-
-            if isAuthenticating {
-                BiometricAuthenticationView()
+                .opacity(succeeded ? 0 : 1)
             }
         }
         .preferredColorScheme(.dark)
         .task {
+            startPulse()
             guard scenePhase == .active, !didAttempt else { return }
             didAttempt = true
             await unlock()
@@ -1136,17 +1344,71 @@ struct FinFlowLockView: View {
         }
     }
 
+    private func startPulse() {
+        guard !reduceMotion else { return }
+        withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) {
+            pulse = true
+        }
+    }
+
     private func unlock() async {
-        guard !isAuthenticating else { return }
+        guard !isAuthenticating, !succeeded else { return }
         isAuthenticating = true
         failedAttempt = false
         let success = await biometric.authenticate()
         isAuthenticating = false
         if success {
-            FinFlowHaptics.medium()
+            FinFlowHaptics.success()
+            withAnimation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.78)) {
+                succeeded = true
+            }
+            // Let the success mark land and the unlock surface start growing
+            // from beneath the lock mark before the shell takes over.
+            try? await Task.sleep(nanoseconds: reduceMotion ? 60_000_000 : 320_000_000)
             onUnlocked()
         } else {
-            failedAttempt = true
+            withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.8)) {
+                failedAttempt = true
+            }
+        }
+    }
+}
+
+/// Dark liquid background for the lock screen: a slow moving blue aurora over
+/// the same blue-gray gradient as the auth screen, so the lock surface reads as
+/// the same material as login while the card grid stays visible behind the
+/// unlock reveal.
+struct FinFlowLockBackdrop: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var drift = false
+
+    var body: some View {
+        ZStack {
+            LinearGradient(
+                colors: [AuthPalette.backgroundTop, AuthPalette.background],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+
+            RadialGradient(
+                colors: [
+                    Color(hex: 0x4A86FF).opacity(drift ? 0.34 : 0.20),
+                    Color(hex: 0x2FA8FF).opacity(drift ? 0.12 : 0.06),
+                    .clear
+                ],
+                center: UnitPoint(x: drift ? 0.42 : 0.58, y: drift ? 0.28 : 0.36),
+                startRadius: 0,
+                endRadius: drift ? 460 : 400
+            )
+            .blendMode(.plusLighter)
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 5.2).repeatForever(autoreverses: true)) {
+                drift = true
+            }
         }
     }
 }

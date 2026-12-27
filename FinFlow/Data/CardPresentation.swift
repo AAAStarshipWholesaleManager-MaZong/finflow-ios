@@ -13,6 +13,19 @@ enum CardThemeID: String, CaseIterable, Identifiable {
     case polyhedral = "polyhedral-signature"
     case graphite = "graphite-facets"
     case heritageRed = "heritage-red"
+    case icbcRed = "icbc-red"
+    case ccbBlue = "ccb-blue"
+    case abcGreen = "abc-green"
+    case bocRed = "boc-red"
+    case bocomBlue = "bocom-blue"
+    case cmbRed = "cmb-red"
+    case citicRed = "citic-red"
+    case pinganOrange = "pingan-orange"
+    case psbcGreen = "psbc-green"
+    case spdbBlue = "spdb-blue"
+    case cgbRed = "cgb-red"
+    case wechat = "wechat"
+    case alipay = "alipay"
     case custom = "custom"
 
     var id: String { rawValue }
@@ -22,7 +35,15 @@ enum CardThemeID: String, CaseIterable, Identifiable {
         .emerald, .pearl, .polyhedral, .graphite, .heritageRed
     ]
 
-    static let selectable: [CardThemeID] = backgroundThemes + [.custom]
+    /// Brand-coloured faces: bank themes plus the two payment wallets. They
+    /// are drawn procedurally from a palette so adding a brand is a data entry.
+    static let proceduralThemes: [CardThemeID] = [
+        .icbcRed, .ccbBlue, .abcGreen, .bocRed, .bocomBlue,
+        .cmbRed, .citicRed, .pinganOrange, .psbcGreen, .spdbBlue, .cgbRed,
+        .wechat, .alipay
+    ]
+
+    static let selectable: [CardThemeID] = backgroundThemes + proceduralThemes + [.custom]
 
     var title: String {
         switch self {
@@ -35,6 +56,19 @@ enum CardThemeID: String, CaseIterable, Identifiable {
         case .polyhedral: "多面体"
         case .graphite: "石墨"
         case .heritageRed: "朱砂金"
+        case .icbcRed: "工商红"
+        case .ccbBlue: "建行蓝"
+        case .abcGreen: "农行绿"
+        case .bocRed: "中行红"
+        case .bocomBlue: "交行蓝"
+        case .cmbRed: "招行红"
+        case .citicRed: "中信红"
+        case .pinganOrange: "平安橙"
+        case .psbcGreen: "邮储绿"
+        case .spdbBlue: "浦发蓝"
+        case .cgbRed: "广发红"
+        case .wechat: "微信支付"
+        case .alipay: "支付宝"
         case .custom: "自定义图片"
         }
     }
@@ -50,13 +84,52 @@ enum CardThemeID: String, CaseIterable, Identifiable {
         case .polyhedral: "CardThemePolyhedral"
         case .graphite: "CardThemeGraphite"
         case .heritageRed: "CardThemeHeritage"
-        case .custom: nil
+        case .icbcRed, .ccbBlue, .abcGreen, .bocRed, .bocomBlue,
+             .cmbRed, .citicRed, .pinganOrange, .psbcGreen, .spdbBlue, .cgbRed,
+             .wechat, .alipay, .custom:
+            nil
+        }
+    }
+
+    /// Procedural palette for the brand-coloured faces; nil for the original
+    /// illustrated themes and for custom user artwork.
+    var palette: CardBrandPalette? {
+        switch self {
+        case .icbcRed:
+            CardBrandPalette(top: 0xB6222A, bottom: 0x5E0D12, glow: 0xF08A8E, accent: 0xF5D8A8, pattern: .arcs, isLight: false)
+        case .ccbBlue:
+            CardBrandPalette(top: 0x1457B8, bottom: 0x062A63, glow: 0x67B6FF, accent: 0xDCEBFF, pattern: .waves, isLight: false)
+        case .abcGreen:
+            CardBrandPalette(top: 0x0E8A4E, bottom: 0x03401F, glow: 0x65E2A5, accent: 0xE4F7EC, pattern: .waves, isLight: false)
+        case .bocRed:
+            CardBrandPalette(top: 0xAE1A24, bottom: 0x56090E, glow: 0xF28A8F, accent: 0xE8C685, pattern: .rings, isLight: false)
+        case .bocomBlue:
+            CardBrandPalette(top: 0x0F4CA3, bottom: 0x041B47, glow: 0x6FAEFF, accent: 0xD9E8FF, pattern: .arcs, isLight: false)
+        case .cmbRed:
+            CardBrandPalette(top: 0xC51B22, bottom: 0x6C0A0E, glow: 0xFF8A8E, accent: 0xF3D9A9, pattern: .waves, isLight: false)
+        case .citicRed:
+            CardBrandPalette(top: 0xC61C33, bottom: 0x64091A, glow: 0xFF8FA0, accent: 0xF2D7C2, pattern: .blocks, isLight: false)
+        case .pinganOrange:
+            CardBrandPalette(top: 0xF07A25, bottom: 0x8E3507, glow: 0xFFC28F, accent: 0xFFF1E2, pattern: .arcs, isLight: false)
+        case .psbcGreen:
+            CardBrandPalette(top: 0x128252, bottom: 0x043E24, glow: 0x66DCA8, accent: 0xE2F7EC, pattern: .rings, isLight: false)
+        case .spdbBlue:
+            CardBrandPalette(top: 0x1B6FD0, bottom: 0x082E67, glow: 0x8CC8FF, accent: 0xE3F1FF, pattern: .blocks, isLight: false)
+        case .cgbRed:
+            CardBrandPalette(top: 0xC32236, bottom: 0x650D17, glow: 0xFF8A98, accent: 0xF6DCC4, pattern: .arcs, isLight: false)
+        case .wechat:
+            CardBrandPalette(top: 0x12BE63, bottom: 0x06713E, glow: 0x8CFFC0, accent: 0xFFFFFF, pattern: .bubbles, isLight: false)
+        case .alipay:
+            CardBrandPalette(top: 0x1F7CFF, bottom: 0x0A3FAC, glow: 0x8CC0FF, accent: 0xFFFFFF, pattern: .rings, isLight: false)
+        default:
+            nil
         }
     }
 
     /// Light metallic art (titanium, pearl) needs dark ink; the rest use ivory.
     var isLightArt: Bool {
-        self == .titanium || self == .pearl
+        if let palette { return palette.isLight }
+        return self == .titanium || self == .pearl
     }
 
     var primaryText: Color {
@@ -76,13 +149,16 @@ enum CardThemeID: String, CaseIterable, Identifiable {
     }
 
     static func defaultTheme(for type: AccountType, issuer: CardIssuer?) -> CardThemeID {
+        // Wallet colours are defined by the wallet itself, not by a bank.
+        if type == .wechat { return .wechat }
+        if type == .alipay { return .alipay }
         if let issuer, let preferred = CardThemeID(rawValue: issuer.defaultThemeID) {
             return preferred
         }
         switch type {
         case .creditCard: return .obsidianPremium
-        case .alipay: return .cobaltOrbit
-        case .wechat: return .emerald
+        case .alipay: return .alipay
+        case .wechat: return .wechat
         case .paypal: return .deepOcean
         case .cash: return .titanium
         case .investment: return .graphite
