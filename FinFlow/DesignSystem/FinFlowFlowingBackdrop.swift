@@ -200,8 +200,8 @@ struct FinFlowFlowingLinesBackground: View {
                         Color.clear,
                         Color.black.opacity(palette.darkOverlay)
                     ]),
-                    startPoint: UnitPoint(x: 0.5, y: 0.35),
-                    endPoint: .bottom
+                    startPoint: CGPoint(x: w * 0.5, y: h * 0.35),
+                    endPoint: CGPoint(x: w * 0.5, y: h)
                 )
             )
         }

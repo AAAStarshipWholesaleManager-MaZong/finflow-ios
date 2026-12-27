@@ -677,10 +677,11 @@ struct CardTailMappingView: View {
 
     private func addMapping() {
         errorMessage = nil
-        guard let accountID, let account = accounts.first(where: { $0.id == accountID }) else { return }
+        guard let selectedAccountID = accountID,
+              let account = accounts.first(where: { $0.id == selectedAccountID }) else { return }
         let trimmedBank = bankName.trimmingCharacters(in: .whitespacesAndNewlines)
         let conflict = mappings.first(where: { mapping in
-            mapping.tailNumber == tail && !(mapping.accountID == accountID && mapping.bankName == trimmedBank)
+            mapping.tailNumber == tail && !(mapping.accountID == selectedAccountID && mapping.bankName == trimmedBank)
         })
         if let conflict {
             let owner = accounts.first(where: { $0.id == conflict.accountID })?.name ?? "其他账户"
@@ -692,7 +693,7 @@ struct CardTailMappingView: View {
             CardTailMapping(
                 bankName: trimmedBank,
                 tailNumber: tail,
-                accountID: accountID,
+                accountID: selectedAccountID,
                 cardType: account.type.cardFaceTitle,
                 smsSender: sender.isEmpty ? nil : sender,
                 mergeToMainAccount: mergeToMain

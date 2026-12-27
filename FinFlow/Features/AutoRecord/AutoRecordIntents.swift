@@ -227,8 +227,7 @@ struct ImportOrderScreenshotIntent: AppIntent {
 
     @Parameter(
         title: "订单截图",
-        supportedContentTypes: [.image],
-        inputConnectionBehavior: .connectToPreviousIntentResult
+        supportedContentTypes: [.image]
     )
     var image: IntentFile
 

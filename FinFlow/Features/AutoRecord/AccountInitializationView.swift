@@ -382,6 +382,7 @@ struct AccountInitializationView: View {
         case .wechat: colorHex = "#12BE63"
         case .cash: colorHex = "#F59E0B"
         case .investment: colorHex = "#2A57D6"
+        case .paypal: colorHex = "#1E4FA8"
         case .custom: colorHex = "#2E3134"
         case .debitCard, .creditCard, .bankCard: colorHex = "#2E3134"
         }

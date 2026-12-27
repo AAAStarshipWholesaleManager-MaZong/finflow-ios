@@ -258,7 +258,7 @@ enum FinFlowAutoRecordEngine {
         )
         context.insert(transaction)
         account.lastSyncedAt = parsedResult.occurredAt
-        mergeDataSource(source.transactionSource, into: account)
+        mergeDataSource(source, into: account)
         try? context.save()
 
         let summary = "\(parsedResult.kind == .income ? "收入" : "支出") \(FinFlowFormat.money(parsedResult.amount)) · \(note) → \(account.name)"
