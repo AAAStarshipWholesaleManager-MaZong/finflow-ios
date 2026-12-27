@@ -269,10 +269,15 @@ struct RootView: View {
             }
             tabContent
                 .id(selectedTab)
-                .transition(.opacity)
+                .transition(
+                    .asymmetric(
+                        insertion: .opacity.combined(with: .scale(scale: 0.985)),
+                        removal: .opacity.combined(with: .scale(scale: 1.012))
+                    )
+                )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .animation(
-                    reduceMotion ? nil : .easeInOut(duration: 0.2),
+                    reduceMotion ? nil : .spring(response: 0.38, dampingFraction: 0.86, blendDuration: 0.08),
                     value: selectedTab
                 )
         }

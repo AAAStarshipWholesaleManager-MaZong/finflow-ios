@@ -66,7 +66,6 @@ struct ProfileView: View {
                         activeSheet = .categories
                     }
                 }
-
                 .ffStaggeredAppear(2)
 
                 ProfileSettingsSection(title: "偏好设置") {
@@ -94,7 +93,6 @@ struct ProfileView: View {
                         activeSheet = .appearance
                     }
                 }
-
                 .ffStaggeredAppear(3)
 
                 ProfileSettingsSection(title: "安全与隐私") {
@@ -121,7 +119,6 @@ struct ProfileView: View {
                         activeSheet = .about
                     }
                 }
-
                 .ffStaggeredAppear(4)
 
                 ProfileSignOutButton {
