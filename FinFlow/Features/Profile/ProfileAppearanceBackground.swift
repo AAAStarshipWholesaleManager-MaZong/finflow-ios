@@ -141,12 +141,12 @@ struct ProfileArchShape: Shape {
         path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - bottom))
         path.addQuadCurve(
             to: CGPoint(x: rect.maxX - bottom, y: rect.maxY),
-            controlPoint: CGPoint(x: rect.maxX, y: rect.maxY)
+            control: CGPoint(x: rect.maxX, y: rect.maxY)
         )
         path.addLine(to: CGPoint(x: rect.minX + bottom, y: rect.maxY))
         path.addQuadCurve(
             to: CGPoint(x: rect.minX, y: rect.maxY - bottom),
-            controlPoint: CGPoint(x: rect.minX, y: rect.maxY)
+            control: CGPoint(x: rect.minX, y: rect.maxY)
         )
         path.closeSubpath()
         return path
