@@ -51,10 +51,10 @@ struct RootView: View {
             switch phase {
             case .restoring:
                 LaunchLoadingView()
-                    .transition(.opacity)
+                    .transition(.opacity.combined(with: .scale(scale: 1.06)))
             case .login:
                 loginGate
-                    .transition(.opacity)
+                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
             case .locked:
                 lockGate
                     .transition(.opacity)
@@ -190,10 +190,11 @@ struct RootView: View {
         #endif
 
         // The system launch screen is necessarily static. Hold our animated
-        // launch composition for a beat so the halo and wordmark entrance are
-        // actually seen before the first screen resolves.
+        // launch composition long enough for the aperture to open and the mark
+        // to settle before the first screen resolves.
         let restoreTask = Task { await session.restore() }
-        try? await Task.sleep(nanoseconds: 900_000_000)
+        let hold: UInt64 = reduceMotion ? 260_000_000 : 1_500_000_000
+        try? await Task.sleep(nanoseconds: hold)
         let result = await restoreTask.value
         if result.restored {
             prepareAccountStoreIfNeeded()
@@ -401,8 +402,12 @@ struct RootView: View {
         switch selectedTab {
         case .home:
             HomeView(
-                onAdd: { _ in
-                    openAuth(.login)
+                onAdd: { kind in
+                    if phase == .guest {
+                        openAuth(.login)
+                    } else {
+                        addRequest = AddRequest(kind: kind)
+                    }
                 },
                 onOpenProfile: {
                     select(.profile)
@@ -578,7 +583,7 @@ struct FinFlowWindowAppearanceBridge: ViewModifier {
             .onChange(of: appearanceRaw) { oldValue, newValue in
                 FinFlowWindowAppearanceController.shared.update(
                     rawValue: newValue,
-                    animated: oldValue != newValue && !reduceMotion
+                    animated: oldValue != newValue && !reduceMotion && !FinFlowScreenReveal.shared.isRevealing
                 )
             }
     }

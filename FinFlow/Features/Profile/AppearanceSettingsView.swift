@@ -4,11 +4,25 @@ struct AppearanceSettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("finflow.appearance") private var appearanceRaw = FinFlowAppearance.system.rawValue
 
+    /// Changing theme is a whole-screen change, so let the new look expand
+    /// from the middle instead of swapping the window in one frame.
+    private var appearanceSelection: Binding<String> {
+        Binding(
+            get: { appearanceRaw },
+            set: { newValue in
+                guard newValue != appearanceRaw else { return }
+                FinFlowScreenReveal.shared.perform {
+                    appearanceRaw = newValue
+                }
+            }
+        )
+    }
+
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("主题", selection: $appearanceRaw) {
+                    Picker("主题", selection: appearanceSelection) {
                         ForEach(FinFlowAppearance.allCases) { appearance in
                             Text(LocalizedStringKey(appearance.title)).tag(appearance.rawValue)
                         }
@@ -71,11 +85,25 @@ struct LanguageSettingsView: View {
         return FinFlowRegionCatalog.name(for: regionCode) ?? regionCode
     }
 
+    /// Language changes rebuild the whole shell (`.id(languageRaw)`), so mask
+    /// the switch with the same expanding circular reveal as the theme.
+    private var languageSelection: Binding<String> {
+        Binding(
+            get: { languageRaw },
+            set: { newValue in
+                guard newValue != languageRaw else { return }
+                FinFlowScreenReveal.shared.perform {
+                    languageRaw = newValue
+                }
+            }
+        )
+    }
+
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("语言", selection: $languageRaw) {
+                    Picker("语言", selection: languageSelection) {
                         ForEach(FinFlowLanguage.allCases) { language in
                             Text(LocalizedStringKey(language.displayName)).tag(language.rawValue)
                         }

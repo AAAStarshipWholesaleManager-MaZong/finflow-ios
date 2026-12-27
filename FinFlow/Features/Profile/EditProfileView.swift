@@ -458,6 +458,7 @@ struct EditProfileView: View {
         }
         errorKey = nil
         isSaving = true
+        let savingStartedAt = Date()
 
         let profile: UserProfile
         if let existing = profiles.first {
@@ -509,8 +510,11 @@ struct EditProfileView: View {
         session.updateSessionNickname(trimmedNickname)
 
         guard session.isEmailAccount, session.isAuthServiceConfigured else {
-            isSaving = false
-            dismiss()
+            Task {
+                await Self.holdSavingOverlay(since: savingStartedAt)
+                isSaving = false
+                dismiss()
+            }
             return
         }
 
@@ -524,21 +528,36 @@ struct EditProfileView: View {
         ]
 
         Task {
+            var success = false
+            var failureKey: String?
             do {
                 try await session.updateRemoteProfile(fields: fields)
-                isSaving = false
-                dismiss()
+                success = true
             } catch let error as FinFlowAuthError {
-                isSaving = false
-                if error.isUnauthorized {
-                    errorKey = "登录已过期，请重新登录"
-                } else {
-                    errorKey = "已保存到本机，但账号同步失败，请稍后重试"
-                }
+                failureKey = error.isUnauthorized
+                    ? "登录已过期，请重新登录"
+                    : "已保存到本机，但账号同步失败，请稍后重试"
             } catch {
-                isSaving = false
-                errorKey = "已保存到本机，但账号同步失败，请稍后重试"
+                failureKey = "已保存到本机，但账号同步失败，请稍后重试"
             }
+            await Self.holdSavingOverlay(since: savingStartedAt)
+            isSaving = false
+            if success {
+                dismiss()
+            } else {
+                errorKey = failureKey
+            }
+        }
+    }
+
+    /// The save can complete before the spring entrance is readable. Keep the
+    /// branded loading card on screen briefly so the transition is perceived as
+    /// feedback instead of a one-frame flash.
+    private static func holdSavingOverlay(since startedAt: Date) async {
+        let minimum: TimeInterval = 0.65
+        let elapsed = Date().timeIntervalSince(startedAt)
+        if elapsed < minimum {
+            try? await Task.sleep(nanoseconds: UInt64((minimum - elapsed) * 1_000_000_000))
         }
     }
 }

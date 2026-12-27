@@ -46,6 +46,20 @@ final class FinFlowUITests: XCTestCase {
         )
     }
 
+    func testSignedInQuickActionsOpenEntrySheetInsteadOfLogin() throws {
+        let app = makeApp()
+        app.launch()
+
+        let expenseAction = app.buttons["记支出"]
+        XCTAssertTrue(expenseAction.waitForExistence(timeout: 15), "Home quick actions should be visible")
+        expenseAction.tap()
+        XCTAssertTrue(
+            app.textFields["amountField"].waitForExistence(timeout: 8),
+            "记支出 must open the entry sheet for a signed-in account, not the login screen"
+        )
+        XCTAssertFalse(app.staticTexts["auth.loginTitle"].exists, "A signed-in quick action must not jump to login")
+    }
+
     func testNativeTabBarSwitchesTabsAndKeepsAddButtonAvailable() throws {
         let app = makeApp()
         app.launch()

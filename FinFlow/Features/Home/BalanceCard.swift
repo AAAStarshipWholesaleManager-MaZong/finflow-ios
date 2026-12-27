@@ -358,6 +358,61 @@ struct HomeAssetCardBackdrop: View {
 
 // MARK: - Personal assets card face
 
+/// Shared refraction band. It follows the finger instead of moving the
+/// financial text, and is used by both the personal-assets and spending cards.
+private struct HomeCardRefractionSheen: View {
+    let tilt: CGSize
+
+    var body: some View {
+        LinearGradient(
+            stops: [
+                .init(color: .clear, location: 0.00),
+                .init(color: FinFlowColor.heroCardGoldBright.opacity(0.06), location: 0.28),
+                .init(color: FinFlowColor.heroCardGoldPale.opacity(0.12), location: 0.50),
+                .init(color: FinFlowColor.heroCardGoldDeep.opacity(0.05), location: 0.70),
+                .init(color: .clear, location: 1.00)
+            ],
+            startPoint: UnitPoint(x: 0.05 + tilt.width * 1.05, y: -0.25 + tilt.height * 0.70),
+            endPoint: UnitPoint(x: 0.95 + tilt.width * 1.05, y: 1.25 + tilt.height * 0.70)
+        )
+        .blendMode(.screen)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+private struct HomeCardTiltModifier: ViewModifier {
+    let tilt: CGSize
+
+    func body(content: Content) -> some View {
+        content
+            .rotation3DEffect(
+                .degrees(Double(tilt.height) * 5.0),
+                axis: (x: 1, y: 0, z: 0),
+                perspective: 0.65
+            )
+            .rotation3DEffect(
+                .degrees(Double(-tilt.width) * 6.2),
+                axis: (x: 0, y: 1, z: 0),
+                perspective: 0.65
+            )
+            .offset(x: tilt.width * 9, y: tilt.height * 7)
+            .scaleEffect(1 + min(abs(tilt.width) + abs(tilt.height), 1.4) * 0.012)
+            .shadow(
+                color: Color.black.opacity(0.18 + Double(min(abs(tilt.width) + abs(tilt.height), 1.4)) * 0.12),
+                radius: 18 + min(abs(tilt.width) + abs(tilt.height), 1.4) * 10,
+                x: -tilt.width * 14,
+                y: 10 + tilt.height * 8
+            )
+    }
+}
+
+private extension View {
+    func homeCardTilt(_ tilt: CGSize) -> some View {
+        modifier(HomeCardTiltModifier(tilt: tilt))
+    }
+}
+
 /// Fixed 1.585:1 obsidian asset card. Keeps every financial value from the
 /// previous dashboard (total, account count, month delta, income, expense, net,
 /// savings rate and progress bar) and never stretches vertically when expanded.
@@ -375,8 +430,8 @@ struct HomeAssetCardFace: View {
             .frame(maxWidth: .infinity)
             .overlay {
                 ZStack {
-                    HomeAssetCardBackdrop(tilt: tilt)
-                    refractionSheen
+                    HomeAssetCardBackdrop(tilt: CGSize(width: tilt.width * 1.5, height: tilt.height * 1.5))
+                    HomeCardRefractionSheen(tilt: tilt)
                     cardContent
                         .dynamicTypeSize(.medium ... .xLarge)
                 }
@@ -414,37 +469,9 @@ struct HomeAssetCardFace: View {
                         .allowsHitTesting(false)
                 }
                 .shadow(color: Color.black.opacity(0.22), radius: 18, x: 0, y: 10)
-                .rotation3DEffect(
-                    .degrees(Double(tilt.height) * 2.2),
-                    axis: (x: 1, y: 0, z: 0),
-                    perspective: 0.5
-                )
-                .rotation3DEffect(
-                    .degrees(Double(-tilt.width) * 2.8),
-                    axis: (x: 0, y: 1, z: 0),
-                    perspective: 0.5
-                )
+                .homeCardTilt(tilt)
             }
             .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous))
-    }
-
-    /// Champagne-gold refraction band that shifts with the finger instead of
-    /// moving the financial text. Rendered above the lacquer art and below text.
-    private var refractionSheen: some View {
-        LinearGradient(
-            stops: [
-                .init(color: .clear, location: 0.00),
-                .init(color: FinFlowColor.heroCardGoldBright.opacity(0.05), location: 0.30),
-                .init(color: FinFlowColor.heroCardGoldPale.opacity(0.08), location: 0.50),
-                .init(color: FinFlowColor.heroCardGoldDeep.opacity(0.04), location: 0.68),
-                .init(color: .clear, location: 1.00)
-            ],
-            startPoint: UnitPoint(x: 0.05 + tilt.width * 0.8, y: -0.25 + tilt.height * 0.55),
-            endPoint: UnitPoint(x: 0.95 + tilt.width * 0.8, y: 1.25 + tilt.height * 0.55)
-        )
-        .blendMode(.screen)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 
     private var cardContent: some View {
@@ -626,6 +653,7 @@ struct HomeAssetCardFace: View {
 struct HomeSpendingCardFace: View {
     let snapshot: HomeSnapshot
     let isExpanded: Bool
+    var tilt: CGSize = .zero
 
     @Environment(\.finFlowHideAmounts) private var hideAmounts
     @ScaledMetric(relativeTo: .largeTitle) private var amountSize: CGFloat = 30
@@ -640,7 +668,8 @@ struct HomeSpendingCardFace: View {
             .frame(maxWidth: .infinity)
             .overlay {
                 ZStack {
-                    HomeAssetCardBackdrop()
+                    HomeAssetCardBackdrop(tilt: CGSize(width: tilt.width * 1.5, height: tilt.height * 1.5))
+                    HomeCardRefractionSheen(tilt: tilt)
                     cardContent
                         .dynamicTypeSize(.medium ... .xLarge)
                 }
@@ -677,6 +706,7 @@ struct HomeSpendingCardFace: View {
                     .padding(6)
             }
             .shadow(color: Color.black.opacity(0.22), radius: 18, x: 0, y: 10)
+            .homeCardTilt(tilt)
             .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous))
     }
 
@@ -862,14 +892,14 @@ struct HomeAssetCardSection: View {
             )
             .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.card, style: .continuous))
             // Tap and swipe are deliberately separate handlers. A tap toggles
-            // the detail panel; a drag beyond 12 pt only tilts the card and
-            // never toggles expansion.
+            // the detail panel; finger movement only tilts the card and never
+            // toggles expansion.
             .onTapGesture {
                 toggleExpansion()
             }
             .simultaneousGesture(tiltGesture)
             .animation(
-                reduceMotion ? nil : .interactiveSpring(response: 0.24, dampingFraction: 0.84),
+                reduceMotion ? nil : .interactiveSpring(response: 0.20, dampingFraction: 0.80),
                 value: touchTilt
             )
             .accessibilityElement(children: .combine)
@@ -891,7 +921,12 @@ struct HomeAssetCardSection: View {
     }
 
     private var spendingSection: some View {
-        HomeSpendingCardFace(snapshot: snapshot, isExpanded: false)
+        HomeSpendingCardFace(snapshot: snapshot, isExpanded: false, tilt: touchTilt)
+            .simultaneousGesture(tiltGesture)
+            .animation(
+                reduceMotion ? nil : .interactiveSpring(response: 0.22, dampingFraction: 0.80),
+                value: touchTilt
+            )
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("home.spendingOverview")
     }
@@ -1047,18 +1082,19 @@ struct HomeAssetCardSection: View {
     }
 
     /// A short-distance drag lets the card tilt and slide its refraction with
-    /// the finger. It starts after 12 pt so taps still toggle expansion and
-    /// vertical swipes still scroll the page (the gesture is simultaneous).
+    /// the finger. The threshold is intentionally tiny so the card responds as
+    /// soon as the fingertip moves; taps still toggle expansion and vertical
+    /// swipes still scroll because the gesture is simultaneous.
     private var tiltGesture: some Gesture {
-        DragGesture(minimumDistance: 12)
+        DragGesture(minimumDistance: 2)
             .onChanged { value in
                 guard !reduceMotion else { return }
-                let nx = min(max(value.translation.width / 360, -0.5), 0.5)
-                let ny = min(max(value.translation.height / 230, -0.5), 0.5)
+                let nx = min(max(value.translation.width / 230, -0.75), 0.75)
+                let ny = min(max(value.translation.height / 150, -0.75), 0.75)
                 touchTilt = CGSize(width: nx, height: ny)
             }
             .onEnded { _ in
-                withAnimation(reduceMotion ? nil : FinFlowMotion.gentleSpring) {
+                withAnimation(reduceMotion ? nil : FinFlowMotion.elasticSpring) {
                     touchTilt = .zero
                 }
             }

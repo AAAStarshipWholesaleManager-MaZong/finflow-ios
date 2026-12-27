@@ -87,7 +87,8 @@ struct ProfileSettingsRow: View {
     }
 }
 
-/// Bottom-of-page sign-out control: text only, system secondary colour, no card.
+/// Bottom-of-page sign-out control: a destructive red fill so it is clearly
+/// separated from the neutral account and security rows above it.
 struct ProfileSignOutButton: View {
     let action: () -> Void
 
@@ -97,13 +98,17 @@ struct ProfileSignOutButton: View {
             action()
         } label: {
             Text("退出登录")
-                .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(FinFlowColor.textSecondary)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
-                .frame(height: 48)
-                .contentShape(Rectangle())
+                .frame(height: 52)
+                .background(
+                    Color(hex: 0xC83E55),
+                    in: RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
+                )
+                .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous))
         }
-        .buttonStyle(FFPressableStyle(pressedScale: 0.97, pressedOpacity: 0.7))
+        .buttonStyle(FFPressableStyle(pressedScale: 0.97))
         .accessibilityIdentifier("profile.signOut")
     }
 }

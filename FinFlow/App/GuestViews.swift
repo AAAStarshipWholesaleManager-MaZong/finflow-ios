@@ -21,6 +21,7 @@ struct GuestProfileView: View {
                     .foregroundStyle(FinFlowColor.ink)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("guestProfile.title")
+                    .ffStaggeredAppear(0)
 
                 ProfileSettingsSection {
                     identityRow
@@ -41,6 +42,7 @@ struct GuestProfileView: View {
                     .padding(.top, FinFlowSpacing.sm)
                     .padding(.bottom, FinFlowSpacing.xxs)
                 }
+                .ffStaggeredAppear(1)
 
                 ProfileSettingsSection(title: "财务管理") {
                     ProfileSettingsRow(
@@ -61,6 +63,7 @@ struct GuestProfileView: View {
                         action: onLogin
                     )
                 }
+                .ffStaggeredAppear(2)
 
                 ProfileSettingsSection(title: "偏好设置") {
                     ProfileSettingsRow(
@@ -86,6 +89,7 @@ struct GuestProfileView: View {
                         activeSheet = .appearance
                     }
                 }
+                .ffStaggeredAppear(3)
 
                 ProfileSettingsSection(title: "安全与隐私") {
                     ProfileSettingsRow(
@@ -108,6 +112,7 @@ struct GuestProfileView: View {
                         activeSheet = .about
                     }
                 }
+                .ffStaggeredAppear(4)
             }
             .toolbar(.hidden, for: .navigationBar)
         }

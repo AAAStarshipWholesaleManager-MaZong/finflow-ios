@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // MARK: - Shared motion
 
@@ -69,7 +70,8 @@ struct FinFlowBreathingMark: View {
 
 struct LaunchLoadingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var revealed = false
+    @State private var opened = false
+    @State private var settled = false
 
     var body: some View {
         ZStack {
@@ -78,33 +80,92 @@ struct LaunchLoadingView: View {
 
             RadialGradient(
                 colors: [
-                    Color(hex: 0x2F6FFF).opacity(0.26),
-                    Color(hex: 0x36C6FF).opacity(0.07),
+                    Color(hex: 0x2F6FFF).opacity(0.30),
+                    Color(hex: 0x36C6FF).opacity(0.10),
                     .clear
                 ],
-                center: UnitPoint(x: 0.5, y: 0.43),
+                center: UnitPoint(x: 0.5, y: 0.5),
                 startRadius: 0,
-                endRadius: 340
+                endRadius: 360
             )
             .ignoresSafeArea()
-            .opacity(revealed ? 1 : 0)
+            .scaleEffect(opened ? 1.12 : 0.72)
+            .opacity(opened ? 1 : 0)
+
+            // Two soft "aperture" arcs open outwards before the mark settles.
+            ZStack {
+                Circle()
+                    .trim(from: 0.10, to: 0.38)
+                    .stroke(
+                        LinearGradient(
+                            colors: [
+                                Color(hex: 0x9CD4FF).opacity(0.0),
+                                Color(hex: 0x9CD4FF).opacity(0.75),
+                                Color(hex: 0x4C8CFF).opacity(0.0)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        ),
+                        style: StrokeStyle(lineWidth: 1.4, lineCap: .round)
+                    )
+                    .frame(width: 218, height: 218)
+                    .rotationEffect(.degrees(opened ? 55 : -18))
+                    .scaleEffect(opened ? 1.38 : 0.62)
+                    .opacity(opened && !settled ? 0.85 : 0)
+
+                Circle()
+                    .trim(from: 0.60, to: 0.88)
+                    .stroke(
+                        Color(hex: 0x5C9DFF).opacity(0.55),
+                        style: StrokeStyle(lineWidth: 1.0, lineCap: .round)
+                    )
+                    .frame(width: 250, height: 250)
+                    .rotationEffect(.degrees(opened ? -35 : 25))
+                    .scaleEffect(opened ? 1.22 : 0.66)
+                    .opacity(opened && !settled ? 0.55 : 0)
+
+                // Left and right light rules pull apart from the centre.
+                HStack(spacing: 22) {
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [.clear, Color(hex: 0x9CD4FF).opacity(0.85)],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .frame(width: opened ? 96 : 0, height: 1.5)
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [Color(hex: 0x9CD4FF).opacity(0.85), .clear],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .frame(width: opened ? 96 : 0, height: 1.5)
+                }
+                .opacity(opened && !settled ? 1 : 0)
+            }
+            .frame(width: 330, height: 330)
 
             VStack(spacing: 0) {
                 FinFlowBreathingMark(size: 124)
-                    .scaleEffect(revealed ? 1 : 0.66)
+                    .scaleEffect(settled ? 1 : (opened ? 1.32 : 1.0))
                     .padding(.bottom, 14)
 
                 Text("FinFlow")
                     .font(.system(size: 34, weight: .semibold))
                     .tracking(-0.6)
                     .foregroundStyle(.white)
-                    .opacity(revealed ? 1 : 0)
-                    .offset(y: revealed ? 0 : 10)
+                    .opacity(settled ? 1 : 0)
+                    .offset(y: settled ? 0 : 12)
+                    .scaleEffect(settled ? 1 : 0.94)
 
                 Capsule()
-                    .fill(Color(hex: 0x8FC2FF).opacity(0.55))
-                    .frame(width: revealed ? 24 : 0, height: 2)
-                    .opacity(revealed ? 1 : 0)
+                    .fill(Color(hex: 0x8FC2FF).opacity(0.58))
+                    .frame(width: settled ? 28 : 0, height: 2)
+                    .opacity(settled ? 1 : 0)
                     .padding(.top, 18)
             }
             // Keep the mark centred where the static launch image sat while
@@ -114,14 +175,19 @@ struct LaunchLoadingView: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(L10n.string("FinFlow 正在启动"))
         .preferredColorScheme(.dark)
-        .onAppear {
-            guard !revealed else { return }
+        .task {
+            guard !opened else { return }
             if reduceMotion {
-                revealed = true
-            } else {
-                withAnimation(.spring(response: 0.68, dampingFraction: 0.82, blendDuration: 0.08)) {
-                    revealed = true
-                }
+                opened = true
+                settled = true
+                return
+            }
+            withAnimation(.easeInOut(duration: 0.72)) {
+                opened = true
+            }
+            try? await Task.sleep(nanoseconds: 760_000_000)
+            withAnimation(.spring(response: 0.64, dampingFraction: 0.80, blendDuration: 0.08)) {
+                settled = true
             }
         }
     }
@@ -143,6 +209,85 @@ struct SessionRestorationView: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(L10n.string("正在恢复会话"))
         .preferredColorScheme(.dark)
+    }
+}
+
+// MARK: - Circular window reveal
+
+/// A true diffusing transition for settings that change the whole interface
+/// (appearance, language). The old window is snapshotted, the change is applied
+/// underneath, and an expanding circle cuts the snapshot away from the centre.
+/// This gives a real reveal from the current screen instead of a cross-dissolve.
+@MainActor
+final class FinFlowScreenReveal {
+    static let shared = FinFlowScreenReveal()
+    private var isActive = false
+    private init() {}
+
+    var isRevealing: Bool { isActive }
+
+    func perform(duration: CFTimeInterval = 0.64, changes: @escaping () -> Void) {
+        guard !isActive,
+              !UIAccessibility.isReduceMotionEnabled,
+              let window = Self.activeWindow(),
+              let snapshot = window.snapshotView(afterScreenUpdates: false)
+        else {
+            changes()
+            return
+        }
+
+        isActive = true
+        snapshot.frame = window.bounds
+        snapshot.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        snapshot.isUserInteractionEnabled = false
+        window.addSubview(snapshot)
+
+        changes()
+
+        let center = CGPoint(x: snapshot.bounds.midX, y: snapshot.bounds.midY)
+        let radius = max(snapshot.bounds.width, snapshot.bounds.height) * 1.15
+        let finalPath = UIBezierPath(rect: snapshot.bounds)
+        finalPath.append(
+            UIBezierPath(
+                arcCenter: center,
+                radius: radius + 4,
+                startAngle: 0,
+                endAngle: .pi * 2,
+                clockwise: true
+            )
+        )
+
+        let mask = CAShapeLayer()
+        mask.fillRule = .evenOdd
+        mask.path = finalPath.cgPath
+        snapshot.layer.mask = mask
+
+        let animation = CABasicAnimation(keyPath: "path")
+        animation.fromValue = UIBezierPath(rect: snapshot.bounds).cgPath
+        animation.toValue = finalPath.cgPath
+        animation.duration = duration
+        animation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        mask.add(animation, forKey: "finflow.circleReveal")
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration + 0.06) { [weak self, weak snapshot] in
+            snapshot?.removeFromSuperview()
+            self?.isActive = false
+        }
+    }
+
+    private static func activeWindow() -> UIWindow? {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let windows = scenes
+            .flatMap(\.windows)
+            .filter {
+                !$0.isHidden
+                    && $0.alpha > 0.01
+                    && $0.windowLevel.rawValue <= UIWindow.Level.alert.rawValue
+            }
+        if let key = windows.first(where: { $0.isKeyWindow }) {
+            return key
+        }
+        return windows.max { $0.windowLevel.rawValue < $1.windowLevel.rawValue }
     }
 }
 
@@ -169,33 +314,107 @@ struct EmailSendingView: View {
 
 private struct FinFlowLoadingOverlay: View {
     let title: String
-    var markSize: CGFloat = 58
+    var markSize: CGFloat = 64
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var appeared = false
+    @State private var orbit = false
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.46)
+            Rectangle()
+                .fill(.ultraThinMaterial)
                 .ignoresSafeArea()
 
-            VStack(spacing: 14) {
-                FinFlowBreathingMark(size: markSize)
+            Color(hex: 0x05070B)
+                .opacity(0.48)
+                .ignoresSafeArea()
+
+            VStack(spacing: 16) {
+                ZStack {
+                    Circle()
+                        .stroke(Color.white.opacity(0.08), lineWidth: 1)
+                        .frame(width: markSize + 34, height: markSize + 34)
+
+                    if !reduceMotion {
+                        Circle()
+                            .trim(from: 0.02, to: 0.30)
+                            .stroke(
+                                LinearGradient(
+                                    colors: [
+                                        Color(hex: 0x8FC2FF).opacity(0.95),
+                                        Color(hex: 0x8FC2FF).opacity(0.10)
+                                    ],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                style: StrokeStyle(lineWidth: 1.6, lineCap: .round)
+                            )
+                            .frame(width: markSize + 34, height: markSize + 34)
+                            .rotationEffect(.degrees(orbit ? 360 : 0))
+
+                        Circle()
+                            .trim(from: 0.02, to: 0.16)
+                            .stroke(
+                                Color(hex: 0x6FE3FF).opacity(0.55),
+                                style: StrokeStyle(lineWidth: 1.2, lineCap: .round)
+                            )
+                            .frame(width: markSize + 48, height: markSize + 48)
+                            .rotationEffect(.degrees(orbit ? -360 : 0))
+                    }
+
+                    FinFlowBreathingMark(size: markSize)
+                }
+                .frame(width: markSize + 52, height: markSize + 52)
+
                 Text(LocalizedStringKey(title))
-                    .font(FinFlowFont.label)
-                    .foregroundStyle(.white.opacity(0.9))
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.94))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 28)
+            .padding(.horizontal, 30)
             .padding(.vertical, 26)
             .background(
-                Color(hex: 0x101318).opacity(0.96),
-                in: RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle(cornerRadius: 30, style: .continuous)
+                    .fill(Color(hex: 0x0A0F16).opacity(0.90))
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
             )
             .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.10), lineWidth: 0.7)
+                RoundedRectangle(cornerRadius: 30, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [
+                                Color.white.opacity(0.18),
+                                Color.white.opacity(0.03),
+                                Color(hex: 0x6FAEFF).opacity(0.22)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 0.8
+                    )
             }
-            .shadow(color: Color.black.opacity(0.28), radius: 24, y: 10)
+            .shadow(color: Color.black.opacity(0.36), radius: 32, y: 14)
+            .scaleEffect(appeared ? 1 : 0.86)
+            .opacity(appeared ? 1 : 0)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isModal)
+        .transition(.opacity.combined(with: .scale(scale: 0.96)))
+        .onAppear {
+            guard !appeared else { return }
+            if reduceMotion {
+                appeared = true
+            } else {
+                withAnimation(.spring(response: 0.52, dampingFraction: 0.82, blendDuration: 0.08)) {
+                    appeared = true
+                }
+                withAnimation(.linear(duration: 2.8).repeatForever(autoreverses: false)) {
+                    orbit = true
+                }
+            }
+        }
     }
 }
 

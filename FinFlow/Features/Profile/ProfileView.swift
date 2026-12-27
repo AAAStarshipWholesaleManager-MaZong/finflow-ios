@@ -37,10 +37,12 @@ struct ProfileView: View {
                     .foregroundStyle(FinFlowColor.ink)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("profile.title")
+                    .ffStaggeredAppear(0)
 
                 ProfileSettingsSection {
                     profileHeader
                 }
+                .ffStaggeredAppear(1)
 
                 ProfileSettingsSection(title: "财务管理") {
                     ProfileSettingsRow(
@@ -64,6 +66,8 @@ struct ProfileView: View {
                         activeSheet = .categories
                     }
                 }
+
+                .ffStaggeredAppear(2)
 
                 ProfileSettingsSection(title: "偏好设置") {
                     ProfileSettingsRow(
@@ -91,6 +95,8 @@ struct ProfileView: View {
                     }
                 }
 
+                .ffStaggeredAppear(3)
+
                 ProfileSettingsSection(title: "安全与隐私") {
                     ProfileSettingsRow(
                         title: biometric.label,
@@ -116,10 +122,13 @@ struct ProfileView: View {
                     }
                 }
 
+                .ffStaggeredAppear(4)
+
                 ProfileSignOutButton {
                     showSignOutConfirm = true
                 }
                 .padding(.top, 2)
+                .ffStaggeredAppear(5)
             }
             .toolbar(.hidden, for: .navigationBar)
         }
