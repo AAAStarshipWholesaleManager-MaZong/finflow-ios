@@ -1,3 +1,4 @@
+import Observation
 import SwiftUI
 
 // MARK: - Continuous brand mark across launch, auth, Face ID and unlock
@@ -17,7 +18,6 @@ enum FinFlowBrandStage: Equatable {
 /// Observable stage holder. AuthFlowView writes its current step; RootView
 /// drives the launch and lock stages and positions the single shared mark.
 @Observable
-@MainActor
 final class FinFlowBrandHandoff {
     var stage: FinFlowBrandStage = .launch
 

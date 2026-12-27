@@ -547,7 +547,10 @@ struct FinFlowAuthClient {
                     accessToken: nil,
                     queryItems: [URLQueryItem(name: "grant_type", value: "password")]
                 )
-            } catch let error as FinFlowAuthError where error.code == "unauthorized" {
+            } catch let error as FinFlowAuthError
+                where error.code == "unauthorized"
+                || error.code == "session_expired"
+                || error.code == "invalid_grant" {
                 throw FinFlowAuthError(
                     code: "invalid_credentials",
                     status: error.status,

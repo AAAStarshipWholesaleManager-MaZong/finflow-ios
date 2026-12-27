@@ -887,3 +887,59 @@ final class FinFlowLedgerSnapshotTests: XCTestCase {
         XCTAssertEqual(decoded.accounts.first?.lastFour, "5620")
     }
 }
+
+// MARK: - Payment auto record and brand card themes
+
+@MainActor
+final class PaymentAutoRecordTests: XCTestCase {
+    func testParsesWeChatPaymentAsExpense() throws {
+        let payment = try FinFlowPaymentParser.parse("微信支付：消费 ¥28.50，商户：瑞幸咖啡")
+        XCTAssertEqual(payment.amount, Decimal(string: "28.50"))
+        XCTAssertEqual(payment.kind, .expense)
+        XCTAssertEqual(payment.channel, .wechat)
+        XCTAssertEqual(payment.merchant, "瑞幸咖啡")
+    }
+
+    func testParsesAlipayReceiptAsIncome() throws {
+        let payment = try FinFlowPaymentParser.parse("支付宝收款 128.00 元，交易对方：张三")
+        XCTAssertEqual(payment.amount, Decimal(128))
+        XCTAssertEqual(payment.kind, .income)
+        XCTAssertEqual(payment.channel, .alipay)
+    }
+
+    func testParsesBankMessageWithCardTail() throws {
+        let payment = try FinFlowPaymentParser.parse("招商银行：您尾号1234的卡消费人民币66.00元")
+        XCTAssertEqual(payment.amount, Decimal(66))
+        XCTAssertEqual(payment.kind, .expense)
+        XCTAssertEqual(payment.channel, .bank)
+        XCTAssertEqual(payment.cardTail, "1234")
+    }
+
+    func testRejectsTextWithoutAmount() {
+        XCTAssertThrowsError(try FinFlowPaymentParser.parse("微信支付消费成功")) { error in
+            XCTAssertEqual(error as? PaymentParseError, .noAmount)
+        }
+    }
+
+    func testBrandThemesResolveForBanksAndWallets() {
+        XCTAssertEqual(CardThemeID.defaultTheme(for: .wechat, issuer: nil), .wechat)
+        XCTAssertEqual(CardThemeID.defaultTheme(for: .alipay, issuer: nil), .alipay)
+        XCTAssertEqual(CardThemeID(rawValue: "icbc-red")?.palette?.pattern, .arcs)
+        XCTAssertEqual(CardThemeID(rawValue: "wechat")?.palette?.pattern, .bubbles)
+        let icbc = CardIssuerRegistry.all.first { $0.id == "icbc" }
+        XCTAssertEqual(icbc?.defaultThemeID, "icbc-red")
+        for theme in CardThemeID.proceduralThemes {
+            XCTAssertNotNil(theme.palette, "\(theme.rawValue) must have a palette")
+            XCTAssertNil(theme.assetName)
+        }
+        let wechatAccount = Account(
+            name: "微信支付",
+            type: .wechat,
+            initialBalance: 0,
+            icon: "message.fill",
+            colorHex: "#12BE63"
+        )
+        let presentation = BankCardPresentation(account: wechatAccount, balance: 0)
+        XCTAssertEqual(presentation.theme, .wechat)
+    }
+}
