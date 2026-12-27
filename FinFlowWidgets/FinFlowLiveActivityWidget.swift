@@ -7,7 +7,7 @@ import WidgetKit
 /// Activity started while the app is backgrounded falls back to the last state
 /// and expires via its stale date. See `FinFlowLiveActivityManager`.
 struct FinFlowLiveActivityWidget: Widget {
-    var body: some Widget {
+    var body: some WidgetConfiguration {
         ActivityConfiguration(for: FinFlowRecordActivityAttributes.self) { context in
             lockScreenView(context)
         } dynamicIsland: { context in
