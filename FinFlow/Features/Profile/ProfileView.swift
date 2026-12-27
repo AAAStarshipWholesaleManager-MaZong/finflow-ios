@@ -314,7 +314,7 @@ struct ProfileView: View {
 
     private func sectionCard<Content: View>(
         title: String,
-        @ViewBuilder content: () -> Content
+        @ViewBuilder content: @escaping () -> Content
     ) -> some View {
         ProfileSettingsSection(title: title) {
             VStack(spacing: 0) {
