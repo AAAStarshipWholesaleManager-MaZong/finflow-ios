@@ -50,6 +50,9 @@ enum AuthFocusField: Hashable {
 /// first, then collects nickname + password + confirmation on one page.
 struct AuthFlowView: View {
     let start: FinFlowAuthStart
+    /// True when the flow is presented as a full-screen cover over the shell,
+    /// where the root's shared mark is not visible and this view draws its own.
+    let showsInlineBrandMark: Bool
     let onAuthenticated: (_ isNewAccount: Bool, _ nickname: String?) -> Void
     let onGuest: () -> Void
 
@@ -101,10 +104,12 @@ struct AuthFlowView: View {
 
     init(
         start: FinFlowAuthStart = .login,
+        showsInlineBrandMark: Bool = false,
         onAuthenticated: @escaping (_ isNewAccount: Bool, _ nickname: String?) -> Void,
         onGuest: @escaping () -> Void
     ) {
         self.start = start
+        self.showsInlineBrandMark = showsInlineBrandMark
         self.onAuthenticated = onAuthenticated
         self.onGuest = onGuest
         let environment = ProcessInfo.processInfo.environment
@@ -153,6 +158,13 @@ struct AuthFlowView: View {
                                 width: FinFlowBrandHandoff.size(for: handoffStage),
                                 height: FinFlowBrandHandoff.size(for: handoffStage)
                             )
+                            .overlay {
+                                if showsInlineBrandMark {
+                                    FinFlowBreathingMark(
+                                        size: FinFlowBrandHandoff.size(for: handoffStage)
+                                    )
+                                }
+                            }
                             .brandMarkAnchor(FinFlowBrandHandoff.size(for: handoffStage))
                             .accessibilityHidden(true)
                             .padding(.bottom, 76)

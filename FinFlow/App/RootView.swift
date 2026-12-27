@@ -93,6 +93,7 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showAuthSheet) {
             AuthFlowView(
                 start: authSheetStart,
+                showsInlineBrandMark: true,
                 onAuthenticated: { isNewAccount, nickname in
                     showAuthSheet = false
                     handleAuthenticated(isNewAccount: isNewAccount, nickname: nickname)
