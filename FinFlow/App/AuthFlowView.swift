@@ -81,6 +81,9 @@ struct AuthFlowView: View {
 
     @State private var pendingNickname: String?
     @State private var pendingIsNewAccount = false
+    /// True when an older, password-less account verified by code and must set
+    /// a password on this page before entering the app.
+    @State private var settingPasswordForExisting = false
     @State private var isEnablingFaceID = false
     @State private var isCompletingProfile = false
     @State private var profileErrorKey: String?
@@ -167,7 +170,18 @@ struct AuthFlowView: View {
                             }
                             .brandMarkAnchor(FinFlowBrandHandoff.size(for: handoffStage))
                             .accessibilityHidden(true)
-                            .padding(.bottom, 76)
+                            .padding(.bottom, 14)
+
+                        if step == .login || step == .register {
+                            Text("FinFlow")
+                                .font(.system(size: 38, weight: .semibold))
+                                .foregroundStyle(AuthPalette.ink)
+                                .tracking(-1.0)
+                                .shadow(color: AuthPalette.accent.opacity(0.24), radius: 18)
+                                .padding(.bottom, 26)
+                                .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                                .accessibilityHidden(true)
+                        }
 
                         ZStack(alignment: .top) {
                             stepContent
@@ -536,7 +550,7 @@ struct AuthFlowView: View {
     private var completeProfileStep: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(spacing: 10) {
-                Text("设置昵称和密码")
+                Text(settingPasswordForExisting ? "设置登录密码" : "设置昵称和密码")
                     .font(.system(size: 28, weight: .semibold))
                     .foregroundStyle(AuthPalette.ink)
                     .accessibilityAddTraits(.isHeader)
@@ -557,26 +571,28 @@ struct AuthFlowView: View {
             }
             .frame(maxWidth: .infinity)
 
-            authField(
-                title: "昵称",
-                symbol: "person",
-                isFocused: focusedField == .nickname
-            ) {
-                TextField(
-                    "",
-                    text: $nickname,
-                    prompt: Text("林溪").foregroundColor(AuthPalette.tertiary)
-                )
-                .textContentType(.nickname)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .foregroundStyle(AuthPalette.ink)
-                .tint(AuthPalette.accent)
-                .font(.system(size: 16))
-                .focused($focusedField, equals: .nickname)
-                .submitLabel(.next)
-                .onSubmit { moveFocus(after: .nickname) }
-                .accessibilityIdentifier("auth.nickname")
+            if !settingPasswordForExisting {
+                authField(
+                    title: "昵称",
+                    symbol: "person",
+                    isFocused: focusedField == .nickname
+                ) {
+                    TextField(
+                        "",
+                        text: $nickname,
+                        prompt: Text("林溪").foregroundColor(AuthPalette.tertiary)
+                    )
+                    .textContentType(.nickname)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .foregroundStyle(AuthPalette.ink)
+                    .tint(AuthPalette.accent)
+                    .font(.system(size: 16))
+                    .focused($focusedField, equals: .nickname)
+                    .submitLabel(.next)
+                    .onSubmit { moveFocus(after: .nickname) }
+                    .accessibilityIdentifier("auth.nickname")
+                }
             }
 
             passwordField(
@@ -611,7 +627,7 @@ struct AuthFlowView: View {
         .task {
             try? await Task.sleep(nanoseconds: 420_000_000)
             if step == .completeProfile, focusedField == nil {
-                focusedField = .nickname
+                focusedField = settingPasswordForExisting ? .password : .nickname
             }
         }
     }
@@ -1023,7 +1039,17 @@ struct AuthFlowView: View {
         case .signedIn(let isNewUser):
             pendingIsNewAccount = isNewUser
             if isNewUser || verifyMode == .signup {
+                settingPasswordForExisting = false
                 pendingNickname = nil
+                profileErrorKey = nil
+                password = ""
+                confirmPassword = ""
+                switchStep(to: .completeProfile)
+            } else if session.remoteAccountHasPassword != true {
+                // Accounts created before password sign-in existed: after
+                // proving the email code, set a password once before entering.
+                settingPasswordForExisting = true
+                nickname = session.signedInNickname ?? ""
                 profileErrorKey = nil
                 password = ""
                 confirmPassword = ""
@@ -1043,7 +1069,7 @@ struct AuthFlowView: View {
     private func completeProfile() {
         guard !isCompletingProfile, !isSending else { return }
         profileErrorKey = nil
-        guard !normalizedNickname.isEmpty else {
+        guard settingPasswordForExisting || !normalizedNickname.isEmpty else {
             profileErrorKey = "请输入昵称"
             focusedField = .nickname
             return
@@ -1062,14 +1088,23 @@ struct AuthFlowView: View {
         focusedField = nil
         let name = normalizedNickname
         let chosenPassword = password
+        let existingAccount = settingPasswordForExisting
         Task {
             do {
                 try await session.completePasswordSetup(password: chosenPassword)
                 session.markEmailVerifiedNow()
-                try await session.updateRemoteProfile(fields: ["nickname": name])
+                if existingAccount {
+                    try await session.updateRemoteProfile(fields: ["finflow_password_set": true])
+                } else {
+                    try await session.updateRemoteProfile(fields: [
+                        "nickname": name,
+                        "finflow_password_set": true
+                    ])
+                }
                 isCompletingProfile = false
                 password = ""
                 confirmPassword = ""
+                settingPasswordForExisting = false
                 pendingNickname = session.signedInNickname ?? name
                 applyAccountNickname()
                 proceedAfterVerification()

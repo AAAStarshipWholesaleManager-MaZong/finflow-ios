@@ -18,6 +18,10 @@ struct FinFlowAuthAccount: Codable, Equatable {
     /// once to seed a new per-account local store; it is never read from another
     /// account's session.
     var ledger: FinFlowLedgerSnapshot?
+    /// True once the account has a password set by FinFlow. Accounts created
+    /// before password sign-in existed carry no flag and are guided to set one
+    /// after their next code verification.
+    var hasPassword: Bool? = nil
 }
 
 struct FinFlowAuthRequestCodeResponse: Codable {
@@ -287,7 +291,8 @@ private struct FinFlowSupabaseUser: Decodable {
             city: metadata["city"]?.stringValue,
             timezone: (timezone?.isEmpty == true) ? nil : timezone,
             lastAuthenticatedActivityAt: nil,
-            ledger: ledger
+            ledger: ledger,
+            hasPassword: metadata["finflow_password_set"]?.stringValue == "true"
         )
     }
 }

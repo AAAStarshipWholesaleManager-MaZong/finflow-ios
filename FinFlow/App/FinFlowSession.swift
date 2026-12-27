@@ -33,6 +33,8 @@ final class FinFlowSession {
     /// email account. RootView uses it only when the account has no local store
     /// yet, then the per-account SwiftData store becomes authoritative.
     private(set) var remoteLedgerSnapshot: FinFlowLedgerSnapshot?
+    /// Whether the active account has finished setting a login password.
+    private(set) var remoteAccountHasPassword: Bool?
     private(set) var localAccount: FinFlowLocalAccountRecord?
     /// Guest browsing is a foreground-only choice; every cold launch starts at
     /// the authentication gate unless a trusted session exists.
@@ -300,7 +302,11 @@ final class FinFlowSession {
     @discardableResult
     func signInWithPassword(email: String, password: String) async throws -> FinFlowEmailVerifyOutcome {
         let response = try await authClient.signInWithPassword(email: email, password: password)
-        return try applyAuthResponse(response, mode: .signin)
+        let outcome = try applyAuthResponse(response, mode: .signin)
+        // A successful password grant proves the account has a password even
+        // if older metadata predates the flag.
+        remoteAccountHasPassword = true
+        return outcome
     }
 
     /// Sets the password for the freshly verified account during registration.
@@ -309,6 +315,7 @@ final class FinFlowSession {
     func completePasswordSetup(password: String) async throws {
         let token = try await freshAccessToken()
         try await authClient.setPassword(token: token, password: password)
+        remoteAccountHasPassword = true
     }
 
     /// Refreshes the signed-in account's email-verified flag after a code-based
@@ -355,6 +362,7 @@ final class FinFlowSession {
             markSignedIn()
             lastServerTouch = now
             remoteLedgerSnapshot = account.ledger
+            remoteAccountHasPassword = account.hasPassword ?? false
             return .signedIn(isNewUser: response.isNewUser ?? (mode == .signup))
         case .changeEmail:
             guard let account = response.account else {
@@ -521,6 +529,7 @@ final class FinFlowSession {
         persistSession()
         markSignedIn()
         remoteLedgerSnapshot = nil
+        remoteAccountHasPassword = nil
     }
 
     /// Returns a usable access token. Supabase sessions rotate the refresh
@@ -592,6 +601,7 @@ final class FinFlowSession {
         isSignedIn = false
         authenticationState = .signedOut
         remoteLedgerSnapshot = nil
+        remoteAccountHasPassword = nil
         currentSessionID = nil
         lastServerTouch = .distantPast
         FinFlowKeychain.remove(Self.sessionKey)
