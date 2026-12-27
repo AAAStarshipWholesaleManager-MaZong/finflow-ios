@@ -15,6 +15,8 @@ struct AccountDetailView: View {
     @State private var now = Date()
     @State private var showEditor = false
     @State private var showConnection = false
+    @State private var showAutoRecord = false
+    @State private var showCalibration = false
     @State private var selectedEntry: LedgerEntry?
     @State private var pendingDelete = false
     @State private var message: String?
@@ -68,6 +70,7 @@ struct AccountDetailView: View {
                 )
 
                 connectionRow
+                automationSection
 
                 if account.isCreditCard {
                     creditSection
@@ -123,6 +126,12 @@ struct AccountDetailView: View {
         }
         .sheet(isPresented: $showConnection) {
             AccountConnectionView(account: account)
+        }
+        .sheet(isPresented: $showAutoRecord) {
+            AutoRecordSettingsView()
+        }
+        .sheet(isPresented: $showCalibration) {
+            BalanceCalibrationView(accountID: account.id)
         }
         .sheet(item: $selectedEntry) { entry in
             EntryDetailSheet(entry: entry)
@@ -189,6 +198,66 @@ struct AccountDetailView: View {
             return "\(provider) · 更新于\(FinFlowFormat.relativeDay(last, now: now))"
         }
         return "\(provider) · 尚未同步"
+    }
+
+    // MARK: Automation & calibration
+
+    private var automationSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("数据来源与校准")
+                .font(FinFlowFont.label)
+                .foregroundStyle(FinFlowColor.ink)
+
+            VStack(spacing: 8) {
+                LabeledContent("数据来源", value: account.dataSource.title)
+                LabeledContent(
+                    "上次同步",
+                    value: account.lastSyncedAt.map { FinFlowFormat.longDate($0) } ?? "尚未同步"
+                )
+                LabeledContent(
+                    "余额校准",
+                    value: account.lastCalibratedAt.map { FinFlowFormat.longDate($0) } ?? "未校准"
+                )
+            }
+            .font(FinFlowFont.caption)
+            .foregroundStyle(FinFlowColor.textSecondary)
+
+            HStack(spacing: 10) {
+                Button {
+                    showAutoRecord = true
+                } label: {
+                    Label("导入新账单 / 自动记录", systemImage: "doc.text")
+                        .font(FinFlowFont.caption.weight(.semibold))
+                        .foregroundStyle(FinFlowColor.ink)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 42)
+                        .background(
+                            RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
+                                .fill(FinFlowColor.surfaceMuted)
+                        )
+                }
+                .buttonStyle(FFPressableStyle(pressedScale: 0.97))
+                .accessibilityIdentifier("accountDetail.automation")
+
+                Button {
+                    showCalibration = true
+                } label: {
+                    Label("校准余额", systemImage: "scalemass")
+                        .font(FinFlowFont.caption.weight(.semibold))
+                        .foregroundStyle(FinFlowColor.brandInk)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 42)
+                        .background(
+                            RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
+                                .fill(FinFlowColor.brandInk.opacity(0.10))
+                        )
+                }
+                .buttonStyle(FFPressableStyle(pressedScale: 0.97))
+                .accessibilityIdentifier("accountDetail.calibrate")
+            }
+        }
+        .padding(16)
+        .ffInputCard()
     }
 
     // MARK: Credit card

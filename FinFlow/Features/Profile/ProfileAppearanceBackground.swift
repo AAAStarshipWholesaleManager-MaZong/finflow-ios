@@ -42,16 +42,10 @@ struct ProfileFlowBackground: View {
     }
 
     private var flowingLight: some View {
-        TimelineView(
-            .animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)
-        ) { timeline in
-            let time = reduceMotion
-                ? 0
-                : timeline.date.timeIntervalSinceReferenceDate
-            Canvas { context, size in
-                draw(in: &context, size: size, time: time)
-            }
-        }
+        FinFlowFlowingLinesBackground(
+            palette: colorScheme == .dark ? .profileDark : .profileLight
+        )
+        .animation(reduceMotion ? nil : .smooth(duration: 0.6), value: colorScheme)
     }
 
     private func draw(in context: inout GraphicsContext, size: CGSize, time: TimeInterval) {

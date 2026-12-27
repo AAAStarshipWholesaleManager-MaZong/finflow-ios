@@ -102,6 +102,17 @@
 		B1000000000000000000104 /* PaymentAutoRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000104; };
 		B1000000000000000000105 /* AutoRecordIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000105; };
 		B1000000000000000000106 /* AutoRecordSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000106; };
+		E2000000000000000000301 /* FinFlowFlowingBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000201; };
+		E2000000000000000000302 /* FinFlowLivingActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000202; };
+		E2000000000000000000303 /* FinFlowLivingActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000202; };
+		E2000000000000000000304 /* AutoRecordModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000203; };
+		E2000000000000000000305 /* AutoRecordParsing.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000204; };
+		E2000000000000000000306 /* OrderScreenshotOCR.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000205; };
+		E2000000000000000000307 /* AutoRecordEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000206; };
+		E2000000000000000000308 /* FinFlowLiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000207; };
+		E2000000000000000000309 /* AutoRecordSupportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000208; };
+		E2000000000000000000310 /* AccountInitializationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000209; };
+		E2000000000000000000311 /* FinFlowLiveActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000210; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -614,6 +625,56 @@
 			path = AutoRecordSettingsView.swift;
 			sourceTree = "<group>";
 		};
+		D20000000000000000000201 /* FinFlowFlowingBackdrop.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = FinFlowFlowingBackdrop.swift;
+			sourceTree = "<group>";
+		};
+		D20000000000000000000202 /* FinFlowLivingActivityAttributes.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = FinFlowLivingActivityAttributes.swift;
+			sourceTree = "<group>";
+		};
+		D20000000000000000000203 /* AutoRecordModels.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AutoRecordModels.swift;
+			sourceTree = "<group>";
+		};
+		D20000000000000000000204 /* AutoRecordParsing.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AutoRecordParsing.swift;
+			sourceTree = "<group>";
+		};
+		D20000000000000000000205 /* OrderScreenshotOCR.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = OrderScreenshotOCR.swift;
+			sourceTree = "<group>";
+		};
+		D20000000000000000000206 /* AutoRecordEngine.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AutoRecordEngine.swift;
+			sourceTree = "<group>";
+		};
+		D20000000000000000000207 /* FinFlowLiveActivityManager.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = FinFlowLiveActivityManager.swift;
+			sourceTree = "<group>";
+		};
+		D20000000000000000000208 /* AutoRecordSupportViews.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AutoRecordSupportViews.swift;
+			sourceTree = "<group>";
+		};
+		D20000000000000000000209 /* AccountInitializationView.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AccountInitializationView.swift;
+			sourceTree = "<group>";
+		};
+		D20000000000000000000210 /* FinFlowLiveActivityWidget.swift */ = {isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = FinFlowLiveActivityWidget.swift;
+			sourceTree = "<group>";
+		};
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -699,6 +760,7 @@
 		7F925B87E9C1D292FF710B53 /* DesignSystem */ = {
 			isa = PBXGroup;
 			children = (
+				D20000000000000000000201 /* FinFlowFlowingBackdrop.swift */,
 				2DB894DB2A75EA0ABF3D14D8 /* BankCardView.swift */,
 				A10000000000000000000102 /* CardBrandThemes.swift */,
 				E959838DB2A23E4F852F37B1 /* FinFlowCharts.swift */,
@@ -849,6 +911,13 @@
 		C10000000000000000000001 /* AutoRecord */ = {
 			isa = PBXGroup;
 			children = (
+				D20000000000000000000203 /* AutoRecordModels.swift */,
+				D20000000000000000000204 /* AutoRecordParsing.swift */,
+				D20000000000000000000205 /* OrderScreenshotOCR.swift */,
+				D20000000000000000000206 /* AutoRecordEngine.swift */,
+				D20000000000000000000207 /* FinFlowLiveActivityManager.swift */,
+				D20000000000000000000208 /* AutoRecordSupportViews.swift */,
+				D20000000000000000000209 /* AccountInitializationView.swift */,
 				A10000000000000000000104 /* PaymentAutoRecord.swift */,
 				A10000000000000000000105 /* AutoRecordIntents.swift */,
 				A10000000000000000000106 /* AutoRecordSettingsView.swift */,
@@ -906,6 +975,7 @@
 		320392B829397A0959A2D6DC /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				D20000000000000000000202 /* FinFlowLivingActivityAttributes.swift */,
 				985B0E5F178258227D82C6C1 /* FinFlowWidgetSnapshot.swift */,
 				CE00031E78BBB504B77282CC /* WidgetSnapshotSyncView.swift */,
 			);
@@ -945,6 +1015,7 @@
 		DD6DEAA5713E583725022C6C /* FinFlowWidgets */ = {
 			isa = PBXGroup;
 			children = (
+				D20000000000000000000210 /* FinFlowLiveActivityWidget.swift */,
 				F0D3D08147AAE4B40C4184B8 /* FinFlowSummaryWidget.swift */,
 				D655A790F39F69F41A03A66A /* FinFlowWidgetsBundle.swift */,
 			);
@@ -1148,6 +1219,15 @@
 				3C3C14B0FACE5CA45AA80519 /* FinFlowSession.swift in Sources */,
 				A03E853AA18A510D987F950D /* BiometricAuthService.swift in Sources */,
 				74ADA4E557F9FEE5C110A9BB /* FinFlowLoadingSystem.swift in Sources */,
+				E2000000000000000000301 /* FinFlowFlowingBackdrop.swift in Sources */,
+				E2000000000000000000302 /* FinFlowLivingActivityAttributes.swift in Sources */,
+				E2000000000000000000304 /* AutoRecordModels.swift in Sources */,
+				E2000000000000000000305 /* AutoRecordParsing.swift in Sources */,
+				E2000000000000000000306 /* OrderScreenshotOCR.swift in Sources */,
+				E2000000000000000000307 /* AutoRecordEngine.swift in Sources */,
+				E2000000000000000000308 /* FinFlowLiveActivityManager.swift in Sources */,
+				E2000000000000000000309 /* AutoRecordSupportViews.swift in Sources */,
+				E2000000000000000000310 /* AccountInitializationView.swift in Sources */,
 				B1000000000000000000101 /* AuthTransitionBrand.swift in Sources */,
 				B1000000000000000000102 /* CardBrandThemes.swift in Sources */,
 				B1000000000000000000103 /* ProfileAppearanceBackground.swift in Sources */,
@@ -1251,6 +1331,8 @@
 			files = (
 				5B9BDE6182E1B53ED3AD4D98 /* FinFlowSummaryWidget.swift in Sources */,
 				48C580836B461ED2F8311FDE /* FinFlowWidgetsBundle.swift in Sources */,
+				E2000000000000000000303 /* FinFlowLivingActivityAttributes.swift in Sources */,
+				E2000000000000000000311 /* FinFlowLiveActivityWidget.swift in Sources */,
 				7DB8E66C8161445B898CC1D0 /* FinFlowWidgetSnapshot.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

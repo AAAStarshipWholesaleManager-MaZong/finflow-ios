@@ -37,6 +37,13 @@ final class Account {
     /// Whether pasted / Shortcut payment messages may record to this account.
     /// nil keeps the default (enabled) for accounts created before the feature.
     var autoRecordEnabled: Bool?
+    /// Bank / institution name used for SMS template selection and tail
+    /// mapping. Optional for older accounts.
+    var bankName: String?
+    /// Last time the user reconciled this account with a real balance.
+    var lastCalibratedAt: Date?
+    /// Provenance of the account's data (manual, bank SMS, bill import …).
+    var dataSourceRaw: String?
 
     @Relationship(deleteRule: .cascade, inverse: \Transaction.account)
     var transactions: [Transaction] = []
@@ -72,7 +79,10 @@ final class Account {
         cardNetworkRaw: String? = nil,
         cardThemeID: String? = nil,
         cardArtworkData: Data? = nil,
-        autoRecordEnabled: Bool? = nil
+        autoRecordEnabled: Bool? = nil,
+        bankName: String? = nil,
+        lastCalibratedAt: Date? = nil,
+        dataSourceRaw: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -99,6 +109,23 @@ final class Account {
         self.cardThemeID = cardThemeID
         self.cardArtworkData = cardArtworkData
         self.autoRecordEnabled = autoRecordEnabled
+        self.bankName = bankName
+        self.lastCalibratedAt = lastCalibratedAt
+        self.dataSourceRaw = dataSourceRaw
+    }
+
+    var dataSource: FinFlowAccountDataSource {
+        get { dataSourceRaw.flatMap(FinFlowAccountDataSource.init(rawValue:)) ?? .manual }
+        set { dataSourceRaw = newValue.rawValue }
+    }
+
+    /// Display name for the bank / wallet used by card-tail routing.
+    var routingBankName: String {
+        let bank = (bankName ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if !bank.isEmpty { return bank }
+        let custom = (customIssuerName ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if !custom.isEmpty { return custom }
+        return name
     }
 
     var type: AccountType {

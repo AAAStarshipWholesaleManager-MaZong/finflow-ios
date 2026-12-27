@@ -28,6 +28,10 @@
 	</dict>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Face ID 用于解锁 FinFlow 并保护个人资料和账户设置。</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>NSSupportsLiveActivitiesFrequentUpdates</key>
+	<true/>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>用于连接你配置的本地 FinFlow 账号服务。</string>
 	<key>NSCameraUsageDescription</key>

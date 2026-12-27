@@ -151,7 +151,16 @@ struct AuthFlowView: View {
 
     var body: some View {
         ZStack {
-            AuthBackdrop()
+            ZStack {
+                AuthBackdrop(palette: .authPassword)
+                    .opacity(loginMethod == .password ? 1 : 0)
+                AuthBackdrop(palette: .authCode)
+                    .opacity(loginMethod == .code ? 1 : 0)
+            }
+            .animation(
+                reduceMotion ? nil : .smooth(duration: 0.65),
+                value: loginMethod
+            )
 
             GeometryReader { proxy in
                 ScrollView {
@@ -162,7 +171,7 @@ struct AuthFlowView: View {
                                 height: FinFlowBrandHandoff.size(for: handoffStage)
                             )
                             .overlay {
-                                if showsInlineBrandMark {
+                                if showsInlineBrandMark && !brandHandoff.hidesMarksForReveal {
                                     FinFlowBreathingMark(
                                         size: FinFlowBrandHandoff.size(for: handoffStage)
                                     )
@@ -225,7 +234,7 @@ struct AuthFlowView: View {
             }
         }
         .onChange(of: step) { _, _ in
-            withAnimation(reduceMotion ? nil : .spring(response: 0.62, dampingFraction: 0.82, blendDuration: 0.06)) {
+            withAnimation(reduceMotion ? nil : .smooth(duration: 0.55)) {
                 brandHandoff.stage = handoffStage
             }
         }
@@ -349,7 +358,7 @@ struct AuthFlowView: View {
                 Button {
                     guard loginMethod != method else { return }
                     FinFlowHaptics.selection()
-                    withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.34, extraBounce: 0.04)) {
                         loginMethod = method
                     }
                 } label: {
@@ -1203,62 +1212,15 @@ private struct AuthStepAppearance: ViewModifier {
     }
 }
 
-/// A cold obsidian backdrop with one blue-cyan light source pooled behind the
-/// breathing mark. The chrome stays almost black so the logo and the single
-/// white action carry the visual weight.
+/// Flowing-line backdrop for the authentication screen. Password login and
+/// code login each have their own palette; the body cross-fades the two
+/// layers so switching methods changes the light around the mark while the
+/// ribbon motion keeps running beneath it.
 struct AuthBackdrop: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var drift = false
+    let palette: FinFlowFlowPalette
 
     var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: [
-                    Color(hex: 0x0C1524),
-                    Color(hex: 0x080C14),
-                    Color(hex: 0x04060A)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-
-            RadialGradient(
-                colors: [
-                    Color(hex: 0x3B7DFF).opacity(drift ? 0.40 : 0.30),
-                    Color(hex: 0x2FA8FF).opacity(drift ? 0.15 : 0.10),
-                    .clear
-                ],
-                center: UnitPoint(x: drift ? 0.56 : 0.44, y: drift ? 0.27 : 0.33),
-                startRadius: 0,
-                endRadius: drift ? 470 : 420
-            )
-            .blendMode(.plusLighter)
-
-            RadialGradient(
-                colors: [
-                    Color(hex: 0x2A5BD7).opacity(drift ? 0.12 : 0.18),
-                    .clear
-                ],
-                center: UnitPoint(x: drift ? 0.44 : 0.58, y: 1.0),
-                startRadius: 0,
-                endRadius: 360
-            )
-            .blendMode(.plusLighter)
-
-            LinearGradient(
-                colors: [.clear, Color.black.opacity(0.38)],
-                startPoint: .center,
-                endPoint: .bottom
-            )
-        }
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 6.5).repeatForever(autoreverses: true)) {
-                drift = true
-            }
-        }
+        FinFlowFlowingLinesBackground(palette: palette)
     }
 }
 
@@ -1295,7 +1257,7 @@ struct FinFlowLockView: View {
                         .foregroundStyle(.white)
                         .scaleEffect(succeeded ? 1.08 : 1)
                         .opacity(succeeded ? 0 : 1)
-                        .animation(reduceMotion ? nil : .easeOut(duration: 0.32), value: succeeded)
+                        .animation(reduceMotion ? nil : .smooth(duration: 0.34), value: succeeded)
 
                     ZStack {
                         Circle()
@@ -1406,7 +1368,7 @@ struct FinFlowLockView: View {
         isAuthenticating = false
         if success {
             FinFlowHaptics.success()
-            withAnimation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.78)) {
+            withAnimation(reduceMotion ? nil : .smooth(duration: 0.32)) {
                 succeeded = true
             }
             // Let the success mark land and the unlock surface start growing
@@ -1421,41 +1383,10 @@ struct FinFlowLockView: View {
     }
 }
 
-/// Dark liquid background for the lock screen: a slow moving blue aurora over
-/// the same blue-gray gradient as the auth screen, so the lock surface reads as
-/// the same material as login while the card grid stays visible behind the
-/// unlock reveal.
+/// Flowing-line lock backdrop: same ribbon family as login so the unlock
+/// surface reads as the same material as the authentication screen.
 struct FinFlowLockBackdrop: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var drift = false
-
     var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: [AuthPalette.backgroundTop, AuthPalette.background],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-
-            RadialGradient(
-                colors: [
-                    Color(hex: 0x4A86FF).opacity(drift ? 0.34 : 0.20),
-                    Color(hex: 0x2FA8FF).opacity(drift ? 0.12 : 0.06),
-                    .clear
-                ],
-                center: UnitPoint(x: drift ? 0.42 : 0.58, y: drift ? 0.28 : 0.36),
-                startRadius: 0,
-                endRadius: drift ? 460 : 400
-            )
-            .blendMode(.plusLighter)
-        }
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 5.2).repeatForever(autoreverses: true)) {
-                drift = true
-            }
-        }
+        FinFlowFlowingLinesBackground(palette: .lock)
     }
 }

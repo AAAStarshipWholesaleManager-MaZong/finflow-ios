@@ -25,6 +25,7 @@ struct AccountEditorSheet: View {
     let target: AccountEditorTarget
 
     @Query(sort: \Account.createdAt) private var accounts: [Account]
+    @Query(sort: \CardTailMapping.createdAt) private var tailMappings: [CardTailMapping]
     @Query(sort: \UserProfile.createdAt) private var profiles: [UserProfile]
 
     @State private var name: String
@@ -536,6 +537,41 @@ struct AccountEditorSheet: View {
         let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedTail = tailDigits.isEmpty ? nil : tailDigits
         let limit = type == .creditCard ? parsedCreditLimit : nil
+        let resolvedBankName: String? = isBankCardStyle
+            ? (selectedIssuer?.localizedName
+                ?? trimmedCustomIssuer
+                ?? trimmedName)
+            : nil
+        // A tail must be four digits when provided, and must not point to a
+        // different account. The mapping picker can still merge several cards
+        // by binding them to the same aggregate account if the user chooses.
+        if isBankCardStyle, let trimmedTail, trimmedTail.count != 4 {
+            errorMessage = "卡号尾号应为 4 位数字"
+            return
+        }
+        if isBankCardStyle, let trimmedTail {
+            let otherMapping = tailMappings.first(where: { mapping in
+                guard mapping.tailNumber == trimmedTail else { return false }
+                if let current = account, mapping.accountID == current.id { return false }
+                return true
+            })
+            if let otherMapping {
+                let owner = accounts.first(where: { $0.id == otherMapping.accountID })?.name ?? otherMapping.bankName
+                errorMessage = "尾号 \(trimmedTail) 已绑定到「\(owner)」，请更换尾号或先解除原映射"
+                return
+            }
+            let legacyConflict = accounts.first(where: { other in
+                guard other.id != account?.id else { return false }
+                let digits = (other.lastFourDigits ?? "").filter(\.isNumber)
+                guard String(digits.suffix(4)) == trimmedTail else { return false }
+                let otherBank = other.routingBankName
+                return otherBank.contains(resolvedBankName ?? "") || (resolvedBankName ?? "").contains(otherBank)
+            })
+            if let legacyConflict {
+                errorMessage = "尾号 \(trimmedTail) 已绑定到「\(legacyConflict.name)」，请更换尾号"
+                return
+            }
+        }
         let color: String
         if let existing = account {
             color = existing.type == type ? existing.colorHex : defaultColorHex(for: type)
@@ -544,6 +580,7 @@ struct AccountEditorSheet: View {
         }
         let networkRaw = network == .unknown ? nil : network.rawValue
         let resolvedIssuerID: String? = isBankCardStyle ? issuerID : nil
+        let savedAccount: Account
 
         if let account {
             account.name = trimmedName
@@ -560,6 +597,8 @@ struct AccountEditorSheet: View {
             account.cardNetworkRaw = isBankCardStyle ? networkRaw : nil
             account.cardThemeID = themeID.rawValue
             account.cardArtworkData = artworkData
+            account.bankName = resolvedBankName
+            savedAccount = account
         } else {
             let nextSortOrder = (accounts.map { $0.sortOrder ?? 0 }.max() ?? -1) + 1
             let newAccount = Account(
@@ -584,9 +623,28 @@ struct AccountEditorSheet: View {
                 customIssuerName: resolvedIssuerID == nil && isBankCardStyle ? trimmedCustomIssuer : nil,
                 cardNetworkRaw: isBankCardStyle ? networkRaw : nil,
                 cardThemeID: themeID.rawValue,
-                cardArtworkData: artworkData
+                cardArtworkData: artworkData,
+                lastCalibratedAt: Date(),
+                dataSourceRaw: FinFlowAccountDataSource.manual.rawValue
             )
             modelContext.insert(newAccount)
+            savedAccount = newAccount
+        }
+
+        if isBankCardStyle, let trimmedTail, let resolvedBankName {
+            if let mapping = tailMappings.first(where: { $0.accountID == savedAccount.id && $0.tailNumber == trimmedTail }) {
+                mapping.bankName = resolvedBankName
+                mapping.cardType = type.cardFaceTitle
+            } else {
+                modelContext.insert(
+                    CardTailMapping(
+                        bankName: resolvedBankName,
+                        tailNumber: trimmedTail,
+                        accountID: savedAccount.id,
+                        cardType: type.cardFaceTitle
+                    )
+                )
+            }
         }
 
         do {

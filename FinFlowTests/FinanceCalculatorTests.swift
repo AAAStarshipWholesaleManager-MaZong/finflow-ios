@@ -943,3 +943,282 @@ final class PaymentAutoRecordTests: XCTestCase {
         XCTAssertEqual(presentation.theme, .wechat)
     }
 }
+
+// MARK: - Incremental auto record module
+
+@MainActor
+final class AutoRecordModuleTests: XCTestCase {
+    private var previousEnabled: Any?
+    private var previousScreenshotEnabled: Any?
+
+    override func setUp() {
+        super.setUp()
+        previousEnabled = UserDefaults.standard.object(forKey: FinFlowAutoRecordService.enabledKey)
+        previousScreenshotEnabled = UserDefaults.standard.object(forKey: FinFlowAutoRecordEngine.screenshotToggleKey)
+        UserDefaults.standard.set(true, forKey: FinFlowAutoRecordService.enabledKey)
+        UserDefaults.standard.set(true, forKey: FinFlowAutoRecordEngine.screenshotToggleKey)
+    }
+
+    override func tearDown() {
+        if let previousEnabled {
+            UserDefaults.standard.set(previousEnabled, forKey: FinFlowAutoRecordService.enabledKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: FinFlowAutoRecordService.enabledKey)
+        }
+        if let previousScreenshotEnabled {
+            UserDefaults.standard.set(previousScreenshotEnabled, forKey: FinFlowAutoRecordEngine.screenshotToggleKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: FinFlowAutoRecordEngine.screenshotToggleKey)
+        }
+        super.tearDown()
+    }
+
+    private func makeAutoRecordContainer() throws -> ModelContainer {
+        let configuration = ModelConfiguration(
+            schema: FinFlowSchema.schema,
+            isStoredInMemoryOnly: true
+        )
+        return try ModelContainer(for: FinFlowSchema.schema, configurations: [configuration])
+    }
+
+    private func insertCardPair(into context: ModelContext) throws -> (Account, Account) {
+        let issuer = CardIssuerRegistry.issuer(id: "cmb")
+        let first = Account(
+            name: "招行工资卡",
+            type: .debitCard,
+            initialBalance: 1000,
+            icon: "creditcard",
+            colorHex: "#2E3134",
+            lastFourDigits: "1234",
+            cardIssuerID: "cmb",
+            cardThemeID: CardThemeID.defaultTheme(for: .debitCard, issuer: issuer).rawValue,
+            bankName: "招商银行"
+        )
+        let second = Account(
+            name: "招行信用卡",
+            type: .creditCard,
+            initialBalance: 0,
+            icon: "creditcard",
+            colorHex: "#2E3134",
+            lastFourDigits: "5678",
+            cardIssuerID: "cmb",
+            cardThemeID: CardThemeID.defaultTheme(for: .creditCard, issuer: issuer).rawValue,
+            bankName: "招商银行"
+        )
+        context.insert(first)
+        context.insert(second)
+        context.insert(CardTailMapping(bankName: "招商银行", tailNumber: "1234", accountID: first.id, cardType: "借记卡"))
+        context.insert(CardTailMapping(bankName: "招商银行", tailNumber: "5678", accountID: second.id, cardType: "信用卡"))
+        try context.save()
+        return (first, second)
+    }
+
+    private func transactions(in context: ModelContext) -> [Transaction] {
+        (try? context.fetch(FetchDescriptor<Transaction>())) ?? []
+    }
+
+    func testSameBankTwoCardsRouteByTailAndMissingTailQueuesPending() throws {
+        let container = try makeAutoRecordContainer()
+        let context = container.mainContext
+        let (first, second) = try insertCardPair(into: context)
+
+        let firstOutcome = FinFlowAutoRecordEngine.processText(
+            "招商银行：您尾号1234的卡消费人民币66.00元，商户：美团",
+            in: context
+        )
+        XCTAssertEqual(firstOutcome.state, .recorded)
+        XCTAssertEqual(firstOutcome.accountName, first.name)
+        XCTAssertEqual(transactions(in: context).count, 1)
+        XCTAssertEqual(transactions(in: context).first?.kind, .expense)
+
+        let secondOutcome = FinFlowAutoRecordEngine.processText(
+            "招商银行：您尾号5678的卡支出人民币88.00元",
+            in: context
+        )
+        XCTAssertEqual(secondOutcome.state, .recorded)
+        XCTAssertEqual(secondOutcome.accountName, second.name)
+        XCTAssertEqual(transactions(in: context).count, 2)
+        // The 88.00 entry must be attached to the second card's account.
+        let secondTransaction = transactions(in: context).first(where: { $0.amount == 88 })
+        XCTAssertEqual(secondTransaction?.account?.id, second.id)
+        XCTAssertEqual(secondTransaction?.source, .bankSMS)
+
+        let unknownTail = FinFlowAutoRecordEngine.processText(
+            "招商银行：您尾号9999的卡消费人民币12.00元",
+            in: context
+        )
+        XCTAssertEqual(unknownTail.state, .pending)
+        XCTAssertNil(unknownTail.accountName)
+        XCTAssertEqual(transactions(in: context).count, 2, "Unknown tail must not be forced into any account")
+
+        let missingTail = FinFlowAutoRecordEngine.processText(
+            "招商银行：您消费人民币10.00元",
+            in: context
+        )
+        XCTAssertEqual(missingTail.state, .pending)
+        XCTAssertEqual(transactions(in: context).count, 2)
+        XCTAssertEqual(FinFlowAutoRecordEngine.fetchPending(in: context).filter { $0.status == .pending }.count, 2)
+        XCTAssertTrue(FinFlowAutoRecordEngine.fetchPending(in: context).contains(where: { $0.reason == .missingTail }))
+        XCTAssertTrue(FinFlowAutoRecordEngine.fetchPending(in: context).contains(where: { $0.reason == .unknownTail }))
+    }
+
+    func testSameSMSIsIdempotent() throws {
+        let container = try makeAutoRecordContainer()
+        let context = container.mainContext
+        _ = try insertCardPair(into: context)
+
+        let sms = "招商银行：您尾号1234的卡消费人民币38.50元，商户：瑞幸咖啡"
+        let first = FinFlowAutoRecordEngine.processText(sms, in: context)
+        let second = FinFlowAutoRecordEngine.processText(sms, in: context)
+        XCTAssertEqual(first.state, .recorded)
+        XCTAssertEqual(second.state, .duplicate)
+        XCTAssertEqual(transactions(in: context).count, 1)
+        XCTAssertEqual(transactions(in: context).first?.amount, Decimal(string: "38.50"))
+    }
+
+    func testAutomationToggleOffWritesNothing() throws {
+        let container = try makeAutoRecordContainer()
+        let context = container.mainContext
+        _ = try insertCardPair(into: context)
+        UserDefaults.standard.set(false, forKey: FinFlowAutoRecordService.enabledKey)
+
+        let outcome = FinFlowAutoRecordEngine.processText(
+            "招商银行：您尾号1234的卡消费人民币66.00元",
+            in: context
+        )
+        XCTAssertEqual(outcome.state, .disabled)
+        XCTAssertTrue(transactions(in: context).isEmpty)
+        XCTAssertTrue(FinFlowAutoRecordEngine.fetchPending(in: context).isEmpty)
+    }
+
+    func testBillCSVPreviewAndRepeatImportDeduplicates() throws {
+        let container = try makeAutoRecordContainer()
+        let context = container.mainContext
+        let account = Account(
+            name: "微信支付",
+            type: .wechat,
+            initialBalance: 0,
+            icon: "message.fill",
+            colorHex: "#12BE63"
+        )
+        context.insert(account)
+        try context.save()
+
+        let csv = """
+        微信支付账单明细
+        导出时间：2026-12-01
+        ----------------------
+        交易时间,交易类型,交易对方,商品,收/支,金额(元),支付方式,当前状态,交易单号,商户单号,备注
+        2026-11-01 12:30:00,商户消费,瑞幸咖啡,生椰拿铁,支出,¥28.50,零钱,支付成功,WX001,M001,
+        2026-11-02 09:00:00,转账,张三,转账,收入,¥100.00,零钱,已收钱,WX002,M002,
+        2026-11-03 10:00:00,商户消费,美团,外卖,支出,¥38.00,零钱,支付成功,WX003,M003,
+        """
+        var data = Data([0xEF, 0xBB, 0xBF])
+        data.append(Data(csv.utf8))
+
+        let preview = try FinFlowAutoRecordEngine.previewBill(
+            data: data,
+            source: .wechatBill,
+            fileName: "wechat.csv",
+            accountID: account.id,
+            in: context
+        )
+        XCTAssertEqual(preview.newRows.count, 3)
+        XCTAssertEqual(preview.duplicateCount, 0)
+        XCTAssertEqual(preview.failedCount, 0)
+        XCTAssertEqual(preview.totalIncome, 100)
+        XCTAssertEqual(preview.totalExpense, Decimal(string: "66.50"))
+        XCTAssertTrue(preview.encodingName.contains("UTF-8"))
+
+        let batch = try FinFlowAutoRecordEngine.commitBill(preview, in: context)
+        XCTAssertEqual(batch.newCount, 3)
+        XCTAssertEqual(batch.duplicateCount, 0)
+        XCTAssertTrue(batch.rawFileDeleted)
+        XCTAssertEqual(transactions(in: context).count, 3)
+        XCTAssertTrue(transactions(in: context).allSatisfy { $0.source == .wechatBill && $0.status == .confirmed })
+        XCTAssertTrue(transactions(in: context).allSatisfy { $0.category != nil })
+
+        let secondPreview = try FinFlowAutoRecordEngine.previewBill(
+            data: data,
+            source: .wechatBill,
+            fileName: "wechat.csv",
+            accountID: account.id,
+            in: context
+        )
+        XCTAssertEqual(secondPreview.newRows.count, 0)
+        XCTAssertEqual(secondPreview.duplicateCount, 3)
+        let secondBatch = try FinFlowAutoRecordEngine.commitBill(secondPreview, in: context)
+        XCTAssertEqual(secondBatch.newCount, 0)
+        XCTAssertEqual(secondBatch.duplicateCount, 3)
+        XCTAssertEqual(transactions(in: context).count, 3)
+    }
+
+    func testOrderTextParserExtractsAmountMerchantAndMethod() throws {
+        let result = try FinFlowOrderTextParser.parse(
+            "支付成功\n瑞幸咖啡\n¥28.50\n微信支付\n2026-11-01 12:30"
+        )
+        XCTAssertEqual(result.amount, Decimal(string: "28.50"))
+        XCTAssertEqual(result.kind, .expense)
+        XCTAssertEqual(result.merchant, "瑞幸咖啡")
+        XCTAssertEqual(result.paymentMethod, "微信支付")
+    }
+
+    func testInvalidScreenshotQueuesPendingOnceAndDoesNotCrash() async throws {
+        let container = try makeAutoRecordContainer()
+        let context = container.mainContext
+        let data = Data("not-an-image".utf8)
+        let first = await FinFlowAutoRecordEngine.processScreenshot(imageData: data, in: context)
+        XCTAssertEqual(first.state, .pending)
+        XCTAssertEqual(FinFlowAutoRecordEngine.pendingCount(in: context), 1)
+        let records = try context.fetch(FetchDescriptor<ScreenshotParseRecord>())
+        XCTAssertEqual(records.count, 1)
+        XCTAssertFalse(records[0].isDuplicate)
+        XCTAssertEqual(records[0].status, .pending)
+
+        let second = await FinFlowAutoRecordEngine.processScreenshot(imageData: data, in: context)
+        XCTAssertEqual(second.state, .duplicate)
+        XCTAssertEqual(FinFlowAutoRecordEngine.pendingCount(in: context), 1)
+        let recordCountAfter = try context.fetch(FetchDescriptor<ScreenshotParseRecord>()).count
+        XCTAssertEqual(recordCountAfter, 1)
+    }
+
+    func testBalanceCalibrationCreatesAdjustmentAndMatchesActualBalance() throws {
+        let container = try makeAutoRecordContainer()
+        let context = container.mainContext
+        let account = Account(
+            name: "现金",
+            type: .cash,
+            initialBalance: 100,
+            icon: "banknote",
+            colorHex: "#F59E0B"
+        )
+        context.insert(account)
+        try context.save()
+
+        let adjustment = try FinFlowAutoRecordEngine.calibrate(
+            account: account,
+            actualBalance: 80,
+            in: context
+        )
+        XCTAssertEqual(adjustment.expectedBalance, 100)
+        XCTAssertEqual(adjustment.actualBalance, 80)
+        XCTAssertEqual(adjustment.difference, -20)
+        XCTAssertNotNil(adjustment.transactionID)
+        let adjustmentCount = try context.fetch(FetchDescriptor<BalanceAdjustment>()).count
+        XCTAssertEqual(adjustmentCount, 1)
+        XCTAssertEqual(transactions(in: context).count, 1)
+        XCTAssertEqual(transactions(in: context).first?.source, .balanceAdjustment)
+        XCTAssertEqual(transactions(in: context).first?.kind, .expense)
+
+        let allAccounts = try context.fetch(FetchDescriptor<Account>())
+        let allTransactions = try context.fetch(FetchDescriptor<Transaction>())
+        let transfers = try context.fetch(FetchDescriptor<Transfer>())
+        let balances = FinanceCalculator.balances(
+            accounts: allAccounts,
+            transactions: allTransactions,
+            transfers: transfers
+        )
+        XCTAssertEqual(balances[account.id], 80)
+        XCTAssertNotNil(account.lastCalibratedAt)
+    }
+}

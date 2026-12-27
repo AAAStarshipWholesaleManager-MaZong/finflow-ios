@@ -13,6 +13,14 @@ final class Transaction {
     @Attribute(.externalStorage) var attachmentData: Data?
     var createdAt: Date
 
+    // Provenance metadata for imported / automated entries. All optional so
+    // existing local stores migrate in place.
+    var sourceRaw: String?
+    var externalTransactionId: String?
+    var importBatchId: UUID?
+    var statusRaw: String?
+    var rawReference: String?
+
     var account: Account?
     var category: Category?
 
@@ -26,7 +34,12 @@ final class Transaction {
         attachmentData: Data? = nil,
         account: Account? = nil,
         category: Category? = nil,
-        createdAt: Date = .now
+        createdAt: Date = .now,
+        source: FinFlowTransactionSource? = nil,
+        externalTransactionId: String? = nil,
+        importBatchId: UUID? = nil,
+        status: FinFlowTransactionStatus? = nil,
+        rawReference: String? = nil
     ) {
         self.id = id
         self.amount = amount
@@ -38,6 +51,21 @@ final class Transaction {
         self.account = account
         self.category = category
         self.createdAt = createdAt
+        self.sourceRaw = source?.rawValue
+        self.externalTransactionId = externalTransactionId
+        self.importBatchId = importBatchId
+        self.statusRaw = status?.rawValue
+        self.rawReference = rawReference
+    }
+
+    var source: FinFlowTransactionSource {
+        get { sourceRaw.flatMap(FinFlowTransactionSource.init(rawValue:)) ?? .manual }
+        set { sourceRaw = newValue.rawValue }
+    }
+
+    var status: FinFlowTransactionStatus {
+        get { statusRaw.flatMap(FinFlowTransactionStatus.init(rawValue:)) ?? .confirmed }
+        set { statusRaw = newValue.rawValue }
     }
 
     var kind: TransactionKind {

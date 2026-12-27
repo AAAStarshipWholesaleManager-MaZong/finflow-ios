@@ -100,15 +100,16 @@ struct ProfileSignOutButton: View {
             Text("退出登录")
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 52)
+                .frame(width: 210)
+                .frame(height: 50)
                 .background(
-                    Color(hex: 0xC83E55),
-                    in: RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
+                    Capsule(style: .continuous)
+                        .fill(Color(hex: 0xC83E55))
                 )
-                .contentShape(RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous))
+                .contentShape(Capsule(style: .continuous))
         }
         .buttonStyle(FFPressableStyle(pressedScale: 0.97))
+        .frame(maxWidth: .infinity, alignment: .center)
         .accessibilityIdentifier("profile.signOut")
     }
 }

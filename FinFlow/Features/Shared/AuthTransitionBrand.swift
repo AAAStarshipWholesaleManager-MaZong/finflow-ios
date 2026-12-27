@@ -20,6 +20,9 @@ enum FinFlowBrandStage: Equatable {
 @Observable
 final class FinFlowBrandHandoff {
     var stage: FinFlowBrandStage = .launch
+    /// While the unlock reveal owns the window the in-page marks hide so the
+    /// reveal's own floating mark is the only copy on screen.
+    var hidesMarksForReveal = false
 
     /// Diameter of the mark inside the launch composition.
     static let launchSize: CGFloat = 124

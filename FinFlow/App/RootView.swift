@@ -31,6 +31,7 @@ struct RootView: View {
     @State private var showAuthSheet = false
     @State private var authSheetStart: FinFlowAuthStart = .login
     @State private var didBootstrap = false
+    @State private var revealScheduled = false
 
     @AppStorage(FinFlowLanguage.storageKey) private var languageRaw = FinFlowLanguage.defaultLanguage.rawValue
 
@@ -81,7 +82,7 @@ struct RootView: View {
                 markAnchor = anchor
             }
         }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.32), value: phase)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.34), value: phase)
         .overlay {
             if scenePhase != .active,
                session.isSignedIn,
@@ -178,6 +179,7 @@ struct RootView: View {
     @ViewBuilder
     private var brandMarkOverlay: some View {
         if phase == .restoring || phase == .login || phase == .locked,
+           !brandHandoff.hidesMarksForReveal,
            let anchor = markAnchor {
             GeometryReader { proxy in
                 TimelineView(
@@ -202,13 +204,11 @@ struct RootView: View {
             .allowsHitTesting(false)
             .accessibilityHidden(true)
             .animation(
-                reduceMotion
-                    ? nil
-                    : .spring(response: 0.62, dampingFraction: 0.82, blendDuration: 0.06),
+                reduceMotion ? nil : .smooth(duration: 0.52),
                 value: anchor
             )
             .animation(
-                reduceMotion ? nil : .spring(response: 0.62, dampingFraction: 0.82, blendDuration: 0.06),
+                reduceMotion ? nil : .smooth(duration: 0.55),
                 value: resolvedBrandStage
             )
         }
@@ -291,14 +291,32 @@ struct RootView: View {
     }
 
     private func revealUnlockedShell(useSharedMark: Bool = true) {
-        FinFlowScreenReveal.shared.beginUnlockReveal(
-            markOrigin: useSharedMark ? markAnchor?.center : nil,
-            markSize: useSharedMark ? (markAnchor?.size ?? 112) : 96,
-            markScale: 1
-        ) {
-            brandHandoff.stage = .launch
-            withAnimation(nil) {
-                phase = .unlocked
+        // Only one transition may own the window. A duplicate completion (for
+        // example a second auth callback while Face ID onboarding is closing)
+        // must never start a parallel reveal.
+        guard !revealScheduled, phase != .unlocked else { return }
+        revealScheduled = true
+        let origin = useSharedMark ? markAnchor?.center : nil
+        let size = useSharedMark ? (markAnchor?.size ?? 112) : 96
+        // Hide the in-page mark for one frame before snapshotting, so the
+        // frozen picture has no mark and the reveal's floating mark is the only
+        // copy during the animation.
+        brandHandoff.hidesMarksForReveal = true
+        Task { @MainActor in
+            await Task.yield()
+            try? await Task.sleep(nanoseconds: reduceMotion ? 0 : 24_000_000)
+            FinFlowScreenReveal.shared.beginUnlockReveal(
+                markOrigin: origin,
+                markSize: size,
+                markScale: 1
+            ) {
+                brandHandoff.stage = .launch
+                withAnimation(nil) {
+                    phase = .unlocked
+                }
+            } completion: {
+                revealScheduled = false
+                brandHandoff.hidesMarksForReveal = false
             }
         }
     }
@@ -361,7 +379,7 @@ struct RootView: View {
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .animation(
-                    reduceMotion ? nil : .spring(response: 0.38, dampingFraction: 0.86, blendDuration: 0.08),
+                    reduceMotion ? nil : .snappy(duration: 0.36, extraBounce: 0.035),
                     value: selectedTab
                 )
         }

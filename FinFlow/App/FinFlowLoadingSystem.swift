@@ -342,13 +342,21 @@ final class FinFlowScreenReveal {
         markOrigin: CGPoint? = nil,
         markSize: CGFloat = 96,
         markScale: CGFloat? = nil,
-        applyChange: @escaping () -> Void
+        applyChange: @escaping () -> Void,
+        completion: (() -> Void)? = nil
     ) {
         guard !UIAccessibility.isReduceMotionEnabled,
-              !isActive,
               let window = Self.activeWindow()
         else {
             applyChange()
+            completion?()
+            return
+        }
+        // A second request while a reveal is already in flight must be ignored,
+        // not applied immediately: applying it would swap the two screens under
+        // an active animation and produce overlapping transitions.
+        guard !isActive else {
+            completion?()
             return
         }
         isActive = true
@@ -364,6 +372,7 @@ final class FinFlowScreenReveal {
             )
             self?.activeController = nil
             self?.isActive = false
+            completion?()
         }
     }
 
@@ -456,9 +465,9 @@ private final class UnlockRevealController {
 
         let grow = CAKeyframeAnimation(keyPath: "path")
         grow.values = [startPath.cgPath, fullPath.cgPath, overshootPath.cgPath, fullPath.cgPath]
-        grow.keyTimes = [0, 0.62, 0.82, 1]
-        grow.duration = 1.05
-        grow.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        grow.keyTimes = [0, 0.64, 0.84, 1]
+        grow.duration = 0.98
+        grow.timingFunction = CAMediaTimingFunction(controlPoints: 0.22, 1.0, 0.36, 1.0)
         grow.isRemovedOnCompletion = false
         grow.fillMode = .forwards
         sheetLayer.add(grow, forKey: "finflow.sheetGrow")
@@ -521,8 +530,8 @@ private final class UnlockRevealController {
         let bloom = CAKeyframeAnimation(keyPath: "path")
         bloom.values = [startHole.cgPath, endHole.cgPath]
         bloom.keyTimes = [0, 1]
-        bloom.duration = 0.82
-        bloom.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        bloom.duration = 0.88
+        bloom.timingFunction = CAMediaTimingFunction(controlPoints: 0.22, 1.0, 0.36, 1.0)
         bloom.isRemovedOnCompletion = false
         bloom.fillMode = .forwards
         holeLayer.add(bloom, forKey: "finflow.holeBloom")

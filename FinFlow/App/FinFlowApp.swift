@@ -78,7 +78,13 @@ enum FinFlowSchema {
         Transfer.self,
         UserProfile.self,
         Budget.self,
-        SavingsGoal.self
+        SavingsGoal.self,
+        CardTailMapping.self,
+        ImportBatch.self,
+        PendingItem.self,
+        BalanceAdjustment.self,
+        ParserTemplate.self,
+        ScreenshotParseRecord.self
     ])
 }
 
@@ -225,6 +231,7 @@ enum FinFlowAccountStore {
         }
 
         seedCategoriesIfNeeded(in: context)
+        FinFlowParserTemplateDefaults.seedTemplatesIfNeeded(in: context)
 
         if !hadProfile, let remoteLedger {
             hydrate(remoteLedger, in: context)
