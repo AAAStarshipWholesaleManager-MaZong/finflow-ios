@@ -225,10 +225,7 @@ struct ImportOrderScreenshotIntent: AppIntent {
     )
     static var openAppWhenRun: Bool = false
 
-    @Parameter(
-        title: "订单截图",
-        supportedContentTypes: [.image]
-    )
+    @Parameter(title: "订单截图")
     var image: IntentFile
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
