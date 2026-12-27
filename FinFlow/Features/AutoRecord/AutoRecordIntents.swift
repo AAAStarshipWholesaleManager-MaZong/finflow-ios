@@ -87,13 +87,7 @@ struct RecordPaymentTextIntent: AppIntent {
             smartDashes: false
         )
     )
-    var text: String = ""
-
-    init() {}
-
-    init(text: String) {
-        self.text = text
-    }
+    var text: String
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let input = text
@@ -117,35 +111,19 @@ struct RecordPaymentIntent: AppIntent {
     static var openAppWhenRun: Bool = false
 
     @Parameter(title: "金额")
-    var amount: Double = 0
+    var amount: Double
 
     @Parameter(title: "商户或备注")
-    var merchant: String = ""
+    var merchant: String
 
     @Parameter(title: "支付来源")
-    var source: PaymentSourceAppEnum = .other
+    var source: PaymentSourceAppEnum
 
     @Parameter(title: "银行卡尾号（后四位）")
     var cardTail: String?
 
     @Parameter(title: "是收入吗")
-    var isIncome: Bool = false
-
-    init() {}
-
-    init(
-        amount: Double,
-        merchant: String,
-        source: PaymentSourceAppEnum,
-        cardTail: String? = nil,
-        isIncome: Bool = false
-    ) {
-        self.amount = amount
-        self.merchant = merchant
-        self.source = source
-        self.cardTail = cardTail
-        self.isIncome = isIncome
-    }
+    var isIncome: Bool
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let raw = "\(source == .wechat ? "微信支付" : (source == .alipay ? "支付宝" : "银行")) "
