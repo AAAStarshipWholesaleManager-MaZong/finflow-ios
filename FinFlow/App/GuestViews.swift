@@ -1,32 +1,157 @@
 import SwiftUI
 
-/// Logged-out Profile. It keeps the real Personal Space layout instead of
-/// replacing the page with a single login prompt: the identity, financial and
-/// security rows are all visible as empty boxes, while account-bound actions
-/// lead to the email flow. Local preferences (language, appearance, About)
-/// remain usable before signing in.
+/// Logged-out Profile. It mirrors the signed-in Personal Space exactly: the
+/// same centered avatar over the semicircular arch, the same flowing-line
+/// background and glass cards. Only account-bound actions route to login /
+/// registration; local preferences stay usable before signing in.
 struct GuestProfileView: View {
     let onLogin: () -> Void
     let onCreateAccount: () -> Void
 
     @AppStorage("finflow.appearance") private var appearanceRaw = FinFlowAppearance.system.rawValue
+    @AppStorage(FinFlowProfileBackground.storageKey) private var backgroundData: Data?
     @Environment(\.locale) private var locale
     @State private var activeSheet: GuestProfileSheet?
 
     var body: some View {
         NavigationStack {
-            FFHeaderlessPage(contentSpacing: 26) {
-                Text("我的")
-                    .font(.system(size: 34, weight: .bold))
-                    .foregroundStyle(FinFlowColor.ink)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("guestProfile.title")
-                    .ffStaggeredAppear(0)
+            ZStack {
+                ProfileFlowBackground(imageData: backgroundData)
 
-                ProfileSettingsSection {
-                    identityRow
-                    ProfileSettingsDivider()
-                    HStack(spacing: FinFlowSpacing.sm) {
+                ScrollView {
+                    VStack(spacing: 20) {
+                        archHeader
+                            .ffStaggeredAppear(0)
+
+                        sectionCard(title: "财务管理") {
+                            ProfileSettingsRow(
+                                title: "我的账户",
+                                identifier: "guestProfile.accounts",
+                                action: onLogin
+                            )
+                            ProfileSettingsDivider()
+                            ProfileSettingsRow(
+                                title: "预算与储蓄目标",
+                                identifier: "guestProfile.planning",
+                                action: onLogin
+                            )
+                            ProfileSettingsDivider()
+                            ProfileSettingsRow(
+                                title: "分类管理",
+                                identifier: "guestProfile.categories",
+                                action: onLogin
+                            )
+                            ProfileSettingsDivider()
+                            ProfileSettingsRow(
+                                title: "消费自动记录",
+                                value: "登录后设置",
+                                identifier: "guestProfile.autoRecord",
+                                action: onLogin
+                            )
+                        }
+                        .ffStaggeredAppear(1)
+
+                        sectionCard(title: "偏好设置") {
+                            ProfileSettingsRow(
+                                title: "语言与地区",
+                                value: languageTitle,
+                                identifier: "guestProfile.language"
+                            ) {
+                                activeSheet = .language
+                            }
+                            ProfileSettingsDivider()
+                            ProfileSettingsRow(
+                                title: "报表货币",
+                                value: "—",
+                                identifier: "guestProfile.currency",
+                                action: onLogin
+                            )
+                            ProfileSettingsDivider()
+                            ProfileSettingsRow(
+                                title: "外观",
+                                value: appearanceTitle,
+                                identifier: "guestProfile.appearance"
+                            ) {
+                                activeSheet = .appearance
+                            }
+                            ProfileSettingsDivider()
+                            ProfileSettingsRow(
+                                title: "我的背景",
+                                value: backgroundData == nil ? "流动" : "自选图片",
+                                identifier: "guestProfile.background"
+                            ) {
+                                activeSheet = .background
+                            }
+                        }
+                        .ffStaggeredAppear(2)
+
+                        sectionCard(title: "安全与隐私") {
+                            ProfileSettingsRow(
+                                title: "Face ID",
+                                identifier: "guestProfile.faceID",
+                                action: onLogin
+                            )
+                            ProfileSettingsDivider()
+                            ProfileSettingsRow(
+                                title: "隐私与账户安全",
+                                identifier: "guestProfile.security",
+                                action: onLogin
+                            )
+                            ProfileSettingsDivider()
+                            ProfileSettingsRow(
+                                title: "关于 FinFlow",
+                                value: appVersion,
+                                identifier: "guestProfile.about"
+                            ) {
+                                activeSheet = .about
+                            }
+                        }
+                        .ffStaggeredAppear(3)
+                    }
+                    .padding(.horizontal, FinFlowLayout.pageHorizontal)
+                    .padding(.top, 10)
+                    .padding(.bottom, 28)
+                }
+                .scrollIndicators(.hidden)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    Color.clear
+                        .frame(height: FinFlowLayout.contentBottomInset)
+                        .accessibilityHidden(true)
+                }
+            }
+            .toolbar(.hidden, for: .navigationBar)
+        }
+        .sheet(item: $activeSheet) { sheet in
+            switch sheet {
+            case .appearance:
+                AppearanceSettingsView()
+            case .language:
+                LanguageSettingsView()
+            case .background:
+                ProfileBackgroundSettingsView()
+            case .about:
+                AboutFinFlowView()
+            }
+        }
+    }
+
+    // MARK: Identity — identical geometry to ProfileView
+
+    private var archHeader: some View {
+        ZStack(alignment: .top) {
+            ProfileArchPanel {
+                VStack(spacing: 8) {
+                    Text("访客")
+                        .font(.system(size: 24, weight: .semibold))
+                        .foregroundStyle(FinFlowColor.ink)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier("guestProfile.title")
+
+                    Text("未登录")
+                        .font(.system(size: 15, weight: .regular))
+                        .foregroundStyle(FinFlowColor.textSecondary)
+
+                    HStack(spacing: 10) {
                         GuestPrimaryButton(
                             title: "登录",
                             identifier: "guestProfile.login",
@@ -38,131 +163,76 @@ struct GuestProfileView: View {
                             action: onCreateAccount
                         )
                     }
-                    .padding(.horizontal, 4)
-                    .padding(.top, FinFlowSpacing.sm)
-                    .padding(.bottom, FinFlowSpacing.xxs)
+                    .padding(.top, 8)
                 }
-                .ffStaggeredAppear(1)
-
-                ProfileSettingsSection(title: "财务管理") {
-                    ProfileSettingsRow(
-                        title: "我的账户",
-                        identifier: "guestProfile.accounts",
-                        action: onLogin
-                    )
-                    ProfileSettingsDivider()
-                    ProfileSettingsRow(
-                        title: "预算与储蓄目标",
-                        identifier: "guestProfile.planning",
-                        action: onLogin
-                    )
-                    ProfileSettingsDivider()
-                    ProfileSettingsRow(
-                        title: "分类管理",
-                        identifier: "guestProfile.categories",
-                        action: onLogin
-                    )
-                }
-                .ffStaggeredAppear(2)
-
-                ProfileSettingsSection(title: "偏好设置") {
-                    ProfileSettingsRow(
-                        title: "语言与地区",
-                        value: languageTitle,
-                        identifier: "guestProfile.language"
-                    ) {
-                        activeSheet = .language
-                    }
-                    ProfileSettingsDivider()
-                    ProfileSettingsRow(
-                        title: "报表货币",
-                        value: "—",
-                        identifier: "guestProfile.currency",
-                        action: onLogin
-                    )
-                    ProfileSettingsDivider()
-                    ProfileSettingsRow(
-                        title: "外观",
-                        value: appearanceTitle,
-                        identifier: "guestProfile.appearance"
-                    ) {
-                        activeSheet = .appearance
-                    }
-                }
-                .ffStaggeredAppear(3)
-
-                ProfileSettingsSection(title: "安全与隐私") {
-                    ProfileSettingsRow(
-                        title: "Face ID",
-                        identifier: "guestProfile.faceID",
-                        action: onLogin
-                    )
-                    ProfileSettingsDivider()
-                    ProfileSettingsRow(
-                        title: "隐私与账户安全",
-                        identifier: "guestProfile.security",
-                        action: onLogin
-                    )
-                    ProfileSettingsDivider()
-                    ProfileSettingsRow(
-                        title: "关于 FinFlow",
-                        value: appVersion,
-                        identifier: "guestProfile.about"
-                    ) {
-                        activeSheet = .about
-                    }
-                }
-                .ffStaggeredAppear(4)
+                .padding(.top, 74)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 30)
+                .frame(maxWidth: .infinity)
             }
-            .toolbar(.hidden, for: .navigationBar)
-        }
-        .sheet(item: $activeSheet) { sheet in
-            switch sheet {
-            case .appearance:
-                AppearanceSettingsView()
-            case .language:
-                LanguageSettingsView()
-            case .about:
-                AboutFinFlowView()
-            }
-        }
-    }
+            .padding(.top, 54)
 
-    // MARK: Identity
-
-    private var identityRow: some View {
-        Button {
-            FinFlowHaptics.selection()
-            onLogin()
-        } label: {
-            HStack(spacing: FinFlowLayout.groupSpacing) {
+            Button {
+                FinFlowHaptics.selection()
+                onLogin()
+            } label: {
                 FinFlowAvatarView(
                     fileName: nil,
                     fallbackInitial: "访",
-                    size: 60
+                    size: 108
                 )
-
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("访客")
-                        .font(.system(size: 22, weight: .semibold))
-                        .foregroundStyle(FinFlowColor.ink)
-                    Text("未登录")
-                        .font(.system(size: 15, weight: .regular))
-                        .foregroundStyle(FinFlowColor.textSecondary)
+                .overlay {
+                    Circle()
+                        .strokeBorder(
+                            LinearGradient(
+                                colors: [Color.white.opacity(0.95), Color(hex: 0x8FC2FF).opacity(0.55)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 3
+                        )
                 }
-
-                Spacer(minLength: FinFlowLayout.tightSpacing)
-
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(FinFlowColor.textTertiary)
+                .shadow(color: Color.black.opacity(0.22), radius: 16, y: 8)
+                .shadow(color: Color(hex: 0x5E9EFF).opacity(0.32), radius: 24)
             }
-            .padding(.horizontal, 4)
-            .padding(.vertical, 10)
-            .contentShape(Rectangle())
+            .buttonStyle(FFPressableStyle(pressedScale: 0.95))
+            .accessibilityIdentifier("guestProfile.identity")
+            .accessibilityLabel(L10n.string("登录"))
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("guestProfile.identity")
+        .padding(.top, 6)
+    }
+
+    private func sectionCard<Content: View>(
+        title: String,
+        @ViewBuilder content: @escaping () -> Content
+    ) -> some View {
+        ProfileSettingsSection(title: title) {
+            VStack(spacing: 0) {
+                content()
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 4)
+            .background(
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(.ultraThinMaterial)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [
+                                Color.white.opacity(0.50),
+                                Color.white.opacity(0.08),
+                                Color(hex: 0x8FC2FF).opacity(0.22)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 0.8
+                    )
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
     }
 
     // MARK: Derived values
@@ -184,6 +254,7 @@ struct GuestProfileView: View {
 private enum GuestProfileSheet: String, Identifiable {
     case appearance
     case language
+    case background
     case about
 
     var id: String { rawValue }
@@ -200,10 +271,10 @@ private struct GuestPrimaryButton: View {
             action()
         } label: {
             Text(LocalizedStringKey(title))
-                .font(FinFlowFont.strong)
+                .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(FinFlowColor.onBrand)
                 .frame(maxWidth: .infinity)
-                .frame(height: 50)
+                .frame(height: 44)
                 .background(
                     FinFlowColor.brand,
                     in: RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
@@ -226,12 +297,12 @@ private struct GuestSecondaryButton: View {
             action()
         } label: {
             Text(LocalizedStringKey(title))
-                .font(FinFlowFont.strong)
+                .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(FinFlowColor.ink)
                 .frame(maxWidth: .infinity)
-                .frame(height: 50)
+                .frame(height: 44)
                 .background(
-                    FinFlowColor.surface,
+                    FinFlowColor.surface.opacity(0.9),
                     in: RoundedRectangle(cornerRadius: FinFlowRadius.control, style: .continuous)
                 )
                 .overlay {

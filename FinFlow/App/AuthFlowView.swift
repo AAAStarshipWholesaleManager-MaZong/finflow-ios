@@ -89,6 +89,12 @@ struct AuthFlowView: View {
     @State private var profileErrorKey: String?
     @State private var faceIDErrorKey: String?
     @State private var hasAppeared = false
+    @State private var introStarted = false
+    @State private var logoPartsIn = false
+    @State private var wordmarkProgress: CGFloat = 0
+    @State private var introDocked = false
+    @State private var wavesReady = false
+    @State private var contentVisible = false
     @FocusState private var focusedField: AuthFocusField?
 
     enum LoginMethod: String, CaseIterable, Identifiable {
@@ -149,64 +155,42 @@ struct AuthFlowView: View {
         }
     }
 
+    private var usesCodeWaves: Bool {
+        loginMethod == .code || step == .register
+    }
+
+    private var contentTopPadding: CGFloat {
+        (step == .login || step == .register) ? 316 : 96
+    }
+
     var body: some View {
-        ZStack {
-            ZStack {
-                AuthBackdrop(palette: .authPassword)
-                    .opacity(loginMethod == .password ? 1 : 0)
-                AuthBackdrop(palette: .authCode)
-                    .opacity(loginMethod == .code ? 1 : 0)
-            }
-            .animation(
-                reduceMotion ? nil : .smooth(duration: 0.65),
-                value: loginMethod
+        ZStack(alignment: .topLeading) {
+            AuthWaveStage(
+                passwordVisible: wavesReady && !usesCodeWaves,
+                codeVisible: wavesReady && usesCodeWaves
             )
+            .animation(reduceMotion ? nil : .smooth(duration: 0.65), value: usesCodeWaves)
 
             GeometryReader { proxy in
                 ScrollView {
-                    VStack(spacing: 0) {
-                        Color.clear
-                            .frame(
-                                width: FinFlowBrandHandoff.size(for: handoffStage),
-                                height: FinFlowBrandHandoff.size(for: handoffStage)
-                            )
-                            .overlay {
-                                if showsInlineBrandMark && !brandHandoff.hidesMarksForReveal {
-                                    FinFlowBreathingMark(
-                                        size: FinFlowBrandHandoff.size(for: handoffStage)
-                                    )
-                                }
-                            }
-                            .brandMarkAnchor(FinFlowBrandHandoff.size(for: handoffStage))
-                            .accessibilityHidden(true)
-                            .padding(.bottom, 14)
-
-                        if step == .login || step == .register {
-                            Text("FinFlow")
-                                .font(.system(size: 38, weight: .semibold))
-                                .foregroundStyle(AuthPalette.ink)
-                                .tracking(-1.0)
-                                .shadow(color: AuthPalette.accent.opacity(0.24), radius: 18)
-                                .padding(.bottom, 26)
-                                .transition(.opacity.combined(with: .scale(scale: 0.92)))
-                                .accessibilityHidden(true)
-                        }
-
-                        ZStack(alignment: .top) {
-                            stepContent
-                        }
-                        .frame(maxWidth: 440)
-                        .frame(minHeight: 400, alignment: .top)
-                        .padding(.horizontal, 24)
+                    ZStack(alignment: .top) {
+                        stepContent
                     }
+                    .frame(maxWidth: 440)
                     .frame(maxWidth: .infinity)
-                    .frame(minHeight: proxy.size.height, alignment: .center)
-                    .padding(.top, 24)
-                    .padding(.bottom, 20)
+                    .padding(.horizontal, 24)
+                    .padding(.top, contentTopPadding)
+                    .padding(.bottom, 22)
+                    .frame(minHeight: proxy.size.height, alignment: .top)
+                    .opacity(contentVisible ? 1 : 0)
+                    .offset(y: contentVisible ? 0 : 28)
+                    .animation(reduceMotion ? nil : .smooth(duration: 0.55), value: contentVisible)
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .scrollIndicators(.hidden)
             }
+
+            introLockup
 
             languageMenu
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
@@ -224,18 +208,75 @@ struct AuthFlowView: View {
         .preferredColorScheme(.dark)
         .onAppear {
             brandHandoff.stage = handoffStage
-            guard !hasAppeared else { return }
-            if reduceMotion {
-                hasAppeared = true
-            } else {
-                withAnimation(.easeOut(duration: 0.55)) {
-                    hasAppeared = true
-                }
-            }
+            startIntroIfNeeded()
         }
         .onChange(of: step) { _, _ in
             withAnimation(reduceMotion ? nil : .smooth(duration: 0.55)) {
                 brandHandoff.stage = handoffStage
+            }
+        }
+    }
+
+    /// Duet-style entrance: the two halves of the mark fly in from opposite
+    /// sides, the FinFlow name streams in left-to-right, the lockup docks to
+    /// the top-left, then the wave bands cascade in and the form rises.
+    @ViewBuilder
+    private var introLockup: some View {
+        GeometryReader { proxy in
+            let docked = introDocked || reduceMotion
+            let markSize: CGFloat = docked ? 40 : 96
+            let fontSize: CGFloat = docked ? 24 : 44
+            let spacing: CGFloat = docked ? 10 : 14
+            let estimatedWordWidth = fontSize * 3.8
+            let totalWidth = markSize + spacing + estimatedWordWidth
+            let leading = docked ? 22 : max(14, (proxy.size.width - totalWidth) / 2)
+            let top = docked ? 4 : max(54, proxy.size.height * 0.20)
+
+            HStack(spacing: spacing) {
+                FinFlowSplitMark(size: markSize, assembled: logoPartsIn)
+                    .brandMarkAnchor(markSize)
+                StreamingWordmark(fontSize: fontSize, progress: wordmarkProgress)
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+            .padding(.leading, leading)
+            .padding(.top, top)
+            .animation(reduceMotion ? nil : .smooth(duration: 0.72), value: introDocked)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func startIntroIfNeeded() {
+        guard !introStarted else { return }
+        introStarted = true
+        let isInitialPlainStep = (step == .login || step == .register)
+        if reduceMotion || !isInitialPlainStep {
+            logoPartsIn = true
+            wordmarkProgress = 1
+            introDocked = true
+            wavesReady = true
+            contentVisible = true
+            hasAppeared = true
+            return
+        }
+        hasAppeared = true
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 120_000_000)
+            withAnimation(.smooth(duration: 0.80)) {
+                logoPartsIn = true
+            }
+            try? await Task.sleep(nanoseconds: 430_000_000)
+            withAnimation(.easeOut(duration: 0.62)) {
+                wordmarkProgress = 1
+            }
+            try? await Task.sleep(nanoseconds: 760_000_000)
+            withAnimation(.smooth(duration: 0.72)) {
+                introDocked = true
+            }
+            try? await Task.sleep(nanoseconds: 430_000_000)
+            withAnimation(.smooth(duration: 0.6)) {
+                wavesReady = true
+                contentVisible = true
             }
         }
     }
@@ -281,9 +322,9 @@ struct AuthFlowView: View {
     private var loginStep: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text("欢迎回来")
-                .font(.system(size: 30, weight: .semibold))
+                .font(.system(size: 34, weight: .semibold))
                 .foregroundStyle(AuthPalette.ink)
-                .frame(maxWidth: .infinity, alignment: .center)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("auth.loginTitle")
 
@@ -299,6 +340,7 @@ struct AuthFlowView: View {
                         identifier: "auth.password",
                         field: .password
                     )
+                    .transition(.opacity.combined(with: .move(edge: .top)))
                 }
 
                 if let errorKey {
@@ -395,9 +437,9 @@ struct AuthFlowView: View {
     private var registerStep: some View {
         VStack(alignment: .leading, spacing: 20) {
             Text("创建你的账户")
-                .font(.system(size: 30, weight: .semibold))
+                .font(.system(size: 34, weight: .semibold))
                 .foregroundStyle(AuthPalette.ink)
-                .frame(maxWidth: .infinity, alignment: .center)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("auth.registerTitle")
 

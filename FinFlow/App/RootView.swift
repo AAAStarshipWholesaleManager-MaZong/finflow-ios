@@ -178,7 +178,7 @@ struct RootView: View {
     /// replaced by a second copy.
     @ViewBuilder
     private var brandMarkOverlay: some View {
-        if phase == .restoring || phase == .login || phase == .locked,
+        if phase == .restoring || phase == .locked,
            !brandHandoff.hidesMarksForReveal,
            let anchor = markAnchor {
             GeometryReader { proxy in
