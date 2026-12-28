@@ -1102,6 +1102,9 @@ final class AutoRecordModuleTests: XCTestCase {
             colorHex: "#12BE63"
         )
         context.insert(account)
+        context.insert(Category(name: "餐饮美食", kind: .expense, icon: "fork.knife", colorHex: "#FFAD42", isDefault: true))
+        context.insert(Category(name: "购物消费", kind: .expense, icon: "bag.fill", colorHex: "#FF5C9A", isDefault: false, sortOrder: 1))
+        context.insert(Category(name: "其他收入", kind: .income, icon: "plus.circle.fill", colorHex: "#8A97A8", isDefault: true))
         try context.save()
 
         let csv = """
