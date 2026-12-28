@@ -12,20 +12,20 @@ private struct FinFlowMarkPartShape: Shape {
     func path(in rect: CGRect) -> Path {
         let w = rect.width
         let h = rect.height
-        let rightY = h * 0.46
-        let leftY = h * 0.62
-        let c1 = CGPoint(x: w * 0.65, y: h * 0.44)
-        let c2 = CGPoint(x: w * 0.32, y: h * 0.68)
+        // The mark is two stacked swooshes. The transparent seam between them
+        // sits at about 38.5% of the asset height, so the split is a clean
+        // horizontal cut into a top half and a bottom half.
+        let cut = h * 0.385
         var path = Path()
         if isTop {
             path.move(to: CGPoint(x: 0, y: 0))
             path.addLine(to: CGPoint(x: w, y: 0))
-            path.addLine(to: CGPoint(x: w, y: rightY))
-            path.addCurve(to: CGPoint(x: 0, y: leftY), control1: c1, control2: c2)
+            path.addLine(to: CGPoint(x: w, y: cut))
+            path.addLine(to: CGPoint(x: 0, y: cut))
             path.closeSubpath()
         } else {
-            path.move(to: CGPoint(x: 0, y: leftY))
-            path.addCurve(to: CGPoint(x: w, y: rightY), control1: c2, control2: c1)
+            path.move(to: CGPoint(x: 0, y: cut))
+            path.addLine(to: CGPoint(x: w, y: cut))
             path.addLine(to: CGPoint(x: w, y: h))
             path.addLine(to: CGPoint(x: 0, y: h))
             path.closeSubpath()
@@ -43,18 +43,18 @@ struct FinFlowSplitMark: View {
         ZStack {
             part(isTop: true)
                 .offset(
-                    x: assembled || reduceMotion ? 0 : -size * 1.45,
-                    y: assembled || reduceMotion ? 0 : size * 0.28
+                    x: assembled || reduceMotion ? 0 : -size * 1.15,
+                    y: assembled || reduceMotion ? 0 : -size * 0.52
                 )
-                .rotationEffect(.degrees(assembled || reduceMotion ? 0 : -34))
+                .rotationEffect(.degrees(assembled || reduceMotion ? 0 : -24))
                 .opacity(assembled || reduceMotion ? 1 : 0)
 
             part(isTop: false)
                 .offset(
-                    x: assembled || reduceMotion ? 0 : size * 1.45,
-                    y: assembled || reduceMotion ? 0 : -size * 0.24
+                    x: assembled || reduceMotion ? 0 : size * 1.15,
+                    y: assembled || reduceMotion ? 0 : size * 0.52
                 )
-                .rotationEffect(.degrees(assembled || reduceMotion ? 0 : 30))
+                .rotationEffect(.degrees(assembled || reduceMotion ? 0 : 24))
                 .opacity(assembled || reduceMotion ? 1 : 0)
         }
         .frame(width: size, height: size)

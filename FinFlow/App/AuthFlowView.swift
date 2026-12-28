@@ -160,14 +160,14 @@ struct AuthFlowView: View {
     }
 
     private var contentTopPadding: CGFloat {
-        (step == .login || step == .register) ? 316 : 96
+        (step == .login || step == .register) ? 356 : 96
     }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             AuthWaveStage(
-                passwordVisible: wavesReady && !usesCodeWaves,
-                codeVisible: wavesReady && usesCodeWaves
+                revealed: wavesReady,
+                usesCode: usesCodeWaves
             )
             .animation(reduceMotion ? nil : .smooth(duration: 0.65), value: usesCodeWaves)
 

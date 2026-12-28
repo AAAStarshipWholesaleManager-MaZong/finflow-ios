@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 
 // MARK: - Wave stage
 
@@ -10,18 +10,17 @@ enum AuthWaveVariant {
 private struct AuthWaveLayerSpec {
     let colors: [Color]
     let phase: CGFloat
-    let topFraction: CGFloat
+    let baseFraction: CGFloat
     let amplitude: CGFloat
     let tilt: CGFloat
     let thickness: CGFloat
-    let verticalFactor: CGFloat
 }
 
-/// A ribbon band between two wavy edges. Geometry is in the layer's own rect,
-/// so the parent controls the width/tilt and the entrance translation.
+/// Ribbon between two wavy edges. The stage owns one of these per colour band;
+/// together they form a single cohesive color sheet.
 private struct AuthWaveRibbonShape: Shape {
     let phase: CGFloat
-    let topFraction: CGFloat
+    let baseFraction: CGFloat
     let amplitude: CGFloat
     let tilt: CGFloat
     let thickness: CGFloat
@@ -31,8 +30,8 @@ private struct AuthWaveRibbonShape: Shape {
         let h = max(rect.height, 1)
         func topY(_ x: CGFloat) -> CGFloat {
             let t = min(max(x / w, 0), 1)
-            return h * topFraction
-                + h * amplitude * CGFloat(sin(Double(t) * 2 * Double.pi * 1.18 + Double(phase)))
+            return h * baseFraction
+                + h * amplitude * CGFloat(sin(Double(t) * 2 * Double.pi * 1.05 + Double(phase)))
                 + h * tilt * (t - 0.5)
         }
         var path = Path()
@@ -60,30 +59,29 @@ private struct AuthWaveRibbonShape: Shape {
     }
 }
 
-/// Layered wave bands for one login mode. Bands cascade in one by one from
-/// the right (password) or the left (code / register), and slide back out the
-/// same side when the other mode takes over.
-private struct AuthWaveLayerStack: View {
+/// One complete wave sheet. Its layers are composed once and the whole sheet
+/// moves up as a single block, so nothing floats in from the sides and the
+/// layout never looks like loose ribbons.
+private struct AuthWaveSheet: View {
     let variant: AuthWaveVariant
-    let visible: Bool
 
     private var specs: [AuthWaveLayerSpec] {
         switch variant {
         case .password:
             [
-                AuthWaveLayerSpec(colors: [Color(hex: 0x3F5BFF), Color(hex: 0x4F7BFF)], phase: 0.4, topFraction: 0.10, amplitude: 0.075, tilt: -0.16, thickness: 0.30, verticalFactor: 0.00),
-                AuthWaveLayerSpec(colors: [Color(hex: 0x36B8FF), Color(hex: 0x5AD9FF)], phase: 1.5, topFraction: 0.10, amplitude: 0.085, tilt: -0.20, thickness: 0.30, verticalFactor: 0.03),
-                AuthWaveLayerSpec(colors: [Color(hex: 0x6C7CFF), Color(hex: 0x8C9BFF)], phase: 2.6, topFraction: 0.10, amplitude: 0.0755, tilt: -0.17, thickness: 0.30, verticalFactor: 0.06),
-                AuthWaveLayerSpec(colors: [Color(hex: 0xB27CFF), Color(hex: 0xD49CFF)], phase: 3.7, topFraction: 0.10, amplitude: 0.08, tilt: -0.20, thickness: 0.30, verticalFactor: 0.09),
-                AuthWaveLayerSpec(colors: [Color(hex: 0xFF8FD8), Color(hex: 0xFFA9E4)], phase: 4.8, topFraction: 0.10, amplitude: 0.075, tilt: -0.16, thickness: 0.28, verticalFactor: 0.12)
+                AuthWaveLayerSpec(colors: [Color(hex: 0x2B4BFF), Color(hex: 0x4F7BFF)], phase: 0.5, baseFraction: 0.02, amplitude: 0.055, tilt: -0.10, thickness: 0.50),
+                AuthWaveLayerSpec(colors: [Color(hex: 0x38B6FF), Color(hex: 0x5AD9FF)], phase: 1.6, baseFraction: 0.16, amplitude: 0.065, tilt: -0.12, thickness: 0.36),
+                AuthWaveLayerSpec(colors: [Color(hex: 0x6C7CFF), Color(hex: 0x8C9BFF)], phase: 2.7, baseFraction: 0.30, amplitude: 0.060, tilt: -0.11, thickness: 0.30),
+                AuthWaveLayerSpec(colors: [Color(hex: 0xB27CFF), Color(hex: 0xD49CFF)], phase: 3.8, baseFraction: 0.43, amplitude: 0.055, tilt: -0.12, thickness: 0.25),
+                AuthWaveLayerSpec(colors: [Color(hex: 0xFF8FD8), Color(hex: 0xFFB2E8)], phase: 4.9, baseFraction: 0.56, amplitude: 0.045, tilt: -0.10, thickness: 0.16)
             ]
         case .code:
             [
-                AuthWaveLayerSpec(colors: [Color(hex: 0x7A6CFF), Color(hex: 0x9B8CFF)], phase: 0.2, topFraction: 0.10, amplitude: 0.075, tilt: 0.18, thickness: 0.30, verticalFactor: 0.00),
-                AuthWaveLayerSpec(colors: [Color(hex: 0xD28CFF), Color(hex: 0xE6A8FF)], phase: 1.3, topFraction: 0.10, amplitude: 0.085, tilt: 0.22, thickness: 0.30, verticalFactor: 0.03),
-                AuthWaveLayerSpec(colors: [Color(hex: 0x4C8CFF), Color(hex: 0x5FA8FF)], phase: 2.4, topFraction: 0.10, amplitude: 0.0755, tilt: 0.19, thickness: 0.30, verticalFactor: 0.06),
-                AuthWaveLayerSpec(colors: [Color(hex: 0x36C6FF), Color(hex: 0x5AD9FF)], phase: 3.5, topFraction: 0.10, amplitude: 0.08, tilt: 0.22, thickness: 0.30, verticalFactor: 0.09),
-                AuthWaveLayerSpec(colors: [Color(hex: 0x3F5BFF), Color(hex: 0x4F7BFF)], phase: 4.6, topFraction: 0.10, amplitude: 0.075, tilt: 0.17, thickness: 0.28, verticalFactor: 0.12)
+                AuthWaveLayerSpec(colors: [Color(hex: 0x3A3BFF), Color(hex: 0x6C6CFF)], phase: 0.3, baseFraction: 0.02, amplitude: 0.055, tilt: 0.10, thickness: 0.50),
+                AuthWaveLayerSpec(colors: [Color(hex: 0x7A6CFF), Color(hex: 0x9B8CFF)], phase: 1.4, baseFraction: 0.16, amplitude: 0.065, tilt: 0.12, thickness: 0.36),
+                AuthWaveLayerSpec(colors: [Color(hex: 0xD28CFF), Color(hex: 0xE6A8FF)], phase: 2.5, baseFraction: 0.30, amplitude: 0.060, tilt: 0.11, thickness: 0.30),
+                AuthWaveLayerSpec(colors: [Color(hex: 0x4C8CFF), Color(hex: 0x5FA8FF)], phase: 3.6, baseFraction: 0.43, amplitude: 0.055, tilt: 0.12, thickness: 0.25),
+                AuthWaveLayerSpec(colors: [Color(hex: 0x36C6FF), Color(hex: 0x5AD9FF)], phase: 4.7, baseFraction: 0.56, amplitude: 0.045, tilt: 0.10, thickness: 0.16)
             ]
         }
     }
@@ -93,10 +91,10 @@ private struct AuthWaveLayerStack: View {
             let w = proxy.size.width
             let h = proxy.size.height
             ZStack(alignment: .topLeading) {
-                ForEach(Array(specs.enumerated()), id: \.offset) { index, spec in
+                ForEach(Array(specs.enumerated()), id: \.offset) { _, spec in
                     AuthWaveRibbonShape(
                         phase: spec.phase,
-                        topFraction: spec.topFraction,
+                        baseFraction: spec.baseFraction,
                         amplitude: spec.amplitude,
                         tilt: spec.tilt,
                         thickness: spec.thickness
@@ -108,88 +106,101 @@ private struct AuthWaveLayerStack: View {
                             endPoint: .bottomTrailing
                         )
                     )
-                    .frame(width: w * 1.28, height: h * 0.50)
-                    .offset(
-                        x: visible ? baseX(width: w) : hiddenX(width: w),
-                        y: h * (-0.02 + spec.verticalFactor) + (visible ? 0 : -h * 0.035)
-                    )
-                    .opacity(visible ? 1 : 0)
-                    .animation(
-                        .smooth(duration: 0.95)
-                        .delay(Double(index) * (visible ? 0.09 : 0.02)),
-                        value: visible
-                    )
+                    .frame(width: w * 1.16, height: h)
+                    .offset(x: -w * 0.08)
                 }
             }
         }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
-
-    private func baseX(width: CGFloat) -> CGFloat {
-        switch variant {
-        case .password: return -width * 0.14
-        case .code: return -width * 0.02
-        }
-    }
-
-    private func hiddenX(width: CGFloat) -> CGFloat {
-        switch variant {
-        case .password: return width * 1.12
-        case .code: return -width * 1.12
-        }
     }
 }
 
-/// Deep royal-blue base plus two wave stacks (password from the right, code
-/// from the left). The parent toggles visibility when the login mode changes,
-/// so one set of bands retreats while the other set cascades in.
+/// Deep royal-blue backdrop plus two whole wave sheets. `revealed` raises the
+/// password sheet from behind the top boundary as one block; `usesCode` raises
+/// the second sheet over it the same way. Switching back to password lowers
+/// the second sheet and reveals the first again.
 struct AuthWaveStage: View {
-    let passwordVisible: Bool
-    let codeVisible: Bool
+    let revealed: Bool
+    let usesCode: Bool
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var drift: CGFloat = 0
 
     var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: [
-                    Color(hex: 0x243BD8),
-                    Color(hex: 0x17258F),
-                    Color(hex: 0x070B24)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
+        GeometryReader { proxy in
+            let h = proxy.size.height
+            let sheetHeight = h * 0.40
 
-            RadialGradient(
-                colors: [
-                    Color(hex: 0x4A7BFF).opacity(passwordVisible ? 0.34 : 0.26),
-                    Color(hex: 0x9A6CFF).opacity(codeVisible ? 0.23 : 0.12),
-                    .clear
-                ],
-                center: UnitPoint(x: 0.5, y: 0.22),
-                startRadius: 0,
-                endRadius: 420
-            )
-            .blendMode(.plusLighter)
+            ZStack(alignment: .top) {
+                LinearGradient(
+                    colors: [
+                        Color(hex: 0x2033C8),
+                        Color(hex: 0x16227F),
+                        Color(hex: 0x070B24)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
 
-            AuthWaveLayerStack(variant: .password, visible: passwordVisible)
-            AuthWaveLayerStack(variant: .code, visible: codeVisible)
+                RadialGradient(
+                    colors: [
+                        Color(hex: 0x4A7BFF).opacity(usesCode ? 0.22 : 0.32),
+                        Color(hex: 0x9A6CFF).opacity(usesCode ? 0.18 : 0.10),
+                        .clear
+                    ],
+                    center: UnitPoint(x: 0.5, y: 0.24),
+                    startRadius: 0,
+                    endRadius: 420
+                )
+                .blendMode(.plusLighter)
 
-            // Darkens the lower half so the form stays readable over the color.
-            LinearGradient(
-                colors: [
-                    Color.clear,
-                    Color(hex: 0x060A18).opacity(0.62),
-                    Color(hex: 0x04060E).opacity(0.94)
-                ],
-                startPoint: UnitPoint(x: 0.5, y: 0.36),
-                endPoint: .bottom
-            )
+                ZStack(alignment: .top) {
+                    sheet(.password)
+                        .frame(height: sheetHeight)
+                        .clipped()
+                        .offset(y: revealed ? 0 : sheetHeight)
+                        .animation(reduceMotion ? nil : .smooth(duration: 0.85), value: revealed)
+
+                    sheet(.code)
+                        .frame(height: sheetHeight)
+                        .clipped()
+                        .offset(y: (revealed && usesCode) ? 0 : sheetHeight)
+                        .animation(reduceMotion ? nil : .smooth(duration: 0.85), value: usesCode)
+                        .animation(reduceMotion ? nil : .smooth(duration: 0.85), value: revealed)
+
+                    // Bottom fade melts the sheet into the base blue instead of
+                    // ending on a hard clipped edge.
+                    LinearGradient(
+                        colors: [
+                            Color.clear,
+                            Color(hex: 0x111B63).opacity(0.55),
+                            Color(hex: 0x101956)
+                        ],
+                        startPoint: UnitPoint(x: 0.5, y: 0.60),
+                        endPoint: UnitPoint(x: 0.5, y: 1.0)
+                    )
+                    .frame(height: sheetHeight)
+                    .allowsHitTesting(false)
+                }
+                .frame(height: sheetHeight, alignment: .top)
+                .clipped()
+
+                // Lower half darkens so form text and fields stay legible.
+                LinearGradient(
+                    colors: [
+                        Color.clear,
+                        Color(hex: 0x060A18).opacity(0.45),
+                        Color(hex: 0x04060E).opacity(0.92)
+                    ],
+                    startPoint: UnitPoint(x: 0.5, y: 0.36),
+                    endPoint: .bottom
+                )
+            }
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
+    }
+
+    private func sheet(_ variant: AuthWaveVariant) -> some View {
+        AuthWaveSheet(variant: variant)
     }
 }
