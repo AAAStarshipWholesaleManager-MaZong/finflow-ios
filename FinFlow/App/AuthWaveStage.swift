@@ -71,19 +71,19 @@ private struct AuthWaveLayerStack: View {
         switch variant {
         case .password:
             [
-                AuthWaveLayerSpec(colors: [Color(hex: 0x3F5BFF), Color(hex: 0x4F7BFF)], phase: 0.4, topFraction: 0.10, amplitude: 0.10, tilt: -0.16, thickness: 0.36, verticalFactor: 0.00),
-                AuthWaveLayerSpec(colors: [Color(hex: 0x36B8FF), Color(hex: 0x5AD9FF)], phase: 1.5, topFraction: 0.10, amplitude: 0.115, tilt: -0.20, thickness: 0.36, verticalFactor: 0.05),
-                AuthWaveLayerSpec(colors: [Color(hex: 0x6C7CFF), Color(hex: 0x8C9BFF)], phase: 2.6, topFraction: 0.10, amplitude: 0.105, tilt: -0.17, thickness: 0.36, verticalFactor: 0.10),
-                AuthWaveLayerSpec(colors: [Color(hex: 0xB27CFF), Color(hex: 0xD49CFF)], phase: 3.7, topFraction: 0.10, amplitude: 0.11, tilt: -0.20, thickness: 0.36, verticalFactor: 0.15),
-                AuthWaveLayerSpec(colors: [Color(hex: 0xFF8FD8), Color(hex: 0xFFA9E4)], phase: 4.8, topFraction: 0.10, amplitude: 0.10, tilt: -0.16, thickness: 0.34, verticalFactor: 0.20)
+                AuthWaveLayerSpec(colors: [Color(hex: 0x3F5BFF), Color(hex: 0x4F7BFF)], phase: 0.4, topFraction: 0.10, amplitude: 0.075, tilt: -0.16, thickness: 0.30, verticalFactor: 0.00),
+                AuthWaveLayerSpec(colors: [Color(hex: 0x36B8FF), Color(hex: 0x5AD9FF)], phase: 1.5, topFraction: 0.10, amplitude: 0.085, tilt: -0.20, thickness: 0.30, verticalFactor: 0.03),
+                AuthWaveLayerSpec(colors: [Color(hex: 0x6C7CFF), Color(hex: 0x8C9BFF)], phase: 2.6, topFraction: 0.10, amplitude: 0.0755, tilt: -0.17, thickness: 0.30, verticalFactor: 0.06),
+                AuthWaveLayerSpec(colors: [Color(hex: 0xB27CFF), Color(hex: 0xD49CFF)], phase: 3.7, topFraction: 0.10, amplitude: 0.08, tilt: -0.20, thickness: 0.30, verticalFactor: 0.09),
+                AuthWaveLayerSpec(colors: [Color(hex: 0xFF8FD8), Color(hex: 0xFFA9E4)], phase: 4.8, topFraction: 0.10, amplitude: 0.075, tilt: -0.16, thickness: 0.28, verticalFactor: 0.12)
             ]
         case .code:
             [
-                AuthWaveLayerSpec(colors: [Color(hex: 0x7A6CFF), Color(hex: 0x9B8CFF)], phase: 0.2, topFraction: 0.10, amplitude: 0.10, tilt: 0.18, thickness: 0.36, verticalFactor: 0.00),
-                AuthWaveLayerSpec(colors: [Color(hex: 0xD28CFF), Color(hex: 0xE6A8FF)], phase: 1.3, topFraction: 0.10, amplitude: 0.115, tilt: 0.22, thickness: 0.36, verticalFactor: 0.05),
-                AuthWaveLayerSpec(colors: [Color(hex: 0x4C8CFF), Color(hex: 0x5FA8FF)], phase: 2.4, topFraction: 0.10, amplitude: 0.105, tilt: 0.19, thickness: 0.36, verticalFactor: 0.10),
-                AuthWaveLayerSpec(colors: [Color(hex: 0x36C6FF), Color(hex: 0x5AD9FF)], phase: 3.5, topFraction: 0.10, amplitude: 0.11, tilt: 0.22, thickness: 0.36, verticalFactor: 0.15),
-                AuthWaveLayerSpec(colors: [Color(hex: 0x3F5BFF), Color(hex: 0x4F7BFF)], phase: 4.6, topFraction: 0.10, amplitude: 0.10, tilt: 0.17, thickness: 0.34, verticalFactor: 0.20)
+                AuthWaveLayerSpec(colors: [Color(hex: 0x7A6CFF), Color(hex: 0x9B8CFF)], phase: 0.2, topFraction: 0.10, amplitude: 0.075, tilt: 0.18, thickness: 0.30, verticalFactor: 0.00),
+                AuthWaveLayerSpec(colors: [Color(hex: 0xD28CFF), Color(hex: 0xE6A8FF)], phase: 1.3, topFraction: 0.10, amplitude: 0.085, tilt: 0.22, thickness: 0.30, verticalFactor: 0.03),
+                AuthWaveLayerSpec(colors: [Color(hex: 0x4C8CFF), Color(hex: 0x5FA8FF)], phase: 2.4, topFraction: 0.10, amplitude: 0.0755, tilt: 0.19, thickness: 0.30, verticalFactor: 0.06),
+                AuthWaveLayerSpec(colors: [Color(hex: 0x36C6FF), Color(hex: 0x5AD9FF)], phase: 3.5, topFraction: 0.10, amplitude: 0.08, tilt: 0.22, thickness: 0.30, verticalFactor: 0.09),
+                AuthWaveLayerSpec(colors: [Color(hex: 0x3F5BFF), Color(hex: 0x4F7BFF)], phase: 4.6, topFraction: 0.10, amplitude: 0.075, tilt: 0.17, thickness: 0.28, verticalFactor: 0.12)
             ]
         }
     }
@@ -108,7 +108,7 @@ private struct AuthWaveLayerStack: View {
                             endPoint: .bottomTrailing
                         )
                     )
-                    .frame(width: w * 1.28, height: h * 0.56)
+                    .frame(width: w * 1.28, height: h * 0.50)
                     .offset(
                         x: visible ? baseX(width: w) : hiddenX(width: w),
                         y: h * (-0.02 + spec.verticalFactor) + (visible ? 0 : -h * 0.035)
