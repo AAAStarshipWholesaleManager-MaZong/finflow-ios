@@ -151,14 +151,21 @@ struct AuthFlowView: View {
 
     var body: some View {
         ZStack {
-            ZStack {
-                AuthBackdrop(palette: .authPassword)
-                    .opacity(loginMethod == .password ? 1 : 0)
-                AuthBackdrop(palette: .authCode)
-                    .opacity(loginMethod == .code ? 1 : 0)
-            }
+            FinFlowBreathingLightsBackdrop(
+                baseColors: loginMethod == .password
+                    ? [0x0D1729, 0x080E19, 0x04060B]
+                    : [0x16112E, 0x0B0A1E, 0x05050D],
+                primaryCenter: loginMethod == .password
+                    ? UnitPoint(x: 0.50, y: 0.27)
+                    : UnitPoint(x: 0.78, y: 0.25),
+                secondaryCenter: loginMethod == .password
+                    ? UnitPoint(x: 0.16, y: 0.72)
+                    : UnitPoint(x: 0.22, y: 0.55),
+                primaryColor: loginMethod == .password ? 0x3B7DFF : 0x8C6CFF,
+                secondaryColor: loginMethod == .password ? 0x36C6FF : 0x3B7DFF
+            )
             .animation(
-                reduceMotion ? nil : .smooth(duration: 0.65),
+                reduceMotion ? nil : .smooth(duration: 0.9),
                 value: loginMethod
             )
 
@@ -1383,10 +1390,15 @@ struct FinFlowLockView: View {
     }
 }
 
-/// Flowing-line lock backdrop: same ribbon family as login so the unlock
-/// surface reads as the same material as the authentication screen.
+/// Dark breathing-light backdrop for the lock screen; no line art.
 struct FinFlowLockBackdrop: View {
     var body: some View {
-        FinFlowFlowingLinesBackground(palette: .lock)
+        FinFlowBreathingLightsBackdrop(
+            baseColors: [0x0C1624, 0x070C16, 0x030409],
+            primaryCenter: UnitPoint(x: 0.50, y: 0.30),
+            secondaryCenter: UnitPoint(x: 0.18, y: 0.72),
+            primaryColor: 0x3B7DFF,
+            secondaryColor: 0x2FA8FF
+        )
     }
 }

@@ -231,3 +231,87 @@ struct FinFlowFlowingLinesBackground: View {
         context.blendMode = .normal
     }
 }
+
+// MARK: - Breathing lights (no line art)
+
+/// Plain dark wash with slow breathing light pools. Used by login and lock after
+/// removing the line background. The two pools breathe out of phase; moving
+/// their centres (login method switch) is animated by the caller.
+struct FinFlowBreathingLightsBackdrop: View {
+    var baseColors: [UInt32]
+    var primaryCenter: UnitPoint
+    var secondaryCenter: UnitPoint
+    var primaryColor: UInt32
+    var secondaryColor: UInt32
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        GeometryReader { proxy in
+            let size = proxy.size
+            ZStack {
+                LinearGradient(
+                    colors: baseColors.map { Color(hex: $0) },
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+
+                breathingPool(
+                    color: primaryColor,
+                    center: primaryCenter,
+                    radius: max(size.width, size.height) * 0.68,
+                    peak: 0.46,
+                    period: 2.6,
+                    scaleRange: 0.88...1.10
+                )
+
+                breathingPool(
+                    color: secondaryColor,
+                    center: secondaryCenter,
+                    radius: max(size.width, size.height) * 0.50,
+                    peak: 0.30,
+                    period: 3.1,
+                    scaleRange: 0.90...1.08
+                )
+            }
+            .frame(width: size.width, height: size.height)
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+
+    private func breathingPool(
+        color: UInt32,
+        center: UnitPoint,
+        radius: CGFloat,
+        peak: Double,
+        period: Double,
+        scaleRange: ClosedRange<CGFloat>
+    ) -> some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { timeline in
+            let time = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
+            let breath = 0.5 - 0.5 * cos(time * 2 * Double.pi / period)
+            let scale = scaleRange.lowerBound + (scaleRange.upperBound - scaleRange.lowerBound) * CGFloat(breath)
+            GeometryReader { proxy in
+                let size = proxy.size
+                let point = CGPoint(x: size.width * center.x, y: size.height * center.y)
+                RadialGradient(
+                    colors: [
+                        Color(hex: color).opacity(peak * (0.55 + 0.45 * breath)),
+                        Color(hex: color).opacity(peak * 0.34 * (0.55 + 0.45 * breath)),
+                        Color(hex: color).opacity(0.05 * breath),
+                        .clear
+                    ],
+                    center: .center,
+                    startRadius: 0,
+                    endRadius: radius
+                )
+                .frame(width: radius * 2 * scale, height: radius * 2 * scale)
+                .position(x: point.x, y: point.y)
+                .blendMode(.plusLighter)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}

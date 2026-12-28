@@ -1,4 +1,4 @@
-import PhotosUI
+﻿import PhotosUI
 import SwiftUI
 import UIKit
 
@@ -41,11 +41,14 @@ struct ProfileFlowBackground: View {
         .accessibilityHidden(true)
     }
 
+    /// Default profile backdrop: soft breathing light pools only, no line art.
     private var flowingLight: some View {
-        FinFlowFlowingLinesBackground(
-            palette: colorScheme == .dark ? .profileDark : .profileLight
-        )
-        .animation(reduceMotion ? nil : .smooth(duration: 0.6), value: colorScheme)
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { timeline in
+            let time = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
+            Canvas { context, size in
+                draw(in: &context, size: size, time: time)
+            }
+        }
     }
 
     private func draw(in context: inout GraphicsContext, size: CGSize, time: TimeInterval) {
@@ -66,7 +69,7 @@ struct ProfileFlowBackground: View {
         )
 
         context.blendMode = colorScheme == .dark ? .plusLighter : .normal
-        let strength: Double = colorScheme == .dark ? 1.0 : 0.55
+        let strength: Double = colorScheme == .dark ? 1.0 : 0.85
 
         // Four light pools drifting along slow Lissajous paths. The different
         // periods keep the motion from ever repeating in an obvious loop.
