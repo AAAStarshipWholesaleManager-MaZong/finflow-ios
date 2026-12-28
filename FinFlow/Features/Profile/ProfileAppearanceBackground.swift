@@ -41,16 +41,11 @@ struct ProfileFlowBackground: View {
         .accessibilityHidden(true)
     }
 
-    /// Default profile backdrop: slow soft light pools over a cool wash, with
-    /// no line art. The four blobs drift on different periods so the color
-    /// feels liquid without competing with the content.
     private var flowingLight: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { timeline in
-            let time = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
-            Canvas { context, size in
-                draw(in: &context, size: size, time: time)
-            }
-        }
+        FinFlowFlowingLinesBackground(
+            palette: colorScheme == .dark ? .profileDark : .profileLight
+        )
+        .animation(reduceMotion ? nil : .smooth(duration: 0.6), value: colorScheme)
     }
 
     private func draw(in context: inout GraphicsContext, size: CGSize, time: TimeInterval) {
@@ -71,7 +66,7 @@ struct ProfileFlowBackground: View {
         )
 
         context.blendMode = colorScheme == .dark ? .plusLighter : .normal
-        let strength: Double = colorScheme == .dark ? 1.0 : 0.85
+        let strength: Double = colorScheme == .dark ? 1.0 : 0.55
 
         // Four light pools drifting along slow Lissajous paths. The different
         // periods keep the motion from ever repeating in an obvious loop.
@@ -121,26 +116,21 @@ struct ProfileFlowBackground: View {
 /// use a small continuous radius. The centered avatar sits on top of the arch.
 struct ProfileArchShape: Shape {
     var bottomRadius: CGFloat = 32
-    /// Height of the shallow curved shoulder at the top. A small dome reads as
-    /// a soft glass sheet instead of a heavy half-circle.
-    var domeHeight: CGFloat = 28
 
     func path(in rect: CGRect) -> Path {
-        let w = rect.width
-        let dome = min(domeHeight, rect.height * 0.35, w * 0.18)
-        let bottom = max(0, min(bottomRadius, w / 2, max(0, (rect.height - dome) / 2)))
+        let radius = rect.width / 2
+        let centerY = rect.minY + radius
+        let bottom = max(0, min(bottomRadius, (rect.maxY - centerY) / 2, radius))
         var path = Path()
         path.move(to: CGPoint(x: rect.minX, y: rect.maxY - bottom))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + dome))
+        path.addLine(to: CGPoint(x: rect.minX, y: centerY))
+        // Left -> right over the top with one cubic: control offset 4/3·r is
+        // the standard half-circle approximation.
+        let lift = radius * 4 / 3
         path.addCurve(
-            to: CGPoint(x: rect.midX, y: rect.minY),
-            control1: CGPoint(x: rect.minX + w * 0.16, y: rect.minY + dome),
-            control2: CGPoint(x: rect.minX + w * 0.30, y: rect.minY)
-        )
-        path.addCurve(
-            to: CGPoint(x: rect.maxX, y: rect.minY + dome),
-            control1: CGPoint(x: rect.minX + w * 0.70, y: rect.minY),
-            control2: CGPoint(x: rect.minX + w * 0.84, y: rect.minY + dome)
+            to: CGPoint(x: rect.maxX, y: centerY),
+            control1: CGPoint(x: rect.minX, y: centerY - lift),
+            control2: CGPoint(x: rect.maxX, y: centerY - lift)
         )
         path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - bottom))
         path.addQuadCurve(

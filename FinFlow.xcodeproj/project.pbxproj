@@ -113,8 +113,6 @@
 		E2000000000000000000309 /* AutoRecordSupportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000208; };
 		E2000000000000000000310 /* AccountInitializationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000209; };
 		E2000000000000000000311 /* FinFlowLiveActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000210; };
-		F20000000000000000000301 /* AuthWaveStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000301; };
-		F20000000000000000000302 /* AuthIntroBrand.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000302; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -677,16 +675,6 @@
 			path = FinFlowLiveActivityWidget.swift;
 			sourceTree = "<group>";
 		};
-		F10000000000000000000301 /* AuthWaveStage.swift */ = {isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = AuthWaveStage.swift;
-			sourceTree = "<group>";
-		};
-		F10000000000000000000302 /* AuthIntroBrand.swift */ = {isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = AuthIntroBrand.swift;
-			sourceTree = "<group>";
-		};
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -738,7 +726,6 @@
 		6B646ED719A55EC3CA922D60 /* App */ = {
 			isa = PBXGroup;
 			children = (
-				F10000000000000000000301 /* AuthWaveStage.swift */,
 				5B6F6BD7EE9AF56E9DE71817 /* BrandSplashView.swift */,
 				6874ADEB3102BFF33E594F81 /* FinFlowApp.swift */,
 				749C5ABB51BF4EE7777F0F52 /* RootView.swift */,
@@ -881,7 +868,6 @@
 		8C1159826E67A8397D78E609 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
-				F10000000000000000000302 /* AuthIntroBrand.swift */,
 				B98E71222EDCA322C39592A7 /* EntryDetailSheet.swift */,
 				D0E6C387D57A3C0D288E1DDF /* FinancePulseSheet.swift */,
 				238CC97F12BBA1F132329E13 /* FinFlowSheetHeader.swift */,
@@ -1233,8 +1219,6 @@
 				3C3C14B0FACE5CA45AA80519 /* FinFlowSession.swift in Sources */,
 				A03E853AA18A510D987F950D /* BiometricAuthService.swift in Sources */,
 				74ADA4E557F9FEE5C110A9BB /* FinFlowLoadingSystem.swift in Sources */,
-				F20000000000000000000301 /* AuthWaveStage.swift in Sources */,
-				F20000000000000000000302 /* AuthIntroBrand.swift in Sources */,
 				E2000000000000000000301 /* FinFlowFlowingBackdrop.swift in Sources */,
 				E2000000000000000000302 /* FinFlowLivingActivityAttributes.swift in Sources */,
 				E2000000000000000000304 /* AutoRecordModels.swift in Sources */,
