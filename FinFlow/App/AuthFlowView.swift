@@ -184,6 +184,7 @@ struct AuthFlowView: View {
                     .frame(minHeight: proxy.size.height, alignment: .top)
                     .opacity(contentVisible ? 1 : 0)
                     .offset(y: contentVisible ? 0 : 28)
+                    .allowsHitTesting(contentVisible)
                     .animation(reduceMotion ? nil : .smooth(duration: 0.55), value: contentVisible)
                 }
                 .scrollDismissesKeyboard(.interactively)
