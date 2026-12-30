@@ -1,6 +1,6 @@
-# FinFlow 账户初始化、自动记账与灵动岛反馈 — 技术方案
+﻿# FinFlow Auto-Recording Architecture — Account Baseline, Bank SMS, Bill Import, OCR & Live Activities
 
-实现版本：build 119（SwiftData，iOS 17+，Swift 5）。
+Implementation: FinFlow 1.0 (SwiftData, iOS 17+, Swift 5). This document covers the account initialization baseline, auto-recording engine, App Intents, bill import, screenshot OCR, pending queue, balance calibration and Live Activity feedback.
 本文所有“自动”能力都遵守同一个边界：**不后台拉取微信/支付宝/银行数据，不读取系统短信收件箱或其他 App 的通知**。自动记账 = 用户预先配置自动化后，对单笔支付事件做本地解析，进入自动入账或待确认队列。
 
 ---
